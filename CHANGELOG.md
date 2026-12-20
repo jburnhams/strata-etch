@@ -13,6 +13,7 @@ Jonathan said "continue app build". The next milestones need his answers (the `p
 - `src/etch/cli.py`, `server/app.py`: `etch embed [--all] [--model]`, `etch match NAME`, `GET /api/concepts/match?name=&limit=`. Requests are not changed: they still answer only by exact name or plural, as design.md §4 reserves close matches for `accept=close`.
 - `web/openapi.json`, `web/src/api.generated.ts`, `web/src/mocks/fixtures.ts`, `web/tests/integration/SettingsScreen.test.tsx`: the new setting is in the settings type.
 - `tests/unit/test_embeddings.py` (**new**): against strata-python's `fake_models` stand-in over real HTTP (letter-count vectors), on the real SQLite; the service is a true external, so this is the allowed fake. Not run: Postgres (none here), so the unconstrained `vector` column and `<=>` search are checked only on SQLite.
+- `.github/workflows/unit.yml`: installs pgvector for the throwaway Postgres (`strata-db check` failed on CI with `type "public.vector" does not exist`; it was the first run on Postgres).
 - `README.md`, `AGENTS.md`, `docs/implementation-plan.md`, `docs/progress.md`: updated.
 
 ## 2026-12-20 (Etch, first app)

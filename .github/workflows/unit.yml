@@ -30,6 +30,14 @@ jobs:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - run: uv sync --locked
+      # concept_embeddings has a pgvector column, so the throwaway Postgres that `strata-db check` and `--pg` start needs
+      # the extension for the server's version (the same step strata-python's own CI has).
+      - name: pgvector for the Postgres runs
+        if: matrix.python-version == '3.13' && matrix.os == 'ubuntu-latest'
+        run: |
+          ls /usr/lib/postgresql/*/bin/initdb || (sudo apt-get update && sudo apt-get install -y postgresql)
+          v=$(ls /usr/lib/postgresql | sort -n | tail -1)
+          ls /usr/share/postgresql/$v/extension/vector.control || (sudo apt-get update && sudo apt-get install -y postgresql-$v-pgvector)
       - name: Lockfile, lint, format and types (once, on the newest Python)
         if: matrix.python-version == '3.13' && matrix.os == 'ubuntu-latest'
         run: uv run --locked strata-check --fast
