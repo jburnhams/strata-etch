@@ -1,5 +1,16 @@
 # Progress log
 
+## 2026-12-20: the first app
+
+- Asked for: replace the template with the basic features: see and search the picture library, approve and unapprove, make and view requests.
+- The library starts from Flashtap's pictures: `etch import flashtap` reads its `catalogue.json` (902 pictures: 863 Noto, 39 Lucide) and the `@iconify-json/noto` and `@iconify-json/lucide` icon sets and keeps each icon's SVG in the database, as `approved` (they are what Flashtap shows its learners today), under the look `noto` (Apache-2.0) or `lucide` (ISC). A catalogue entry with no icon in its set is listed in the result and skipped, not guessed at.
+- The status is two words, `candidate` and `approved`; unapproving returns a picture to `candidate`. A fuller life (rejected, retired) waits for the specs and drawn pictures that need it.
+- A request's answer is computed on every read, never stored: the answer to "do we have a cat?" must change the moment a cat is approved, and a stored answer would have to be kept in step. The look a request names is stored in `requests.audience` (the design's word for the choice; today it is a look's name, the audiences come with the looks by age).
+- Port 8375: 8365 to 8374 are in use on the owner's machine, and 8360 (the template's) is strata-agent's default.
+- Web: the Library's tiles are `<img>`s of the server's PNG at 128 px (cached for good by the picture's id and size, since a picture's SVG never changes once stored). The mock server answers the PNG with a one-pixel image, so the screenshots show a flat tile where a picture would be. Baselines were written here in a Chromium other than the pinned one (see the warning in the run); the `update-visual-baselines.yml` workflow rewrites them in CI's.
+- Left for later: the taxonomy and embedding matching (E1, E2), specs and drawing (E3), and a login (design.md, open questions): the app has no authentication yet, so keep it on a private network.
+
+
 ## 2026-11-23: strata-python 0.2.7, the last hand-written types go
 
 - The two gaps noted below were fixed in strata-python (#45, #46) and released as 0.2.7. `Page` and the other shared responses now list defaulted fields as required, so the Log screen's `?? null` went; `add_system` reads the `extra` callable's return annotation and names the merged model `PythonAppTemplateSystemInfo`, so `SystemStatus` comes from the schema. Mock pages now send `total: null`, as the server does, because the type requires it.

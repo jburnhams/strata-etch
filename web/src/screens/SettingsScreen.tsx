@@ -9,7 +9,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import {
   AsyncButton,
-  ChoiceGroup,
   ColorSchemeChoice,
   DataView,
   EmptyState,
@@ -21,7 +20,7 @@ import {
   useAsyncAction,
   useLoad,
 } from 'strata-react'
-import { api, greetingProblem, keys, limits, type Settings, type Style, styles } from '../api'
+import { api, keys, type Settings } from '../api'
 
 const tabs = [
   { value: 'general', label: 'General' },
@@ -53,8 +52,8 @@ function General() {
   )
 }
 
-/** Mirrors the form: the greeting field with its hint, the two choices, then the button. Heights are
- *  the controls' own (--control-h), so the skeleton follows the app's density. */
+/** Mirrors the form: the look field with its hint, then the button. Heights are the controls' own
+ *  (--control-h), so the skeleton follows the app's density. */
 function FormSkeleton() {
   return (
     <div className="grid max-w-xl gap-6" aria-hidden>
@@ -63,12 +62,6 @@ function FormSkeleton() {
         <Skeleton className="h-(--control-h) w-full" />
         <Skeleton className="h-4 w-3/4" />
       </div>
-      <div className="grid gap-3">
-        <Skeleton className="h-4 w-40" />
-        {[0, 1].map(i => (
-          <Skeleton key={i} className="h-10 w-2/3" />
-        ))}
-      </div>
       <Skeleton className="h-(--control-h) w-32" />
     </div>
   )
@@ -76,20 +69,15 @@ function FormSkeleton() {
 
 export function SettingsForm({ current }: { current: Settings }) {
   const queryClient = useQueryClient()
-  const [greeting, setGreeting] = useState(current.greeting)
-  const [style, setStyle] = useState<Style>(current.style)
+  const [look, setLook] = useState(current.default_look)
 
   const save = useAsyncAction(
     async () => {
-      await api.put('/api/settings', { json: { greeting: greeting.trim(), style } })
+      await api.put('/api/settings', { json: { default_look: look.trim() } })
       // Everything that reads the settings reads again.
       await queryClient.invalidateQueries({ queryKey: keys.settings })
     },
-    {
-      validate: () => ({
-        greeting: greeting.trim() ? greetingProblem('greeting', greeting) : 'Enter the word greetings start with, such as Hello.',
-      }),
-    },
+    { validate: () => ({ default_look: look.trim() ? undefined : 'Enter the name of a look, such as noto.' }) },
   )
 
   const onSubmit = (e: FormEvent) => {
@@ -100,26 +88,19 @@ export function SettingsForm({ current }: { current: Settings }) {
   return (
     <form onSubmit={onSubmit} noValidate className="grid max-w-xl gap-6">
       <Field
-        label="Default greeting"
-        hint={`Used when a greeting is sent without one. Up to ${limits.greeting} characters.`}
-        error={save.fieldErrors.greeting}
+        label="Default look"
+        hint="The look a request is answered in when it names none, such as noto or lucide."
+        error={save.fieldErrors.default_look}
       >
         <Input
-          value={greeting}
+          value={look}
           onChange={e => {
-            setGreeting(e.target.value)
-            save.clearFieldError('greeting')
+            setLook(e.target.value)
+            save.clearFieldError('default_look')
           }}
           autoComplete="off"
         />
       </Field>
-      <ChoiceGroup
-        legend="How greetings end"
-        name="style"
-        value={style}
-        onChange={v => setStyle(v as Style)}
-        choices={styles.map(s => ({ value: s.value, label: s.label, detail: `“${s.example}”` }))}
-      />
       <div className="flex flex-wrap items-center gap-3">
         <AsyncButton
           type="submit"

@@ -1,8 +1,8 @@
 /* What Strata names but does not choose, each with its reason. A new app replaces this file and
    theme.generated.css together: pick seeds from its own subject, regenerate, then re-solve these.
 
-   The template's subject is greetings sent and kept, so it borrows from post: postmark ink for the
-   palette (theme.generated.css) and a letterpress serif for titles. */
+   Still the template's palette (postmark ink, from its greetings subject) and letterpress serif for titles:
+   a placeholder until Etch's own look is chosen from its subject (pictures, kept and drawn), not a decision. */
 
 :root {
   /* Status: pale tint + dark ink of one hue. These are the kiln-room values from strata-react's

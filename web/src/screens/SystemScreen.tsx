@@ -5,7 +5,7 @@
 // with its table), what is running (Status words, never colour alone), and where to go next
 // (LinkCards). The read is polled (usePoll, with a PauseButton) and drawn by strata-react's SystemPanel
 // (server, folders with their disk, services), so a poll that fails keeps the last readings on screen
-// with a stale notice; the app adds only what is its own: the greetings count and what the disk is full of.
+// with a stale notice; the app adds only what is its own: the pictures count and what the disk is full of.
 import {
   CompositionBar,
   crossedThreshold,
@@ -54,7 +54,7 @@ export function describeDisk(s: SystemStatus, answering = true): string {
   if (!answering) return `The server is not answering. When last read, the data disk was ${format.percent(share)} full, with ${left}.`
   if (!crossed) return `Everything is running. The data disk is ${format.percent(share)} full, with ${left}.`
   return crossed.tone === 'danger'
-    ? `The data disk is ${format.percent(share)} full, with ${left}. Free space before greetings stop saving.`
+    ? `The data disk is ${format.percent(share)} full, with ${left}. Free space before pictures stop saving.`
     : `The data disk is ${format.percent(share)} full, with ${left}. Nothing needs doing yet.`
 }
 
@@ -78,7 +78,15 @@ export function SystemScreen() {
         <SystemPanel
           load={load}
           thresholds={diskThresholds}
-          facts={data ? [{ term: 'Greetings kept', value: <span className="tabular-nums">{format.integer(data.greetings)}</span> }] : []}
+          facts={
+            data
+              ? [
+                  { term: 'Pictures', value: <span className="tabular-nums">{format.integer(data.pictures)}</span> },
+                  { term: 'Approved', value: <span className="tabular-nums">{format.integer(data.approved)}</span> },
+                  { term: 'Requests', value: <span className="tabular-nums">{format.integer(data.requests)}</span> },
+                ]
+              : []
+          }
         />
         {data && disk && (
           <section aria-labelledby="full" className="grid max-w-xl gap-3">
@@ -102,11 +110,7 @@ export function SystemScreen() {
             Go to
           </h2>
           <LinkCardList label="Places to go from here">
-            <LinkCard
-              to="/settings"
-              title="Settings"
-              description="Change the default greeting and how greetings end, or choose light or dark."
-            />
+            <LinkCard to="/settings" title="Settings" description="Choose the default look, or light or dark." />
             <LinkCard
               href={api.url('/api/docs')}
               title="API reference"

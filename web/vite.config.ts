@@ -2,8 +2,8 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite-plus'
 
-// `npm run build` writes into the Python package, so `./app serve` serves the built app.
-// `npm run dev` runs the dev server with hot reload and proxies /api to a running `./app serve` (port 8360).
+// `npm run build` writes into the Python package, so `./etch serve` serves the built app.
+// `npm run dev` runs the dev server with hot reload and proxies /api to a running `./etch serve` (port 8360).
 export default defineConfig({
   // Vite+ replaces Biome: `vp fmt` is Oxfmt, `vp lint` is Oxlint. The style is what the code was written in (single quotes,
   // no semicolons, 140 columns), so adopting the formatter does not change the look of the code.
@@ -50,7 +50,7 @@ export default defineConfig({
   base: './', // relative asset paths, so the app works at the server's root and behind a reverse proxy at a path (the server's <base> tag and api.ts BASE do the same for routes and the API)
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../src/app/server/static',
+    outDir: '../src/etch/server/static',
     emptyOutDir: true,
     // One bundle of about 800 kB (245 kB gzipped), most of it React, React Aria, React Router, TanStack and Strata. A local app loads it once; split routes with lazy() when that stops being true.
     chunkSizeWarningLimit: 1000,

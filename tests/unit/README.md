@@ -8,9 +8,11 @@ Fast and isolated: synthetic data, a migrated SQLite copy per test for the recor
 
 | Module | Tests | Coverage | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `settings.py` | `test_settings.py` | 100% | done | greeting and style defaults, environment overrides, save/reset, the choices |
-| `greet.py` | `test_greet.py` | 100% | done | formatting, length limits and their sentences, the style, hypothesis properties, keeping and clearing, ids never reused, cursor paging after a removed cursor, times answered in UTC |
+| `settings.py` | `test_settings.py` | 100% | done | the default look, environment override, save/reset |
+| `importer.py` | `test_importer.py` | 100% | done | the sample catalogue and icon sets (`tests/utils/sample.py`) imported: concepts, looks, approved pictures, running twice, entries with no icon skipped, unreadable inputs |
+| `library.py` | `test_library.py` | 100% | done | search by words, prefixes, plural, filters and cursor paging; facets; detail; approve and unapprove (a no-op keeps `decided`); the SVG; the PNG at a size |
+| `requests.py` | `test_requests.py` | 100% | done | asking and its limits, the answer read live (answered, unapproved, open; the look asked for, then the default), paging, removing |
 | `models.py`, `migrations/` | `test_database.py` | 100% | done | strata-python's standard tests: migrations up and down, schema matches the models |
 | `system.py` | `test_system.py` | 100% | done | folder sizes (files that vanish mid-walk) |
-| `cli.py`, `db.py` | `test_cli.py` | 100% | done | doctor, hello (kept and not), messages, set with choices, serve delegation, openapi |
-| `server/app.py` | `test_server.py` | 100% | done | the committed `openapi.json`, landing/static index with its relative `<base>`, hello, send, clear, paging, removing one, error bodies, system, settings with choices, `main` |
+| `cli.py`, `db.py` | `test_cli.py` | 100% | done | doctor, import, search, approve and unapprove, request and requests, set, serve delegation, openapi |
+| `server/app.py` | `test_server.py` | 100% | done | the committed `openapi.json`, landing/static index with its relative `<base>`, the library over HTTP (search, paging, detail, approve, SVG, PNG), requests, error bodies, system, settings, `main` |

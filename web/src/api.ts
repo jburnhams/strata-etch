@@ -1,7 +1,7 @@
-// The server's endpoints, typed from the server itself. `./app openapi` writes web/openapi.json from the
+// The server's endpoints, typed from the server itself. `./etch openapi` writes web/openapi.json from the
 // FastAPI routes, and `npm run api-types` (strata-react's strata-api-types) turns it into
 // api.generated.ts, which is committed and never edited: a route or model change on the Python side
-// shows up here as a type error, and CI fails a stale file on both sides (`app openapi --check`,
+// shows up here as a type error, and CI fails a stale file on both sides (`etch openapi --check`,
 // `npm run api-types:check`).
 //
 // Reads go through useLoad / useInfiniteLoad and writes through useAsyncAction; both call `api`, a
@@ -12,15 +12,17 @@
 import { createTypedApi } from 'strata-react'
 import type { paths, Schema } from './api.generated'
 
-export type Settings = Schema<'AppSettings'>
-export type Style = Settings['style']
-export type Greeting = Schema<'Greeting'>
-export type Sent = Schema<'Sent'>
-export type SentPage = Schema<'Page_Sent_'>
+export type Settings = Schema<'EtchSettings'>
 export type Folder = Schema<'Folder'>
-/** `GET /api/system`: strata-python's SystemInfo plus this app's own numbers (src/app/system.py AppNumbers),
+export type PictureSummary = Schema<'PictureSummary'>
+export type PictureDetail = Schema<'PictureDetail'>
+export type PicturePage = Schema<'Page_PictureSummary_'>
+export type Facets = Schema<'Facets'>
+export type RequestOut = Schema<'RequestOut'>
+export type RequestPage = Schema<'Page_RequestOut_'>
+/** `GET /api/system`: strata-python's SystemInfo plus this app's own numbers (src/etch/system.py AppNumbers),
  *  merged into one schema by `add_system`, so nothing here is written by hand. */
-export type SystemStatus = Schema<'PythonAppTemplateSystemInfo'>
+export type SystemStatus = Schema<'EtchSystemInfo'>
 
 export const api = createTypedApi<paths>()
 
@@ -28,23 +30,38 @@ export const api = createTypedApi<paths>()
 export const keys = {
   system: ['system'],
   settings: ['settings'],
-  messages: ['messages'],
-  log: ['messages', 'log'],
+  pictures: ['pictures'],
+  facets: ['pictures', 'facets'],
+  picture: (id: number) => ['pictures', 'one', id],
+  requests: ['requests'],
 } as const
 
-/** The styles in the order the settings form offers them, each with what it does. */
-export const styles: { value: Style; label: string; example: string }[] = [
-  { value: 'excited', label: 'Excited', example: 'Hello, Ada!' },
-  { value: 'calm', label: 'Calm', example: 'Hello, Ada.' },
-]
+const statusWords: Record<string, string> = { approved: 'Approved', candidate: 'Not approved' }
+/** A picture's status in the app's words; a status this app does not know is shown as the server sent it. */
+export const statusWord = (status: string) => statusWords[status] ?? status
 
-/** The server's own limits (src/app/greet.py), checked here too so a person sees the reason before
+const stateWords: Record<string, string> = {
+  answered: 'Answered',
+  unapproved: 'A picture exists, not approved yet',
+  open: 'No picture yet',
+}
+/** What a request's state means, in the words a person would use. */
+export const stateWord = (state: string) => stateWords[state] ?? state
+
+/** `null` for a blank value, which the property list prints as the missing mark. */
+export const orMissing = (value: string) => value.trim() || null
+
+/** The server's limits (src/etch/requests.py), checked here too so a person sees the reason before
  *  sending. The server refuses with the same sentence, which reaches the field as the error's reason. */
-export const limits = { name: 120, greeting: 60 } as const
+export const limits = { name: 120, note: 300 } as const
 
-/** What is wrong with a greeting's name or word, in the server's words, or undefined when it can be sent. */
-export function greetingProblem(field: 'name' | 'greeting', value: string): string | undefined {
+/** What is wrong with a request's name or note, in the server's words, or undefined when it can be sent. */
+export function requestProblem(field: 'name' | 'note', value: string): string | undefined {
+  if (field === 'name' && !value.trim()) return 'Say what the picture should show.'
   const max = limits[field]
   const length = value.trim().length
   return length > max ? `Use at most ${max} characters for the ${field}; this is ${length}.` : undefined
 }
+
+/** A picture's image at a size, from the server (which draws it from the SVG and caches it). */
+export const pictureUrl = (id: number, size: number) => api.url(`/api/pictures/${id}/png?size=${size}`)

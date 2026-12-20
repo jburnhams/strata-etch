@@ -1,43 +1,101 @@
 // Sample data for the mock server (handlers.ts): the same records answer the unit and integration
 // tests, every Storybook story and the visual suite's screenshots, so a screen looks the same in
 // each. Dates are fixed, so screenshots do not change from day to day.
-import type { Sent, Settings, SystemStatus } from '../api'
+import type { Facets, PictureDetail, PictureSummary, RequestOut, Settings, SystemStatus } from '../api'
 
-export const defaultSettings: Settings = { greeting: 'Hello', style: 'excited' }
+export const defaultSettings: Settings = { default_look: 'noto' }
 
-const people = ['Grace', 'Alan', 'Ada', 'Linus', 'Margaret', 'Edsger', 'Barbara', 'Ken', 'Frances', 'Dennis', 'Radia', 'Tim']
-const words = ['Hello', 'Hello', 'Welcome', 'Good morning', 'Hello', 'Hi']
+const names: [string, string][] = [
+  ['cat', 'animals-nature'],
+  ['dog', 'animals-nature'],
+  ['elephant', 'animals-nature'],
+  ['apple', 'food-drink'],
+  ['banana', 'food-drink'],
+  ['pine tree', 'animals-nature'],
+  ['house', 'travel-places'],
+  ['bicycle', 'travel-places'],
+]
 
-/** `n` greetings, newest first, one every 97 minutes back from 09:12 UTC on 9 November 2026: the shape `GET /api/messages` returns. */
-export function makeMessages(n: number): Sent[] {
-  const newest = Date.UTC(2026, 10, 9, 9, 12)
+/** A tiny two-colour picture, so a test or screenshot has something real to draw (the mock serves it as the PNG). */
+export const squareSvg = (fill: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="26" fill="${fill}"/></svg>`
+
+/** `n` pictures, oldest first, as `GET /api/pictures` returns them: every fifth waits for approval. */
+export function makePictures(n: number): PictureSummary[] {
   return Array.from({ length: n }, (_, i) => {
-    const id = n - i
-    const name = people[id % people.length]
-    const greeting = words[id % words.length]
-    return { id, name, greeting, message: `${greeting}, ${name}!`, created: new Date(newest - i * 97 * 60_000).toISOString() }
+    const [name, category] = names[i % names.length]
+    const lucide = i % 7 === 6
+    return {
+      id: i + 1,
+      name: i < names.length ? name : `${name} ${Math.floor(i / names.length) + 1}`,
+      category,
+      look: lucide ? 'lucide' : 'noto',
+      status: i % 5 === 4 ? 'candidate' : 'approved',
+      origin: 'imported',
+    }
   })
 }
 
-/** What the server holds in the healthy state: eight greetings. */
-export const initialMessages = makeMessages(8)
+/** What the server holds in the healthy state: eight pictures, one waiting for approval. */
+export const initialPictures = makePictures(8)
 
-/** A long log, for paging: 75 greetings, so the Log screen needs four pages of 20. */
-export const longLog = makeMessages(75)
+/** A big library, for paging: 130 pictures, so the Library needs three pages of 48. */
+export const longLibrary = makePictures(130)
+
+export function detailOf(p: PictureSummary): PictureDetail {
+  const lucide = p.look === 'lucide'
+  return {
+    id: p.id,
+    name: p.name,
+    plural: `${p.name}s`,
+    category: p.category,
+    tags: ['pet', 'animal'].slice(0, p.id % 3),
+    look: p.look,
+    look_title: lucide ? 'Lucide line icons' : 'Noto colour emoji',
+    licence: lucide ? 'ISC' : 'Apache-2.0',
+    attribution: lucide ? 'Lucide contributors' : 'Google',
+    origin: p.origin,
+    svg_sha256: 'a'.repeat(64),
+    source_ref: `${p.look}:${p.name.replace(' ', '-')}`,
+    status: p.status,
+    created: '2026-12-20T10:00:00Z',
+    decided: null,
+  }
+}
+
+export function facetsOf(list: PictureSummary[]): Facets {
+  const count = (pick: (p: PictureSummary) => string) => {
+    const tally = new Map<string, number>()
+    for (const p of list) tally.set(pick(p), (tally.get(pick(p)) ?? 0) + 1)
+    return [...tally].sort(([a], [b]) => a.localeCompare(b)).map(([name, n]) => ({ name, count: n }))
+  }
+  return { total: list.length, looks: count(p => p.look), categories: count(p => p.category), statuses: count(p => p.status) }
+}
+
+/** Requests, newest first: one answered, one for a picture that is not approved, one open. */
+export const initialRequests: RequestOut[] = [
+  { id: 3, name: 'unicorn', audience: null, note: 'for a story', created: '2026-12-20T11:30:00Z', state: 'open', picture_id: null },
+  { id: 2, name: 'banana', audience: 'lucide', note: '', created: '2026-12-20T11:00:00Z', state: 'unapproved', picture_id: null },
+  { id: 1, name: 'cat', audience: null, note: '', created: '2026-12-20T10:30:00Z', state: 'answered', picture_id: 1 },
+]
 
 export const GB = 1e9
 
-const home = (total: number, free: number) => [{ name: 'home', path: '/home/ada/.app', exists: true, total_bytes: total, free_bytes: free }]
+const home = (total: number, free: number) => [
+  { name: 'home', path: '/home/ada/.etch', exists: true, total_bytes: total, free_bytes: free },
+]
 
 export const systemStatus: SystemStatus = {
   version: '0.1.0',
   commit: '1427b94c0ffee5ea1d2b3c4d5e6f708192a3b4c5',
   python: '3.13.1',
   platform: 'Linux-6.8.0-x86_64-with-glibc2.39',
-  started_at: '2026-11-09T08:00:00Z',
+  started_at: '2026-12-20T08:00:00Z',
   folders: home(512 * GB, 210.4 * GB),
   services: [],
-  greetings: initialMessages.length,
+  pictures: initialPictures.length,
+  approved: initialPictures.filter(p => p.status === 'approved').length,
+  requests: initialRequests.length,
   home_bytes: 18_432,
 }
 

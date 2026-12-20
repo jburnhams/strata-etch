@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>etch</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1c1c1e;--mut:#6b6b70;--line:#d8d8dc;--acc:#2a6df4}
+@media(prefers-color-scheme:dark){:root{--bg:#161618;--fg:#ececee;--mut:#9a9aa2;--line:#33333a;--acc:#6f9bff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 8px}.mut{color:var(--mut)}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+form{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}input{flex:1;min-width:180px;padding:8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit}
+button{padding:8px 14px;border:0;border-radius:6px;background:var(--acc);color:#fff;cursor:pointer}
+#err{color:#d33}
+</style></head><body><main>
+<h1>Etch</h1><div class="mut">The picture library. Build the web app (cd web &amp;&amp; npm run build) for the full interface.</div>
+<h2>Pictures</h2><div id="list"></div>
+</main><script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){const r=await fetch('api/pictures?limit=60');const d=await r.json();
+ $('list').innerHTML=d.items.length?d.items.map(p=>`<div class="card"><img alt="" width="32" height="32" src="api/pictures/${p.id}/png?size=64"> <b>${esc(p.name)}</b> <span class="mut">${esc(p.status)}</span></div>`).join(''):'<p class="mut">No pictures yet: etch import flashtap CATALOGUE --noto DIR --lucide DIR.</p>'}
+load();
+</script></body></html>
