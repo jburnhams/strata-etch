@@ -10,6 +10,7 @@ Jonathan asked for an app that owns illustrations (SVG stored, bitmap served), r
 - `docs/design.md` (**new**): what the sibling repos give today, the proposed decisions, request flow, spec generation, matching, data model, taxonomy plan, flashtap import, API, milestones and eight open questions.
 - `README.md`, `AGENTS.md`: the docs list links it.
 - Review fixes (strata-agent's automated review, all checked and valid): specs are look-independent; alias resolution and who files taxonomy issues made consistent; `offered` outcome and the restyle response; render cache key; image routes are not `ApiModel`s; flashtap's route; review-first and Haiku stated as subject to Q6/Q7.
+- **Correction to the first version of this entry:** flashtap's pictures are Noto colour emoji (Apache-2.0) and Lucide icons (ISC) from `@iconify-json`, in a 902-picture catalogue, not Twemoji; `docs/design.md` §2, §7, §8 and questions 1 and 8 follow (the Twemoji claim came from flashtap's stale `NOTICE` and `docs/progress.md`). Also: picture rows' drawn content is immutable, their status is not.
 - Not run: `scripts/check` (documentation only; no code or dependency changed).
 
 ## 2026-12-20
