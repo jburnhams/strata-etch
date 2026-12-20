@@ -51,9 +51,9 @@ class Concept(Base):
     # From the taxonomy (`etch taxonomy load`, taxonomy.py): empty until a file has been loaded. `heading` is the
     # taxonomy's word for the concept, qualified where a name has two senses ("bat (animal)"); `name` stays what
     # an import or a request used, so nothing that already resolves stops resolving.
-    heading: Mapped[str] = mapped_column(String(160), default="")
-    subject_group: Mapped[str] = mapped_column(String(40), default="", index=True)
-    taxonomy_version: Mapped[str] = mapped_column(String(40), default="")
+    heading: Mapped[str] = mapped_column(String(160), default="", server_default="")
+    subject_group: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
+    taxonomy_version: Mapped[str] = mapped_column(String(40), default="", server_default="")
 
 
 class Picture(Base):

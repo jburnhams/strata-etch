@@ -61,5 +61,30 @@ def test_a_bad_file_is_refused_with_the_reason(db_session: Session, sample: Samp
     (tmp_path / "x.csv").write_text("name,plural\ncat,cats\n", encoding="utf-8")
     with pytest.raises(ValueError, match="lacks the column"):
         load(db_session, tmp_path / "x.csv")
-    with pytest.raises(ValueError, match="repeated: same"):
+    with pytest.raises(ValueError, match="'same' is given to"):
         load(db_session, _file(tmp_path, "cat,same,,animal\ndog,same,,animal\n"))
+
+
+def test_a_short_or_blank_row_is_refused_with_its_line(db_session: Session, sample: Sample, tmp_path: Path):
+    _import(db_session, sample)
+    with pytest.raises(ValueError, match="line 3 has no heading, subject_group"):
+        load(db_session, _file(tmp_path, "cat,cat,cats,animal\ndog\n"))
+    with pytest.raises(ValueError, match="line 2 has no name"):
+        load(db_session, _file(tmp_path, ",cat,cats,animal\n"))
+
+
+def test_a_byte_order_mark_is_ignored(db_session: Session, sample: Sample, tmp_path: Path):
+    _import(db_session, sample)
+    p = tmp_path / "bom.csv"
+    p.write_bytes(b"\xef\xbb\xbfname,heading,plural,subject_group\ncat,cat,cats,animal\n")
+    assert load(db_session, p).updated == 1
+
+
+def test_a_heading_held_by_another_concept_is_refused(db_session: Session, sample: Sample, tmp_path: Path):
+    _import(db_session, sample)
+    load(db_session, _file(tmp_path, "cat,pet,,animal\n"))
+    with pytest.raises(ValueError, match="already held by 'cat'"):
+        load(db_session, _file(tmp_path, "dog,pet,,animal\n"))
+    # naming the holder in the same file moves it on, so the swap is allowed
+    r = load(db_session, _file(tmp_path, "cat,kitten,,animal\ndog,pet,,animal\n"))
+    assert r.updated == 2

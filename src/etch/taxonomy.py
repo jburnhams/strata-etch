@@ -5,7 +5,8 @@ The file is a CSV from the `pictures` domain of the taxonomies repo (`domains/pi
 `name` (the concept's current name, which finds the row), `heading` (the taxonomy's word, qualified where a name has two
 senses), `plural` and `subject_group`; other columns are ignored. A row whose name matches no concept is listed, not
 created: concepts come from imports and requests, the taxonomy only names them. A concept the file does not mention keeps
-what it has. `plural` is replaced only when the file gives one, and a heading may not be held by two concepts."""
+what it has. `plural` is replaced only when the file gives one. A heading may not be held by two concepts, in the file or
+against a concept the file does not name; a row with no name, heading or subject group is refused with its line."""
 
 import csv
 import hashlib
@@ -32,7 +33,8 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
     """Apply the file to the concepts it names, in one commit. `version` labels the load (default: the file's hash)."""
     try:
         raw = path.read_bytes()
-        rows = list(csv.DictReader(raw.decode("utf-8").splitlines()))
+        # utf-8-sig: a spreadsheet's CSV starts with a byte order mark, which would otherwise glue itself to `name`.
+        rows = list(csv.DictReader(raw.decode("utf-8-sig").splitlines()))
     except (OSError, UnicodeDecodeError) as e:
         raise ValueError(f"Cannot read {path}: {e}") from e
     if not rows:
@@ -40,12 +42,26 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
     missing = [col for col in REQUIRED if col not in rows[0]]
     if missing:
         raise ValueError(f"{path} lacks the column(s) {', '.join(missing)}.")
+    # A short row leaves its trailing fields None; a blank is as useless as a missing value: refuse both with the line.
+    for n, r in enumerate(rows, start=2):
+        short = [col for col in REQUIRED if not (r.get(col) or "").strip()]
+        if short:
+            raise ValueError(f"{path} line {n} has no {', '.join(short)}.")
     label = version or hashlib.sha256(raw).hexdigest()[:12]
-    headings = [r["heading"].strip() for r in rows]
-    repeated = sorted({h for h in headings if headings.count(h) > 1})
-    if repeated:
-        raise ValueError(f"A heading may name one concept only; repeated: {', '.join(repeated[:5])}.")
     by_name = {c.name: c for c in db.scalars(select(Concept))}
+    # A heading names one concept: within the file, and against the concepts the file does not touch (an earlier load).
+    wanted: dict[str, str] = {}
+    for r in rows:
+        name, heading = r["name"].strip(), r["heading"].strip()
+        if name in by_name:
+            if heading in wanted and wanted[heading] != name:
+                raise ValueError(
+                    f"A heading may name one concept only; {heading!r} is given to {wanted[heading]!r} and {name!r}."
+                )
+            wanted[heading] = name
+    for c in by_name.values():
+        if c.heading and c.name not in wanted.values() and c.heading in wanted:
+            raise ValueError(f"The heading {c.heading!r} is already held by {c.name!r}, which the file does not name.")
     updated = unchanged = 0
     unknown: list[str] = []
     seen: set[str] = set()
