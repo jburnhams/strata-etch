@@ -50,7 +50,7 @@ jobs:
           path: coverage.xml
 
   # Migrations (strata-db check) and the unit tests on a throwaway Postgres with pgvector (the SQLite unit run is the python job's) (concept_embeddings has a vector
-  # column, and the extension is created by the admin connection the library is given), as strata-models' database job does.
+  # column; the migration creates the extension), as strata-models' database job does.
   database:
     runs-on: ubuntu-latest
     services:
