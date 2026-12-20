@@ -1,39 +1,151 @@
 {
  "components": {
   "schemas": {
-   "AppSettings": {
+   "Count": {
     "properties": {
-     "greeting": {
-      "title": "Greeting",
-      "type": "string"
+     "count": {
+      "title": "Count",
+      "type": "integer"
      },
-     "style": {
-      "enum": [
-       "excited",
-       "calm"
-      ],
-      "title": "Style",
+     "name": {
+      "title": "Name",
       "type": "string"
      }
     },
     "required": [
-     "greeting",
-     "style"
+     "name",
+     "count"
     ],
-    "title": "AppSettings",
+    "title": "Count",
     "type": "object"
    },
-   "Cleared": {
+   "EtchSettings": {
     "properties": {
-     "cleared": {
-      "title": "Cleared",
+     "default_look": {
+      "title": "Default Look",
+      "type": "string"
+     }
+    },
+    "required": [
+     "default_look"
+    ],
+    "title": "EtchSettings",
+    "type": "object"
+   },
+   "EtchSystemInfo": {
+    "additionalProperties": true,
+    "properties": {
+     "approved": {
+      "title": "Approved",
+      "type": "integer"
+     },
+     "commit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commit"
+     },
+     "folders": {
+      "items": {
+       "$ref": "#/components/schemas/Folder"
+      },
+      "title": "Folders",
+      "type": "array"
+     },
+     "home_bytes": {
+      "title": "Home Bytes",
+      "type": "integer"
+     },
+     "pictures": {
+      "title": "Pictures",
+      "type": "integer"
+     },
+     "platform": {
+      "title": "Platform",
+      "type": "string"
+     },
+     "python": {
+      "title": "Python",
+      "type": "string"
+     },
+     "requests": {
+      "title": "Requests",
+      "type": "integer"
+     },
+     "services": {
+      "items": {
+       "$ref": "#/components/schemas/ServiceStatus"
+      },
+      "title": "Services",
+      "type": "array"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "pictures",
+     "approved",
+     "requests",
+     "home_bytes",
+     "version",
+     "commit",
+     "python",
+     "platform",
+     "started_at",
+     "folders",
+     "services"
+    ],
+    "title": "EtchSystemInfo",
+    "type": "object"
+   },
+   "Facets": {
+    "description": "What the library holds, for its filters: pictures in each look, category and status.",
+    "properties": {
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "looks": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Looks",
+      "type": "array"
+     },
+     "statuses": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Statuses",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
       "type": "integer"
      }
     },
     "required": [
-     "cleared"
+     "total",
+     "looks",
+     "categories",
+     "statuses"
     ],
-    "title": "Cleared",
+    "title": "Facets",
     "type": "object"
    },
    "Folder": {
@@ -84,30 +196,6 @@
     "title": "Folder",
     "type": "object"
    },
-   "Greeting": {
-    "description": "A formatted greeting.",
-    "properties": {
-     "greeting": {
-      "title": "Greeting",
-      "type": "string"
-     },
-     "message": {
-      "title": "Message",
-      "type": "string"
-     },
-     "name": {
-      "title": "Name",
-      "type": "string"
-     }
-    },
-    "required": [
-     "name",
-     "greeting",
-     "message"
-    ],
-    "title": "Greeting",
-    "type": "object"
-   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -121,33 +209,11 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
-   "MessageIn": {
-    "properties": {
-     "greeting": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Greeting"
-     },
-     "name": {
-      "default": "World",
-      "title": "Name",
-      "type": "string"
-     }
-    },
-    "title": "MessageIn",
-    "type": "object"
-   },
-   "Page_Sent_": {
+   "Page_PictureSummary_": {
     "properties": {
      "items": {
       "items": {
-       "$ref": "#/components/schemas/Sent"
+       "$ref": "#/components/schemas/PictureSummary"
       },
       "title": "Items",
       "type": "array"
@@ -180,13 +246,19 @@
      "next",
      "total"
     ],
-    "title": "Page[Sent]",
+    "title": "Page[PictureSummary]",
     "type": "object"
    },
-   "PythonAppTemplateSystemInfo": {
-    "additionalProperties": true,
+   "Page_RequestOut_": {
     "properties": {
-     "commit": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/RequestOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next": {
       "anyOf": [
        {
         "type": "string"
@@ -195,95 +267,249 @@
         "type": "null"
        }
       ],
-      "title": "Commit"
+      "title": "Next"
      },
-     "folders": {
-      "items": {
-       "$ref": "#/components/schemas/Folder"
-      },
-      "title": "Folders",
-      "type": "array"
-     },
-     "greetings": {
-      "title": "Greetings",
-      "type": "integer"
-     },
-     "home_bytes": {
-      "title": "Home Bytes",
-      "type": "integer"
-     },
-     "platform": {
-      "title": "Platform",
-      "type": "string"
-     },
-     "python": {
-      "title": "Python",
-      "type": "string"
-     },
-     "services": {
-      "items": {
-       "$ref": "#/components/schemas/ServiceStatus"
-      },
-      "title": "Services",
-      "type": "array"
-     },
-     "started_at": {
-      "format": "date-time",
-      "title": "Started At",
-      "type": "string"
-     },
-     "version": {
-      "title": "Version",
-      "type": "string"
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "required": [
-     "greetings",
-     "home_bytes",
-     "version",
-     "commit",
-     "python",
-     "platform",
-     "started_at",
-     "folders",
-     "services"
+     "items",
+     "next",
+     "total"
     ],
-    "title": "PythonAppTemplateSystemInfo",
+    "title": "Page[RequestOut]",
     "type": "object"
    },
-   "Sent": {
-    "description": "A greeting that was sent and kept. Ids grow with time and are never reused.",
+   "PictureDetail": {
+    "description": "One picture with where it came from. `decided` is when its status last changed, none if it never has.",
     "properties": {
+     "attribution": {
+      "title": "Attribution",
+      "type": "string"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
      "created": {
       "format": "date-time",
       "title": "Created",
       "type": "string"
      },
-     "greeting": {
-      "title": "Greeting",
+     "decided": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "look": {
+      "title": "Look",
+      "type": "string"
+     },
+     "look_title": {
+      "title": "Look Title",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "plural": {
+      "title": "Plural",
+      "type": "string"
+     },
+     "source_ref": {
+      "title": "Source Ref",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "svg_sha256": {
+      "title": "Svg Sha256",
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "category",
+     "look",
+     "status",
+     "origin",
+     "plural",
+     "tags",
+     "look_title",
+     "licence",
+     "attribution",
+     "source_ref",
+     "svg_sha256",
+     "created",
+     "decided"
+    ],
+    "title": "PictureDetail",
+    "type": "object"
+   },
+   "PictureSummary": {
+    "description": "A picture as the library lists it.",
+    "properties": {
+     "category": {
+      "title": "Category",
       "type": "string"
      },
      "id": {
       "title": "Id",
       "type": "integer"
      },
-     "message": {
-      "title": "Message",
+     "look": {
+      "title": "Look",
       "type": "string"
      },
      "name": {
       "title": "Name",
       "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
      }
     },
     "required": [
-     "name",
-     "greeting",
-     "message",
      "id",
-     "created"
+     "name",
+     "category",
+     "look",
+     "status",
+     "origin"
     ],
-    "title": "Sent",
+    "title": "PictureSummary",
+    "type": "object"
+   },
+   "RequestIn": {
+    "properties": {
+     "audience": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Audience"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "RequestIn",
+    "type": "object"
+   },
+   "RequestOut": {
+    "description": "A request and what answers it now: `answered` when an approved picture of that name exists (in the look asked for,\nelse the default look, else any), `unapproved` when pictures of it exist but none is approved, else `open`.",
+    "properties": {
+     "audience": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Audience"
+     },
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "audience",
+     "note",
+     "created",
+     "state",
+     "picture_id"
+    ],
+    "title": "RequestOut",
     "type": "object"
    },
    "ServiceStatus": {
@@ -377,7 +603,7 @@
   }
  },
  "info": {
-  "title": "python-app-template",
+  "title": "etch",
   "version": "0.1.0"
  },
  "openapi": "3.1.0",
@@ -402,23 +628,23 @@
     "summary": "Get Health"
    }
   },
-  "/api/hello": {
+  "/api/pictures": {
    "get": {
-    "operationId": "get_hello_api_hello_get",
+    "operationId": "get_pictures_api_pictures_get",
     "parameters": [
      {
       "in": "query",
-      "name": "name",
+      "name": "q",
       "required": false,
       "schema": {
-       "default": "World",
-       "title": "Name",
+       "default": "",
+       "title": "Q",
        "type": "string"
       }
      },
      {
       "in": "query",
-      "name": "greeting",
+      "name": "status",
       "required": false,
       "schema": {
        "anyOf": [
@@ -429,7 +655,67 @@
          "type": "null"
         }
        ],
-       "title": "Greeting"
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Look"
+      }
+     },
+     {
+      "in": "query",
+      "name": "category",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 40,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
       }
      }
     ],
@@ -438,7 +724,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Greeting"
+         "$ref": "#/components/schemas/Page_PictureSummary_"
         }
        }
       },
@@ -455,64 +741,205 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Get Hello"
+    "summary": "Get Pictures"
    }
   },
-  "/api/messages": {
-   "delete": {
-    "operationId": "delete_messages_api_messages_delete",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Cleared"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Delete Messages"
-   },
+  "/api/pictures/facets": {
    "get": {
-    "operationId": "get_messages_api_messages_get",
+    "operationId": "get_facets_api_pictures_facets_get",
     "responses": {
      "200": {
       "content": {
        "application/json": {
         "schema": {
-         "items": {
-          "$ref": "#/components/schemas/Sent"
-         },
-         "title": "Response Get Messages Api Messages Get",
-         "type": "array"
+         "$ref": "#/components/schemas/Facets"
         }
        }
       },
       "description": "Successful Response"
      }
     },
-    "summary": "Get Messages"
-   },
-   "post": {
-    "operationId": "post_message_api_messages_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/MessageIn"
+    "summary": "Get Facets"
+   }
+  },
+  "/api/pictures/{picture_id}": {
+   "get": {
+    "operationId": "get_picture_api_pictures__picture_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureDetail"
+        }
        }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Picture"
+   }
+  },
+  "/api/pictures/{picture_id}/approve": {
+   "post": {
+    "operationId": "approve_picture_api_pictures__picture_id__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve Picture"
+   }
+  },
+  "/api/pictures/{picture_id}/png": {
+   "get": {
+    "operationId": "get_picture_png_api_pictures__picture_id__png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
       }
      },
-     "required": true
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "default": 256,
+       "title": "Size",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
     },
+    "summary": "Get Picture Png"
+   }
+  },
+  "/api/pictures/{picture_id}/svg": {
+   "get": {
+    "operationId": "get_picture_svg_api_pictures__picture_id__svg_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/svg+xml": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Picture Svg"
+   }
+  },
+  "/api/pictures/{picture_id}/unapprove": {
+   "post": {
+    "operationId": "unapprove_picture_api_pictures__picture_id__unapprove_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Sent"
+         "$ref": "#/components/schemas/PictureDetail"
         }
        }
       },
@@ -529,12 +956,12 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Post Message"
+    "summary": "Unapprove Picture"
    }
   },
-  "/api/messages/page": {
+  "/api/requests": {
    "get": {
-    "operationId": "get_messages_page_api_messages_page_get",
+    "operationId": "get_requests_api_requests_get",
     "parameters": [
      {
       "in": "query",
@@ -570,7 +997,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Page_Sent_"
+         "$ref": "#/components/schemas/Page_RequestOut_"
         }
        }
       },
@@ -587,19 +1014,55 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Get Messages Page"
+    "summary": "Get Requests"
+   },
+   "post": {
+    "operationId": "post_request_api_requests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Request"
    }
   },
-  "/api/messages/{message_id}": {
+  "/api/requests/{request_id}": {
    "delete": {
-    "operationId": "delete_message_api_messages__message_id__delete",
+    "operationId": "delete_request_api_requests__request_id__delete",
     "parameters": [
      {
       "in": "path",
-      "name": "message_id",
+      "name": "request_id",
       "required": true,
       "schema": {
-       "title": "Message Id",
+       "title": "Request Id",
        "type": "integer"
       }
      }
@@ -609,7 +1072,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Sent"
+         "$ref": "#/components/schemas/RequestOut"
         }
        }
       },
@@ -626,7 +1089,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Delete Message"
+    "summary": "Delete Request"
    }
   },
   "/api/settings": {
@@ -637,7 +1100,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/AppSettings"
+         "$ref": "#/components/schemas/EtchSettings"
         }
        }
       },
@@ -686,7 +1149,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/AppSettings"
+         "$ref": "#/components/schemas/EtchSettings"
         }
        }
       },
@@ -714,7 +1177,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/PythonAppTemplateSystemInfo"
+         "$ref": "#/components/schemas/EtchSystemInfo"
         }
        }
       },

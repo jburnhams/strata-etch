@@ -1,0 +1,171 @@
+"""Command line. From strata-python: `doctor` (versions and imports), `set` (a setting), `serve` (the web server) and
+`openapi` (the schema file the web app's types are generated from). The app's own:
+
+    etch import flashtap CATALOGUE --noto PATH [--lucide PATH]   add flashtap's pictures to the library
+    etch search [WORDS...] [--status candidate|approved] [--look NAME]        find pictures
+    etch approve ID / etch unapprove ID                                        set a picture's status
+    etch request NAME [--look NAME] [--note TEXT]                              ask for a picture
+    etch requests                                                              list requests and their answers"""
+
+import argparse
+import json
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from strata_python import cli as shared
+
+from etch import __version__, db, importer, library, settings
+from etch import requests as asks
+
+if TYPE_CHECKING:
+    from fastapi import FastAPI
+
+
+def run_server(host: str, port: int) -> None:
+    from etch.server import app as server_app  # here, so the other commands do not import FastAPI's routes
+
+    server_app.main(["--host", host, "--port", str(port)])
+
+
+def create_app() -> "FastAPI":
+    from etch.server.app import create_app as create  # only when `openapi` runs
+
+    return create()
+
+
+def _say(args: argparse.Namespace, data: object, text: str) -> None:
+    print(json.dumps(data, indent=1) if args.json else text)
+
+
+def cmd_import(args: argparse.Namespace) -> int:
+    sets = {"noto": args.noto, "lucide": args.lucide}
+    given = {name: Path(path) for name, path in sets.items() if path}
+    if not given:
+        sys.exit(
+            "Give at least one icon set: --noto PATH or --lucide PATH (each an iconify icons.json, or the folder holding it)."
+        )
+    try:
+        with db.session() as s:
+            result = importer.import_flashtap(s, Path(args.catalogue), given)
+    except ValueError as e:
+        sys.exit(str(e))
+    skipped = f", skipped {len(result.skipped)} (their set was not given or lacks the icon)" if result.skipped else ""
+    _say(
+        args,
+        result.model_dump(mode="json"),
+        f"{result.pictures} pictures added ({result.concepts} new concepts), {result.already_there} already there{skipped}",
+    )
+    return 0
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    with db.session() as s:
+        page = library.search(s, " ".join(args.words), args.status, args.look, None, None, args.limit)
+    if args.json:
+        print(json.dumps(page.model_dump(mode="json"), indent=1))
+        return 0
+    for p in page.items:
+        print(f"  #{p.id:<5} {p.name:24} {p.look:7} {p.status:10} {p.category}")
+    if not page.items:
+        print("  (no pictures found)")
+    elif page.next:
+        print(f"  ... more: raise --limit above {args.limit}")
+    return 0
+
+
+def _set_status(args: argparse.Namespace, status: str) -> int:
+    try:
+        with db.session() as s:
+            d = library.set_status(s, args.id, status)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
+    return 0
+
+
+def cmd_approve(args: argparse.Namespace) -> int:
+    return _set_status(args, "approved")
+
+
+def cmd_unapprove(args: argparse.Namespace) -> int:
+    return _set_status(args, "candidate")
+
+
+def cmd_request(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            r = asks.create(s, args.name, args.look, args.note)
+    except ValueError as e:
+        sys.exit(str(e))
+    _say(
+        args,
+        r.model_dump(mode="json"),
+        f"request #{r.id} for {r.name!r}: {r.state}" + (f" by picture #{r.picture_id}" if r.picture_id else ""),
+    )
+    return 0
+
+
+def cmd_requests(args: argparse.Namespace) -> int:
+    with db.session() as s:
+        page = asks.page(s, None, args.limit)
+    if args.json:
+        print(json.dumps(page.model_dump(mode="json"), indent=1))
+        return 0
+    for r in page.items:
+        print(f"  #{r.id:<5} {r.name:24} {r.state:10} {r.audience or '':7} {r.note}")
+    if not page.items:
+        print("  (no requests yet: ./etch request cat)")
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="etch")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    shared.add_doctor(
+        sub, "etch", __version__, ("fastapi", "uvicorn", "pydantic", "sqlalchemy", "strata_python", "resvg_py")
+    )
+
+    imp = sub.add_parser("import", help="add pictures from another app to the library")
+    imp_sub = imp.add_subparsers(dest="source", required=True)
+    fl = imp_sub.add_parser("flashtap", help="flashtap's picture catalogue (noto and lucide icons)")
+    fl.add_argument("catalogue", help="flashtap's src/flashtap/pictures/catalogue.json")
+    fl.add_argument("--noto", help="@iconify-json/noto's icons.json, or its folder")
+    fl.add_argument("--lucide", help="@iconify-json/lucide's icons.json, or its folder")
+    fl.add_argument("--json", action="store_true")
+    fl.set_defaults(fn=cmd_import)
+
+    se = sub.add_parser("search", help="find pictures by name, plural, category or tag")
+    se.add_argument("words", nargs="*")
+    se.add_argument("--status", choices=list(library.STATUSES))
+    se.add_argument("--look")
+    se.add_argument("--limit", type=int, default=40)
+    se.add_argument("--json", action="store_true")
+    se.set_defaults(fn=cmd_search)
+
+    for name, fn, help_ in (
+        ("approve", cmd_approve, "approve a picture"),
+        ("unapprove", cmd_unapprove, "make an approved picture a candidate again"),
+    ):
+        c = sub.add_parser(name, help=help_)
+        c.add_argument("id", type=int)
+        c.add_argument("--json", action="store_true")
+        c.set_defaults(fn=fn)
+
+    rq = sub.add_parser("request", help="ask for a picture")
+    rq.add_argument("name")
+    rq.add_argument("--look", help="the look it should be in (default: the default_look setting)")
+    rq.add_argument("--note", default="")
+    rq.add_argument("--json", action="store_true")
+    rq.set_defaults(fn=cmd_request)
+    rl = sub.add_parser("requests", help="list requests, newest first, with their answers")
+    rl.add_argument("--limit", type=int, default=20)
+    rl.add_argument("--json", action="store_true")
+    rl.set_defaults(fn=cmd_requests)
+
+    shared.add_set(sub, settings.SETTINGS)
+    shared.add_serve(sub, run_server, default_port=8375)
+    shared.add_openapi(sub, create_app)
+    a = p.parse_args(argv)
+    return a.fn(a)

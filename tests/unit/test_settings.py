@@ -2,24 +2,21 @@ import os
 
 import pytest
 
-from app import settings
+from etch import settings
 
 
 def test_defaults_and_environment_overrides(monkeypatch: pytest.MonkeyPatch):
-    assert settings.greeting() == "Hello"
-    assert settings.ending() == "!"
-    monkeypatch.setenv("APP_GREETING", "  Hi  ")
-    monkeypatch.setenv("APP_STYLE", "calm")
-    assert (settings.greeting(), settings.ending()) == ("Hi", ".")
+    assert settings.default_look() == "noto"
+    monkeypatch.setenv("ETCH_DEFAULT_LOOK", "  lucide  ")
+    assert settings.default_look() == "lucide"
 
 
 def test_save_and_reset_in_the_settings_file():
     assert settings.SETTINGS.load() == {}
-    assert settings.SETTINGS.save({"greeting": "Welcome"}) == {"greeting": "Welcome"}
-    assert settings.greeting() == "Welcome"
+    assert settings.SETTINGS.save({"default_look": "lucide"}) == {"default_look": "lucide"}
+    assert settings.default_look() == "lucide"
     assert os.path.isfile(os.path.join(settings.SETTINGS.home(), "settings.json"))
-    assert "greeting" not in settings.SETTINGS.save({"greeting": None})
-    assert settings.greeting() == "Hello"
-    with pytest.raises(ValueError, match="greeting"):
-        settings.SETTINGS.save({"greeting": "   "})
-    assert settings.SETTINGS.allowed("style") == settings.STYLES
+    assert "default_look" not in settings.SETTINGS.save({"default_look": None})
+    assert settings.default_look() == "noto"
+    with pytest.raises(ValueError, match="default_look"):
+        settings.SETTINGS.save({"default_look": "   "})

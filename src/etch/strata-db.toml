@@ -1,0 +1,3 @@
+app = "etch"
+models = "etch.models:Base"
+migrations = "migrations"

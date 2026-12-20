@@ -20,15 +20,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/hello": {
+    "/api/pictures": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Hello */
-        get: operations["get_hello_api_hello_get"];
+        /** Get Pictures */
+        get: operations["get_pictures_api_pictures_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -37,34 +37,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/messages": {
+    "/api/pictures/facets": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Messages */
-        get: operations["get_messages_api_messages_get"];
-        put?: never;
-        /** Post Message */
-        post: operations["post_message_api_messages_post"];
-        /** Delete Messages */
-        delete: operations["delete_messages_api_messages_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/messages/page": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Messages Page */
-        get: operations["get_messages_page_api_messages_page_get"];
+        /** Get Facets */
+        get: operations["get_facets_api_pictures_facets_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -73,7 +54,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/messages/{message_id}": {
+    "/api/pictures/{picture_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Picture */
+        get: operations["get_picture_api_pictures__picture_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pictures/{picture_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Picture */
+        post: operations["approve_picture_api_pictures__picture_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pictures/{picture_id}/png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Picture Png */
+        get: operations["get_picture_png_api_pictures__picture_id__png_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pictures/{picture_id}/svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Picture Svg */
+        get: operations["get_picture_svg_api_pictures__picture_id__svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pictures/{picture_id}/unapprove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unapprove Picture */
+        post: operations["unapprove_picture_api_pictures__picture_id__unapprove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Requests */
+        get: operations["get_requests_api_requests_get"];
+        put?: never;
+        /** Post Request */
+        post: operations["post_request_api_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests/{request_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -83,8 +167,8 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete Message */
-        delete: operations["delete_message_api_messages__message_id__delete"];
+        /** Delete Request */
+        delete: operations["delete_request_api_requests__request_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -129,20 +213,61 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AppSettings */
-        AppSettings: {
-            /** Greeting */
-            greeting: string;
-            /**
-             * Style
-             * @enum {string}
-             */
-            style: "excited" | "calm";
+        /** Count */
+        Count: {
+            /** Count */
+            count: number;
+            /** Name */
+            name: string;
         };
-        /** Cleared */
-        Cleared: {
-            /** Cleared */
-            cleared: number;
+        /** EtchSettings */
+        EtchSettings: {
+            /** Default Look */
+            default_look: string;
+        };
+        /** EtchSystemInfo */
+        EtchSystemInfo: {
+            /** Approved */
+            approved: number;
+            /** Commit */
+            commit: string | null;
+            /** Folders */
+            folders: components["schemas"]["Folder"][];
+            /** Home Bytes */
+            home_bytes: number;
+            /** Pictures */
+            pictures: number;
+            /** Platform */
+            platform: string;
+            /** Python */
+            python: string;
+            /** Requests */
+            requests: number;
+            /** Services */
+            services: components["schemas"]["ServiceStatus"][];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Version */
+            version: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * Facets
+         * @description What the library holds, for its filters: pictures in each look, category and status.
+         */
+        Facets: {
+            /** Categories */
+            categories: components["schemas"]["Count"][];
+            /** Looks */
+            looks: components["schemas"]["Count"][];
+            /** Statuses */
+            statuses: components["schemas"]["Count"][];
+            /** Total */
+            total: number;
         };
         /**
          * Folder
@@ -160,86 +285,121 @@ export interface components {
             /** Total Bytes */
             total_bytes: number | null;
         };
-        /**
-         * Greeting
-         * @description A formatted greeting.
-         */
-        Greeting: {
-            /** Greeting */
-            greeting: string;
-            /** Message */
-            message: string;
-            /** Name */
-            name: string;
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
-        /** MessageIn */
-        MessageIn: {
-            /** Greeting */
-            greeting?: string | null;
-            /**
-             * Name
-             * @default World
-             */
-            name: string;
-        };
-        /** Page[Sent] */
-        Page_Sent_: {
+        /** Page[PictureSummary] */
+        Page_PictureSummary_: {
             /** Items */
-            items: components["schemas"]["Sent"][];
+            items: components["schemas"]["PictureSummary"][];
             /** Next */
             next: string | null;
             /** Total */
             total: number | null;
         };
-        /** PythonAppTemplateSystemInfo */
-        PythonAppTemplateSystemInfo: {
-            /** Commit */
-            commit: string | null;
-            /** Folders */
-            folders: components["schemas"]["Folder"][];
-            /** Greetings */
-            greetings: number;
-            /** Home Bytes */
-            home_bytes: number;
-            /** Platform */
-            platform: string;
-            /** Python */
-            python: string;
-            /** Services */
-            services: components["schemas"]["ServiceStatus"][];
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            /** Version */
-            version: string;
-        } & {
-            [key: string]: unknown;
+        /** Page[RequestOut] */
+        Page_RequestOut_: {
+            /** Items */
+            items: components["schemas"]["RequestOut"][];
+            /** Next */
+            next: string | null;
+            /** Total */
+            total: number | null;
         };
         /**
-         * Sent
-         * @description A greeting that was sent and kept. Ids grow with time and are never reused.
+         * PictureDetail
+         * @description One picture with where it came from. `decided` is when its status last changed, none if it never has.
          */
-        Sent: {
+        PictureDetail: {
+            /** Attribution */
+            attribution: string;
+            /** Category */
+            category: string;
             /**
              * Created
              * Format: date-time
              */
             created: string;
-            /** Greeting */
-            greeting: string;
+            /** Decided */
+            decided: string | null;
             /** Id */
             id: number;
-            /** Message */
-            message: string;
+            /** Licence */
+            licence: string;
+            /** Look */
+            look: string;
+            /** Look Title */
+            look_title: string;
             /** Name */
             name: string;
+            /** Origin */
+            origin: string;
+            /** Plural */
+            plural: string;
+            /** Source Ref */
+            source_ref: string;
+            /** Status */
+            status: string;
+            /** Svg Sha256 */
+            svg_sha256: string;
+            /** Tags */
+            tags: string[];
+        };
+        /**
+         * PictureSummary
+         * @description A picture as the library lists it.
+         */
+        PictureSummary: {
+            /** Category */
+            category: string;
+            /** Id */
+            id: number;
+            /** Look */
+            look: string;
+            /** Name */
+            name: string;
+            /** Origin */
+            origin: string;
+            /** Status */
+            status: string;
+        };
+        /** RequestIn */
+        RequestIn: {
+            /** Audience */
+            audience?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /**
+         * RequestOut
+         * @description A request and what answers it now: `answered` when an approved picture of that name exists (in the look asked for,
+         *     else the default look, else any), `unapproved` when pictures of it exist but none is approved, else `open`.
+         */
+        RequestOut: {
+            /** Audience */
+            audience: string | null;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Picture Id */
+            picture_id: number | null;
+            /** State */
+            state: string;
         };
         /**
          * ServiceStatus
@@ -301,11 +461,15 @@ export interface operations {
             };
         };
     };
-    get_hello_api_hello_get: {
+    get_pictures_api_pictures_get: {
         parameters: {
             query?: {
-                name?: string;
-                greeting?: string | null;
+                q?: string;
+                status?: string | null;
+                look?: string | null;
+                category?: string | null;
+                after?: number | null;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -319,7 +483,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Greeting"];
+                    "application/json": components["schemas"]["Page_PictureSummary_"];
                 };
             };
             /** @description Validation Error */
@@ -333,7 +497,7 @@ export interface operations {
             };
         };
     };
-    get_messages_api_messages_get: {
+    get_facets_api_pictures_facets_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -348,23 +512,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Sent"][];
+                    "application/json": components["schemas"]["Facets"];
                 };
             };
         };
     };
-    post_message_api_messages_post: {
+    get_picture_api_pictures__picture_id__get: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                picture_id: number;
+            };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MessageIn"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -372,7 +534,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Sent"];
+                    "application/json": components["schemas"]["PictureDetail"];
                 };
             };
             /** @description Validation Error */
@@ -386,11 +548,13 @@ export interface operations {
             };
         };
     };
-    delete_messages_api_messages_delete: {
+    approve_picture_api_pictures__picture_id__approve_post: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                picture_id: number;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -401,12 +565,116 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Cleared"];
+                    "application/json": components["schemas"]["PictureDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_messages_page_api_messages_page_get: {
+    get_picture_png_api_pictures__picture_id__png_get: {
+        parameters: {
+            query?: {
+                size?: number;
+            };
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_picture_svg_api_pictures__picture_id__svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unapprove_picture_api_pictures__picture_id__unapprove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_requests_api_requests_get: {
         parameters: {
             query?: {
                 after?: number | null;
@@ -424,7 +692,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_Sent_"];
+                    "application/json": components["schemas"]["Page_RequestOut_"];
                 };
             };
             /** @description Validation Error */
@@ -438,12 +706,45 @@ export interface operations {
             };
         };
     };
-    delete_message_api_messages__message_id__delete: {
+    post_request_api_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_request_api_requests__request_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                message_id: number;
+                request_id: number;
             };
             cookie?: never;
         };
@@ -455,7 +756,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Sent"];
+                    "application/json": components["schemas"]["RequestOut"];
                 };
             };
             /** @description Validation Error */
@@ -484,7 +785,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppSettings"];
+                    "application/json": components["schemas"]["EtchSettings"];
                 };
             };
         };
@@ -510,7 +811,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppSettings"];
+                    "application/json": components["schemas"]["EtchSettings"];
                 };
             };
             /** @description Validation Error */
@@ -539,7 +840,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PythonAppTemplateSystemInfo"];
+                    "application/json": components["schemas"]["EtchSystemInfo"];
                 };
             };
         };
