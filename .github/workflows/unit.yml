@@ -30,20 +30,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - run: uv sync --locked
-      # concept_embeddings has a pgvector column, so the throwaway Postgres that `strata-db check` and `--pg` start needs
-      # the extension for the server's version (the same step strata-python's own CI has).
-      - name: pgvector for the Postgres runs
-        if: matrix.python-version == '3.13' && matrix.os == 'ubuntu-latest'
-        run: |
-          ls /usr/lib/postgresql/*/bin/initdb || (sudo apt-get update && sudo apt-get install -y postgresql)
-          v=$(ls /usr/lib/postgresql | sort -n | tail -1)
-          ls /usr/share/postgresql/$v/extension/vector.control || (sudo apt-get update && sudo apt-get install -y postgresql-$v-pgvector)
       - name: Lockfile, lint, format and types (once, on the newest Python)
         if: matrix.python-version == '3.13' && matrix.os == 'ubuntu-latest'
         run: uv run --locked strata-check --fast
-      - name: Migrations run from empty, match the models and downgrade (strata-db check)
-        if: matrix.python-version == '3.13' && matrix.os == 'ubuntu-latest'
-        run: uv run --locked strata-db check
       # The template is public: no email addresses, home paths, private addresses or the owner's own names (the
       # STRATA_PUBLIC_DENY secret, when the repository has it) in the tree or the wheel. An app keeps this step.
       - name: Nothing personal or machine-specific in the tree or the build
@@ -53,20 +42,39 @@ jobs:
         run: uv build && uv run --locked strata-public-check . dist/*
       - name: Unit tests with coverage (unit suite only)
         run: uv run pytest tests/unit --cov --cov-report=term --cov-report=xml
-      # The models are portable and a deployment may use the shared Postgres, so the database tests also run on a
-      # throwaway Postgres the run starts for itself (strata-python's --pg; needs the server binaries, which the
-      # Ubuntu image ships). SQLite alone would hide Postgres-only behaviour (types, time zones, locking).
-      - name: Unit tests on Postgres
-        if: matrix.python-version == '3.13' && matrix.os == 'ubuntu-latest'
-        run: |
-          ls /usr/lib/postgresql/*/bin/initdb || (sudo apt-get update && sudo apt-get install -y postgresql)
-          uv run --locked pytest tests/unit --pg -q
       - name: Upload coverage
         if: matrix.python-version == '3.13' && matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v7
         with:
           name: python-coverage
           path: coverage.xml
+
+  # Migrations and the database tests on SQLite and on a throwaway Postgres with pgvector (concept_embeddings has a vector
+  # column, and the extension is created by the admin connection the library is given), as strata-models' database job does.
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_PASSWORD: postgres  # throwaway CI container gitleaks:allow
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      STRATA_DB_TEST_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres  # throwaway CI container gitleaks:allow
+      STRATA_TEST_PG: "1"  # a Postgres that cannot be reached fails the job instead of skipping
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.13'
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Migrations run from empty, match the models and downgrade (strata-db check)
+        run: uv run --locked strata-db check
+      - name: Unit tests on Postgres
+        run: uv run --locked pytest tests/unit --pg -q
 
   web:
     runs-on: ubuntu-latest
