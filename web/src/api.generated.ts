@@ -312,7 +312,7 @@ export interface components {
         /**
          * Match
          * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` says it is within the
-         *     `close_distance` setting; `picture_id` is the approved picture a request for it would be answered with, if any.
+         *     `close_distance` setting; `picture_id` is the approved picture a request for its name (in no look in particular) would be answered with, if any.
          */
         Match: {
             /** Category */

@@ -20,7 +20,8 @@ from strata_python.contracts import ApiModel
 from strata_python.db.vectors import nearest
 
 from etch import settings
-from etch.models import Concept, ConceptEmbedding, Picture
+from etch.models import Concept, ConceptEmbedding
+from etch.requests import best_picture_id
 
 APP = "etch"  # the app name strata-models books its work under
 MAX_QUERY = 120
@@ -36,7 +37,7 @@ class BuildResult(ApiModel):
 
 class Match(ApiModel):
     """A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` says it is within the
-    `close_distance` setting; `picture_id` is the approved picture a request for it would be answered with, if any."""
+    `close_distance` setting; `picture_id` is the approved picture a request for its name (in no look in particular) would be answered with, if any."""
 
     concept_id: int
     name: str
@@ -53,7 +54,9 @@ def concept_text(c: Concept) -> str:
 
 def build(db: Session, *, everything: bool = False, model: str | None = None) -> BuildResult:
     """Embed the concepts that have no vector yet or whose text has changed (all of them with `everything`, which is how a
-    new default model is adopted: its vectors replace the old ones in one pass, so the table never mixes spaces).
+    new default model is adopted when nothing else changed: the service's default is only seen when something is embedded,
+    so with nothing stale this returns without asking it). Once a call does embed, and the default has moved, it embeds
+    the rest too in the same call, so the table never mixes spaces.
     `model` pins one model; else the service's default. strata_python.clients.models.Unavailable when the service is down."""
     concepts = list(db.scalars(select(Concept).order_by(Concept.id)))
     held = {e.concept_id: e for e in db.scalars(select(ConceptEmbedding))}
@@ -120,9 +123,7 @@ def match(db: Session, name: str, k: int = 5) -> list[Match]:
     out: list[Match] = []
     for row, distance in hits:
         c = db.get_one(Concept, row.concept_id)  # the foreign key cascades, so an embedding always has its concept
-        picture = db.scalar(
-            select(Picture.id).where(Picture.concept_id == c.id, Picture.status == "approved").order_by(Picture.id)
-        )
+        _, picture = best_picture_id(db, c.id)
         out.append(
             Match(
                 concept_id=c.id,
