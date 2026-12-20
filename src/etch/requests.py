@@ -5,12 +5,13 @@ from)."""
 
 import datetime
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel, Page
 
 from etch import settings
-from etch.models import Concept, Look, Picture, PictureRequest
+from etch.models import Look, Picture, PictureRequest
+from etch.specs import PictureSpec, resolve_concept
 
 MAX_NAME = 120
 MAX_NOTE = 300
@@ -27,6 +28,7 @@ class RequestOut(ApiModel):
     created: datetime.datetime
     state: str
     picture_id: int | None
+    spec: PictureSpec | None = None
 
 
 def _utc(t: datetime.datetime) -> datetime.datetime:
@@ -51,12 +53,12 @@ def best_picture_id(db: Session, concept_id: int, audience: str | None = None) -
 
 
 def _answer(db: Session, r: PictureRequest) -> RequestOut:
-    key = r.name.strip().lower()
-    concept = db.scalar(select(Concept).where(or_(func.lower(Concept.name) == key, func.lower(Concept.plural) == key)))
+    concept = resolve_concept(db, r.name)
     state, picture_id = "open", None
     if concept is not None:
         has_any, picture_id = best_picture_id(db, concept.id, r.audience)
         state = "answered" if picture_id else "unapproved" if has_any else "open"
+    spec = PictureSpec.model_validate(r.spec) if r.spec is not None else None
     return RequestOut(
         id=r.id,
         name=r.name,
@@ -65,10 +67,13 @@ def _answer(db: Session, r: PictureRequest) -> RequestOut:
         created=_utc(r.created),
         state=state,
         picture_id=picture_id,
+        spec=spec,
     )
 
 
-def create(db: Session, name: str, audience: str | None = None, note: str = "") -> RequestOut:
+def create(
+    db: Session, name: str, audience: str | None = None, note: str = "", spec: PictureSpec | None = None
+) -> RequestOut:
     """Keep a request. ValueError (a 400) with the sentence when the name is empty or too long, the note is too long, or
     the look asked for does not exist."""
     clean = " ".join((name or "").split())
@@ -83,7 +88,8 @@ def create(db: Session, name: str, audience: str | None = None, note: str = "") 
     if audience is not None and db.scalar(select(Look.id).where(Look.name == audience)) is None:
         names = ", ".join(db.scalars(select(Look.name).order_by(Look.name)))
         raise ValueError(f"There is no look called {audience!r}; the looks are {names or 'none yet'}.")
-    row = PictureRequest(name=clean, audience=audience, note=note)
+    spec_data = PictureSpec.model_validate(spec).model_dump(mode="json") if spec is not None else None
+    row = PictureRequest(name=clean, audience=audience, note=note, spec=spec_data)
     db.add(row)
     db.commit()
     return _answer(db, row)

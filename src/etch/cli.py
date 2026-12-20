@@ -2,10 +2,12 @@
 `openapi` (the schema file the web app's types are generated from). The app's own:
 
     etch import flashtap CATALOGUE --noto PATH [--lucide PATH]   add flashtap's pictures to the library
+    etch import icons FILE --noto PATH [--lucide PATH]          add standalone concept icons to the library
     etch search [WORDS...] [--status candidate|approved] [--look NAME]        find pictures
     etch approve ID / etch unapprove ID                                        set a picture's status
-    etch request NAME [--look NAME] [--note TEXT]                              ask for a picture
+    etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
     etch requests                                                              list requests and their answers
+    etch manifest [--look NAME]                                                content-addressed approved manifest
     etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch taxonomy load FILE [--version TEXT]                                   take headings and subject groups from the taxonomy"""
@@ -20,7 +22,7 @@ from typing import TYPE_CHECKING
 from strata_python import cli as shared
 from strata_python.clients import models
 
-from etch import __version__, db, embeddings, importer, library, settings, taxonomy
+from etch import __version__, db, embeddings, importer, library, settings, specs, taxonomy
 from etch import requests as asks
 
 if TYPE_CHECKING:
@@ -43,6 +45,16 @@ def _say(args: argparse.Namespace, data: object, text: str) -> None:
     print(json.dumps(data, indent=1) if args.json else text)
 
 
+def _say_import(args: argparse.Namespace, result: importer.ImportResult) -> int:
+    skipped = f", skipped {len(result.skipped)} (their set was not given or lacks the icon)" if result.skipped else ""
+    _say(
+        args,
+        result.model_dump(mode="json"),
+        f"{result.pictures} pictures added ({result.concepts} new concepts), {result.already_there} already there{skipped}",
+    )
+    return 0
+
+
 def cmd_import(args: argparse.Namespace) -> int:
     sets = {"noto": args.noto, "lucide": args.lucide}
     given = {name: Path(path) for name, path in sets.items() if path}
@@ -55,13 +67,22 @@ def cmd_import(args: argparse.Namespace) -> int:
             result = importer.import_flashtap(s, Path(args.catalogue), given)
     except ValueError as e:
         sys.exit(str(e))
-    skipped = f", skipped {len(result.skipped)} (their set was not given or lacks the icon)" if result.skipped else ""
-    _say(
-        args,
-        result.model_dump(mode="json"),
-        f"{result.pictures} pictures added ({result.concepts} new concepts), {result.already_there} already there{skipped}",
-    )
-    return 0
+    return _say_import(args, result)
+
+
+def cmd_import_icons(args: argparse.Namespace) -> int:
+    sets = {"noto": args.noto, "lucide": args.lucide}
+    given = {name: Path(path) for name, path in sets.items() if path}
+    if not given:
+        sys.exit(
+            "Give at least one icon set: --noto PATH or --lucide PATH (each an iconify icons.json, or the folder holding it)."
+        )
+    try:
+        with db.session() as s:
+            result = importer.import_icons(s, Path(args.file), given)
+    except ValueError as e:
+        sys.exit(str(e))
+    return _say_import(args, result)
 
 
 def cmd_search(args: argparse.Namespace) -> int:
@@ -98,15 +119,35 @@ def cmd_unapprove(args: argparse.Namespace) -> int:
 
 
 def cmd_request(args: argparse.Namespace) -> int:
+    spec: specs.PictureSpec | None = None
+    if args.spec:
+        try:
+            spec = specs.PictureSpec.model_validate_json(Path(args.spec).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            sys.exit(f"Cannot read spec {args.spec}: {e}")
     try:
         with db.session() as s:
-            r = asks.create(s, args.name, args.look, args.note)
+            r = asks.create(s, args.name, args.look, args.note, spec=spec)
     except ValueError as e:
         sys.exit(str(e))
     _say(
         args,
         r.model_dump(mode="json"),
         f"request #{r.id} for {r.name!r}: {r.state}" + (f" by picture #{r.picture_id}" if r.picture_id else ""),
+    )
+    return 0
+
+
+def cmd_manifest(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            m = library.manifest(s, args.look)
+    except KeyError as e:
+        sys.exit(str(e.args[0]))
+    _say(
+        args,
+        m.model_dump(mode="json"),
+        f"manifest {m.manifest_hash} ({m.look}): {len(m.items)} approved picture(s)",
     )
     return 0
 
@@ -184,6 +225,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     fl.add_argument("--lucide", help="@iconify-json/lucide's icons.json, or its folder")
     fl.add_argument("--json", action="store_true")
     fl.set_defaults(fn=cmd_import)
+    ic = imp_sub.add_parser("icons", help="standalone concept icons JSON list")
+    ic.add_argument("file", help="JSON list of {name, ref, plural?, category?, tags?}")
+    ic.add_argument("--noto", help="@iconify-json/noto's icons.json, or its folder")
+    ic.add_argument("--lucide", help="@iconify-json/lucide's icons.json, or its folder")
+    ic.add_argument("--json", action="store_true")
+    ic.set_defaults(fn=cmd_import_icons)
 
     se = sub.add_parser("search", help="find pictures by name, plural, category or tag")
     se.add_argument("words", nargs="*")
@@ -206,12 +253,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     rq.add_argument("name")
     rq.add_argument("--look", help="the look it should be in (default: the default_look setting)")
     rq.add_argument("--note", default="")
+    rq.add_argument("--spec", help="optional JSON file holding a PictureSpec")
     rq.add_argument("--json", action="store_true")
     rq.set_defaults(fn=cmd_request)
     rl = sub.add_parser("requests", help="list requests, newest first, with their answers")
     rl.add_argument("--limit", type=int, default=20)
     rl.add_argument("--json", action="store_true")
     rl.set_defaults(fn=cmd_requests)
+    mn = sub.add_parser("manifest", help="content-addressed manifest of approved pictures for a look")
+    mn.add_argument("--look", help="look name (default: the default_look setting)")
+    mn.add_argument("--json", action="store_true")
+    mn.set_defaults(fn=cmd_manifest)
 
     em = sub.add_parser("embed", help="embed the concepts' text with strata-models, so names can be matched by meaning")
     em.add_argument("--all", action="store_true", help="embed every concept again (adopting a new model)")

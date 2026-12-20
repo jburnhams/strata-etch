@@ -1,10 +1,15 @@
 """The app's records: SQLAlchemy models, migrated by Alembic (`src/etch/migrations/`, declared in `src/etch/strata-db.toml`).
 
-Five tables, the first slice of docs/design.md §5: `looks` (a visual family: `noto`, `lucide`; the audience variants of
-the design come later), `concepts` (what a picture shows: the name people ask for, its plural, category and tags),
-`pictures` (one SVG of a concept in a look, with where it came from and whether it is approved) and `requests` (what
-someone asked for). `concept_embeddings` holds the text vector of each concept (matching by meaning, `embeddings.py`). Not here yet: specs,
-aliases, picture embeddings and jobs (they arrive with generation and the taxonomy).
+Seven tables:
+- `looks`: a visual family (`noto`, `lucide`, and future audience variants).
+- `concepts`: what a picture shows (`name`, `plural`, `category`, `tags`, taxonomy `heading`/`subject_group`/`taxonomy_version`,
+  and `kind`: `illustration`, `diagram` or `map`).
+- `aliases`: alternate lookup names for a concept (`taxonomy` or `proposed`).
+- `specs`: versioned, look-independent `PictureSpec` JSON briefs for complex diagrams, maps and scenes.
+- `pictures`: one immutable SVG of a concept in a look, optionally linked to a `spec` and carrying normalised `regions`
+  (`0..1` polygons/rects/circles for interactive `Hotspots`).
+- `requests`: picture requests by name (and optionally look and structured `spec`).
+- `concept_embeddings`: text vector of each concept (matching by meaning, `embeddings.py`).
 
 Each model change comes with a reviewed revision: `uv run strata-db revision -m "..."` writes it from the difference
 between these models and the migrations (a rename reads as drop + add, so read it), and `uv run strata-db check` (CI)
@@ -12,8 +17,9 @@ fails when they disagree. Models stay portable (generic types) so the same code 
 the shared Postgres; see strata-python's README, "Database"."""
 
 import datetime
+from typing import Any, ClassVar
 
-from sqlalchemy import DateTime, ForeignKey, Integer, MetaData, String, Text, UniqueConstraint
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, MetaData, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, MappedAsDataclass, mapped_column
 from strata_python.db import NAMING_CONVENTION
 from strata_python.db.vectors import Vector
@@ -23,6 +29,10 @@ class Base(MappedAsDataclass, DeclarativeBase):
     # Written out rather than `make_base()`: ty refuses a function's result as a base class. The shared naming convention
     # gives every constraint the same name on every app and engine, so migrations never drift on a name.
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    type_annotation_map: ClassVar[dict[Any, Any]] = {
+        dict[str, Any]: JSON,
+        list[dict[str, Any]]: JSON,
+    }
 
 
 class Look(Base):
@@ -38,8 +48,8 @@ class Look(Base):
 
 
 class Concept(Base):
-    """What a picture shows. `name` is what is asked for ("cat"); a concept's pictures are its looks. `tags` is
-    space-separated lower-case words, searched with `name` and `plural`; real aliases come with the taxonomy."""
+    """What a picture shows. `name` is what is asked for ("cat", or prefixed "map:uk-countries"); a concept's pictures
+    are its looks. `tags` is space-separated lower-case words, searched with `name`, `heading`, `plural` and aliases."""
 
     __tablename__ = "concepts"
 
@@ -54,6 +64,40 @@ class Concept(Base):
     heading: Mapped[str] = mapped_column(String(160), default="", server_default="")
     subject_group: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
     taxonomy_version: Mapped[str] = mapped_column(String(40), default="", server_default="")
+    kind: Mapped[str] = mapped_column(String(20), default="illustration", server_default="illustration", index=True)
+
+
+class ConceptAlias(Base):
+    """An alternate name resolving to a concept, from the taxonomy CSV (`source="taxonomy"`) or proposed by callers."""
+
+    __tablename__ = "aliases"
+    __table_args__ = (UniqueConstraint("concept_id", "text", name="uq_aliases_concept_text"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), index=True)
+    text: Mapped[str] = mapped_column(String(120), index=True)
+    source: Mapped[str] = mapped_column(String(20))
+    request_ref: Mapped[str] = mapped_column(String(120), default="", server_default="")
+
+
+class PictureSpecRecord(Base):
+    """One immutable version of a look-independent `PictureSpec` brief for a concept (diagrams, maps, scenes)."""
+
+    __tablename__ = "specs"
+    __table_args__ = (
+        UniqueConstraint("concept_id", "version", name="uq_specs_concept_version"),
+        {"sqlite_autoincrement": True},
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    body: Mapped[dict[str, Any]] = mapped_column(JSON)
+    author_model: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    prompt_version: Mapped[str] = mapped_column(String(40), default="", server_default="")
+    created: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
+    )
 
 
 class Picture(Base):
@@ -79,6 +123,8 @@ class Picture(Base):
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
     )
     decided: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    spec_id: Mapped[int | None] = mapped_column(ForeignKey("specs.id", ondelete="SET NULL"), default=None, index=True)
+    regions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
 
 
 class PictureRequest(Base):
@@ -97,6 +143,7 @@ class PictureRequest(Base):
     created: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
     )
+    spec: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
 
 
 class ConceptEmbedding(Base):

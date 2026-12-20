@@ -117,3 +117,69 @@ def import_flashtap(db: Session, catalogue: Path, icon_sets: dict[str, Path]) ->
         made_pictures += 1
     db.commit()
     return ImportResult(concepts=made_concepts, pictures=made_pictures, already_there=existing, skipped=skipped)
+
+
+def import_icons(db: Session, manifest_path: Path, icon_sets: dict[str, Path]) -> ImportResult:
+    """Import concepts listed as `[{"name", "ref", "plural"?, "category"?, "tags"?}, ...]` from iconify JSON sets."""
+    try:
+        entries = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ValueError(f"Cannot read {manifest_path}: {e}") from e
+    if not isinstance(entries, list):
+        raise ValueError(f"{manifest_path} is not a JSON list.")
+    sets = {name: _read(path / "icons.json" if path.is_dir() else path) for name, path in icon_sets.items()}
+    looks: dict[str, Look] = {}
+    for name in sets:
+        if name not in SETS:
+            raise ValueError(f"Unknown picture set {name!r}; known: {', '.join(SETS)}.")
+        look = db.scalar(select(Look).where(Look.name == name))
+        if look is None:
+            title, licence, attribution = SETS[name]
+            look = Look(name=name, title=title, licence=licence, attribution=attribution)
+            db.add(look)
+            db.flush()
+        looks[name] = look
+    made_concepts = made_pictures = existing = 0
+    skipped: list[str] = []
+    for raw in cast("list[Any]", entries):
+        entry = cast("dict[str, Any]", raw)
+        ref = str(entry.get("ref", ""))
+        set_name, _, icon = ref.partition(":")
+        svg = _svg(sets[set_name], icon) if set_name in sets else None
+        if svg is None:
+            skipped.append(ref)
+            continue
+        name = str(entry.get("name") or icon).strip().lower()
+        concept = db.scalar(select(Concept).where(Concept.name == name))
+        if concept is None:
+            concept = Concept(
+                name=name,
+                plural=str(entry.get("plural") or "").strip().lower(),
+                category=str(entry.get("category") or ""),
+                tags=" ".join(str(t).lower() for t in cast("list[Any]", entry.get("tags") or [])),
+            )
+            db.add(concept)
+            db.flush()
+            made_concepts += 1
+        look = looks[set_name]
+        if db.scalar(
+            select(Picture.id).where(
+                Picture.concept_id == concept.id, Picture.look_id == look.id, Picture.source_ref == ref
+            )
+        ):
+            existing += 1
+            continue
+        db.add(
+            Picture(
+                concept_id=concept.id,
+                look_id=look.id,
+                svg=svg,
+                svg_sha256=digest(svg),
+                origin="imported",
+                source_ref=ref,
+                status="approved",
+            )
+        )
+        made_pictures += 1
+    db.commit()
+    return ImportResult(concepts=made_concepts, pictures=made_pictures, already_there=existing, skipped=skipped)

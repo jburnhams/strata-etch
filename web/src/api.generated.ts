@@ -226,6 +226,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Manifest */
+        get: operations["get_manifest_api_v1_manifest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pictures/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Picture By Name */
+        get: operations["get_picture_by_name_api_v1_pictures__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pictures/{name}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Picture Meta By Name */
+        get: operations["get_picture_meta_by_name_api_v1_pictures__name__meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post V1 Request */
+        post: operations["post_v1_request_api_v1_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -310,6 +378,34 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * Manifest
+         * @description Content-addressed snapshot of all approved pictures for a look (pinned by consumer apps and R2 exports).
+         */
+        Manifest: {
+            /** Items */
+            items: components["schemas"]["ManifestItem"][];
+            /** Look */
+            look: string;
+            /** Manifest Hash */
+            manifest_hash: string;
+        };
+        /**
+         * ManifestItem
+         * @description One approved picture inside a content-addressed manifest snapshot.
+         */
+        ManifestItem: {
+            /** Heading */
+            heading: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Regions Hash */
+            regions_hash: string;
+            /** Svg Sha256 */
+            svg_sha256: string;
+        };
+        /**
          * Match
          * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` says it is within the
          *     `close_distance` setting; `picture_id` is the approved picture a request for its name (in no look in particular) would be answered with, if any.
@@ -366,6 +462,8 @@ export interface components {
             heading: string;
             /** Id */
             id: number;
+            /** Kind */
+            kind: string;
             /** Licence */
             licence: string;
             /** Look */
@@ -378,8 +476,12 @@ export interface components {
             origin: string;
             /** Plural */
             plural: string;
+            /** Regions */
+            regions: components["schemas"]["PictureRegion"][] | null;
             /** Source Ref */
             source_ref: string;
+            /** Spec Version */
+            spec_version: number | null;
             /** Status */
             status: string;
             /** Subject Group */
@@ -388,6 +490,130 @@ export interface components {
             svg_sha256: string;
             /** Tags */
             tags: string[];
+        };
+        /**
+         * PictureMeta
+         * @description Metadata returned for a picture resolved by descriptive name.
+         */
+        PictureMeta: {
+            /** Alt */
+            alt: string;
+            /** Attribution */
+            attribution: string;
+            /** Heading */
+            heading: string;
+            /** Kind */
+            kind: string;
+            /** Licence */
+            licence: string;
+            /** Look */
+            look: string;
+            /** Name */
+            name: string;
+            /** Picture Id */
+            picture_id: number;
+            /** Regions */
+            regions: components["schemas"]["PictureRegion"][] | null;
+            /** Spec Version */
+            spec_version: number | null;
+            /** Svg Sha256 */
+            svg_sha256: string;
+        };
+        /**
+         * PictureRegion
+         * @description One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).
+         */
+        PictureRegion: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Points */
+            points: [
+                number,
+                number
+            ][] | null;
+            /** R */
+            r: number | null;
+            /**
+             * Shape
+             * @enum {string}
+             */
+            shape: "polygon" | "rect" | "circle";
+            /** X */
+            x: number | null;
+            /** X0 */
+            x0: number | null;
+            /** X1 */
+            x1: number | null;
+            /** Y */
+            y: number | null;
+            /** Y0 */
+            y0: number | null;
+            /** Y1 */
+            y1: number | null;
+        };
+        /**
+         * PictureSpec
+         * @description Look-independent structured brief for a complex diagram, map or scene (shared with `strata-agent` diagram).
+         */
+        "PictureSpec-Input": {
+            /**
+             * Alt
+             * @default
+             */
+            alt: string;
+            /** Canvas */
+            canvas?: {
+                [key: string]: unknown;
+            };
+            /** Elements */
+            elements?: {
+                [key: string]: unknown;
+            }[];
+            /** Forbidden */
+            forbidden?: string[];
+            /**
+             * Kind
+             * @default diagram
+             * @enum {string}
+             */
+            kind: "illustration" | "diagram" | "map";
+            /** Labels */
+            labels?: string[];
+            /** Relations */
+            relations?: string[];
+        };
+        /**
+         * PictureSpec
+         * @description Look-independent structured brief for a complex diagram, map or scene (shared with `strata-agent` diagram).
+         */
+        "PictureSpec-Output": {
+            /**
+             * Alt
+             * @default
+             */
+            alt: string;
+            /** Canvas */
+            canvas: {
+                [key: string]: unknown;
+            };
+            /** Elements */
+            elements: {
+                [key: string]: unknown;
+            }[];
+            /** Forbidden */
+            forbidden: string[];
+            /**
+             * Kind
+             * @default diagram
+             * @enum {string}
+             */
+            kind: "illustration" | "diagram" | "map";
+            /** Labels */
+            labels: string[];
+            /** Relations */
+            relations: string[];
         };
         /**
          * PictureSummary
@@ -422,6 +648,7 @@ export interface components {
              * @default
              */
             note: string;
+            spec?: components["schemas"]["PictureSpec-Input"] | null;
         };
         /**
          * RequestOut
@@ -444,6 +671,7 @@ export interface components {
             note: string;
             /** Picture Id */
             picture_id: number | null;
+            spec: components["schemas"]["PictureSpec-Output"] | null;
             /** State */
             state: string;
         };
@@ -919,6 +1147,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EtchSystemInfo"];
+                };
+            };
+        };
+    };
+    get_manifest_api_v1_manifest_get: {
+        parameters: {
+            query?: {
+                look?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Manifest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_picture_by_name_api_v1_pictures__name__get: {
+        parameters: {
+            query?: {
+                look?: string | null;
+                format?: "svg" | "png";
+                size?: number;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_picture_meta_by_name_api_v1_pictures__name__meta_get: {
+        parameters: {
+            query?: {
+                look?: string | null;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureMeta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_v1_request_api_v1_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

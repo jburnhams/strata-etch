@@ -1,0 +1,19 @@
+[
+  { "name": "red circle", "plural": "red circles", "category": "shapes", "ref": "noto:red-circle", "tags": ["red", "circle", "shape"] },
+  { "name": "blue circle", "plural": "blue circles", "category": "shapes", "ref": "noto:blue-circle", "tags": ["blue", "circle", "shape"] },
+  { "name": "green circle", "plural": "green circles", "category": "shapes", "ref": "noto:green-circle", "tags": ["green", "circle", "shape"] },
+  { "name": "yellow circle", "plural": "yellow circles", "category": "shapes", "ref": "noto:yellow-circle", "tags": ["yellow", "circle", "shape"] },
+  { "name": "red square", "plural": "red squares", "category": "shapes", "ref": "noto:red-square", "tags": ["red", "square", "shape"] },
+  { "name": "blue square", "plural": "blue squares", "category": "shapes", "ref": "noto:blue-square", "tags": ["blue", "square", "shape"] },
+  { "name": "green square", "plural": "green squares", "category": "shapes", "ref": "noto:green-square", "tags": ["green", "square", "shape"] },
+  { "name": "orange square", "plural": "orange squares", "category": "shapes", "ref": "noto:orange-square", "tags": ["orange", "square", "shape"] },
+  { "name": "white square", "plural": "white squares", "category": "shapes", "ref": "noto:white-large-square", "tags": ["white", "square", "shape"] },
+  { "name": "black square", "plural": "black squares", "category": "shapes", "ref": "noto:black-large-square", "tags": ["black", "square", "shape"] },
+  { "name": "orange diamond", "plural": "orange diamonds", "category": "shapes", "ref": "noto:large-orange-diamond", "tags": ["orange", "diamond", "shape"] },
+  { "name": "keycap 10", "plural": "keycap 10s", "category": "symbols", "ref": "noto:keycap-10", "tags": ["ten", "number", "10"] },
+  { "name": "tooth", "plural": "teeth", "category": "body", "ref": "noto:tooth", "tags": ["tooth", "teeth", "body"] },
+  { "name": "thumbs up", "plural": "thumbs up", "category": "gestures", "ref": "noto:thumbs-up", "tags": ["thumb", "hand", "gesture"] },
+  { "name": "woman", "plural": "women", "category": "people", "ref": "noto:woman", "tags": ["woman", "person", "mother"] },
+  { "name": "man", "plural": "men", "category": "people", "ref": "noto:man", "tags": ["man", "person", "father"] },
+  { "name": "boy", "plural": "boys", "category": "people", "ref": "noto:boy", "tags": ["boy", "child", "brother"] }
+]
