@@ -1,0 +1,69 @@
+"""Load the taxonomy's names into the library: `etch taxonomy load FILE`.
+
+Etch owns its concepts (docs/design.md §6), so the taxonomy reaches it as a file it reads, never a call at request time.
+The file is a CSV from the `pictures` domain of the taxonomies repo (`domains/pictures/concepts.csv`) with these columns:
+`name` (the concept's current name, which finds the row), `heading` (the taxonomy's word, qualified where a name has two
+senses), `plural` and `subject_group`; other columns are ignored. A row whose name matches no concept is listed, not
+created: concepts come from imports and requests, the taxonomy only names them. A concept the file does not mention keeps
+what it has. `plural` is replaced only when the file gives one, and a heading may not be held by two concepts."""
+
+import csv
+import hashlib
+from pathlib import Path
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from strata_python.contracts import ApiModel
+
+from etch.models import Concept
+
+REQUIRED = ("name", "heading", "subject_group")
+
+
+class LoadResult(ApiModel):
+    version: str
+    updated: int
+    unchanged: int
+    unknown: list[str]  # names in the file that match no concept
+    untouched: int  # concepts the file does not mention
+
+
+def load(db: Session, path: Path, version: str = "") -> LoadResult:
+    """Apply the file to the concepts it names, in one commit. `version` labels the load (default: the file's hash)."""
+    try:
+        raw = path.read_bytes()
+        rows = list(csv.DictReader(raw.decode("utf-8").splitlines()))
+    except (OSError, UnicodeDecodeError) as e:
+        raise ValueError(f"Cannot read {path}: {e}") from e
+    if not rows:
+        raise ValueError(f"{path} has no rows.")
+    missing = [col for col in REQUIRED if col not in rows[0]]
+    if missing:
+        raise ValueError(f"{path} lacks the column(s) {', '.join(missing)}.")
+    label = version or hashlib.sha256(raw).hexdigest()[:12]
+    headings = [r["heading"].strip() for r in rows]
+    repeated = sorted({h for h in headings if headings.count(h) > 1})
+    if repeated:
+        raise ValueError(f"A heading may name one concept only; repeated: {', '.join(repeated[:5])}.")
+    by_name = {c.name: c for c in db.scalars(select(Concept))}
+    updated = unchanged = 0
+    unknown: list[str] = []
+    seen: set[str] = set()
+    for r in rows:
+        name = r["name"].strip()
+        c = by_name.get(name)
+        if c is None:
+            unknown.append(name)
+            continue
+        seen.add(name)
+        new = (r["heading"].strip(), r["subject_group"].strip(), (r.get("plural") or "").strip() or c.plural)
+        if (c.heading, c.subject_group, c.plural) == new and c.taxonomy_version == label:
+            unchanged += 1
+            continue
+        c.heading, c.subject_group, c.plural = new
+        c.taxonomy_version = label
+        updated += 1
+    db.commit()
+    return LoadResult(
+        version=label, updated=updated, unchanged=unchanged, unknown=unknown, untouched=len(by_name) - len(seen)
+    )

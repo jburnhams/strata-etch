@@ -53,6 +53,8 @@ def test_the_library_is_searched_paged_and_filtered(loaded: TestClient):
         "id": 1,
         "name": "cat",
         "category": "animals-nature",
+        "heading": "",
+        "subject_group": "",
         "look": "noto",
         "status": "approved",
         "origin": "imported",

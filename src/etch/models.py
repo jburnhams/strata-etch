@@ -48,6 +48,12 @@ class Concept(Base):
     plural: Mapped[str] = mapped_column(String(120), default="")
     category: Mapped[str] = mapped_column(String(60), default="")
     tags: Mapped[str] = mapped_column(Text, default="")
+    # From the taxonomy (`etch taxonomy load`, taxonomy.py): empty until a file has been loaded. `heading` is the
+    # taxonomy's word for the concept, qualified where a name has two senses ("bat (animal)"); `name` stays what
+    # an import or a request used, so nothing that already resolves stops resolving.
+    heading: Mapped[str] = mapped_column(String(160), default="")
+    subject_group: Mapped[str] = mapped_column(String(40), default="", index=True)
+    taxonomy_version: Mapped[str] = mapped_column(String(40), default="")
 
 
 class Picture(Base):

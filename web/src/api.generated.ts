@@ -362,6 +362,8 @@ export interface components {
             created: string;
             /** Decided */
             decided: string | null;
+            /** Heading */
+            heading: string;
             /** Id */
             id: number;
             /** Licence */
@@ -380,6 +382,8 @@ export interface components {
             source_ref: string;
             /** Status */
             status: string;
+            /** Subject Group */
+            subject_group: string;
             /** Svg Sha256 */
             svg_sha256: string;
             /** Tags */
@@ -392,6 +396,8 @@ export interface components {
         PictureSummary: {
             /** Category */
             category: string;
+            /** Heading */
+            heading: string;
             /** Id */
             id: number;
             /** Look */
@@ -402,6 +408,8 @@ export interface components {
             origin: string;
             /** Status */
             status: string;
+            /** Subject Group */
+            subject_group: string;
         };
         /** RequestIn */
         RequestIn: {

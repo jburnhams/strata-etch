@@ -8,7 +8,7 @@ the rows it searches, never by whatever the default is now (vectors of two model
 `close_distance`, is a placeholder setting until that eval gives a threshold; a match carries its distance so a caller
 can judge for itself.
 
-A concept's text is its name, plural, category and tags: the definition and aliases the design wants come with the
+A concept's text is its heading (else name), plural, subject group (else category) and tags: the definition and aliases the design wants come with the
 taxonomy, and `build` re-embeds a concept whose text has changed, so they will arrive without a new mechanism."""
 
 from collections import Counter
@@ -49,7 +49,11 @@ class Match(ApiModel):
 
 def concept_text(c: Concept) -> str:
     """What is embedded for a concept: the words a person would use for it, in a fixed order."""
-    return "; ".join(part for part in (c.name, c.plural, c.category, " ".join(c.tags.split())) if part)
+    return "; ".join(
+        part
+        for part in (c.heading or c.name, c.plural, c.subject_group or c.category, " ".join(c.tags.split()))
+        if part
+    )
 
 
 def build(db: Session, *, everything: bool = False, model: str | None = None) -> BuildResult:

@@ -4,7 +4,7 @@ Functions take the caller's `Session` and commit their own writes, as the server
 `db.session()` and a test's `db_session` all give one. The answers are `contracts.ApiModel`s, so the routes' schema
 (`web/openapi.json`) and the web app's types come from them.
 
-Search is plain text for now: a word is looked for in a concept's name, plural, category and tags (docs/design.md §4
+Search is plain text for now: a word is looked for in a concept's name, heading, plural, category, subject group and tags (docs/design.md §4
 adds the embeddings, and matching by meaning, once strata-models' `picture-match` eval has chosen the models). A picture
 is `candidate` until a person approves it; only approved pictures answer a request."""
 
@@ -28,6 +28,8 @@ class PictureSummary(ApiModel):
     id: int
     name: str
     category: str
+    heading: str
+    subject_group: str
     look: str
     status: str
     origin: str
@@ -70,7 +72,16 @@ def _utc(t: datetime.datetime | None) -> datetime.datetime | None:
 
 
 def _summary(p: Picture, c: Concept, look: Look) -> PictureSummary:
-    return PictureSummary(id=p.id, name=c.name, category=c.category, look=look.name, status=p.status, origin=p.origin)
+    return PictureSummary(
+        id=p.id,
+        name=c.name,
+        category=c.category,
+        heading=c.heading,
+        subject_group=c.subject_group,
+        look=look.name,
+        status=p.status,
+        origin=p.origin,
+    )
 
 
 def _detail(p: Picture, c: Concept, look: Look) -> PictureDetail:
@@ -125,7 +136,14 @@ def search(
             or_(
                 *(
                     clause
-                    for col in (Concept.name, Concept.plural, Concept.category, Concept.tags)
+                    for col in (
+                        Concept.name,
+                        Concept.heading,
+                        Concept.plural,
+                        Concept.category,
+                        Concept.subject_group,
+                        Concept.tags,
+                    )
                     for clause in (
                         func.replace(func.lower(col), "-", " ").like(f"{escaped}%", escape="\\"),
                         func.replace(func.lower(col), "-", " ").like(f"% {escaped}%", escape="\\"),
