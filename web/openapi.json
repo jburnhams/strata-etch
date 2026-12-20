@@ -21,13 +21,18 @@
    },
    "EtchSettings": {
     "properties": {
+     "close_distance": {
+      "title": "Close Distance",
+      "type": "string"
+     },
      "default_look": {
       "title": "Default Look",
       "type": "string"
      }
     },
     "required": [
-     "default_look"
+     "default_look",
+     "close_distance"
     ],
     "title": "EtchSettings",
     "type": "object"
@@ -207,6 +212,52 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Match": {
+    "description": "A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` says it is within the\n`close_distance` setting; `picture_id` is the approved picture a request for it would be answered with, if any.",
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "close": {
+      "title": "Close",
+      "type": "boolean"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "distance": {
+      "title": "Distance",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     }
+    },
+    "required": [
+     "concept_id",
+     "name",
+     "category",
+     "distance",
+     "close",
+     "picture_id"
+    ],
+    "title": "Match",
     "type": "object"
    },
    "Page_PictureSummary_": {
@@ -608,6 +659,61 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/concepts/match": {
+   "get": {
+    "operationId": "get_concept_matches_api_concepts_match_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 5,
+       "maximum": 20,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Match"
+         },
+         "title": "Response Get Concept Matches Api Concepts Match Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Concept Matches"
+   }
+  },
   "/api/health": {
    "get": {
     "operationId": "get_health_api_health_get",

@@ -1,5 +1,12 @@
 # Progress log
 
+## 2026-12-20: text matching, before the eval
+
+- Asked for: continue the build. E1 (taxonomy) and E3 (specs, drawing) wait on Jonathan's design questions 4, 6 and 9, so this is the text half of E2.
+- Checked in code, not docs: `strata_python.clients.models.embed_text` returns the model that made the vectors (so it is stored per row and a query is pinned to it); `strata_python.db.vectors.nearest` searches in the database on Postgres and in Python on SQLite; `FakeModels` serves `text-embed` over real HTTP. A `Vector()` with no dimension is legal but cannot have the HNSW index.
+- Not decided, on purpose: the model (the service default is used and recorded), the threshold (`close_distance` is a placeholder) and the picture side (CLIP). Those are for the `picture-match` eval in strata-models.
+- Not tested on Postgres here (none available); CI's Postgres leg will be the first run of the unconstrained vector column.
+
 ## 2026-12-20: the first app
 
 - Asked for: replace the template with the basic features: see and search the picture library, approve and unapprove, make and view requests.

@@ -5,7 +5,9 @@
     etch search [WORDS...] [--status candidate|approved] [--look NAME]        find pictures
     etch approve ID / etch unapprove ID                                        set a picture's status
     etch request NAME [--look NAME] [--note TEXT]                              ask for a picture
-    etch requests                                                              list requests and their answers"""
+    etch requests                                                              list requests and their answers
+    etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
+    etch match NAME [--limit N]                                                concepts nearest a name in meaning"""
 
 import argparse
 import json
@@ -15,8 +17,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from strata_python import cli as shared
+from strata_python.clients import models
 
-from etch import __version__, db, importer, library, settings
+from etch import __version__, db, embeddings, importer, library, settings
 from etch import requests as asks
 
 if TYPE_CHECKING:
@@ -120,6 +123,35 @@ def cmd_requests(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_embed(args: argparse.Namespace) -> int:
+    with db.session() as s:
+        try:
+            r = embeddings.build(s, everything=args.all, model=args.model)
+        except models.Unavailable as e:
+            sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
+    _say(
+        args, r.model_dump(mode="json"), f"{r.embedded} concepts embedded, {r.up_to_date} up to date (model {r.model})"
+    )
+    return 0
+
+
+def cmd_match(args: argparse.Namespace) -> int:
+    with db.session() as s:
+        try:
+            found = embeddings.match(s, args.name, args.limit)
+        except ValueError as e:
+            sys.exit(str(e))
+        except models.Unavailable as e:
+            sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
+    if args.json:
+        print(json.dumps([m.model_dump(mode="json") for m in found], indent=1))
+        return 0
+    for m in found:
+        pic = f"picture #{m.picture_id}" if m.picture_id else "no approved picture"
+        print(f"  {m.distance:.3f} {'close' if m.close else '     '} {m.name:24} {m.category:12} {pic}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="etch")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -163,6 +195,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     rl.add_argument("--limit", type=int, default=20)
     rl.add_argument("--json", action="store_true")
     rl.set_defaults(fn=cmd_requests)
+
+    em = sub.add_parser("embed", help="embed the concepts' text with strata-models, so names can be matched by meaning")
+    em.add_argument("--all", action="store_true", help="embed every concept again (adopting a new model)")
+    em.add_argument("--model", help="the text-embed model to pin (default: the service's)")
+    em.add_argument("--json", action="store_true")
+    em.set_defaults(fn=cmd_embed)
+    mt = sub.add_parser("match", help="the concepts nearest a name in meaning, with their distance")
+    mt.add_argument("name")
+    mt.add_argument("--limit", type=int, default=5)
+    mt.add_argument("--json", action="store_true")
+    mt.set_defaults(fn=cmd_match)
 
     shared.add_set(sub, settings.SETTINGS)
     shared.add_serve(sub, run_server, default_port=8375)

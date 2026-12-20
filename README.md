@@ -15,6 +15,7 @@ uv run etch import flashtap path/to/catalogue.json --noto path/to/noto --lucide 
 uv run etch search pet               # find pictures; --status candidate lists those waiting for approval
 uv run etch approve 12               # or unapprove 12
 uv run etch request unicorn          # ask for a picture; `etch requests` lists the asks and their answers
+uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is a placeholder)
 uv run etch serve                    # the web app and API on http://127.0.0.1:8375/
 ```
 

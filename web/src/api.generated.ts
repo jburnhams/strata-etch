@@ -3,6 +3,23 @@
 // regenerate with `strata-api-types <schema> -o <this file>`; CI runs it with --check.
 
 export interface paths {
+    "/api/concepts/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Concept Matches */
+        get: operations["get_concept_matches_api_concepts_match_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -222,6 +239,8 @@ export interface components {
         };
         /** EtchSettings */
         EtchSettings: {
+            /** Close Distance */
+            close_distance: string;
             /** Default Look */
             default_look: string;
         };
@@ -289,6 +308,25 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * Match
+         * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` says it is within the
+         *     `close_distance` setting; `picture_id` is the approved picture a request for it would be answered with, if any.
+         */
+        Match: {
+            /** Category */
+            category: string;
+            /** Close */
+            close: boolean;
+            /** Concept Id */
+            concept_id: number;
+            /** Distance */
+            distance: number;
+            /** Name */
+            name: string;
+            /** Picture Id */
+            picture_id: number | null;
         };
         /** Page[PictureSummary] */
         Page_PictureSummary_: {
@@ -439,6 +477,38 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_concept_matches_api_concepts_match_get: {
+        parameters: {
+            query: {
+                name: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Match"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_health_api_health_get: {
         parameters: {
             query?: never;

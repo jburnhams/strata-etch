@@ -1,9 +1,10 @@
 """The app's records: SQLAlchemy models, migrated by Alembic (`src/etch/migrations/`, declared in `src/etch/strata-db.toml`).
 
-Four tables, the first slice of docs/design.md §5: `looks` (a visual family: `noto`, `lucide`; the audience variants of
+Five tables, the first slice of docs/design.md §5: `looks` (a visual family: `noto`, `lucide`; the audience variants of
 the design come later), `concepts` (what a picture shows: the name people ask for, its plural, category and tags),
 `pictures` (one SVG of a concept in a look, with where it came from and whether it is approved) and `requests` (what
-someone asked for). Not here yet: specs, aliases, embeddings and jobs (they arrive with generation and matching).
+someone asked for). `concept_embeddings` holds the text vector of each concept (matching by meaning, `embeddings.py`). Not here yet: specs,
+aliases, picture embeddings and jobs (they arrive with generation and the taxonomy).
 
 Each model change comes with a reviewed revision: `uv run strata-db revision -m "..."` writes it from the difference
 between these models and the migrations (a rename reads as drop + add, so read it), and `uv run strata-db check` (CI)
@@ -15,6 +16,7 @@ import datetime
 from sqlalchemy import DateTime, ForeignKey, Integer, MetaData, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, MappedAsDataclass, mapped_column
 from strata_python.db import NAMING_CONVENTION
+from strata_python.db.vectors import Vector
 
 
 class Base(MappedAsDataclass, DeclarativeBase):
@@ -89,3 +91,20 @@ class PictureRequest(Base):
     created: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
     )
+
+
+class ConceptEmbedding(Base):
+    """The vector of a concept's text, for finding it by meaning (docs/design.md §4, §5). `text` is what was embedded, kept
+    so a concept whose words changed is found stale without calling the model; `model` is the one that made the vector,
+    because vectors of two models are not comparable and a query must be made by the model of the rows it searches.
+    The column has no fixed dimension (the model decides it, and a model change replaces the rows); with a few
+    thousand concepts Postgres scans them in the database without the HNSW index, which needs a dimension."""
+
+    __tablename__ = "concept_embeddings"
+    __table_args__ = (UniqueConstraint("concept_id", name="uq_concept_embeddings_concept"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"))
+    model: Mapped[str] = mapped_column(String(120), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    vector: Mapped[list[float]] = mapped_column(Vector())

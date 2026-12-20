@@ -11,6 +11,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/pictures/{id}/svg                                    its SVG (image/svg+xml)
     GET    /api/pictures/{id}/png?size=                              the same as a PNG, 16 to 1024 px wide (image/png)
     POST   /api/pictures/{id}/approve | /unapprove                   set its status
+    GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (needs `etch embed`)
     GET    /api/requests?after=&limit=                               requests, newest first, with their answers
     POST   /api/requests {name, audience?, note?}                    ask for a picture
     DELETE /api/requests/{id}                                        remove a request
@@ -33,7 +34,7 @@ from strata_python import web
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession, add_database
 
-from etch import __version__, db, library, settings, system
+from etch import __version__, db, embeddings, library, settings, system
 from etch import requests as asks
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -108,6 +109,12 @@ def create_app() -> FastAPI:
     @app.post("/api/pictures/{picture_id}/unapprove")
     def unapprove_picture(picture_id: int, s: DbSession) -> library.PictureDetail:
         return library.set_status(s, picture_id, "candidate")
+
+    @app.get("/api/concepts/match")
+    def get_concept_matches(
+        s: DbSession, name: str, limit: Annotated[int, Query(ge=1, le=20)] = 5
+    ) -> list[embeddings.Match]:
+        return embeddings.match(s, name, limit)
 
     @app.get("/api/requests")
     def get_requests(
