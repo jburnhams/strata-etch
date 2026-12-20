@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-20 (Etch design)
+
+**Design proposal for Etch, the illustration service (branch `claude/project-thread-h8l2an`)**
+Jonathan asked for an app that owns illustrations (SVG stored, bitmap served), reuses flashtap's pictures, draws with strata-agent, names with taxonomies, matches with strata-models embeddings and themes by audience. Nothing is built yet: this is the design and the questions it depends on.
+
+- `docs/design.md` (**new**): what the sibling repos give today, the proposed decisions, request flow, spec generation, matching, data model, taxonomy plan, flashtap import, API, milestones and eight open questions.
+- `README.md`: the docs table links it.
+- Not run: `scripts/check` (documentation only; no code or dependency changed).
+
 ## 2026-12-20
 
 **Every dependency current: strata-python 1.0, strata-react 2.7, the System screen on `SystemPanel` (branch `claude/project-thread-8dbn9d`)**

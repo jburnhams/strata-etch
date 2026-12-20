@@ -30,6 +30,7 @@ For hot-reload frontend development, run `./app serve` in one terminal and `cd w
 
 | Document | What it is |
 |---|---|
+| [docs/design.md](docs/design.md) | Etch's design proposal: flow, data model, API, integration points, open questions. |
 | [docs/overview.md](docs/overview.md) | The design brief: goals, architecture, layout. |
 | [docs/implementation-plan.md](docs/implementation-plan.md) | Milestones and what to build next, in order. |
 | [docs/progress.md](docs/progress.md) | The log of what was tried, measured and decided. |
