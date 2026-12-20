@@ -112,9 +112,12 @@ def test_the_system_page_counts_pictures_and_requests_and_settings_roundtrip(loa
     assert home["total_bytes"] >= home["free_bytes"] > 0
     assert s["home_bytes"] >= 0
 
-    assert loaded.get("/api/settings").json() == {"default_look": "noto"}
+    assert loaded.get("/api/settings").json() == {"default_look": "noto", "close_distance": "0.3"}
     assert loaded.put("/api/settings", json={"default_look": "  "}).status_code == 400
-    assert loaded.put("/api/settings", json={"default_look": "lucide"}).json() == {"default_look": "lucide"}
+    assert loaded.put("/api/settings", json={"default_look": "lucide"}).json() == {
+        "default_look": "lucide",
+        "close_distance": "0.3",
+    }
 
 
 def test_server_main_runs_uvicorn_on_the_apps_port(monkeypatch: pytest.MonkeyPatch):

@@ -33,24 +33,30 @@ def _utc(t: datetime.datetime) -> datetime.datetime:
     return t.replace(tzinfo=datetime.UTC) if t.tzinfo is None else t.astimezone(datetime.UTC)
 
 
+def best_picture_id(db: Session, concept_id: int, audience: str | None = None) -> tuple[bool, int | None]:
+    """`(has_pictures, id)`: whether the concept has any picture, and the approved one a request is answered with: the look
+    asked for, else the default look, else the oldest. Shared with `embeddings.match`, so both say the same picture."""
+    rows = db.execute(
+        select(Picture, Look.name)
+        .join(Look, Look.id == Picture.look_id)
+        .where(Picture.concept_id == concept_id)
+        .order_by(Picture.id)
+    ).all()
+    approved = [(p, look) for p, look in rows if p.status == "approved"]
+    if not approved:
+        return bool(rows), None
+    wanted = [audience, settings.default_look()]
+    best = min(approved, key=lambda pl: wanted.index(pl[1]) if pl[1] in wanted else len(wanted))
+    return True, best[0].id
+
+
 def _answer(db: Session, r: PictureRequest) -> RequestOut:
     key = r.name.strip().lower()
     concept = db.scalar(select(Concept).where(or_(func.lower(Concept.name) == key, func.lower(Concept.plural) == key)))
     state, picture_id = "open", None
     if concept is not None:
-        rows = db.execute(
-            select(Picture, Look.name)
-            .join(Look, Look.id == Picture.look_id)
-            .where(Picture.concept_id == concept.id)
-            .order_by(Picture.id)
-        ).all()
-        state = "unapproved" if rows else "open"
-        approved = [(p, look) for p, look in rows if p.status == "approved"]
-        if approved:
-            # The look asked for, else the default look, else the oldest picture.
-            wanted = [r.audience, settings.default_look()]
-            best = min(approved, key=lambda pl: wanted.index(pl[1]) if pl[1] in wanted else len(wanted))
-            state, picture_id = "answered", best[0].id
+        has_any, picture_id = best_picture_id(db, concept.id, r.audience)
+        state = "answered" if picture_id else "unapproved" if has_any else "open"
     return RequestOut(
         id=r.id,
         name=r.name,

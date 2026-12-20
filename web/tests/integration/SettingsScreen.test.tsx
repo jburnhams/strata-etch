@@ -13,7 +13,7 @@ describe('Settings', () => {
     await user.type(look, 'lucide')
     await user.click(screen.getByRole('button', { name: 'Save settings' }))
     expect(await screen.findByText('Saved', { selector: '[role=status]' })).toBeInTheDocument()
-    expect(mock.settings).toEqual({ default_look: 'lucide' })
+    expect(mock.settings).toEqual({ default_look: 'lucide', close_distance: '0.3' })
   })
 
   it('says under the field what is wrong, saves nothing, and clears the message as it is fixed', async () => {

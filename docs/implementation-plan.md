@@ -4,7 +4,7 @@ Etch's milestones follow [design.md](design.md) (section 9). The template's earl
 
 - [x] **E0 the first app** (2026-12-20): replace the template with the library: pictures, looks, concepts and requests in the database; import of Flashtap's catalogue and icon sets; search; approve and unapprove; requests answered from the library; PNG on demand; the Library, Picture and Requests screens; the CLI for the same.
 - [ ] **E1 names from the taxonomy**: resolve a request by the heading word, then by alias, using taxonomies' `term.py lookup` and the `pictures` domain it does not have yet (design.md, open questions).
-- [ ] **E2 matching by embedding**: pgvector columns for text and picture embeddings from strata-models (`text-embed`, `image-embed`), a name-to-picture eval in strata-models to choose the models and thresholds, `proposed` aliases (design.md section 4).
+- [ ] **E2 matching by embedding** (text half built 2026-12-20: `concept_embeddings`, `etch embed`, `etch match`, no model or threshold chosen; the picture half, the eval and `proposed` aliases remain): pgvector columns for text and picture embeddings from strata-models (`text-embed`, `image-embed`), a name-to-picture eval in strata-models to choose the models and thresholds, `proposed` aliases (design.md section 4).
 - [ ] **E3 specs and drawing**: a look-independent spec by an LLM through strata-models, then strata-agent's diagram task for the SVG, the result stored as a `candidate` picture with its spec (needs an HTTP route in strata-agent that takes a brief, design.md Q9).
 - [ ] **E4 audiences and looks of its own**: Etch's own consistent look and the looks by audience.
 
