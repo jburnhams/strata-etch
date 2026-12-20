@@ -103,3 +103,19 @@ def test_set_serve_and_openapi_commands(
     out = tmp_path / "openapi.json"
     assert cli.main(["openapi", "-o", str(out)]) == 0
     assert '"/api/pictures/facets"' in out.read_text(encoding="utf8")
+
+
+def test_taxonomy_load_command(capsys: pytest.CaptureFixture[str], db_env: str, sample: Sample, tmp_path: Path):
+    cli.main(["import", "flashtap", str(sample.catalogue), "--noto", str(sample.noto), "--lucide", str(sample.lucide)])
+    capsys.readouterr()
+    f = tmp_path / "c.csv"
+    f.write_text("name,heading,plural,subject_group\ncat,cat,cats,animal\nzebra,zebra,,animal\n", encoding="utf-8")
+    assert cli.main(["taxonomy", "load", str(f), "--version", "t1"]) == 0
+    out = capsys.readouterr().out
+    assert "1 concepts updated" in out
+    assert "match no concept (zebra)" in out
+    assert "etch embed" in out
+    assert cli.main(["taxonomy", "load", str(f), "--version", "t1", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["unchanged"] == 1
+    with pytest.raises(SystemExit, match="Cannot read"):
+        cli.main(["taxonomy", "load", str(tmp_path / "none.csv")])

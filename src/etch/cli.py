@@ -7,7 +7,8 @@
     etch request NAME [--look NAME] [--note TEXT]                              ask for a picture
     etch requests                                                              list requests and their answers
     etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
-    etch match NAME [--limit N]                                                concepts nearest a name in meaning"""
+    etch match NAME [--limit N]                                                concepts nearest a name in meaning
+    etch taxonomy load FILE [--version TEXT]                                   take headings and subject groups from the taxonomy"""
 
 import argparse
 import json
@@ -19,7 +20,7 @@ from typing import TYPE_CHECKING
 from strata_python import cli as shared
 from strata_python.clients import models
 
-from etch import __version__, db, embeddings, importer, library, settings
+from etch import __version__, db, embeddings, importer, library, settings, taxonomy
 from etch import requests as asks
 
 if TYPE_CHECKING:
@@ -152,6 +153,22 @@ def cmd_match(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_taxonomy_load(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            r = taxonomy.load(s, Path(args.file), args.version)
+    except ValueError as e:
+        sys.exit(str(e))
+    unknown = f", {len(r.unknown)} names in the file match no concept ({', '.join(r.unknown[:5])})" if r.unknown else ""
+    _say(
+        args,
+        r.model_dump(mode="json"),
+        f"taxonomy {r.version}: {r.updated} concepts updated, {r.unchanged} unchanged, {r.untouched} not in the file{unknown}."
+        + ("\nRun `etch embed` so matching sees the new names." if r.updated else ""),
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="etch")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -206,6 +223,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     mt.add_argument("--limit", type=int, default=5)
     mt.add_argument("--json", action="store_true")
     mt.set_defaults(fn=cmd_match)
+
+    tx = sub.add_parser("taxonomy", help="names and subject groups from the taxonomy")
+    tx_sub = tx.add_subparsers(dest="action", required=True)
+    tl = tx_sub.add_parser("load", help="read a concepts CSV (the taxonomies repo's domains/pictures/concepts.csv)")
+    tl.add_argument("file")
+    tl.add_argument("--version", default="", help="label for this load (default: a hash of the file)")
+    tl.add_argument("--json", action="store_true")
+    tl.set_defaults(fn=cmd_taxonomy_load)
 
     shared.add_set(sub, settings.SETTINGS)
     shared.add_serve(sub, run_server, default_port=8375)

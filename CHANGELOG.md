@@ -2,6 +2,18 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-20 (Etch, taxonomy load)
+
+**`etch taxonomy load`: Etch takes its concept names from the taxonomy as a file (branch `taxonomy-load`)**
+Jonathan: Etch needs its own load command, because it will own the pictures, not Flashtap. The `pictures` domain of the taxonomies repo (PR 201) holds a heading, plural and subject group for each of the 902 imported concepts in `domains/pictures/concepts.csv`; this reads such a file.
+
+- `src/etch/models.py`, `migrations/20261220_df6e68945ecd_concept_heading_subject_group.py` (**new**, generated, `server_default=''` added by hand so the 902 existing rows migrate): `Concept.heading`, `subject_group` (indexed) and `taxonomy_version`. `name` is unchanged: it is what imports and requests use, so nothing that resolves today stops resolving.
+- `src/etch/taxonomy.py` (**new**): `load(db, path, version)` reads a CSV with `name` (finds the concept), `heading`, `subject_group` and optionally `plural`; a name that matches no concept is listed, never created; a repeated heading, a missing column or an empty file is refused with the reason; one commit; running it again changes nothing. The version defaults to a hash of the file.
+- `src/etch/cli.py`: `etch taxonomy load FILE [--version TEXT] [--json]`; tells the person to run `etch embed` afterwards.
+- `src/etch/library.py`: search also looks in heading and subject group; `PictureSummary` gains `heading` and `subject_group`. `src/etch/embeddings.py`: a concept's text uses heading and subject group when set (`etch embed` re-embeds the concepts whose text changed). `web/openapi.json`, `web/src/api.generated.ts`, `web/src/mocks/fixtures.ts` follow.
+- Review fixes (strata-agent's review and the `database` CI job): a short or blank row is refused with its line instead of crashing; a UTF-8 byte order mark is ignored; a heading already held by a concept the file does not name is refused (the documented rule was only checked inside one file); the new columns carry `server_default=''` in the model as well as the migration, so `strata-db check` sees no drift on Postgres.
+- Tests: `tests/unit/test_taxonomy.py` (**new**), `test_cli.py`, `test_server.py`. Not done: the web app does not show heading or subject group yet; qualifier-aware resolution (`bat (animal)`) and the design's `aliases` table.
+
 ## 2026-12-20 (Etch, matching by meaning)
 
 **Concepts found by meaning: embeddings through strata-models, `etch embed` and `etch match` (branch `claude/project-thread-88mw7a`)**

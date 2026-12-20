@@ -16,6 +16,7 @@ uv run etch search pet               # find pictures; --status candidate lists t
 uv run etch approve 12               # or unapprove 12
 uv run etch request unicorn          # ask for a picture; `etch requests` lists the asks and their answers
 uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is a placeholder)
+uv run etch taxonomy load concepts.csv   # headings and subject groups from the taxonomy (taxonomies repo: domains/pictures/concepts.csv)
 uv run etch serve                    # the web app and API on http://127.0.0.1:8375/
 ```
 

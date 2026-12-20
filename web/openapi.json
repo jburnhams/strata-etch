@@ -368,6 +368,10 @@
       ],
       "title": "Decided"
      },
+     "heading": {
+      "title": "Heading",
+      "type": "string"
+     },
      "id": {
       "title": "Id",
       "type": "integer"
@@ -404,6 +408,10 @@
       "title": "Status",
       "type": "string"
      },
+     "subject_group": {
+      "title": "Subject Group",
+      "type": "string"
+     },
      "svg_sha256": {
       "title": "Svg Sha256",
       "type": "string"
@@ -420,6 +428,8 @@
      "id",
      "name",
      "category",
+     "heading",
+     "subject_group",
      "look",
      "status",
      "origin",
@@ -443,6 +453,10 @@
       "title": "Category",
       "type": "string"
      },
+     "heading": {
+      "title": "Heading",
+      "type": "string"
+     },
      "id": {
       "title": "Id",
       "type": "integer"
@@ -462,12 +476,18 @@
      "status": {
       "title": "Status",
       "type": "string"
+     },
+     "subject_group": {
+      "title": "Subject Group",
+      "type": "string"
      }
     },
     "required": [
      "id",
      "name",
      "category",
+     "heading",
+     "subject_group",
      "look",
      "status",
      "origin"
