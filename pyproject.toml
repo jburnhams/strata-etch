@@ -12,7 +12,7 @@ dependencies = [
     # The shared server code (settings, web serving, CLI commands, contracts, the database, the test plugin and the gate).
     # It brings FastAPI, uvicorn and pydantic at the versions it was tested with; [db] adds SQLAlchemy, Alembic and psycopg.
     # From 1.0 on only a major release may break, so cap below the next major; dependabot moves the lock inside the range.
-    "strata-python[db,svg]>=1.0.13,<2",
+    "strata-python[db,svg]>=1.0.16,<2",
     "tzdata; sys_platform == 'win32'",   # IANA timezone database, needed on Windows for zoneinfo
 ]
 
@@ -75,11 +75,6 @@ typeCheckingMode = "strict"
 
 [tool.strata-db]
 file = "src/etch/strata-db.toml"
-
-# EtchClient merged after strata-python 1.0.13. Pin its merge commit for the real HTTP
-# compatibility tests until a release carries it; keep this temporary source out of the public docs.
-[tool.uv.sources]
-strata-python = { git = "https://github.com/jburnhams/strata-python.git", rev = "55651b141c36a360bedf211b5567138dd74480d3" }
 
 [tool.ty.environment]
 extra-paths = ["tests/utils"]

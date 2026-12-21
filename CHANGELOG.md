@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21 (release-backed client and rollout inputs)
+
+**Move Etch's compatible client dependency to the published 1.0.16 release and verify its live rollout inputs.** The roadmap asked for one shared client, reproducible dependencies and preservation of existing approved assets during the queued v1 rollout.
+
+- `pyproject.toml`, `uv.lock`: require `strata-python[db,svg]>=1.0.16,<2`, resolve the published release, and remove the temporary source-revision pin. The release includes both the original v1 client and the slash/query fallback.
+- `README.md`, `AGENTS.md`: document the released minimum dependency and why it is required; remove expiry instructions for the former temporary pin.
+- `docs/progress.md`: distinguish released-client verification from still-required production rollout. Record repeat-identical live manifest payloads and the missing optional seed concepts; preserve the existing artwork and the read-only canonical taxonomy source. The separate active taxonomy working branch is not modified.
+- Compatibility remains release-backed, with no second client. In the same-day interoperability entry below, replace the earlier temporary-pin statement with its released resolution and record the shared-client release and CI evidence.
+
 ## 2026-12-21 (v1 client interoperability and rollout proof)
 
 **Real shared-client coverage and encoded descriptive-name support**
@@ -9,7 +18,7 @@ Jonathan authorized the remaining Etch roadmap and #5 merged; this change tests 
 
 - `src/etch/server/app.py`: v1 metadata and content routes use `{name:path}` so encoded slashes survive ASGI decoding before routing. Query-name routes handle slashed names that end `/meta` unambiguously. Ordinary-name responses stay identical.
 - `tests/integration/test_shared_client.py` (**new**): real `EtchClient` against a real local HTTP server: metadata/specs/regions, SVG/PNG bodies, manifests, and open spec requests; case-insensitive aliases with slashes, spaces, parentheses and percent characters. Tests follow the client's actual raw-byte API, and valid request audiences name existing looks.
-- `pyproject.toml`, `uv.lock`: temporarily pin strata-python to compatible client code from #283 until a PyPI release carries both its v1 client and the slash/query fallback. No second client.
+- `pyproject.toml`, `uv.lock`: initially used an explicit source reference for the real merged-client integration. The interoperable client was then released as [strata-python 1.0.16](https://github.com/jburnhams/strata-python/releases/tag/v1.0.16); its final minimum dependency and released lockfile replace that pin. The client PR's seven CI checks passed and final review found no new findings. No second client.
 - `README.md`, `AGENTS.md`, `docs/design.md`, `docs/overview.md`, `docs/implementation-plan.md`, `docs/progress.md`, `docs/deploying.md`: replace stale milestone descriptions, mark original proposal evidence historical, record current decisions, and add generic migration/rollout acceptance checks.
 - `tests/unit/README.md`, `tests/integration/README.md`: document specs/client coverage and ownership for the new real-client path.
 - Merged with the related #6 port correction: Etch's default remains 8376, matching the local user service.
