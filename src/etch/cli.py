@@ -233,7 +233,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     tl.set_defaults(fn=cmd_taxonomy_load)
 
     shared.add_set(sub, settings.SETTINGS)
-    shared.add_serve(sub, run_server, default_port=8375)
+    shared.add_serve(sub, run_server, default_port=8376)
     shared.add_openapi(sub, create_app)
     a = p.parse_args(argv)
     return a.fn(a)
