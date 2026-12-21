@@ -1,33 +1,42 @@
-// The one question: "Is this the picture we want, and may it be used?" The finding says which it is
-// (approved or not) and since when; the picture comes large, then where it came from (look,
-// licence, source), then the one decision: Approve while it is not approved, Unapprove after. The
-// approval is a button that goes Approving… then Approved, and it changes the library's counts, so
-// both reads are invalidated. The one filled button is the approval; unapproving steps down to outline.
+// The one question: "Is this the picture we want, and may it be used?" Show the SVG,
+// its structured brief and where it came from, then the immutable evidence of the decision.
+// Every read is a DataView: loading, failed, empty and candidate states are all intentional.
 import { useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import {
   AsyncButton,
+  type AsyncAction,
   ButtonLink,
   DataView,
   EmptyState,
+  Field,
   format,
+  Input,
   PageHeader,
+  type Phase,
   PropertyList,
   Skeleton,
   useAsyncAction,
   useLoad,
 } from 'strata-react'
-import { api, keys, orMissing, pictureUrl, type PictureDetail, statusWord } from '../api'
+import { api, keys, orMissing, pictureUrl, type DecisionOut, type PictureDetail, statusWord } from '../api'
 
-/** The page's finding: the decision as it stands. */
 export function describePicture(p: PictureDetail): string {
-  const word = p.status === 'approved' ? 'Approved' : 'Not approved'
-  return p.decided ? `${word} on ${format.dateTime(p.decided)}.` : `${word}: imported with the library, no decision made here yet.`
+  if (p.decided) return `${statusWord(p.status)} on ${format.dateTime(p.decided)}.`
+  return `${statusWord(p.status)}: imported with the library, no decision made here yet.`
+}
+
+function describeRegion(region: NonNullable<PictureDetail['regions']>[number]): string {
+  if (region.shape === 'rect') return `rect ${region.x0},${region.y0} to ${region.x1},${region.y1}`
+  if (region.shape === 'circle') return `circle at ${region.x},${region.y}, radius ${region.r}`
+  if (region.points) return `${region.points.length} polygon points`
+  return 'polygon (points not supplied)'
 }
 
 export function PictureScreen() {
   const id = Number(useParams().id)
+  const [revision, setRevision] = useState<PictureDetail | null>(null)
   const load = useLoad({ queryKey: keys.picture(id), queryFn: () => api.get('/api/pictures/{picture_id}', { path: { picture_id: id } }) })
   return (
     <DataView
@@ -36,7 +45,7 @@ export function PictureScreen() {
       skeleton={<PictureSkeleton />}
       empty={<EmptyState title="No such picture">The library has no picture with that number.</EmptyState>}
     >
-      {p => <PictureView p={p} />}
+      {p => <PictureView key={p.id} p={revision?.id === p.id ? revision : p} onAccepted={setRevision} />}
     </DataView>
   )
 }
@@ -51,21 +60,66 @@ function PictureSkeleton() {
   )
 }
 
-function PictureView({ p }: { p: PictureDetail }) {
-  const queryClient = useQueryClient()
-  const approved = p.status === 'approved'
-  // The decision being made, kept while it runs and after: the picture's status flips as soon as the read
-  // comes back, and the button must keep saying the verb it was pressed for ("Unapproving…", "Unapproved").
-  const [unapproving, setUnapproving] = useState(approved)
-  const verb = useRef(approved) // read by the request, which runs before this render's state is seen
-  const decide = useAsyncAction(async () => {
-    await api.post(verb.current ? '/api/pictures/{picture_id}/unapprove' : '/api/pictures/{picture_id}/approve', {
-      path: { picture_id: p.id },
-    })
-    await queryClient.invalidateQueries({ queryKey: keys.pictures })
-    await queryClient.invalidateQueries({ queryKey: keys.system })
-  })
+type ReviewRequest = { action: 'approve' | 'unapprove' | 'reopen'; note?: never } | { action: 'reject'; note: string }
+type ReviewAction = ReviewRequest['action']
 
+function usePictureReview(id: number, onAccepted: (picture: PictureDetail) => void) {
+  const queryClient = useQueryClient()
+  const request = useRef<ReviewRequest | null>(null)
+  const action = useAsyncAction(async () => {
+    // Start supplies the request immediately before invoking Strata's no-argument runner.
+    const pendingRequest = request.current as ReviewRequest
+    const accepted =
+      pendingRequest.action === 'reject'
+        ? await api.post('/api/pictures/{picture_id}/reject', {
+            path: { picture_id: id },
+            json: { note: pendingRequest.note },
+          })
+        : pendingRequest.action === 'approve'
+          ? await api.post('/api/pictures/{picture_id}/approve', { path: { picture_id: id } })
+          : await api.post('/api/pictures/{picture_id}/unapprove', { path: { picture_id: id } })
+    // A 200 response is authoritative even if a subsequent refetch fails. Write it to the useLoad query and let that
+    // load disclose its own stale error: it must not become an "Unable to review" mutation failure.
+    queryClient.setQueryData(keys.picture(id), accepted)
+    onAccepted(accepted)
+    // The picture collection key already includes its detail and history children. Invalidating only the two roots
+    // avoids starting a second refetch of the same history query before the first finishes. Read failures remain
+    // ordinary stale-load errors, not a rejected mutation; the accepted version above stays authoritative meanwhile.
+    void Promise.all([queryClient.invalidateQueries({ queryKey: keys.pictures }), queryClient.invalidateQueries({ queryKey: keys.system })])
+  })
+  return {
+    ...action,
+    start: (next: ReviewRequest) => {
+      request.current = next
+      void action.run()
+    },
+  }
+}
+
+function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture: PictureDetail) => void }) {
+  const approved = p.status === 'approved'
+  const intent = useRef(p.status)
+  const [active, setActive] = useState<{ id: number; action: ReviewAction } | null>(null)
+  const [showReject, setShowReject] = useState(false)
+  const canApprove = p.status !== 'rejected'
+  const review = usePictureReview(p.id, accepted => {
+    onAccepted(accepted)
+    if (accepted.status !== 'candidate') setShowReject(false)
+  })
+  const operation = active?.id === p.id ? active.action : null
+  const pending = review.phase === 'pending'
+  const phase = operation && operation !== 'reject' ? review.phase : 'idle'
+  const intentOperation = review.phase === 'done' && operation !== 'reject' ? intent.current : p.status
+  const labels =
+    intentOperation === 'approved'
+      ? { idle: 'Unapprove', pending: 'Unapproving…', done: 'Unapproved' }
+      : intentOperation === 'rejected'
+        ? { idle: 'Reopen for review', pending: 'Reopening…', done: 'Reopened' }
+        : intentOperation === 'superseded'
+          ? { idle: 'Restore this version', pending: 'Restoring…', done: 'Restored' }
+          : { idle: 'Approve', pending: 'Approving…', done: 'Approved' }
+
+  // Key the requested action to the picture so navigation cannot turn a pending review into a different revision.
   return (
     <>
       <PageHeader
@@ -73,24 +127,39 @@ function PictureView({ p }: { p: PictureDetail }) {
         scope={`${statusWord(p.status)} · ${p.look_title}`}
         finding={{ text: describePicture(p) }}
         actions={
-          <AsyncButton
-            variant={approved ? 'outline' : 'default'}
-            phase={decide.phase}
-            error={decide.error}
-            onClick={() => {
-              verb.current = approved
-              setUnapproving(approved)
-              void decide.run()
-            }}
-            labels={
-              (decide.phase === 'idle' ? approved : unapproving)
-                ? { idle: 'Unapprove', pending: 'Unapproving…', done: 'Unapproved' }
-                : { idle: 'Approve', pending: 'Approving…', done: 'Approved' }
-            }
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            {(canApprove || p.status === 'rejected') && (
+              <AsyncButton
+                variant={approved ? 'outline' : 'default'}
+                phase={phase}
+                error={phase === 'error' ? review.error : undefined}
+                disabled={pending}
+                onClick={() => {
+                  const requested: ReviewAction = approved ? 'unapprove' : p.status === 'rejected' ? 'reopen' : 'approve'
+                  intent.current = p.status
+                  setActive({ id: p.id, action: requested })
+                  review.start({ action: requested })
+                }}
+                labels={labels}
+              />
+            )}
+            {p.status === 'candidate' && !showReject && (
+              <AsyncButton
+                variant="outline"
+                phase="idle"
+                labels={{ idle: 'Reject', pending: 'Rejecting…', done: 'Rejected' }}
+                disabled={pending}
+                onClick={() => setShowReject(true)}
+              />
+            )}
+          </div>
         }
       />
-      {decide.phase === 'error' && <p className="type-body-sm text-danger">{decide.error} The decision was not saved.</p>}
+      {review.phase === 'error' && operation !== 'reject' && (
+        <p className="type-body-sm text-danger">
+          {review.error} {operation === 'reopen' ? 'The picture was not reopened.' : 'The decision was not saved.'}
+        </p>
+      )}
       <img
         src={pictureUrl(p.id, 512)}
         alt={p.name}
@@ -103,16 +172,172 @@ function PictureView({ p }: { p: PictureDetail }) {
         items={[
           { term: 'Look', value: p.look_title },
           { term: 'Licence', value: p.licence },
+          { term: 'Attribution', value: orMissing(p.attribution) },
+          { term: 'Origin', value: p.origin },
           { term: 'Source', value: p.source_ref },
           { term: 'Category', value: orMissing(p.category) },
           { term: 'Also called', value: orMissing(p.plural) },
           { term: 'Goes with', value: orMissing(p.tags.join(', ')) },
           { term: 'Added', value: format.dateTime(p.created) },
+          { term: 'SVG SHA-256', value: p.svg_sha256 },
         ]}
       />
+      {p.status === 'candidate' && showReject && (
+        <RejectForm
+          review={review}
+          phase={operation === 'reject' ? review.phase : 'idle'}
+          disabled={pending}
+          onReject={note => {
+            setActive({ id: p.id, action: 'reject' })
+            review.start({ action: 'reject', note })
+          }}
+          onCancel={() => setShowReject(false)}
+        />
+      )}
+      <section aria-labelledby="structured-brief" className="grid gap-2">
+        <h2 id="structured-brief" className="type-heading">
+          Structured brief
+        </h2>
+        {p.spec ? (
+          <PropertyList
+            label="Specification"
+            items={[
+              { term: 'Spec version', value: p.spec_version },
+              { term: 'Kind', value: p.spec.kind },
+              { term: 'Description', value: orMissing(p.spec.alt) },
+              { term: 'Labels', value: orMissing(p.spec.labels.join(', ')) },
+              { term: 'Relations', value: orMissing(p.spec.relations.join(', ')) },
+              { term: 'Forbidden', value: orMissing(p.spec.forbidden.join(', ')) },
+              { term: 'Elements', value: JSON.stringify(p.spec.elements) },
+              { term: 'Canvas', value: JSON.stringify(p.spec.canvas) },
+            ]}
+          />
+        ) : (
+          <p className="type-body-sm text-muted">
+            This picture has no immutable structured brief attached. Ordinary imported icons do not need one.
+          </p>
+        )}
+      </section>
+      <section aria-labelledby="regions" className="grid gap-2">
+        <h2 id="regions" className="type-heading">
+          Hit regions
+        </h2>
+        {p.regions?.length ? (
+          <ul className="grid gap-1">
+            {p.regions.map(region => (
+              <li key={region.id}>
+                {region.label}: {describeRegion(region)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="type-body-sm text-muted">No interactive hit regions. Ordinary imported illustrations do not need them.</p>
+        )}
+      </section>
+      <History id={p.id} />
       <ButtonLink to="/" variant="outline">
         Back to the library
       </ButtonLink>
     </>
+  )
+}
+
+function History({ id }: { id: number }) {
+  const load = useLoad({
+    queryKey: keys.decisions(id),
+    queryFn: () => api.get('/api/pictures/{picture_id}/decisions', { path: { picture_id: id } }),
+  })
+  return (
+    <section aria-labelledby="decision-history" className="grid gap-3">
+      <h2 id="decision-history" className="type-heading">
+        Decision history
+      </h2>
+      <DataView
+        state={load}
+        isEmpty={(events: DecisionOut[]) => events.length === 0}
+        skeleton={<Skeleton className="h-20 w-full" />}
+        empty={
+          <EmptyState title="No recorded decisions">
+            Imported approval is not an invented review. New decisions and restarts appear here with their source and notes.
+          </EmptyState>
+        }
+      >
+        {(events: DecisionOut[]) => (
+          <ol className="grid gap-3">
+            {events.map((event, index) => (
+              <li key={`${event.picture_id}-${event.created}-${index}`} className="grid gap-1">
+                <h3 className="type-label">
+                  {statusWord(event.status)} on {format.dateTime(event.created)}
+                </h3>
+                <PropertyList
+                  label={`${statusWord(event.status)} on ${format.dateTime(event.created)}`}
+                  items={[
+                    { term: 'By', value: event.actor },
+                    { term: 'Note', value: event.note || 'No note was recorded.' },
+                  ]}
+                />
+              </li>
+            ))}
+          </ol>
+        )}
+      </DataView>
+    </section>
+  )
+}
+
+type RejectFormProps = {
+  review: AsyncAction<[]>
+  phase: Phase
+  disabled: boolean
+  onReject: (note: string) => void
+  onCancel: () => void
+}
+
+function RejectForm({ review, phase, disabled, onReject, onCancel }: RejectFormProps) {
+  // Every field is disabled while its request is in flight; the Cancel button can only dismiss an unsent form.
+  const [note, setNote] = useState('')
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    // AsyncButton is disabled while pending; also guard a form submission from another control or an Enter key.
+    if (!disabled) onReject(note.trim())
+  }
+  return (
+    <form onSubmit={onSubmit} className="grid gap-3">
+      <Field
+        label="Reason for rejection (optional)"
+        hint="Keep an auditable reason, up to 500 characters. Approval or rejection does not change the SVG."
+        error={review.fieldErrors.note}
+      >
+        <Input
+          value={note}
+          maxLength={500}
+          disabled={disabled}
+          onChange={event => {
+            setNote(event.target.value)
+            review.clearFieldError('note')
+          }}
+          autoComplete="off"
+        />
+      </Field>
+      <div className="flex flex-wrap gap-3">
+        <AsyncButton
+          type="submit"
+          variant="outline"
+          phase={phase}
+          error={phase === 'error' ? review.error : undefined}
+          disabled={disabled}
+          labels={{ idle: 'Reject', pending: 'Rejecting…', done: 'Rejected' }}
+        />
+        <AsyncButton
+          type="button"
+          variant="outline"
+          phase="idle"
+          labels={{ idle: 'Cancel', pending: 'Cancelling…', done: 'Cancelled' }}
+          onClick={onCancel}
+          disabled={disabled}
+        />
+      </div>
+      {phase === 'error' && <p className="type-body-sm text-danger">{review.error} The picture was not rejected.</p>}
+    </form>
   )
 }

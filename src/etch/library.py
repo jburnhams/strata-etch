@@ -15,13 +15,24 @@ import json
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import InstrumentedAttribute, Session
 from strata_python.contracts import ApiModel, Page
+from strata_python.db.writes import lock_row
 from strata_python.svg.render import render_svg_to_png
 
 from etch import settings
-from etch.models import Concept, Look, Picture, PictureSpecRecord
-from etch.specs import Manifest, ManifestItem, PictureMeta, PictureRegion, parse_regions, regions_hash, resolve_concept
+from etch.models import Concept, Look, Picture, PictureDecision, PictureSpecRecord
+from etch.specs import (
+    Manifest,
+    ManifestItem,
+    PictureMeta,
+    PictureRegion,
+    PictureSpec,
+    parse_regions,
+    regions_hash,
+    resolve_concept,
+)
 
-STATUSES = ("candidate", "approved")
+STATUSES = ("candidate", "approved", "rejected", "superseded")
+TRANSITIONS = ("candidate", "approved")
 MIN_SIZE, MAX_SIZE = 16, 1024
 
 
@@ -45,6 +56,7 @@ class PictureDetail(PictureSummary):
     tags: list[str]
     kind: str
     spec_version: int | None
+    spec: PictureSpec | None = None
     regions: list[PictureRegion] | None
     look_title: str
     licence: str
@@ -53,6 +65,16 @@ class PictureDetail(PictureSummary):
     svg_sha256: str
     created: datetime.datetime
     decided: datetime.datetime | None
+
+
+class DecisionOut(ApiModel):
+    """One immutable review event; actor is recorded, never a claim about an unknown person."""
+
+    picture_id: int
+    status: str
+    note: str
+    actor: str
+    created: datetime.datetime
 
 
 class Count(ApiModel):
@@ -90,23 +112,24 @@ def _summary(p: Picture, c: Concept, look: Look) -> PictureSummary:
     )
 
 
-def _spec_info(db: Session, spec_id: int | None) -> tuple[int | None, str]:
+def _spec_info(db: Session, spec_id: int | None) -> tuple[int | None, PictureSpec | None]:
     if spec_id is None:
-        return None, ""
+        return None, None
     row = db.get(PictureSpecRecord, spec_id)
     if row is None:
-        return None, ""
-    return row.version, str(row.body.get("alt") or "")
+        return None, None
+    return row.version, PictureSpec.model_validate(row.body)
 
 
 def _detail(db: Session, p: Picture, c: Concept, look: Look) -> PictureDetail:
-    spec_version, _ = _spec_info(db, p.spec_id)
+    spec_version, spec = _spec_info(db, p.spec_id)
     return PictureDetail(
         **_summary(p, c, look).model_dump(),
         plural=c.plural,
         tags=c.tags.split(),
         kind=c.kind,
         spec_version=spec_version,
+        spec=spec,
         regions=parse_regions(p.regions),
         look_title=look.title,
         licence=look.licence,
@@ -218,15 +241,126 @@ def detail(db: Session, picture_id: int) -> PictureDetail:
 
 
 def set_status(db: Session, picture_id: int, status: str) -> PictureDetail:
-    """Approve or unapprove (`candidate`) a picture. Setting the status it already has changes nothing, not even `decided`."""
-    if status not in STATUSES:
-        raise ValueError(f"The status must be one of {', '.join(STATUSES)}; not {status!r}.")
-    p, c, look = _row(db, picture_id)
-    if p.status != status:
-        p.status = status
-        p.decided = datetime.datetime.now(datetime.UTC)
-        db.commit()
+    """Approve, unapprove or reopen after serializing and revalidating the picture's review state."""
+    if status not in TRANSITIONS:
+        raise ValueError(f"The target status must be one of {', '.join(TRANSITIONS)}; not {status!r}.")
+    return _approve(db, picture_id) if status == "approved" else _unapprove(db, picture_id)
+
+
+def _review_row(db: Session, picture_id: int) -> tuple[Picture, Concept, Look]:
+    """Admit a picture with one total lock order per database, and only then read its review state.
+
+    PostgreSQL's concept is located by joining to the immutable picture FK while locking only `Concept`. The joined
+    picture is a snapshot read, not a row lock: every approval, rejection and reopening therefore takes Concept before
+    Picture, whether it will later approve a different candidate or unapprove the current winner. Taking the target
+    first and waiting for the concept would deadlock with that winner waiting in the opposite order. After group
+    admission the shared lock_row takes the target's FOR UPDATE lock and reads its current state.
+
+    SQLite must not use that joined lookup before admission: even a plain first SELECT could pin the stale snapshot.
+    Its separate branch makes the existing no-op picture UPDATE the first statement, serialising the database before
+    any reads, then locks the concept group for the same validation path. This is not a local transaction or a retry
+    policy: the caller's single transaction still commits or rolls back every change together.
+    """
+    try:
+        if db.get_bind().dialect.name == "sqlite":
+            p = lock_row(db, Picture, picture_id)
+            c = lock_row(db, Concept, p.concept_id)
+        else:
+            c = db.scalars(
+                select(Concept)
+                .join(Picture, Picture.concept_id == Concept.id)
+                .where(Picture.id == picture_id)
+                .execution_options(populate_existing=True)
+                .with_for_update(of=Concept)
+            ).one_or_none()
+            if c is None:
+                raise KeyError(f"No Concept for picture {picture_id}.")
+            p = lock_row(db, Picture, picture_id)
+    except KeyError:
+        raise KeyError(f"There is no picture {picture_id}.") from None
+    # Both locks are now held. Always return current state, not the concept-finding snapshot read above.
+    db.refresh(p)
+    row = db.execute(_joined().where(Picture.id == picture_id)).first()
+    if row is None:
+        raise KeyError(f"There is no picture {picture_id}.")
+    return p, c, row[2]
+
+
+def _unapprove(db: Session, picture_id: int) -> PictureDetail:
+    p, c, look = _review_row(db, picture_id)
+    with db.begin_nested():
+        if p.status != "candidate":
+            _decision(db, p, "candidate", "", "operator")
+        # Reopening an already-waiting picture invents neither another timestamp nor another decision.
+    db.commit()
     return _detail(db, p, c, look)
+
+
+def _decision(db: Session, p: Picture, status: str, note: str, actor: str) -> None:
+    """Write a status transition and its audit row together in the caller's review transaction."""
+    if status not in STATUSES:
+        raise ValueError(f"Invalid review status {status!r}.")
+    if "\x00" in note:
+        raise ValueError("Review notes must not contain a NUL character.")
+    if len(note.strip()) > 500:
+        raise ValueError("Keep review notes to 500 characters or fewer.")
+    if len(actor.strip()) > 80 or not actor.strip():
+        raise ValueError("An operator label must be 1 to 80 characters.")
+    now = datetime.datetime.now(datetime.UTC)
+    p.status = status
+    p.decided = now
+    db.add(PictureDecision(picture_id=p.id, status=status, note=note.strip(), actor=actor.strip(), created=now))
+
+
+def _approve(db: Session, picture_id: int) -> PictureDetail:
+    p, c, look = _review_row(db, picture_id)
+    with db.begin_nested():
+        if p.status not in ("candidate", "approved", "superseded"):
+            raise ValueError(f"Only a candidate or superseded picture can be approved; this picture is {p.status}.")
+        previous = db.scalars(
+            select(Picture).where(
+                Picture.concept_id == c.id,
+                Picture.look_id == look.id,
+                Picture.status == "approved",
+                Picture.id != picture_id,
+            )
+        ).all()
+        for old in previous:
+            _decision(db, old, "superseded", f"Superseded by picture {p.id}.", "operator")
+        if p.status != "approved":
+            _decision(db, p, "approved", "", "operator")
+        # If the existing winner persists, no new approval event or decided timestamp is invented.
+    db.commit()
+    return _detail(db, p, c, look)
+
+
+def reject_picture(db: Session, picture_id: int, note: str = "") -> PictureDetail:
+    """Reject a candidate without disturbing the currently approved picture for its concept and look."""
+    p, c, look = _review_row(db, picture_id)
+    with db.begin_nested():
+        if p.status != "candidate":
+            raise ValueError(f"Only a candidate can be rejected; this picture is {p.status}.")
+        _decision(db, p, "rejected", note, "operator")
+    db.commit()
+    return _detail(db, p, c, look)
+
+
+def decisions(db: Session, picture_id: int) -> list[DecisionOut]:
+    """All decisions on a picture, oldest first; images, spec bodies and regions are not rewritten."""
+    _row(db, picture_id)
+    rows = db.scalars(
+        select(PictureDecision).where(PictureDecision.picture_id == picture_id).order_by(PictureDecision.id)
+    ).all()
+    return [
+        DecisionOut(
+            picture_id=row.picture_id,
+            status=row.status,
+            note=row.note,
+            actor=row.actor,
+            created=_utc(row.created) or row.created,
+        )
+        for row in rows
+    ]
 
 
 def resolve_picture(db: Session, name: str, look: str | None = None) -> tuple[Picture, Concept, Look]:
@@ -248,7 +382,7 @@ def resolve_picture(db: Session, name: str, look: str | None = None) -> tuple[Pi
 def meta_by_name(db: Session, name: str, look: str | None = None) -> PictureMeta:
     """Metadata for an approved picture resolved by descriptive name."""
     p, c, lk = resolve_picture(db, name, look)
-    spec_version, alt = _spec_info(db, p.spec_id)
+    spec_version, spec = _spec_info(db, p.spec_id)
     return PictureMeta(
         picture_id=p.id,
         name=c.name,
@@ -258,7 +392,7 @@ def meta_by_name(db: Session, name: str, look: str | None = None) -> PictureMeta
         svg_sha256=p.svg_sha256,
         spec_version=spec_version,
         regions=parse_regions(p.regions),
-        alt=alt,
+        alt=spec.alt if spec is not None else "",
         licence=lk.licence,
         attribution=lk.attribution,
     )

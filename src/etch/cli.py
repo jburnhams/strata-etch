@@ -5,9 +5,10 @@
     etch import icons FILE [--noto PATH] [--lucide PATH] [--look NAME]   add standalone concept icons / seed SVGs
     etch import maps [FILE] [--look NAME]                        add declarative region-backed maps to the library
     etch export maps [-o FILE] [--look NAME] [--svg-dir DIR]     export approved region-backed maps as JSON
-    etch search [WORDS...] [--status candidate|approved] [--look NAME]        find pictures
-    etch approve ID / etch unapprove ID                                        set a picture's status
+    etch search [WORDS...] [--status candidate|approved|rejected|superseded] [--look NAME]        find pictures
+    etch approve ID / etch unapprove ID / etch reject ID [--note TEXT]                                        set a picture's status
     etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
+    etch decisions ID [--json]                                               show the picture's review audit history
     etch requests                                                              list requests and their answers
     etch manifest [--look NAME]                                                content-addressed approved manifest
     etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
@@ -154,6 +155,32 @@ def _set_status(args: argparse.Namespace, status: str) -> int:
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
     _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
+    return 0
+
+
+def cmd_reject(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            d = library.reject_picture(s, args.id, args.note)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
+    return 0
+
+
+def cmd_decisions(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            events = library.decisions(s, args.id)
+    except KeyError as e:
+        sys.exit(str(e.args[0]))
+    if args.json:
+        print(json.dumps([event.model_dump(mode="json") for event in events], indent=1))
+        return 0
+    if not events:
+        print("  (no recorded decisions)")
+    for event in events:
+        print(f"  {event.created.isoformat()} {event.status:<10} {event.actor}: {event.note or '(no note)'}")
     return 0
 
 
@@ -314,6 +341,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         c.add_argument("id", type=int)
         c.add_argument("--json", action="store_true")
         c.set_defaults(fn=fn)
+
+    rp = sub.add_parser("reject", help="reject a candidate, preserving any currently approved picture")
+    rp.add_argument("id", type=int)
+    rp.add_argument("--note", default="", help="optional reason for rejection (up to 500 characters)")
+    rp.add_argument("--json", action="store_true")
+    rp.set_defaults(fn=cmd_reject)
+
+    hd = sub.add_parser("decisions", help="show a picture's review audit history")
+    hd.add_argument("id", type=int)
+    hd.add_argument("--json", action="store_true")
+    hd.set_defaults(fn=cmd_decisions)
 
     rq = sub.add_parser("request", help="ask for a picture")
     rq.add_argument("name")

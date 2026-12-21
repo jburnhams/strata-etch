@@ -1,15 +1,14 @@
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 from sample import Sample
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from etch import db, library, specs
+from etch import library
 from etch.importer import import_flashtap
 from etch.models import Concept, ConceptAlias, Picture
-from etch.taxonomy import _parse_aliases, load
+from etch.taxonomy import load
 
 
 def _file(tmp_path: Path, body: str) -> Path:

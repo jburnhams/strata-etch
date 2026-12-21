@@ -105,6 +105,41 @@ def test_set_serve_and_openapi_commands(
     assert '"/api/pictures/facets"' in out.read_text(encoding="utf8")
 
 
+def test_cli_reject_and_decision_history(capsys: pytest.CaptureFixture[str], db_env: str, sample: Sample):
+    assert (
+        cli.main(
+            ["import", "flashtap", str(sample.catalogue), "--noto", str(sample.noto), "--lucide", str(sample.lucide)]
+        )
+        == 0
+    )
+    with pytest.raises(SystemExit, match="Only a candidate can be rejected"):
+        cli.main(["reject", "1"])
+    assert cli.main(["decisions", "1"]) == 0
+    assert "no recorded decisions" in capsys.readouterr().out
+
+    assert cli.main(["unapprove", "1"]) == 0
+    with pytest.raises(SystemExit, match="500 characters"):
+        cli.main(["reject", "1", "--note", "x" * 501])
+    assert cli.main(["reject", "1", "--note", "Label overlap"]) == 0
+    assert "#1 cat (noto) is now rejected" in capsys.readouterr().out
+    assert cli.main(["decisions", "1", "--json"]) == 0
+    events = json.loads(capsys.readouterr().out)
+    assert [event["status"] for event in events] == ["candidate", "rejected"]
+    assert events[-1]["actor"] == "operator"
+    assert events[-1]["note"] == "Label overlap"
+    assert cli.main(["decisions", "1"]) == 0
+    assert "Label overlap" in capsys.readouterr().out
+
+    assert cli.main(["unapprove", "1"]) == 0
+    assert cli.main(["approve", "1", "--json"]) == 0
+    capsys.readouterr()
+    assert cli.main(["decisions", "1", "--json"]) == 0
+    events = json.loads(capsys.readouterr().out)
+    assert [event["status"] for event in events] == ["candidate", "rejected", "candidate", "approved"]
+    with pytest.raises(SystemExit, match="There is no picture 99"):
+        cli.main(["decisions", "99"])
+
+
 def test_taxonomy_load_command(capsys: pytest.CaptureFixture[str], db_env: str, sample: Sample, tmp_path: Path):
     cli.main(["import", "flashtap", str(sample.catalogue), "--noto", str(sample.noto), "--lucide", str(sample.lucide)])
     capsys.readouterr()

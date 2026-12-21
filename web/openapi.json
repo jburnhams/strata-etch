@@ -19,6 +19,41 @@
     "title": "Count",
     "type": "object"
    },
+   "DecisionOut": {
+    "description": "One immutable review event; actor is recorded, never a claim about an unknown person.",
+    "properties": {
+     "actor": {
+      "title": "Actor",
+      "type": "string"
+     },
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "picture_id",
+     "status",
+     "note",
+     "actor",
+     "created"
+    ],
+    "title": "DecisionOut",
+    "type": "object"
+   },
    "EtchSettings": {
     "properties": {
      "close_distance": {
@@ -483,6 +518,16 @@
       "title": "Source Ref",
       "type": "string"
      },
+     "spec": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PictureSpec-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "spec_version": {
       "anyOf": [
        {
@@ -527,6 +572,7 @@
      "tags",
      "kind",
      "spec_version",
+     "spec",
      "regions",
      "look_title",
      "licence",
@@ -1039,6 +1085,19 @@
     "title": "RequestOut",
     "type": "object"
    },
+   "ReviewDecisionIn": {
+    "description": "An explicit rejection, optionally explained. The caller's HTTP identity is not a model/user claim.",
+    "properties": {
+     "note": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "title": "ReviewDecisionIn",
+    "type": "object"
+   },
    "ServiceStatus": {
     "description": "Another strata service this app calls, as its health endpoint answered just now.",
     "properties": {
@@ -1422,6 +1481,49 @@
     "summary": "Approve Picture"
    }
   },
+  "/api/pictures/{picture_id}/decisions": {
+   "get": {
+    "operationId": "get_picture_decisions_api_pictures__picture_id__decisions_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DecisionOut"
+         },
+         "title": "Response Get Picture Decisions Api Pictures  Picture Id  Decisions Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Picture Decisions"
+   }
+  },
   "/api/pictures/{picture_id}/png": {
    "get": {
     "operationId": "get_picture_png_api_pictures__picture_id__png_get",
@@ -1465,6 +1567,55 @@
      }
     },
     "summary": "Get Picture Png"
+   }
+  },
+  "/api/pictures/{picture_id}/reject": {
+   "post": {
+    "operationId": "reject_picture_api_pictures__picture_id__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewDecisionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reject Picture"
    }
   },
   "/api/pictures/{picture_id}/svg": {

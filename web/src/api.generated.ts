@@ -105,6 +105,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pictures/{picture_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Picture Decisions */
+        get: operations["get_picture_decisions_api_pictures__picture_id__decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pictures/{picture_id}/png": {
         parameters: {
             query?: never;
@@ -116,6 +133,23 @@ export interface paths {
         get: operations["get_picture_png_api_pictures__picture_id__png_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pictures/{picture_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Picture */
+        post: operations["reject_picture_api_pictures__picture_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -339,6 +373,25 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * DecisionOut
+         * @description One immutable review event; actor is recorded, never a claim about an unknown person.
+         */
+        DecisionOut: {
+            /** Actor */
+            actor: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Note */
+            note: string;
+            /** Picture Id */
+            picture_id: number;
+            /** Status */
+            status: string;
+        };
         /** EtchSettings */
         EtchSettings: {
             /** Close Distance */
@@ -514,6 +567,7 @@ export interface components {
             regions: components["schemas"]["PictureRegion"][] | null;
             /** Source Ref */
             source_ref: string;
+            spec: components["schemas"]["PictureSpec-Output"] | null;
             /** Spec Version */
             spec_version: number | null;
             /** Status */
@@ -708,6 +762,17 @@ export interface components {
             spec: components["schemas"]["PictureSpec-Output"] | null;
             /** State */
             state: string;
+        };
+        /**
+         * ReviewDecisionIn
+         * @description An explicit rejection, optionally explained. The caller's HTTP identity is not a model/user claim.
+         */
+        ReviewDecisionIn: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /**
          * ServiceStatus
@@ -919,6 +984,37 @@ export interface operations {
             };
         };
     };
+    get_picture_decisions_api_pictures__picture_id__decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_picture_png_api_pictures__picture_id__png_get: {
         parameters: {
             query?: {
@@ -939,6 +1035,41 @@ export interface operations {
                 };
                 content: {
                     "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_picture_api_pictures__picture_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureDetail"];
                 };
             };
             /** @description Validation Error */

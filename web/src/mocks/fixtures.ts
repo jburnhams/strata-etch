@@ -55,6 +55,7 @@ export function detailOf(p: PictureSummary): PictureDetail {
     subject_group: p.subject_group,
     tags: ['pet', 'animal'].slice(0, p.id % 3),
     kind: 'illustration',
+    spec: null,
     spec_version: null,
     regions: null,
     look: p.look,
