@@ -2,6 +2,11 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21 (plan status after the finish-off)
+
+**The plan and progress notes record E2 to E4 as merged or still open**
+Documentation only: the picture-match eval (strata-models #394), the drawing adaptor (strata-agent #198), the lifecycle (#10), pinned snapshots (strata-python #284) and the Flashtap pilot (flashtap #231) are merged; the live eval run, the threshold and Etch's drawing client remain.
+
 ## 2026-12-21 (taxonomy whitespace aliases)
 
 **The taxonomy loader reads whitespace-separated aliases and rejects over-long ones before writing**
