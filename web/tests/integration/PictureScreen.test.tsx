@@ -1,5 +1,8 @@
+import { HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vite-plus/test'
+import { fireEvent, waitFor } from '@testing-library/react'
 import { approveFails, decisionsError, pictureError, rejectFails, unapproveFails } from '../../src/mocks/handlers'
+import { detailOf } from '../../src/mocks/fixtures'
 import { openApp, screen } from '../utils/render'
 import { mock, server } from '../utils/server'
 
@@ -157,6 +160,193 @@ describe('Picture', () => {
     ]
     openApp('/pictures/5')
     expect(await screen.findByText('Outline: polygon (points not supplied)')).toBeInTheDocument()
+  })
+
+  it('keeps all rejection controls disabled until the write is accepted', async () => {
+    let release!: () => void
+    const answer = new Promise<void>(resolve => {
+      release = resolve
+    })
+    let writes = 0
+    server.use(
+      http.post('/api/pictures/:picture_id/reject', async () => {
+        writes += 1
+        await answer
+        const picture = { ...mock.pictures[4], status: 'rejected' as const, decided: '2026-12-21T12:00:00Z' }
+        mock.pictures[4] = picture
+        mock.decisions[5] = [{ picture_id: 5, status: 'rejected', note: 'Needs adjustment', actor: 'operator', created: picture.decided }]
+        return HttpResponse.json({ ...detailOf(picture), decided: picture.decided })
+      }),
+    )
+    const { user } = openApp('/pictures/5')
+    await user.click(await screen.findByRole('button', { name: 'Reject' }))
+    const note = screen.getByRole<HTMLInputElement>('textbox', { name: /Reason for rejection/ })
+    await user.type(note, 'Needs adjustment')
+    await user.click(screen.getByRole('button', { name: 'Reject' }))
+    expect(await screen.findByRole('textbox', { name: /Reason for rejection/ })).toBeDisabled()
+    expect(note).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Rejecting…' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled()
+    // A programmatic submit cannot turn a pending review into a second HTTP write, even though native disabled controls
+    // already block clicks and Enter.
+    fireEvent.submit(note.form as HTMLFormElement)
+    await user.keyboard('{Enter}')
+    release()
+    expect(await screen.findByRole('button', { name: 'Reopen for review' })).toBeInTheDocument()
+
+    expect(writes).toBe(1)
+  })
+
+  it('cancelling before submit does not write or refetch the review', async () => {
+    let requests = 0
+    const countRequest = () => {
+      requests += 1
+    }
+    server.events.on('request:start', countRequest)
+    const { user } = openApp('/pictures/5')
+    try {
+      await screen.findByText(/^Not approved: imported/)
+      await screen.findByText('No recorded decisions')
+      const beforeCancel = requests
+      await user.click(screen.getByRole('button', { name: 'Reject' }))
+      await user.type(screen.getByRole('textbox', { name: /Reason for rejection/ }), 'Changed my mind')
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(screen.queryByRole('textbox', { name: /Reason for rejection/ })).not.toBeInTheDocument()
+      expect(requests).toBe(beforeCancel)
+      expect(mock.pictures[4].status).toBe('candidate')
+    } finally {
+      server.events.removeListener('request:start', countRequest)
+    }
+  })
+
+  it('keeps an accepted rejection when reads fail, then retries reads without another write', async () => {
+    let stale = false
+    let writes = 0
+    server.use(
+      http.get('/api/pictures/:picture_id', ({ params }) =>
+        stale && params.picture_id === '5'
+          ? HttpResponse.json({ detail: 'detail read failed' }, { status: 503 })
+          : HttpResponse.json(detailOf(mock.pictures[Number(params.picture_id) - 1])),
+      ),
+      http.get('/api/pictures/:picture_id/decisions', ({ params }) =>
+        stale && params.picture_id === '5'
+          ? HttpResponse.json({ detail: 'history read failed' }, { status: 503 })
+          : HttpResponse.json(mock.decisions[Number(params.picture_id)] ?? []),
+      ),
+      http.post('/api/pictures/:picture_id/reject', async ({ request }) => {
+        writes += 1
+        const note = ((await request.json()) as { note: string }).note
+        mock.pictures[4].status = 'rejected'
+        mock.decisions[5] = [{ picture_id: 5, status: 'rejected', note, actor: 'operator', created: '2026-12-21T12:00:00Z' }]
+        stale = true
+        return HttpResponse.json({ ...detailOf(mock.pictures[4]), decided: '2026-12-21T12:00:00Z' })
+      }),
+    )
+    const { user } = openApp('/pictures/5')
+    await user.click(await screen.findByRole('button', { name: 'Reject' }))
+    await user.click(screen.getByRole('button', { name: 'Reject' }))
+    const staleRead = () =>
+      expect(screen.getAllByRole('status').filter(node => node.textContent?.includes('Showing data from'))).toHaveLength(2)
+    await waitFor(staleRead)
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Reopen for review' })).toBeInTheDocument())
+
+    expect(screen.getByRole('img', { name: 'banana' })).toBeInTheDocument()
+    expect(screen.getByText(/Rejected · Noto colour emoji/)).toBeInTheDocument()
+    expect(screen.getAllByText('The server could not answer (503). Nothing was changed.', { exact: false })).toHaveLength(2)
+    expect(screen.queryByText('The picture was not rejected.', { exact: false })).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'Try again' })).toHaveLength(2)
+      for (const retry of screen.getAllByRole('button', { name: 'Try again' })) expect(retry).toBeEnabled()
+    })
+    stale = false
+    for (const retry of screen.getAllByRole('button', { name: 'Try again' })) await user.click(retry)
+    expect(await screen.findByRole('heading', { name: /^Rejected on / })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'banana' })).toBeInTheDocument()
+    expect(screen.getByText(/Rejected · Noto colour emoji/)).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText(/Showing data from/)).not.toBeInTheDocument())
+    expect(writes).toBe(1)
+  })
+
+  it('keeps a pending approval disabled and preserves its original completion label', async () => {
+    let release!: () => void
+    let writes = 0
+    const answer = new Promise<void>(resolve => {
+      release = resolve
+    })
+    server.use(
+      http.post('/api/pictures/:picture_id/approve', async () => {
+        writes += 1
+        await answer
+        mock.pictures[4].status = 'approved'
+        return HttpResponse.json(detailOf(mock.pictures[4]))
+      }),
+      http.post('/api/pictures/:picture_id/reject', () => {
+        throw new Error('a second review must not be sent')
+      }),
+    )
+    const { user } = openApp('/pictures/5')
+    await user.click(await screen.findByRole('button', { name: 'Reject' }))
+    const note = screen.getByRole('textbox', { name: /Reason for rejection/ })
+    await user.type(note, 'Not submitted')
+    await user.click(screen.getByRole('button', { name: 'Approve' }))
+    const pendingApprove = await screen.findByRole('button', { name: 'Approving…' })
+    expect(pendingApprove).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled()
+    expect(screen.getByRole('textbox', { name: /Reason for rejection/ })).toBeDisabled()
+    expect(note).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    await user.keyboard('{Enter}')
+    release()
+    expect(await screen.findByText('Approved', { selector: '[role=status]' })).toBeInTheDocument()
+    expect(writes).toBe(1)
+  })
+
+  it('recovers an approval when refetch fails, without writing twice', async () => {
+    let stale = false
+    let writes = 0
+    const reads: string[] = []
+    server.use(
+      http.get('/api/pictures/5', () => {
+        reads.push('detail')
+        return stale ? HttpResponse.json({ detail: 'Detail read failed' }, { status: 503 }) : HttpResponse.json(detailOf(mock.pictures[4]))
+      }),
+      http.get('/api/pictures/5/decisions', () => {
+        reads.push('history')
+        return stale ? HttpResponse.json({ detail: 'History read failed' }, { status: 503 }) : HttpResponse.json(mock.decisions[5] ?? [])
+      }),
+      http.post('/api/pictures/5/approve', () => {
+        writes += 1
+        mock.pictures[4].status = 'approved'
+        stale = true
+        return HttpResponse.json({ ...detailOf(mock.pictures[4]), decided: '2026-12-21T12:00:00Z' })
+      }),
+    )
+    const { user } = openApp('/pictures/5')
+    await screen.findByRole('button', { name: 'Approve' })
+    await screen.findByText('No recorded decisions')
+    const initialDetailReads = reads.filter(read => read === 'detail').length
+    const initialHistoryReads = reads.filter(read => read === 'history').length
+    await user.click(screen.getByRole('button', { name: 'Approve' }))
+    const staleRead = () =>
+      expect(screen.getAllByRole('status').filter(node => node.textContent?.includes('Showing data from'))).toHaveLength(2)
+    await waitFor(staleRead)
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Try again' })).toHaveLength(2))
+    expect(await screen.findByText('Approved', { selector: '[role=status]' })).toBeInTheDocument()
+    expect(screen.queryByText('The decision was not saved.', { exact: false })).toBeNull()
+    await waitFor(() => {
+      // Both failed reads must settle before recovery, so this test does not change the response mid-fetch.
+      expect(screen.getAllByRole('button', { name: 'Try again' })).toHaveLength(2)
+      for (const retry of screen.getAllByRole('button', { name: 'Try again' })) expect(retry).toBeEnabled()
+      expect(reads.filter(read => read === 'detail')).toHaveLength(initialDetailReads + 1)
+      expect(reads.filter(read => read === 'history')).toHaveLength(initialHistoryReads + 1)
+    })
+    stale = false
+    for (const retry of screen.getAllByRole('button', { name: 'Try again' })) await user.click(retry)
+    await waitFor(() => expect(screen.queryByText(/Showing data from/)).not.toBeInTheDocument())
+    expect(writes).toBe(1)
+    expect(reads.filter(read => read === 'detail')).toHaveLength(initialDetailReads + 2)
+    expect(reads.filter(read => read === 'history')).toHaveLength(initialHistoryReads + 2)
   })
 
   it('shows saved decision evidence and a separate history error', async () => {

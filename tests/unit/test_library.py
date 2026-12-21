@@ -1,8 +1,13 @@
+import threading
+
 import pytest
+from sqlalchemy import event
 from sqlalchemy.orm import Session
+from strata_python.db.testing import scratch_engine
 
 from etch import library as lib
 from etch import specs
+from etch.db import PROJECT
 
 
 def names(
@@ -116,6 +121,121 @@ def test_approval_replaces_old_art_only_after_acceptance_of_each_candidate(libra
         lib.reject_picture(library, original.id, "x" * 501)
     with pytest.raises(KeyError, match="There is no picture 999"):
         lib.decisions(library, 999)
+
+
+def test_sqlite_concurrent_reviews_serialize_before_the_first_read(tmp_path):
+    # Hold the first committed approval at its real commit until the second session reaches its first UPDATE. This
+    # proves admission waits, rather than taking a snapshot now and failing to promote it later. Only the scheduling
+    # hooks are instrumented: both production functions and their real SQLAlchemy/SQLite transactions still run.
+    engine, returns, errors = _overlapping_reviews(tmp_path, reject=True)
+    assert errors[0] is None
+    assert isinstance(errors[1], ValueError)
+    assert str(errors[1]) == "Only a candidate can be rejected; this picture is approved."
+    accepted = returns[0]
+    assert accepted is not None
+    assert (accepted.id, accepted.status) == (1, "approved")
+    assert accepted.svg_sha256 == lib.digest(SVG)
+    with Session(engine) as db:
+        assert db.get(lib.Picture, 1).svg == SVG
+        assert db.get(lib.Picture, 1).svg_sha256 == accepted.svg_sha256
+        assert db.get(lib.Picture, 1).source_ref == "race:original"
+        assert db.get(lib.Picture, 1).spec_id is None
+        assert db.get(lib.Picture, 1).regions is None
+        assert db.get(lib.Picture, 1).status == "approved"
+        events = db.scalars(lib.select(lib.PictureDecision)).all()
+        assert [(row.picture_id, row.status, row.note) for row in events] == [(1, "approved", "")]
+        assert lib.decisions(db, 1)[0].created == accepted.decided
+    engine.dispose()
+
+
+def test_sqlite_overlapping_approvals_have_one_identity_and_one_decision(tmp_path):
+    engine, returns, errors = _overlapping_reviews(tmp_path, reject=False)
+    assert errors == [None, None]
+    assert [picture.id for picture in returns if picture is not None] == [1, 1]
+    assert {picture.status for picture in returns if picture is not None} == {"approved"}
+    assert {picture.decided for picture in returns if picture is not None} == {returns[0].decided}
+    assert {picture.svg_sha256 for picture in returns if picture is not None} == {lib.digest(SVG)}
+    with Session(engine) as db:
+        assert db.get(lib.Picture, 1).status == "approved"
+        assert len(db.scalars(lib.select(lib.PictureDecision)).all()) == 1
+    engine.dispose()
+
+
+SVG = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>'
+
+
+def _overlapping_reviews(tmp_path, *, reject: bool):
+    """Schedule the first real write behind the first real commit, without substituting database behavior."""
+    from pathlib import Path
+
+    engine = scratch_engine("sqlite+pysqlite:///" + str(Path(tmp_path) / "reviews.db"))
+    PROJECT.upgrade(engine)
+    with Session(engine) as db:
+        db.add_all([lib.Concept(name="race"), lib.Look(name="lucide", title="Lucide", licence="ISC")])
+        db.flush()
+        db.add(
+            lib.Picture(
+                concept_id=1,
+                look_id=1,
+                svg=SVG,
+                svg_sha256=lib.digest(SVG),
+                origin="generated",
+                source_ref="race:original",
+            )
+        )
+        db.commit()
+    current = threading.local()
+    first_commit = threading.Event()
+    competing_write = threading.Event()
+    release_commit = threading.Event()
+    statements: dict[int, list[str]] = {0: [], 1: []}
+    returns: list[lib.PictureDetail | None] = [None, None]
+    errors: list[BaseException | None] = [None, None]
+
+    @event.listens_for(engine, "before_cursor_execute")
+    def mark_competing_write(conn, cursor, statement: str, parameters, context, executemany):
+        index = getattr(current, "worker", None)
+        if index is not None:
+            statements[index].append(statement)
+        if index == 1 and statement.startswith("UPDATE") and not competing_write.is_set():
+            assert first_commit.is_set()
+            competing_write.set()
+            release_commit.set()
+
+    def run(index: int) -> None:
+        current.worker = index
+        try:
+            with Session(engine) as db:
+                db.info["worker"] = index
+                if index == 0:
+                    # This transaction-local listener disappears with the session; no global test hook remains behind.
+                    @event.listens_for(db, "before_commit", once=True)
+                    def hold_first_commit(_: Session):
+                        first_commit.set()
+                        assert competing_write.wait(timeout=10)
+                        release_commit.wait(timeout=10)
+                else:
+                    assert first_commit.wait(timeout=10)
+                returns[index] = (
+                    lib.reject_picture(db, 1, "hold") if reject and index == 1 else lib.set_status(db, 1, "approved")
+                )
+        except BaseException as error:
+            errors[index] = error
+
+    workers = [threading.Thread(target=run, args=(index,)) for index in (0, 1)]
+    try:
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=15)
+            assert not worker.is_alive()
+        for statements_for_worker in statements.values():
+            assert statements_for_worker
+            assert statements_for_worker[0].startswith("UPDATE")
+        assert competing_write.is_set()
+    finally:
+        event.remove(engine, "before_cursor_execute", mark_competing_write)
+    return engine, returns, errors
 
 
 def test_search_filters_by_status_look_and_category(library: Session):

@@ -10,7 +10,7 @@ Fast and isolated: synthetic data, a migrated SQLite copy per test for the recor
 | --- | --- | --- | --- | --- |
 | `settings.py` | `test_settings.py` | 100% | done | the default look, environment override, save/reset |
 | `importer.py` | `test_importer.py` | 100% | done | the sample catalogue and icon sets (`tests/utils/sample.py`) imported: concepts, looks, approved pictures, running twice, entries with no icon skipped, unreadable inputs |
-| `library.py` | `test_library.py` | 96% | done | search, facets, approval/rejection/reopening/restoration, immutable picture/spec/source identity, decision history, the SVG and PNG |
+| `library.py` | `test_library.py` | 96% | done | search, facets, approval/rejection/reopening/restoration, immutable picture/spec/source identity, decision history, SVG/PNG, and deterministic two-connection SQLite approve/approve and approve/reject races that prove admission precedes every review SELECT |
 | `requests.py` | `test_requests.py` | 100% | done | asking and its limits, the answer read live (answered, unapproved, open; the look asked for, then the default), paging, removing |
 | `models.py`, `migrations/` | `test_database.py` | 100% | done | strata-python's standard tests: migrations up and down, schema matches the models |
 | `system.py` | `test_system.py` | 100% | done | folder sizes (files that vanish mid-walk) |

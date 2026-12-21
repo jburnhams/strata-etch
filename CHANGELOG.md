@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21 (lifecycle review corrections)
+
+**SQLite admission and review controls now match their correctness claims**
+The independent lifecycle review reproduced SQLite snapshot-promotion failures, a live Cancel during rejection, and mutation errors incorrectly painted onto successful writes followed by failed reads. This change fixes those paths without changing immutable masters, review history, API contracts or migrations.
+
+- `src/etch/library.py`: starts review admission through strata-python's existing `db.writes.lock_row`, before the picture lookup on SQLite. Its primary-key no-op write acquires SQLite's write lock before any SELECT can pin a stale read snapshot; PostgreSQL still locks picture and concept rows `FOR UPDATE`, followed by refreshed review state. No image or metadata field changes just to acquire a lock. Approval, rejection and reopening now share this admission and retain their original idempotency, validation and savepoint behavior.
+- `tests/unit/test_library.py`: deterministic two-connection SQLite races for approve/approve and approve/reject prove both sessions' first SQL is a write, one approval event remains, both ordinary successful responses preserve the same identity, and a losing rejection has a coherent invalid-transition error with no partial history. The original art, source, spec/region nullability and decided timestamp are checked.
+- `web/src/screens/PictureScreen.tsx`: approval, unapproval, rejection and reopening/restoration use one typed review action. Pending state disables every review control, note editing and Cancel; only pre-submit cancellation dismisses the form. Accepted responses update the existing picture query and screen revision before invalidation, so `useLoad`/`DataView` owns a later failed GET honestly without saying the accepted mutation failed. Approval completion retains its original action label.
+- `web/tests/integration/PictureScreen.test.tsx`: delayed real MSW handlers cover pre-submit cancellation without a refetch, disabled approval/rejection/note/Cancel controls and no duplicate submission during pending writes. Successful rejection and approval followed by failed detail/history reads retain accepted state and audit evidence, then recover through real read retries without another POST.
+- `tests/unit/README.md`, `web/tests/README.md`, `docs/design.md`, `docs/progress.md`: correct the earlier implication that a post-SELECT no-op write refreshed SQLite's snapshot, document what the concurrency and read-retry tests prove, and distinguish isolated validation from a live rollout.
+
 ## 2026-12-21 (release-backed client and rollout inputs)
 
 **Move Etch's compatible client dependency to the published 1.0.16 release and verify its live rollout inputs.** The roadmap asked for one shared client, reproducible dependencies and preservation of existing approved assets during the queued v1 rollout.

@@ -12,9 +12,10 @@ import datetime
 import hashlib
 import json
 
-from sqlalchemy import Select, func, or_, select, update
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import InstrumentedAttribute, Session
 from strata_python.contracts import ApiModel, Page
+from strata_python.db.writes import lock_row
 from strata_python.svg.render import render_svg_to_png
 
 from etch import settings
@@ -240,29 +241,43 @@ def detail(db: Session, picture_id: int) -> PictureDetail:
 
 
 def set_status(db: Session, picture_id: int, status: str) -> PictureDetail:
-    """Unapprove/reopen a candidate; approving a candidate is atomic and preserves prior art."""
+    """Approve, unapprove or reopen after serializing and revalidating the picture's review state."""
     if status not in TRANSITIONS:
         raise ValueError(f"The target status must be one of {', '.join(TRANSITIONS)}; not {status!r}.")
-    if status == "approved":
-        return _approve(db, picture_id)
-    p, c, look = _row(db, picture_id)
-    if p.status == "candidate":
-        return _detail(db, p, c, look)
+    return _approve(db, picture_id) if status == "approved" else _unapprove(db, picture_id)
+
+
+def _review_row(db: Session, picture_id: int) -> tuple[Picture, Concept, Look]:
+    """Lock admission before reading review state, and return that current picture and its metadata.
+
+    Picture admission comes first: the candidate supplies the immutable concept_id, which then names the review-group
+    sentinel for all its looks. The shared lock_row performs SQLite's primary-key no-op write before any SQLAlchemy
+    read, including the row lookup, so no earlier SELECT can establish a SQLite read snapshot. It waits on the
+    ordinary shared SQLite busy timeout, then reads current state after serialization; PostgreSQL instead locks those
+    rows FOR UPDATE. This is not a local transaction or a retry policy: the caller's single transaction still commits
+    or rolls back every change together.
+    """
+    try:
+        p = lock_row(db, Picture, picture_id)
+    except KeyError:
+        raise KeyError(f"There is no picture {picture_id}.") from None
+    c = lock_row(db, Concept, p.concept_id)
+    # A different candidate may have won the concept between these PostgreSQL locks; always review the current row.
+    db.refresh(p)
+    row = db.execute(_joined().where(Picture.id == picture_id)).first()
+    if row is None:
+        raise KeyError(f"There is no picture {picture_id}.")
+    return p, c, row[2]
+
+
+def _unapprove(db: Session, picture_id: int) -> PictureDetail:
+    p, c, look = _review_row(db, picture_id)
     with db.begin_nested():
-        _lock_review_group(db, p)
-        db.refresh(p)
-        _decision(db, p, "candidate", "", "operator")
+        if p.status != "candidate":
+            _decision(db, p, "candidate", "", "operator")
+        # Reopening an already-waiting picture invents neither another timestamp nor another decision.
     db.commit()
     return _detail(db, p, c, look)
-
-
-def _lock_review_group(db: Session, p: Picture) -> None:
-    """Serialize approval for this concept/look, including SQLite's different row-locking semantics."""
-    if db.scalar(select(Concept.id).where(Concept.id == p.concept_id).with_for_update()) is None:
-        raise KeyError(f"There is no concept {p.concept_id}.")
-    # SQLite ignores FOR UPDATE: a real write takes its file lock so other reviews see a consistent snapshot.
-    # This deliberately writes the existing name, not a new version, timestamp or picture byte.
-    db.execute(update(Concept).where(Concept.id == p.concept_id).values(name=Concept.name))
 
 
 def _decision(db: Session, p: Picture, status: str, note: str, actor: str) -> None:
@@ -282,10 +297,8 @@ def _decision(db: Session, p: Picture, status: str, note: str, actor: str) -> No
 
 
 def _approve(db: Session, picture_id: int) -> PictureDetail:
-    p, c, look = _row(db, picture_id)
+    p, c, look = _review_row(db, picture_id)
     with db.begin_nested():
-        _lock_review_group(db, p)
-        db.refresh(p)
         if p.status not in ("candidate", "approved", "superseded"):
             raise ValueError(f"Only a candidate or superseded picture can be approved; this picture is {p.status}.")
         previous = db.scalars(
@@ -307,10 +320,8 @@ def _approve(db: Session, picture_id: int) -> PictureDetail:
 
 def reject_picture(db: Session, picture_id: int, note: str = "") -> PictureDetail:
     """Reject a candidate without disturbing the currently approved picture for its concept and look."""
-    p, c, look = _row(db, picture_id)
+    p, c, look = _review_row(db, picture_id)
     with db.begin_nested():
-        _lock_review_group(db, p)
-        db.refresh(p)
         if p.status != "candidate":
             raise ValueError(f"Only a candidate can be rejected; this picture is {p.status}.")
         _decision(db, p, "rejected", note, "operator")
