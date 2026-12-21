@@ -1,5 +1,10 @@
 # Progress log
 
+## 2026-12-21 Finish-off of the earlier plan
+
+- Reviewed all local and pushed Etch work and discarded the stale branches. Merged strata-etch #8 (maps), #9 (whitespace aliases), #10 (lifecycle), taxonomies #206, strata-python #284 (pinned snapshots), flashtap #231 (pilot), strata-models #394 (picture-match eval) and strata-agent #198 (drawing adaptor, rebuilt; WIP #196 closed).
+- Not done: run the picture-match eval live and record it in the eval DB, choose the threshold, and connect Etch to the strata-agent drawing routes.
+
 ## Current lifecycle validation (2026-12-21)
 
 - **63 SQLite unit tests**, plus **two explicit PostgreSQL-only skips with the opt-in command**, at **98.14% coverage**; all **65 unit tests on real PostgreSQL** with only the two existing vector-reflection warnings; **12 real integration/client tests**. Fresh migrations, model comparisons and downgrades pass on SQLite and PostgreSQL. Backend/UI feature code and generated OpenAPI/TypeScript agree.
@@ -76,8 +81,3 @@
 
 - Extracted the shared Python + React full-stack structure from `strata-360` and `strata-stills` into `python-app-template`.
 - Included cross-platform `oslib.py`, atomic JSON `settings.py`, FastAPI server with `landing.html` fallback and static asset mounting from `src/app/server/static/`, React 19 + Vite 7 + Tailwind v4 web app with `withBase()` reverse-proxy path resolution, hermetic pytest and Vitest suites with MSW v3, ratcheting coverage floors, and multi-OS GitHub Actions workflows (`unit.yml` and `integration.yml`).
-
-## 2026-12-21 Finish-off of the earlier plan
-
-- Reviewed all local and pushed Etch work and discarded the stale branches. Merged strata-etch #8 (maps), #9 (whitespace aliases), #10 (lifecycle), taxonomies #206, strata-python #284 (pinned snapshots), flashtap #231 (pilot), strata-models #394 (picture-match eval) and strata-agent #198 (drawing adaptor, rebuilt; WIP #196 closed).
-- Not done: run the picture-match eval live and record it in the eval DB, choose the threshold, and connect Etch to the strata-agent drawing routes.
