@@ -7,11 +7,17 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 **Real shared-client coverage and encoded descriptive-name support**
 Jonathan authorized the remaining Etch roadmap and #5 merged; this change tests and documents the delivered contract, with separate shared-library work for snapshots, measured matching and free-only asynchronous drawing.
 
-- `src/etch/server/app.py`: v1 metadata and content routes use `{name:path}` so encoded slashes survive ASGI decoding before routing. Correct normal routing for existing named pictures is preserved.
-- `tests/integration/test_shared_client.py` (**new**): real `EtchClient` against a real local HTTP server: metadata/specs/regions, SVG/PNG bodies, manifests, and open spec requests; case-insensitive aliases with slashes, spaces, parentheses and percent characters. Tests follow the client's real raw-byte API, and valid request audiences name existing looks.
-- `pyproject.toml`, `uv.lock`: temporarily pin strata-python to merged-client commit `6a0c787f52207a9569d827a25df8da68ab3d0aae` until a PyPI release contains #279. No second client.
+- `src/etch/server/app.py`: v1 metadata and content routes use `{name:path}` so encoded slashes survive ASGI decoding before routing. Query-name routes handle slashed names that end `/meta` unambiguously. Ordinary-name responses stay identical.
+- `tests/integration/test_shared_client.py` (**new**): real `EtchClient` against a real local HTTP server: metadata/specs/regions, SVG/PNG bodies, manifests, and open spec requests; case-insensitive aliases with slashes, spaces, parentheses and percent characters. Tests follow the client's actual raw-byte API, and valid request audiences name existing looks.
+- `pyproject.toml`, `uv.lock`: temporarily pin strata-python to compatible client code from #283 until a PyPI release carries both its v1 client and the slash/query fallback. No second client.
 - `README.md`, `AGENTS.md`, `docs/design.md`, `docs/overview.md`, `docs/implementation-plan.md`, `docs/progress.md`, `docs/deploying.md`: replace stale milestone descriptions, mark original proposal evidence historical, record current decisions, and add generic migration/rollout acceptance checks.
 - `tests/unit/README.md`, `tests/integration/README.md`: document specs/client coverage and ownership for the new real-client path.
+- Merged with the related #6 port correction: Etch's default remains 8376, matching the local user service.
+
+## 2026-12-21 (Etch, port)
+
+**Default port is 8376 (branch `etch-port-8376`)**
+Jonathan: create a PR for Etch. The deployment on the owner's machine found 8375 already held by another service, so it runs on 8376; the default in the CLI, the server, the unit file, the README and AGENTS.md now matches, so a fresh clone and the deployed unit agree.
 
 ## 2026-12-20 (Etch, Phase 2 contract)
 

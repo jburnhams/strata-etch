@@ -55,5 +55,5 @@ export default defineConfig({
     // One bundle of about 800 kB (245 kB gzipped), most of it React, React Aria, React Router, TanStack and Strata. A local app loads it once; split routes with lazy() when that stops being true.
     chunkSizeWarningLimit: 1000,
   },
-  server: { proxy: { '/api': 'http://127.0.0.1:8360' } },
+  server: { proxy: { '/api': 'http://127.0.0.1:8376' } },
 })

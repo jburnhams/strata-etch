@@ -17,12 +17,12 @@ uv run etch approve 12               # or unapprove 12
 uv run etch request unicorn          # ask for a picture; `etch requests` lists the asks and their answers
 uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is a placeholder)
 uv run etch taxonomy load concepts.csv   # headings and subject groups from the taxonomy (taxonomies repo: domains/pictures/concepts.csv)
-uv run etch serve                    # the web app and API on http://127.0.0.1:8375/
+uv run etch serve                    # the web app and API on http://127.0.0.1:8376/
 ```
 
 The server code comes from [strata-python](https://github.com/jburnhams/strata-python) on PyPI (`strata-python[db,svg]`): settings, the server skeleton, shared error answers, `/api/system`, the database layer, the CLI commands and the SVG renderer (resvg, no system fonts, so the same SVG gives the same bitmap everywhere). Pictures are kept in a SQLite file in the app's home (`~/.etch/etch.db`, moved with `ETCH_HOME`) unless `STRATA_DB_URL` or `ETCH_DATABASE_URL` names a database (the shared Postgres in a deployment). The API is typed end to end: `uv run etch openapi` writes `web/openapi.json` and `cd web && npm run api-types` turns it into `web/src/api.generated.ts`.
 
-For hot-reload frontend development, run `./etch serve` in one terminal and `cd web && npm run dev` in another (Vite proxies `/api` to `127.0.0.1:8375`).
+For hot-reload frontend development, run `./etch serve` in one terminal and `cd web && npm run dev` in another (Vite proxies `/api` to `127.0.0.1:8376`).
 
 The API (see `/api/docs` on a running server): `GET /api/pictures` (search, paged), `GET /api/pictures/facets`, `GET /api/pictures/{id}`, `GET /api/pictures/{id}/svg` and `/png?size=`, `POST /api/pictures/{id}/approve` and `/unapprove`, `GET`/`POST /api/requests`, `DELETE /api/requests/{id}`. The compatible public contract is `GET /api/v1/manifest?look=`, `GET /api/v1/pictures/{name:path}/meta?look=`, `GET /api/v1/pictures/{name:path}?look=&format=svg|png&size=`, and `POST /api/v1/requests`. The older `/api/v1/pictures/{name:path}` forms remain for ordinary names; slash-bearing names use `GET /api/v1/picture?name=` and `/api/v1/picture/meta?name=`, avoiding ambiguous metadata suffixes and encoded-slash proxy restrictions. The hash in metadata and `X-Etch-Sha256` identifies the immutable SVG master; PNG responses use it as their source identifier, with cache entries still scoped by format and size. Manifests and metadata identify the selected immutable picture; live name lookups may change with a later approval, so a consumer must retain pinned bytes instead of resolving `latest` on replay.
 

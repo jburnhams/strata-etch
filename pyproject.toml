@@ -79,7 +79,7 @@ file = "src/etch/strata-db.toml"
 # EtchClient merged after strata-python 1.0.13. Pin its merge commit for the real HTTP
 # compatibility tests until a release carries it; keep this temporary source out of the public docs.
 [tool.uv.sources]
-strata-python = { git = "https://github.com/jburnhams/strata-python.git", rev = "6a0c787f52207a9569d827a25df8da68ab3d0aae" }
+strata-python = { git = "https://github.com/jburnhams/strata-python.git", rev = "55651b141c36a360bedf211b5567138dd74480d3" }
 
 [tool.ty.environment]
 extra-paths = ["tests/utils"]

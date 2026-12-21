@@ -126,4 +126,4 @@ def test_server_main_runs_uvicorn_on_the_apps_port(monkeypatch: pytest.MonkeyPat
     runs: list[tuple[str, int, str]] = []
     monkeypatch.setattr(uvicorn, "run", lambda app, host, port, log_level: runs.append((host, port, log_level)))
     server_app.main([])
-    assert runs == [("127.0.0.1", 8375, "warning")]
+    assert runs == [("127.0.0.1", 8376, "warning")]
