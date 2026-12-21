@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21 (drawing client)
+
+**Etch can ask strata-agent to draw a concept's spec and keeps the result as an unapproved candidate**
+The Etch side of E3, for strata-agent's `/api/etch/drawings` routes (strata-agent #198). Nothing is switched on: it needs `agent_url`, `author_model` and `judge_model` set and `ETCH_AGENT_TOKEN` in the environment, and strata-agent's own `etch-service.json` enabled.
+
+- `src/etch/drawing.py` and table `drawing_jobs` (migration `f40f8c649a60`): `submit` sends the concept's latest spec (or `--spec-version`) with exactly the two chosen free models and a zero cost cap; `refresh` collects a finished drawing, checks its hash and cost, stores it as a `candidate` picture (`origin="generated"`, linked to the spec version, source `strata-agent:<run>`) and hands it back as consumed; a failed, cancelled, paid or mis-hashed run is only recorded. A drawing of the same spec and look already under way is refused.
+- `etch draw NAME [--look] [--spec-version]`, `etch jobs [--refresh]`, `etch cancel JOB`. Settings `agent_url`, `author_model`, `judge_model` (empty: drawing is off). `web/openapi.json` and the web types carry the three settings.
+- `tests/unit/test_drawing.py`: the request body, every refusal, the stored candidate, paid and wrong-hash runs, cancel, the real transport against a local server, and the commands.
+
 ## 2026-12-21 (plan status after the finish-off)
 
 **The plan and progress notes record E2 to E4 as merged or still open**

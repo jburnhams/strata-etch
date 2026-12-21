@@ -394,10 +394,16 @@ export interface components {
         };
         /** EtchSettings */
         EtchSettings: {
+            /** Agent Url */
+            agent_url: string;
+            /** Author Model */
+            author_model: string;
             /** Close Distance */
             close_distance: string;
             /** Default Look */
             default_look: string;
+            /** Judge Model */
+            judge_model: string;
         };
         /** EtchSystemInfo */
         EtchSystemInfo: {

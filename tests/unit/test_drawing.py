@@ -1,0 +1,247 @@
+import hashlib
+import json
+from typing import Any
+
+import pytest
+from sample import Sample
+from sqlalchemy.orm import Session
+
+from etch import cli, drawing, settings, specs
+from etch.library import STATUSES
+from etch.models import Picture
+
+SPEC = specs.PictureSpec(
+    kind="diagram",
+    elements=[{"id": "cat", "what": "a cat"}, {"id": "box", "what": "a box"}],
+    relations=["cat is inside box"],
+    canvas={"width": 512, "height": 512},
+    alt="A cat in a box",
+)
+SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/>"
+SHA = hashlib.sha256(SVG.encode()).hexdigest()
+
+
+class Agent:
+    """A stand-in for strata-agent's routes that remembers what it was asked."""
+
+    def __init__(self, answer: dict[str, Any] | None = None):
+        self.calls: list[tuple[str, str, dict[str, Any] | None]] = []
+        self.answer = answer or {"status": "running"}
+
+    def __call__(self, method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
+        self.calls.append((method, path, body))
+        return {"id": "run-1"} if method == "POST" and path.endswith("/drawings") else self.answer
+
+
+@pytest.fixture
+def ready(library: Session, monkeypatch: pytest.MonkeyPatch) -> Session:
+    monkeypatch.setenv("ETCH_AUTHOR_MODEL", "free-author")
+    monkeypatch.setenv("ETCH_JUDGE_MODEL", "free-judge")
+    specs.save_spec(library, "cat", SPEC)
+    return library
+
+
+def test_nothing_is_drawn_until_the_free_models_are_chosen(library: Session):
+    specs.save_spec(library, "cat", SPEC)
+    agent = Agent()
+    with pytest.raises(drawing.DrawingError, match="Choose the free models"):
+        drawing.submit(library, "cat", transport=agent)
+    assert agent.calls == []
+
+
+def test_a_request_names_the_spec_the_models_and_a_zero_budget(ready: Session):
+    agent = Agent()
+    job = drawing.submit(ready, "Cat", transport=agent)
+    assert (job.status, job.remote_id, job.spec_version, job.look) == ("running", "run-1", 1, "noto")
+    method, path, body = agent.calls[0]
+    assert (method, path) == ("POST", "/api/etch/drawings")
+    assert body is not None
+    assert body["models"] == {"author": "free-author", "judge": "free-judge"}
+    assert body["budget"] == {"max_cost_usd": 0}
+    assert body["target"] == "cat"
+    assert body["definition"]["picture"]["elements"][0]["id"] == "cat"
+    assert body["idempotency_key"] == "etch-1-1-1-1"
+
+
+def test_a_missing_concept_spec_or_look_and_a_drawing_under_way_are_refused(ready: Session):
+    with pytest.raises(drawing.DrawingError, match="no concept"):
+        drawing.submit(ready, "zebra", transport=Agent())
+    with pytest.raises(drawing.DrawingError, match="no spec"):
+        drawing.submit(ready, "dog", transport=Agent())
+    with pytest.raises(drawing.DrawingError, match="no spec"):
+        drawing.submit(ready, "cat", spec_version=9, transport=Agent())
+    with pytest.raises(drawing.DrawingError, match="no look"):
+        drawing.submit(ready, "cat", look="comic", transport=Agent())
+    drawing.submit(ready, "cat", transport=Agent())
+    with pytest.raises(drawing.DrawingError, match="already under way"):
+        drawing.submit(ready, "cat", transport=Agent())
+
+
+def test_a_refused_request_leaves_no_job(ready: Session):
+    def refuse(*_: Any) -> dict[str, Any]:
+        raise drawing.DrawingError("strata-agent refused the request (422)")
+
+    with pytest.raises(drawing.DrawingError, match="422"):
+        drawing.submit(ready, "cat", transport=refuse)
+    assert drawing.jobs(ready) == []
+
+
+def test_an_answer_without_a_run_id_is_a_failed_job(ready: Session):
+    job = drawing.submit(ready, "cat", transport=lambda *_: {})
+    assert (job.status, job.failure) == ("failed", "strata-agent gave no run id.")
+
+
+def test_a_finished_drawing_is_kept_as_an_unapproved_candidate_and_handed_back(ready: Session):
+    job = drawing.submit(ready, "cat", transport=Agent())
+    agent = Agent({"status": "succeeded", "cost_usd": 0, "candidate": {"svg": SVG, "svg_sha256": SHA, "version": 2}})
+    done = drawing.refresh(ready, job.id, transport=agent)
+    assert (done.status, done.picture_id) == ("stored", done.picture_id)
+    pic = ready.get(Picture, done.picture_id)
+    assert pic is not None
+    assert (pic.status, pic.origin, pic.source_ref, pic.svg_sha256) == (
+        "candidate",
+        "generated",
+        "strata-agent:run-1",
+        SHA,
+    )
+    assert pic.spec_id == 1
+    assert agent.calls[1] == (
+        "POST",
+        "/api/etch/drawings/run-1/consume",
+        {"picture_id": str(pic.id), "candidate_id": 2, "svg_sha256": SHA},
+    )
+    assert "candidate" in STATUSES
+    again = Agent()
+    assert drawing.refresh(ready, job.id, transport=again).status == "stored"
+    assert again.calls == []  # a finished job is not asked about again
+
+
+def test_a_drawing_that_cost_something_or_has_a_wrong_hash_is_not_kept(ready: Session):
+    paid = drawing.submit(ready, "cat", transport=Agent())
+    candidate = {"svg": SVG, "svg_sha256": SHA, "version": 1}
+    out = drawing.refresh(
+        ready, paid.id, transport=Agent({"status": "succeeded", "cost_usd": 0.01, "candidate": candidate})
+    )
+    assert out.status == "failed"
+    assert "may not cost anything" in out.failure
+    bad = drawing.submit(ready, "cat", transport=Agent())
+    assert bad.status == "running"
+    out = drawing.refresh(
+        ready, bad.id, transport=Agent({"status": "succeeded", "candidate": {**candidate, "svg_sha256": "0" * 64}})
+    )
+    assert (out.status, out.picture_id) == ("failed", None)
+    assert "hash" in out.failure
+
+
+def test_failed_and_cancelled_runs_are_recorded_and_a_new_drawing_gets_a_new_key(ready: Session):
+    job = drawing.submit(ready, "cat", transport=Agent())
+    out = drawing.refresh(ready, job.id, transport=Agent({"status": "failed", "failure_detail": "the judge refused"}))
+    assert (out.status, out.failure) == ("failed", "the judge refused")
+    agent = Agent()
+    second = drawing.submit(ready, "cat", transport=agent)
+    assert agent.calls[0][2] is not None
+    assert agent.calls[0][2]["idempotency_key"] == "etch-1-1-1-2"
+    out = drawing.refresh(ready, second.id, transport=Agent({"status": "cancelled", "failure_code": "cancelled"}))
+    assert out.status == "cancelled"
+    assert drawing.refresh(ready, second.id, transport=Agent({"status": "running"})).status == "cancelled"
+
+
+def test_a_running_drawing_stays_running_and_can_be_cancelled(ready: Session):
+    job = drawing.submit(ready, "cat", transport=Agent())
+    assert drawing.refresh(ready, job.id, transport=Agent({"status": "running"})).status == "running"
+    agent = Agent()
+    assert drawing.cancel(ready, job.id, transport=agent).status == "cancelled"
+    assert agent.calls == [("POST", "/api/etch/drawings/run-1/cancel", {})]
+    assert drawing.cancel(ready, job.id, transport=agent).status == "cancelled"
+    assert len(agent.calls) == 1
+    for fn in (drawing.refresh, drawing.cancel):
+        with pytest.raises(KeyError):
+            fn(ready, 99, transport=agent)
+
+
+def test_the_real_transport_needs_the_url_the_token_and_http(monkeypatch: pytest.MonkeyPatch):
+    with pytest.raises(drawing.DrawingError, match="Drawing is off"):
+        drawing.http_transport("GET", "/x", None)
+    monkeypatch.setenv("ETCH_AGENT_URL", "ftp://agent")
+    with pytest.raises(drawing.DrawingError, match="http"):
+        drawing.http_transport("GET", "/x", None)
+    monkeypatch.setenv("ETCH_AGENT_URL", "http://127.0.0.1:9/agent/")
+    monkeypatch.delenv("ETCH_AGENT_TOKEN", raising=False)
+    with pytest.raises(drawing.DrawingError, match="ETCH_AGENT_TOKEN"):
+        drawing.http_transport("GET", "/x", None)
+    monkeypatch.setenv("ETCH_AGENT_TOKEN", "t")
+    with pytest.raises(drawing.DrawingError, match="Cannot reach"):
+        drawing.http_transport("GET", "/x", None)
+
+
+def test_the_real_transport_sends_the_token_and_reads_json_and_errors(monkeypatch: pytest.MonkeyPatch):
+    import http.server
+    import threading
+
+    seen: list[tuple[str, str, bytes]] = []
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def _go(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            seen.append((self.command, self.headers.get("Authorization", ""), self.rfile.read(n)))
+            code = 422 if self.path.endswith("/bad") else 200
+            self.send_response(code)
+            self.end_headers()
+            self.wfile.write(json.dumps({"id": "r9"} if code == 200 else {"detail": "no"}).encode())
+
+        do_GET = do_POST = _go
+
+        def log_message(self, *_: object) -> None:
+            pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.setenv("ETCH_AGENT_URL", f"http://127.0.0.1:{server.server_port}")
+        monkeypatch.setenv("ETCH_AGENT_TOKEN", "tok")
+        assert drawing.http_transport("POST", "/ok", {"a": 1}) == {"id": "r9"}
+        assert drawing.http_transport("GET", "/ok", None) == {"id": "r9"}
+        with pytest.raises(drawing.DrawingError, match="422"):
+            drawing.http_transport("GET", "/bad", None)
+    finally:
+        server.shutdown()
+    assert seen[0] == ("POST", "Bearer tok", b'{"a": 1}')
+    assert settings.SETTINGS.get("agent_url").startswith("http://127.0.0.1")
+
+
+def test_the_commands_draw_list_and_cancel(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], db_env: str, sample: Sample
+):
+    from etch import db
+
+    monkeypatch.setenv("ETCH_AUTHOR_MODEL", "free-author")
+    monkeypatch.setenv("ETCH_JUDGE_MODEL", "free-judge")
+    args = ["import", "flashtap", str(sample.catalogue), "--noto", str(sample.noto), "--lucide", str(sample.lucide)]
+    assert cli.main(args) == 0
+    with db.session() as s:
+        specs.save_spec(s, "cat", SPEC)
+    agent = Agent()
+    monkeypatch.setattr(drawing, "http_transport", agent)
+    capsys.readouterr()
+    assert cli.main(["draw", "cat"]) == 0
+    assert "drawing #1: 'cat' in noto, spec v1: running" in capsys.readouterr().out
+    assert cli.main(["jobs", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)[0]["status"] == "running"
+    agent.answer = {"status": "failed", "failure_detail": "no luck"}
+    assert cli.main(["jobs", "--refresh"]) == 0
+    assert "failed (no luck)" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="no concept"):
+        cli.main(["draw", "zebra"])
+    with pytest.raises(SystemExit, match="no drawing job 9"):
+        cli.main(["cancel", "9"])
+    assert cli.main(["draw", "cat", "--json"]) == 0
+    assert cli.main(["cancel", "2"]) == 0
+    assert "cancelled" in capsys.readouterr().out
+    assert cli.main(["draw", "cat"]) == 0
+    monkeypatch.setattr(drawing, "http_transport", _off)
+    with pytest.raises(SystemExit, match="off"):
+        cli.main(["jobs", "--refresh"])
+
+
+def _off(*_: Any) -> dict[str, Any]:
+    raise drawing.DrawingError("Drawing is off")

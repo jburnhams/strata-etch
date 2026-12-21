@@ -3,6 +3,10 @@
 ETCH_DEFAULT_LOOK overrides the file (handy for tests and one-off runs).
 
   default_look  the look a request is answered in when it names none and that look has the picture (default: 'noto').
+  agent_url     the strata-agent service that draws (for example http://127.0.0.1:8373/strata-agent); empty means drawing is off.
+                The bearer token is never a setting: it is read from the ETCH_AGENT_TOKEN environment variable.
+  author_model, judge_model  exact registry ids of the free models that draw and judge; there is no default, so nothing is
+                drawn until a person chooses them (a drawing run may never cost anything).
   close_distance  how far (cosine distance, 0 to 2) a concept may be from a name and still count as a close match. A
                   placeholder, not a measured value: strata-models' `picture-match` eval is to choose it (design.md §4).
 
@@ -15,6 +19,9 @@ SETTINGS = Settings(
     "etch",
     [
         Setting("default_look", default="noto", normalise=non_empty),
+        Setting("agent_url", default="", normalise=lambda v: v.strip().rstrip("/")),
+        Setting("author_model", default="", normalise=lambda v: v.strip()),
+        Setting("judge_model", default="", normalise=lambda v: v.strip()),
         Setting("close_distance", default="0.3", normalise=number_between(0, 2)),
     ],
 )

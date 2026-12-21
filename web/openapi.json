@@ -56,6 +56,14 @@
    },
    "EtchSettings": {
     "properties": {
+     "agent_url": {
+      "title": "Agent Url",
+      "type": "string"
+     },
+     "author_model": {
+      "title": "Author Model",
+      "type": "string"
+     },
      "close_distance": {
       "title": "Close Distance",
       "type": "string"
@@ -63,10 +71,17 @@
      "default_look": {
       "title": "Default Look",
       "type": "string"
+     },
+     "judge_model": {
+      "title": "Judge Model",
+      "type": "string"
      }
     },
     "required": [
      "default_look",
+     "agent_url",
+     "author_model",
+     "judge_model",
      "close_distance"
     ],
     "title": "EtchSettings",

@@ -1,0 +1,238 @@
+"""Drawing: Etch asks strata-agent to draw a concept's spec, and keeps what comes back as an unapproved candidate.
+
+strata-agent owns the run (its `/api/etch/drawings` routes, enabled by its `etch-service.json`); Etch owns the job, the
+picture and the review. A drawing runs on exactly the two free models named in the settings (`author_model`,
+`judge_model`) with a zero cost cap, and nothing is drawn unless `agent_url` and both models are set. A returned drawing
+is stored with `status="candidate"` and linked to the spec version it was drawn from; a person approves it in the
+review queue. The call is asynchronous: `submit` returns at once and `refresh` collects the answer.
+
+The HTTP step is a function (`Transport`) so tests, and a caller with another client, can replace it."""
+
+import datetime
+import hashlib
+import json
+import os
+import urllib.error
+import urllib.request
+from collections.abc import Callable
+from typing import Any
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+from strata_python.contracts import ApiModel
+
+from etch import settings
+from etch.models import Concept, DrawingJob, Look, Picture, PictureSpecRecord
+from etch.specs import put_picture, resolve_concept
+
+Transport = Callable[[str, str, dict[str, Any] | None], dict[str, Any]]
+ACTIVE = ("submitted", "running")
+TIMEOUT_S = 30
+
+
+class DrawingError(ValueError):
+    """Something a person can fix: drawing is off, the spec is missing, or strata-agent refused the request."""
+
+
+class JobOut(ApiModel):
+    id: int
+    name: str
+    look: str
+    spec_version: int
+    status: str
+    failure: str
+    picture_id: int | None
+    remote_id: str
+    cost_usd: float
+
+
+def _now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.UTC)
+
+
+def http_transport(method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
+    """The real call: JSON in and out, the bearer token from ETCH_AGENT_TOKEN. DrawingError on any failure."""
+    base = settings.SETTINGS.get("agent_url")
+    token = os.environ.get("ETCH_AGENT_TOKEN", "")
+    if not base:
+        raise DrawingError("Drawing is off: set agent_url to the strata-agent service (etch set agent_url URL).")
+    if not base.startswith(("http://", "https://")):
+        raise DrawingError("agent_url must start with http:// or https://.")
+    if not token:
+        raise DrawingError("Set the ETCH_AGENT_TOKEN environment variable to strata-agent's Etch token.")
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(  # noqa: S310 - the configured service, http(s) checked above
+        base + path,
+        data=data,
+        method=method,
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:  # noqa: S310
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:300]
+        raise DrawingError(f"strata-agent refused the request ({e.code}): {detail}") from e
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        raise DrawingError(f"Cannot reach strata-agent: {e}") from e
+
+
+def _parts(db: Session, job: DrawingJob) -> tuple[Concept, Look, PictureSpecRecord]:
+    concept, look, spec = (
+        db.get(Concept, job.concept_id),
+        db.get(Look, job.look_id),
+        db.get(PictureSpecRecord, job.spec_id),
+    )
+    if concept is None or look is None or spec is None:
+        raise KeyError(f"Drawing job {job.id} points at something that is gone.")  # foreign keys make this unreachable
+    return concept, look, spec
+
+
+def _out(db: Session, job: DrawingJob) -> JobOut:
+    concept, look, spec = _parts(db, job)
+    return JobOut(
+        id=job.id,
+        name=concept.name,
+        look=look.name,
+        spec_version=spec.version,
+        status=job.status,
+        failure=job.failure,
+        picture_id=job.picture_id,
+        remote_id=job.remote_id,
+        cost_usd=job.cost_usd,
+    )
+
+
+def submit(
+    db: Session,
+    name: str,
+    *,
+    look: str | None = None,
+    spec_version: int | None = None,
+    transport: Transport | None = None,
+) -> JobOut:
+    """Ask strata-agent to draw `name` from its latest (or the given) spec version in `look` (default: the default look).
+    DrawingError, with the sentence to show, when the models are not chosen, the concept or spec is missing, a drawing of
+    the same spec and look is still under way, or strata-agent refuses."""
+    transport = transport or http_transport
+    author, judge = settings.SETTINGS.get("author_model"), settings.SETTINGS.get("judge_model")
+    if not author or not judge:
+        raise DrawingError("Choose the free models first: etch set author_model ID, and etch set judge_model ID.")
+    concept = resolve_concept(db, name)
+    if concept is None:
+        raise DrawingError(f"There is no concept called {name!r}.")
+    stmt = select(PictureSpecRecord).where(PictureSpecRecord.concept_id == concept.id)
+    if spec_version:
+        stmt = stmt.where(PictureSpecRecord.version == spec_version)
+    spec = db.scalars(stmt.order_by(PictureSpecRecord.version.desc()).limit(1)).first()
+    if spec is None:
+        raise DrawingError(f"{concept.name!r} has no spec to draw from; save one first.")
+    look_name = look or settings.default_look()
+    look_row = db.scalar(select(Look).where(Look.name == look_name))
+    if look_row is None:
+        raise DrawingError(f"There is no look called {look_name!r}.")
+    same = [DrawingJob.spec_id == spec.id, DrawingJob.look_id == look_row.id]
+    if db.scalar(select(DrawingJob.id).where(*same, DrawingJob.status.in_(ACTIVE)).limit(1)):
+        raise DrawingError(
+            "A drawing of this spec in this look is already under way; collect it with etch jobs --refresh."
+        )
+    n = db.scalar(select(func.count()).select_from(DrawingJob).where(*same)) or 0
+    job = DrawingJob(
+        concept_id=concept.id,
+        spec_id=spec.id,
+        look_id=look_row.id,
+        idempotency_key=f"etch-{concept.id}-{spec.id}-{look_row.id}-{n + 1}",
+        author_model=author,
+        judge_model=judge,
+    )
+    db.add(job)
+    db.flush()
+    body = {
+        "version": 1,
+        "external_id": str(job.id),
+        "target": concept.name,
+        "idempotency_key": job.idempotency_key,
+        "definition": {"version": spec.version, "key": concept.name, "picture": spec.body},
+        "models": {"author": author, "judge": judge},
+        "budget": {"max_cost_usd": 0},
+        "look": {"name": look_row.name, "title": look_row.title, "licence": look_row.licence},
+    }
+    try:
+        answer = transport("POST", "/api/etch/drawings", body)
+    except DrawingError:
+        db.rollback()
+        raise
+    job.remote_id = str(answer.get("id", ""))
+    job.status = "running" if job.remote_id else "failed"
+    job.failure = "" if job.remote_id else "strata-agent gave no run id."
+    db.commit()
+    return _out(db, job)
+
+
+def refresh(db: Session, job_id: int, *, transport: Transport | None = None) -> JobOut:
+    """Ask strata-agent how a drawing is going. A finished one is stored as a candidate picture, linked to its spec, and
+    handed back as consumed; a failed or cancelled one is recorded. KeyError (a 404) when there is no such job."""
+    transport = transport or http_transport
+    job = db.get(DrawingJob, job_id)
+    if job is None:
+        raise KeyError(f"There is no drawing job {job_id}.")
+    if job.status not in ACTIVE:
+        return _out(db, job)
+    status = transport("GET", f"/api/etch/drawings/{job.remote_id}", None)
+    job.cost_usd = float(status.get("cost_usd", 0) or 0)
+    state = status.get("status")
+    if state in ("failed", "cancelled"):
+        job.status = state
+        job.failure = str(status.get("failure_detail") or status.get("failure_code") or state)[:400]
+    elif state == "succeeded" and status.get("candidate"):
+        _store(db, job, status["candidate"], transport)
+    job.updated = _now()
+    db.commit()
+    return _out(db, job)
+
+
+def _store(db: Session, job: DrawingJob, candidate: dict[str, Any], transport: Transport) -> None:
+    if job.cost_usd > 0:
+        job.status, job.failure = "failed", f"The run cost ${job.cost_usd:.4f}; a drawing may not cost anything."
+        return
+    svg = str(candidate.get("svg", ""))
+    sha = hashlib.sha256(svg.encode("utf-8")).hexdigest()
+    if sha != candidate.get("svg_sha256"):
+        job.status, job.failure = "failed", "The drawing's hash does not match its SVG; it was not kept."
+        return
+    concept, look, spec = _parts(db, job)
+    picture: Picture = put_picture(
+        db,
+        concept.name,
+        look.name,
+        svg,
+        origin="generated",
+        source_ref=f"strata-agent:{job.remote_id}",
+        status="candidate",
+        spec_version=spec.version,
+    )
+    job.picture_id = picture.id
+    job.status = "stored"
+    transport(
+        "POST",
+        f"/api/etch/drawings/{job.remote_id}/consume",
+        {"picture_id": str(picture.id), "candidate_id": int(candidate.get("version", 1)), "svg_sha256": sha},
+    )
+
+
+def cancel(db: Session, job_id: int, *, transport: Transport | None = None) -> JobOut:
+    """Stop a drawing that is under way. KeyError (a 404) when there is no such job."""
+    transport = transport or http_transport
+    job = db.get(DrawingJob, job_id)
+    if job is None:
+        raise KeyError(f"There is no drawing job {job_id}.")
+    if job.status in ACTIVE:
+        transport("POST", f"/api/etch/drawings/{job.remote_id}/cancel", {})
+        job.status, job.updated = "cancelled", _now()
+        db.commit()
+    return _out(db, job)
+
+
+def jobs(db: Session, limit: int = 50) -> list[JobOut]:
+    """Drawing jobs, newest first."""
+    return [_out(db, j) for j in db.scalars(select(DrawingJob).order_by(DrawingJob.id.desc()).limit(limit))]

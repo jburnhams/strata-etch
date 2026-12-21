@@ -1,6 +1,6 @@
 """The app's records: SQLAlchemy models, migrated by Alembic (`src/etch/migrations/`, declared in `src/etch/strata-db.toml`).
 
-Eight tables:
+Nine tables:
 - `looks`: a visual family (`noto`, `lucide`, and future audience variants).
 - `concepts`: what a picture shows (`name`, `plural`, `category`, `tags`, taxonomy `heading`/`subject_group`/`taxonomy_version`,
   and `kind`: `illustration`, `diagram` or `map`).
@@ -10,6 +10,7 @@ Eight tables:
   (`0..1` polygons/rects/circles for interactive `Hotspots`).
 - `requests`: picture requests by name (and optionally look and structured `spec`).
 - `decisions`: append-only review history for pictures, with status, note, operator and time. Never invented for old imports.
+- `drawing_jobs`: a drawing asked of strata-agent for one spec in one look, and what came back (`drawing.py`).
 - `concept_embeddings`: text vector of each concept (matching by meaning, `embeddings.py`).
 
 Each model change comes with a reviewed revision: `uv run strata-db revision -m "..."` writes it from the difference
@@ -20,7 +21,7 @@ the shared Postgres; see strata-python's README, "Database"."""
 import datetime
 from typing import Any, ClassVar
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, MetaData, String, Text, UniqueConstraint
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, MetaData, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, MappedAsDataclass, mapped_column
 from strata_python.db import NAMING_CONVENTION
 from strata_python.db.vectors import Vector
@@ -178,3 +179,32 @@ class ConceptEmbedding(Base):
     model: Mapped[str] = mapped_column(String(120), index=True)
     text: Mapped[str] = mapped_column(Text)
     vector: Mapped[list[float]] = mapped_column(Vector())
+
+
+class DrawingJob(Base):
+    """A drawing asked of strata-agent: one spec version of a concept, in one look. Etch owns the job and the picture;
+    strata-agent owns the run (`remote_id`). `status` is `submitted`, `running`, `failed`, `cancelled` or `stored` (the
+    drawing came back, was kept as a `candidate` picture and handed back as consumed). Nothing drawn is ever live until a
+    person approves it."""
+
+    __tablename__ = "drawing_jobs"
+    __table_args__ = {"sqlite_autoincrement": True}  # noqa: RUF012 - SQLAlchemy reads it from the class
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), index=True)
+    spec_id: Mapped[int] = mapped_column(ForeignKey("specs.id", ondelete="CASCADE"), index=True)
+    look_id: Mapped[int] = mapped_column(ForeignKey("looks.id"), index=True)
+    idempotency_key: Mapped[str] = mapped_column(String(120), unique=True)
+    author_model: Mapped[str] = mapped_column(String(120))
+    judge_model: Mapped[str] = mapped_column(String(120))
+    remote_id: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    status: Mapped[str] = mapped_column(String(20), default="submitted", server_default="submitted", index=True)
+    failure: Mapped[str] = mapped_column(String(400), default="", server_default="")
+    picture_id: Mapped[int | None] = mapped_column(ForeignKey("pictures.id", ondelete="SET NULL"), default=None)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0, server_default="0")
+    created: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
+    )
+    updated: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
+    )

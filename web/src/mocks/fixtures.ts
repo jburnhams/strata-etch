@@ -3,7 +3,13 @@
 // each. Dates are fixed, so screenshots do not change from day to day.
 import type { Facets, PictureDetail, PictureSummary, RequestOut, Settings, SystemStatus } from '../api'
 
-export const defaultSettings: Settings = { default_look: 'noto', close_distance: '0.3' }
+export const defaultSettings: Settings = {
+  default_look: 'noto',
+  close_distance: '0.3',
+  agent_url: '',
+  author_model: '',
+  judge_model: '',
+}
 
 const names: [string, string][] = [
   ['cat', 'animals-nature'],

@@ -11,6 +11,8 @@
     etch decisions ID [--json]                                               show the picture's review audit history
     etch requests                                                              list requests and their answers
     etch manifest [--look NAME]                                                content-addressed approved manifest
+    etch draw NAME [--look NAME] [--spec-version N]                            ask strata-agent to draw a concept's spec
+    etch jobs [--refresh] / etch cancel JOB                                    list drawings, collect finished ones, stop one
     etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch taxonomy load FILE [--version TEXT]                                   take headings and subject groups from the taxonomy"""
@@ -25,7 +27,7 @@ from typing import TYPE_CHECKING, Any, cast
 from strata_python import cli as shared
 from strata_python.clients import models
 
-from etch import __version__, db, embeddings, importer, library, maps, settings, specs, taxonomy
+from etch import __version__, db, drawing, embeddings, importer, library, maps, settings, specs, taxonomy
 from etch import requests as asks
 
 if TYPE_CHECKING:
@@ -212,6 +214,50 @@ def cmd_request(args: argparse.Namespace) -> int:
     return 0
 
 
+def _say_job(args: argparse.Namespace, j: drawing.JobOut) -> None:
+    extra = f" ({j.failure})" if j.failure else f" as picture #{j.picture_id}" if j.picture_id else ""
+    _say(
+        args,
+        j.model_dump(mode="json"),
+        f"drawing #{j.id}: {j.name!r} in {j.look}, spec v{j.spec_version}: {j.status}{extra}",
+    )
+
+
+def cmd_draw(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            _say_job(args, drawing.submit(s, args.name, look=args.look, spec_version=args.spec_version))
+    except drawing.DrawingError as e:
+        sys.exit(str(e))
+    return 0
+
+
+def cmd_jobs(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            if args.refresh:
+                for j in drawing.jobs(s):
+                    if j.status in drawing.ACTIVE:
+                        drawing.refresh(s, j.id)
+            rows = drawing.jobs(s)
+    except drawing.DrawingError as e:
+        sys.exit(str(e))
+    if args.json:
+        print(json.dumps([r.model_dump(mode="json") for r in rows], indent=1))
+    for r in rows if not args.json else []:
+        _say_job(args, r)
+    return 0
+
+
+def cmd_cancel(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            _say_job(args, drawing.cancel(s, args.job))
+    except (drawing.DrawingError, KeyError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    return 0
+
+
 def cmd_manifest(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
@@ -360,6 +406,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     rq.add_argument("--spec", help="optional JSON file holding a PictureSpec")
     rq.add_argument("--json", action="store_true")
     rq.set_defaults(fn=cmd_request)
+    dr = sub.add_parser("draw", help="ask strata-agent to draw a concept from its latest spec (a free-model candidate)")
+    dr.add_argument("name")
+    dr.add_argument("--look", help="the look to record it in (default: the default_look setting)")
+    dr.add_argument("--spec-version", type=int, help="draw this spec version instead of the latest")
+    dr.add_argument("--json", action="store_true")
+    dr.set_defaults(fn=cmd_draw)
+
+    jb = sub.add_parser("jobs", help="list drawings, newest first")
+    jb.add_argument(
+        "--refresh", action="store_true", help="ask strata-agent about the ones under way and keep finished ones"
+    )
+    jb.add_argument("--json", action="store_true")
+    jb.set_defaults(fn=cmd_jobs)
+
+    ca = sub.add_parser("cancel", help="stop a drawing that is under way")
+    ca.add_argument("job", type=int)
+    ca.add_argument("--json", action="store_true")
+    ca.set_defaults(fn=cmd_cancel)
+
     rl = sub.add_parser("requests", help="list requests, newest first, with their answers")
     rl.add_argument("--limit", type=int, default=20)
     rl.add_argument("--json", action="store_true")
