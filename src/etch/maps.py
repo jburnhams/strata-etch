@@ -4,6 +4,7 @@ Maps keep their `PictureSpec` brief (with region labels in `forbidden` so SVG ma
 `0..1` hit-regions, taxonomy aliases (`map:uk-countries`, `map:world-continents`), and SVG master together in one
 round-trippable JSON format (`src/etch/seeds/maps.json` by default)."""
 
+import datetime
 import json
 import math
 from pathlib import Path
@@ -204,6 +205,12 @@ def import_maps(db: Session, path: Path | None = None, *, look: str | None = Non
         ):
             existing += 1
             continue
+        # Demote superseded seeded approvals so manifest/resolver (oldest approved wins) serve the updated map.
+        now = datetime.datetime.now(datetime.UTC)
+        for prev in approved:
+            if prev.origin == "seeded":
+                prev.status = "candidate"
+                prev.decided = now
         db.add(
             Picture(
                 concept_id=concept.id,

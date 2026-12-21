@@ -9,6 +9,7 @@ only when both have it. Run again, it adds what is new and changes nothing else,
 Imported pictures start `approved`: a person already chose them for flashtap, and they are what a request is answered
 with until something better is approved. Licences are the sets' own (Noto: Apache-2.0, Lucide: ISC), kept on the look."""
 
+import datetime
 import json
 import re
 from pathlib import Path
@@ -188,6 +189,19 @@ def _import_entries(
         ):
             existing += 1
             continue
+        if origin == "seeded":
+            # Demote superseded seeded approvals so manifest/resolver (oldest approved wins) serve the edited SVG.
+            now = datetime.datetime.now(datetime.UTC)
+            for prev in db.scalars(
+                select(Picture).where(
+                    Picture.concept_id == concept.id,
+                    Picture.look_id == look.id,
+                    Picture.origin == "seeded",
+                    Picture.status == "approved",
+                )
+            ):
+                prev.status = "candidate"
+                prev.decided = now
         db.add(
             Picture(
                 concept_id=concept.id,

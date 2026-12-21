@@ -143,6 +143,11 @@ def test_import_maps_fills_existing_blank_concept_and_handles_updates(db_session
     )
     r2 = maps.import_maps(db_session, updated_seed)
     assert (r2.concepts, r2.specs, r2.pictures, r2.aliases, r2.already_there) == (0, 1, 1, 1, 0)
+    # The updated seeded map becomes the served one in both meta and manifest.
+    served_meta = library.meta_by_name(db_session, "map:uk", "noto")
+    assert (served_meta.spec_version, served_meta.svg_sha256) == (2, library.digest(updated_svg))
+    man = library.manifest(db_session, "noto")
+    assert {i.name: i.svg_sha256 for i in man.items}["map:uk"] == library.digest(updated_svg)
     # Re-importing the same changed seed is idempotent.
     r3 = maps.import_maps(db_session, updated_seed)
     assert (r3.specs, r3.pictures, r3.aliases, r3.already_there) == (0, 0, 0, 1)
@@ -417,8 +422,11 @@ def test_missing_word_concepts_geometric_svgs_and_icon_import(db_session: Sessio
     assert [
         a.text for a in db_session.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == red_circle.id))
     ] == ["crimson circle"]
-    stored_svgs = list(db_session.scalars(select(Picture.svg).where(Picture.concept_id == red_circle.id)))
-    assert new_svg in stored_svgs
+    # The edited seed SVG replaces the previous seeded approval in both manifest and resolver.
+    new_sha = library.digest(new_svg)
+    man = library.manifest(db_session, "noto")
+    assert {i.name: i.svg_sha256 for i in man.items}["red circle"] == new_sha
+    assert library.meta_by_name(db_session, "red circle", "noto").svg_sha256 == new_sha
     again = importer.import_icons(db_session, manifest)
     assert (again.pictures, again.already_there) == (0, 1)
     assert len(list(db_session.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == red_circle.id)))) == 1
