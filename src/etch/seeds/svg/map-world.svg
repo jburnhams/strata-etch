@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500">
+  <rect width="900" height="500" fill="#dceefb"/>
+  <polygon data-region-id="north_america" points="36,70 252,40 306,110 270,190 216,230 162,210 72,150" fill="#81c784" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+  <polygon data-region-id="south_america" points="216,250 306,260 342,320 288,430 243,460 216,350" fill="#ffcc80" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+  <polygon data-region-id="europe" points="396,70 504,60 522,130 450,160 396,150" fill="#90caf9" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+  <polygon data-region-id="africa" points="396,170 522,170 558,250 504,390 450,400 396,300" fill="#ffe082" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+  <polygon data-region-id="asia" points="522,60 810,60 846,150 756,240 648,220 558,170 522,130" fill="#f48fb1" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+  <polygon data-region-id="oceania" points="702,310 828,300 864,380 756,410 684,370" fill="#b39ddb" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+  <polygon data-region-id="antarctica" points="90,470 810,470 810,495 90,495" fill="#eceff1" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+</svg>
