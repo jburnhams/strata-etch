@@ -2,7 +2,9 @@
 `openapi` (the schema file the web app's types are generated from). The app's own:
 
     etch import flashtap CATALOGUE --noto PATH [--lucide PATH]   add flashtap's pictures to the library
-    etch import icons FILE --noto PATH [--lucide PATH]          add standalone concept icons to the library
+    etch import icons FILE [--noto PATH] [--lucide PATH] [--look NAME]   add standalone concept icons / seed SVGs
+    etch import maps [FILE] [--look NAME]                        add declarative region-backed maps to the library
+    etch export maps [-o FILE] [--look NAME] [--svg-dir DIR]     export approved region-backed maps as JSON
     etch search [WORDS...] [--status candidate|approved|rejected|superseded] [--look NAME]        find pictures
     etch approve ID / etch unapprove ID / etch reject ID [--note TEXT]                                        set a picture's status
     etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
@@ -18,12 +20,12 @@ import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from strata_python import cli as shared
 from strata_python.clients import models
 
-from etch import __version__, db, embeddings, importer, library, settings, specs, taxonomy
+from etch import __version__, db, embeddings, importer, library, maps, settings, specs, taxonomy
 from etch import requests as asks
 
 if TYPE_CHECKING:
@@ -74,16 +76,61 @@ def cmd_import(args: argparse.Namespace) -> int:
 def cmd_import_icons(args: argparse.Namespace) -> int:
     sets = {"noto": args.noto, "lucide": args.lucide}
     given = {name: Path(path) for name, path in sets.items() if path}
+    manifest_path = Path(args.file)
     if not given:
-        sys.exit(
-            "Give at least one icon set: --noto PATH or --lucide PATH (each an iconify icons.json, or the folder holding it)."
-        )
+        has_local_svg = False
+        try:
+            raw: Any = json.loads(manifest_path.read_text(encoding="utf-8"))
+            has_local_svg = isinstance(raw, list) and any(
+                isinstance(item, dict) and bool(cast("dict[str, Any]", item).get("svg"))
+                for item in cast("list[Any]", raw)
+            )
+        except (OSError, ValueError):
+            pass
+        if not has_local_svg:
+            sys.exit(
+                "Give at least one icon set: --noto PATH or --lucide PATH (each an iconify icons.json, or the folder holding it)."
+            )
     try:
         with db.session() as s:
-            result = importer.import_icons(s, Path(args.file), given)
-    except ValueError as e:
-        sys.exit(str(e))
+            result = importer.import_icons(s, manifest_path, given, look=args.look)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
     return _say_import(args, result)
+
+
+def cmd_import_maps(args: argparse.Namespace) -> int:
+    seed_path = Path(args.file) if args.file else None
+    try:
+        with db.session() as s:
+            result = maps.import_maps(s, seed_path, look=args.look)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    _say(
+        args,
+        result.model_dump(mode="json"),
+        f"{result.pictures} maps added ({result.concepts} new concepts, {result.specs} specs, {result.aliases} aliases), {result.already_there} already there",
+    )
+    return 0
+
+
+def cmd_export_maps(args: argparse.Namespace) -> int:
+    output_path = Path(args.output) if args.output else None
+    svg_dir = Path(args.svg_dir) if args.svg_dir else None
+    try:
+        with db.session() as s:
+            bundle = maps.write_maps_export(s, output_path, look=args.look, svg_dir=svg_dir)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    if output_path is None:
+        print(json.dumps(bundle.model_dump(mode="json"), indent=1))
+    else:
+        _say(
+            args,
+            {"output": str(output_path), "maps": len(bundle.maps)},
+            f"exported {len(bundle.maps)} map(s) to {output_path}",
+        )
+    return 0
 
 
 def cmd_search(args: argparse.Namespace) -> int:
@@ -252,12 +299,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     fl.add_argument("--lucide", help="@iconify-json/lucide's icons.json, or its folder")
     fl.add_argument("--json", action="store_true")
     fl.set_defaults(fn=cmd_import)
-    ic = imp_sub.add_parser("icons", help="standalone concept icons JSON list")
-    ic.add_argument("file", help="JSON list of {name, ref, plural?, category?, tags?}")
+    ic = imp_sub.add_parser("icons", help="standalone concept icons / seed SVG JSON list")
+    ic.add_argument(
+        "file", help="JSON list of {name, ref, plural?, category?, tags?, heading?, subject_group?, aliases?, svg?}"
+    )
     ic.add_argument("--noto", help="@iconify-json/noto's icons.json, or its folder")
     ic.add_argument("--lucide", help="@iconify-json/lucide's icons.json, or its folder")
+    ic.add_argument("--look", help="look for local seed SVGs (default: the default_look setting)")
     ic.add_argument("--json", action="store_true")
     ic.set_defaults(fn=cmd_import_icons)
+    im = imp_sub.add_parser("maps", help="declarative region-backed maps (defaults to bundled seeds/maps.json)")
+    im.add_argument("file", nargs="?", help="JSON map seed file (default: bundled src/etch/seeds/maps.json)")
+    im.add_argument("--look", help="target look (default: the default_look setting)")
+    im.add_argument("--json", action="store_true")
+    im.set_defaults(fn=cmd_import_maps)
+
+    ex = sub.add_parser("export", help="export assets from the library")
+    ex_sub = ex.add_subparsers(dest="kind", required=True)
+    em_ex = ex_sub.add_parser("maps", help="export approved region-backed maps as a declarative JSON seed file")
+    em_ex.add_argument("-o", "--output", help="write JSON to this path instead of stdout")
+    em_ex.add_argument("--look", help="source look (default: the default_look setting)")
+    em_ex.add_argument(
+        "--svg-dir", help="write standalone SVG masters into this folder and reference them via svg_file"
+    )
+    em_ex.add_argument("--json", action="store_true")
+    em_ex.set_defaults(fn=cmd_export_maps)
 
     se = sub.add_parser("search", help="find pictures by name, plural, category or tag")
     se.add_argument("words", nargs="*")

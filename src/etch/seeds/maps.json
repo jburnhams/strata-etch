@@ -1,0 +1,514 @@
+{
+  "maps": [
+    {
+      "name": "map:uk",
+      "heading": "map:uk",
+      "plural": "",
+      "category": "maps",
+      "subject_group": "place",
+      "aliases": [
+        "map:uk-countries"
+      ],
+      "tags": [
+        "map",
+        "uk",
+        "united kingdom",
+        "countries",
+        "geography"
+      ],
+      "aspect": 0.8,
+      "spec": {
+        "kind": "map",
+        "elements": [
+          {
+            "id": "scotland",
+            "role": "region",
+            "description": "Scotland"
+          },
+          {
+            "id": "england",
+            "role": "region",
+            "description": "England"
+          },
+          {
+            "id": "wales",
+            "role": "region",
+            "description": "Wales"
+          },
+          {
+            "id": "northern_ireland",
+            "role": "region",
+            "description": "Northern Ireland"
+          }
+        ],
+        "relations": [],
+        "labels": [],
+        "forbidden": [
+          "Scotland",
+          "England",
+          "Wales",
+          "Northern Ireland"
+        ],
+        "canvas": {
+          "width": 800,
+          "height": 1000,
+          "aspect": 0.8
+        },
+        "alt": "Schematic map of the United Kingdom showing Scotland, England, Wales and Northern Ireland without labels"
+      },
+      "regions": [
+        {
+          "id": "scotland",
+          "label": "Scotland",
+          "shape": "polygon",
+          "points": [
+            [
+              0.42,
+              0.02
+            ],
+            [
+              0.62,
+              0.06
+            ],
+            [
+              0.7,
+              0.18
+            ],
+            [
+              0.64,
+              0.3
+            ],
+            [
+              0.72,
+              0.38
+            ],
+            [
+              0.58,
+              0.44
+            ],
+            [
+              0.4,
+              0.42
+            ],
+            [
+              0.3,
+              0.32
+            ],
+            [
+              0.34,
+              0.2
+            ]
+          ]
+        },
+        {
+          "id": "england",
+          "label": "England",
+          "shape": "polygon",
+          "points": [
+            [
+              0.4,
+              0.42
+            ],
+            [
+              0.58,
+              0.44
+            ],
+            [
+              0.72,
+              0.38
+            ],
+            [
+              0.8,
+              0.5
+            ],
+            [
+              0.84,
+              0.66
+            ],
+            [
+              0.78,
+              0.8
+            ],
+            [
+              0.66,
+              0.92
+            ],
+            [
+              0.46,
+              0.94
+            ],
+            [
+              0.4,
+              0.84
+            ],
+            [
+              0.46,
+              0.74
+            ],
+            [
+              0.44,
+              0.58
+            ],
+            [
+              0.38,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "wales",
+          "label": "Wales",
+          "shape": "polygon",
+          "points": [
+            [
+              0.44,
+              0.58
+            ],
+            [
+              0.46,
+              0.74
+            ],
+            [
+              0.4,
+              0.84
+            ],
+            [
+              0.3,
+              0.8
+            ],
+            [
+              0.24,
+              0.7
+            ],
+            [
+              0.28,
+              0.62
+            ],
+            [
+              0.36,
+              0.6
+            ]
+          ]
+        },
+        {
+          "id": "northern_ireland",
+          "label": "Northern Ireland",
+          "shape": "polygon",
+          "points": [
+            [
+              0.08,
+              0.38
+            ],
+            [
+              0.2,
+              0.36
+            ],
+            [
+              0.26,
+              0.44
+            ],
+            [
+              0.2,
+              0.54
+            ],
+            [
+              0.08,
+              0.52
+            ],
+            [
+              0.04,
+              0.45
+            ]
+          ]
+        }
+      ],
+      "svg_file": "svg/map-uk.svg"
+    },
+    {
+      "name": "map:world",
+      "heading": "map:world",
+      "plural": "",
+      "category": "maps",
+      "subject_group": "place",
+      "aliases": [
+        "map:world-continents"
+      ],
+      "tags": [
+        "map",
+        "world",
+        "continents",
+        "geography"
+      ],
+      "aspect": 1.8,
+      "spec": {
+        "kind": "map",
+        "elements": [
+          {
+            "id": "north_america",
+            "role": "region",
+            "description": "North America"
+          },
+          {
+            "id": "south_america",
+            "role": "region",
+            "description": "South America"
+          },
+          {
+            "id": "europe",
+            "role": "region",
+            "description": "Europe"
+          },
+          {
+            "id": "africa",
+            "role": "region",
+            "description": "Africa"
+          },
+          {
+            "id": "asia",
+            "role": "region",
+            "description": "Asia"
+          },
+          {
+            "id": "oceania",
+            "role": "region",
+            "description": "Oceania"
+          },
+          {
+            "id": "antarctica",
+            "role": "region",
+            "description": "Antarctica"
+          }
+        ],
+        "relations": [],
+        "labels": [],
+        "forbidden": [
+          "North America",
+          "South America",
+          "Europe",
+          "Africa",
+          "Asia",
+          "Oceania",
+          "Antarctica"
+        ],
+        "canvas": {
+          "width": 900,
+          "height": 500,
+          "aspect": 1.8
+        },
+        "alt": "Schematic map of the world showing the seven continents without labels"
+      },
+      "regions": [
+        {
+          "id": "north_america",
+          "label": "North America",
+          "shape": "polygon",
+          "points": [
+            [
+              0.04,
+              0.14
+            ],
+            [
+              0.28,
+              0.08
+            ],
+            [
+              0.34,
+              0.22
+            ],
+            [
+              0.3,
+              0.38
+            ],
+            [
+              0.24,
+              0.46
+            ],
+            [
+              0.18,
+              0.42
+            ],
+            [
+              0.08,
+              0.3
+            ]
+          ]
+        },
+        {
+          "id": "south_america",
+          "label": "South America",
+          "shape": "polygon",
+          "points": [
+            [
+              0.24,
+              0.5
+            ],
+            [
+              0.34,
+              0.52
+            ],
+            [
+              0.38,
+              0.64
+            ],
+            [
+              0.32,
+              0.86
+            ],
+            [
+              0.27,
+              0.92
+            ],
+            [
+              0.24,
+              0.7
+            ]
+          ]
+        },
+        {
+          "id": "europe",
+          "label": "Europe",
+          "shape": "polygon",
+          "points": [
+            [
+              0.44,
+              0.14
+            ],
+            [
+              0.56,
+              0.12
+            ],
+            [
+              0.58,
+              0.26
+            ],
+            [
+              0.5,
+              0.32
+            ],
+            [
+              0.44,
+              0.3
+            ]
+          ]
+        },
+        {
+          "id": "africa",
+          "label": "Africa",
+          "shape": "polygon",
+          "points": [
+            [
+              0.44,
+              0.34
+            ],
+            [
+              0.58,
+              0.34
+            ],
+            [
+              0.62,
+              0.5
+            ],
+            [
+              0.56,
+              0.78
+            ],
+            [
+              0.5,
+              0.8
+            ],
+            [
+              0.44,
+              0.6
+            ]
+          ]
+        },
+        {
+          "id": "asia",
+          "label": "Asia",
+          "shape": "polygon",
+          "points": [
+            [
+              0.58,
+              0.12
+            ],
+            [
+              0.9,
+              0.12
+            ],
+            [
+              0.94,
+              0.3
+            ],
+            [
+              0.84,
+              0.48
+            ],
+            [
+              0.72,
+              0.44
+            ],
+            [
+              0.62,
+              0.34
+            ],
+            [
+              0.58,
+              0.26
+            ]
+          ]
+        },
+        {
+          "id": "oceania",
+          "label": "Oceania",
+          "shape": "polygon",
+          "points": [
+            [
+              0.78,
+              0.62
+            ],
+            [
+              0.92,
+              0.6
+            ],
+            [
+              0.96,
+              0.76
+            ],
+            [
+              0.84,
+              0.82
+            ],
+            [
+              0.76,
+              0.74
+            ]
+          ]
+        },
+        {
+          "id": "antarctica",
+          "label": "Antarctica",
+          "shape": "polygon",
+          "points": [
+            [
+              0.1,
+              0.94
+            ],
+            [
+              0.9,
+              0.94
+            ],
+            [
+              0.9,
+              0.99
+            ],
+            [
+              0.1,
+              0.99
+            ]
+          ]
+        }
+      ],
+      "svg_file": "svg/map-world.svg"
+    }
+  ]
+}
