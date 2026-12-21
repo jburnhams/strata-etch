@@ -5,17 +5,18 @@ Maps keep their `PictureSpec` brief (with region labels in `forbidden` so SVG ma
 round-trippable JSON format (`src/etch/seeds/maps.json` by default)."""
 
 import json
+import math
 from pathlib import Path
 
 from pydantic import Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
 from etch import importer, settings
 from etch.library import digest
 from etch.models import Concept, ConceptAlias, Look, Picture, PictureSpecRecord
-from etch.specs import PictureRegion, PictureSpec, parse_regions, regions_hash, save_spec
+from etch.specs import PictureRegion, PictureSpec, parse_regions, regions_hash
 
 DEFAULT_SEED_FILE = Path(__file__).resolve().parent / "seeds" / "maps.json"
 
@@ -42,6 +43,15 @@ class MapSeed(ApiModel):
             raise ValueError(f"Map {self.name!r}: set exactly one of 'svg_file' or 'svg'.")
         if self.spec.kind != "map":
             raise ValueError(f"Map {self.name!r}: spec.kind must be 'map', not {self.spec.kind!r}.")
+        canvas_aspect = self.spec.canvas.get("aspect")
+        if canvas_aspect is not None and (
+            not isinstance(canvas_aspect, (int, float))
+            or isinstance(canvas_aspect, bool)
+            or not math.isclose(float(canvas_aspect), self.aspect, rel_tol=1e-6, abs_tol=1e-6)
+        ):
+            raise ValueError(
+                f"Map {self.name!r}: aspect ({self.aspect}) does not match spec.canvas.aspect ({canvas_aspect!r})."
+            )
         ids: set[str] = set()
         labels: set[str] = set()
         for region in self.regions:
@@ -97,12 +107,14 @@ def import_maps(db: Session, path: Path | None = None, *, look: str | None = Non
     except (OSError, ValueError) as e:
         raise ValueError(f"Cannot read map seed {seed_path}: {e}") from e
 
+    # Pre-load and validate every SVG before touching the database so a bad file fails atomically.
+    loaded = [(seed, _load_svg(seed, seed_path.parent, idx)) for idx, seed in enumerate(seed_file.maps, start=1)]
+
     look_name = (look or settings.default_look()).strip()
     target_look = importer.ensure_look(db, look_name)
 
     made_concepts = made_specs = made_pictures = made_aliases = existing = 0
-    for idx, seed in enumerate(seed_file.maps, start=1):
-        svg_text = _load_svg(seed, seed_path.parent, idx)
+    for seed, svg_text in loaded:
         clean = " ".join(seed.name.split()).lower()
         heading = seed.heading.strip() or clean
         concept = db.scalar(select(Concept).where(Concept.name == clean))
@@ -145,6 +157,9 @@ def import_maps(db: Session, path: Path | None = None, *, look: str | None = Non
             made_aliases += 1
 
         spec_body = seed.spec.model_dump(mode="json")
+        canvas = dict(spec_body.get("canvas") or {})
+        canvas.setdefault("aspect", seed.aspect)
+        spec_body["canvas"] = canvas
         latest_spec = db.scalar(
             select(PictureSpecRecord)
             .where(PictureSpecRecord.concept_id == concept.id)
@@ -152,7 +167,24 @@ def import_maps(db: Session, path: Path | None = None, *, look: str | None = Non
             .limit(1)
         )
         if latest_spec is None or latest_spec.body != spec_body:
-            spec_rec = save_spec(db, clean, seed.spec, author_model="seed", prompt_version="geography.toml")
+            next_version = (
+                int(
+                    db.scalar(
+                        select(func.max(PictureSpecRecord.version)).where(PictureSpecRecord.concept_id == concept.id)
+                    )
+                    or 0
+                )
+                + 1
+            )
+            spec_rec = PictureSpecRecord(
+                concept_id=concept.id,
+                version=next_version,
+                body=spec_body,
+                author_model="seed",
+                prompt_version="geography.toml",
+            )
+            db.add(spec_rec)
+            db.flush()
             made_specs += 1
         else:
             spec_rec = latest_spec
@@ -206,12 +238,18 @@ def export_maps(
 ) -> MapSeedFile:
     """Export the active approved map picture per concept in `look` as a round-trippable `MapSeedFile`.
 
-    When `svg_dir` is given, each SVG master is written there and referenced via `svg_file` (relative to
-    `output_path.parent` when `output_path` is provided, else relative to `svg_dir`)."""
+    When `svg_dir` is given, `output_path` must also be given and `svg_dir` must sit inside `output_path.parent`, so
+    every exported `svg_file` path stays relative and safe for `etch import maps` to re-import."""
     look_name = (look or settings.default_look()).strip()
     target_look = db.scalar(select(Look).where(Look.name == look_name))
     if target_look is None:
         raise KeyError(f"There is no look called {look_name!r}.")
+    if svg_dir is not None:
+        if output_path is None:
+            raise ValueError("Use -o/--output with --svg-dir so svg_file paths are relative to the exported JSON.")
+        out_root = output_path.resolve().parent
+        if not svg_dir.resolve().is_relative_to(out_root):
+            raise ValueError(f"--svg-dir {svg_dir} must be inside {out_root} so exported svg_file paths can re-import.")
 
     rows = db.execute(
         select(Picture, Concept)
@@ -221,10 +259,12 @@ def export_maps(
     ).all()
     seen: set[int] = set()
     seeds: list[MapSeed] = []
-    if svg_dir is not None:
-        svg_dir.mkdir(parents=True, exist_ok=True)
     for pic, concept in rows:
         if concept.id in seen:
+            continue
+        regions = parse_regions(pic.regions) or []
+        if not regions:
+            # Skip region-less map concepts rather than letting one block export of the rest of the look.
             continue
         seen.add(concept.id)
         aliases = list(
@@ -240,19 +280,13 @@ def export_maps(
         )
         raw_aspect = spec.canvas.get("aspect", 1.0)
         aspect = float(raw_aspect) if isinstance(raw_aspect, (int, float)) and raw_aspect > 0 else 1.0
-        regions = parse_regions(pic.regions) or []
         svg_file: str | None = None
         inline_svg: str | None = None
-        if svg_dir is not None:
+        if svg_dir is not None and output_path is not None:
+            svg_dir.mkdir(parents=True, exist_ok=True)
             dest = svg_dir / _slug_filename(concept.name)
             dest.write_text(pic.svg, encoding="utf-8")
-            if output_path is not None:
-                try:
-                    svg_file = dest.resolve().relative_to(output_path.resolve().parent).as_posix()
-                except ValueError:
-                    svg_file = dest.name
-            else:
-                svg_file = dest.name
+            svg_file = dest.resolve().relative_to(output_path.resolve().parent).as_posix()
         else:
             inline_svg = pic.svg
         seeds.append(
@@ -272,7 +306,7 @@ def export_maps(
             )
         )
     if not seeds:
-        raise ValueError(f"Look {look_name!r} has no approved maps to export.")
+        raise ValueError(f"Look {look_name!r} has no approved region-backed maps to export.")
     return MapSeedFile(maps=seeds)
 
 

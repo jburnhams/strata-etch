@@ -135,16 +135,18 @@ def _import_entries(
         svg_rel = _opt_str(entry, "svg", idx) if base_dir is not None else ""
         if svg_rel and base_dir is not None:
             svg = read_safe_svg(base_dir, svg_rel, idx)
+            svg_sha = digest(svg)
             look_name = (default_look or settings.default_look()).strip()
             look = looks.setdefault(look_name, ensure_look(db, look_name))
             name = (_opt_str(entry, "name", idx) or icon).strip().lower()
             slug = re.sub(r"[^a-z0-9]+", "-", name).strip("-") or "asset"
-            origin, source_ref = "seeded", f"seed:{slug}"
+            origin, source_ref = "seeded", f"seed:{slug}:{svg_sha[:12]}"
         else:
             svg = _svg(sets[set_name], icon) if set_name in sets else None
             if svg is None:
                 skipped.append(ref)
                 continue
+            svg_sha = digest(svg)
             look = looks[set_name]
             name = (_opt_str(entry, "name", idx) or icon).strip().lower()
             origin, source_ref = "imported", ref
@@ -191,7 +193,7 @@ def _import_entries(
                 concept_id=concept.id,
                 look_id=look.id,
                 svg=svg,
-                svg_sha256=digest(svg),
+                svg_sha256=svg_sha,
                 origin=origin,
                 source_ref=source_ref,
                 status="approved",

@@ -1,5 +1,4 @@
 import json
-import tomllib
 from pathlib import Path
 
 import pytest
@@ -158,7 +157,7 @@ def test_export_maps_round_trips_inline_and_svg_dir(db_session: Session, tmp_pat
     assert len(inline_bundle.maps) == 2
     assert all(m.svg is not None and m.svg_file is None for m in inline_bundle.maps)
 
-    # Export with svg_dir relative to output_path.parent.
+    # Export with svg_dir inside output_path.parent re-imports cleanly into another look.
     out_dir = tmp_path / "exported"
     out_json = out_dir / "maps.json"
     svg_dir = out_dir / "assets"
@@ -167,25 +166,28 @@ def test_export_maps_round_trips_inline_and_svg_dir(db_session: Session, tmp_pat
     assert (svg_dir / "map-uk.svg").is_file()
     assert (svg_dir / "map-world.svg").is_file()
 
-    # Export with svg_dir outside output_path.parent falls back to basename.
+    # Export refuses svg_dir outside output_path.parent or without output_path.
     other_svg = tmp_path / "outside-svgs"
-    outside_bundle = maps.export_maps(db_session, look="noto", svg_dir=other_svg, output_path=out_json)
-    assert [m.svg_file for m in outside_bundle.maps] == ["map-uk.svg", "map-world.svg"]
-    no_out_bundle = maps.export_maps(db_session, look="noto", svg_dir=other_svg)
-    assert [m.svg_file for m in no_out_bundle.maps] == ["map-uk.svg", "map-world.svg"]
+    with pytest.raises(ValueError, match="must be inside"):
+        maps.export_maps(db_session, look="noto", svg_dir=other_svg, output_path=out_json)
+    with pytest.raises(ValueError, match="Use -o/--output"):
+        maps.export_maps(db_session, look="noto", svg_dir=other_svg)
 
-    # Round-trip inline export into a second look yields matching SVG hashes and region hashes.
+    # Round-trip both inline and file-backed exports into other looks yield matching hashes.
     db_session.add(Look(name="copy", title="Copy look", licence="MIT", attribution="Etch"))
+    db_session.add(Look(name="copy-files", title="Copy files look", licence="MIT", attribution="Etch"))
     db_session.commit()
     inline_file = tmp_path / "inline.json"
     inline_file.write_text(json.dumps(inline_bundle.model_dump(mode="json")), encoding="utf-8")
     maps.import_maps(db_session, inline_file, look="copy")
-    copy_manifest = library.manifest(db_session, "copy")
-    assert [(i.name, i.svg_sha256, i.regions_hash) for i in copy_manifest.items] == [
-        (i.name, i.svg_sha256, i.regions_hash) for i in orig_manifest.items
-    ]
+    maps.import_maps(db_session, out_json, look="copy-files")
+    for look_name in ("copy", "copy-files"):
+        copy_manifest = library.manifest(db_session, look_name)
+        assert [(i.name, i.svg_sha256, i.regions_hash) for i in copy_manifest.items] == [
+            (i.name, i.svg_sha256, i.regions_hash) for i in orig_manifest.items
+        ]
 
-    # Duplicate approved map picture and a map without spec record are exported cleanly.
+    # Duplicate approved map picture, a region-less map, and a map without spec record are handled cleanly.
     specs.put_picture(
         db_session,
         "map:uk",
@@ -193,6 +195,13 @@ def test_export_maps_round_trips_inline_and_svg_dir(db_session: Session, tmp_pat
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>',
         status="approved",
         source_ref="seed:extra-uk",
+    )
+    specs.put_picture(
+        db_session,
+        "map:no-regions",
+        "noto",
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>',
+        status="approved",
     )
     specs.put_picture(
         db_session,
@@ -240,6 +249,13 @@ def test_map_validation_and_error_paths(db_session: Session, tmp_path: Path):
             "regions": [good_region, {**good_region, "id": "b"}],
             "svg": "<svg/>",
         },
+        {
+            "name": "map:x",
+            "aspect": 0.8,
+            "spec": {"kind": "map", "canvas": {"aspect": 1.5}},
+            "regions": [good_region],
+            "svg": "<svg/>",
+        },
     ):
         with pytest.raises(ValidationError):
             maps.MapSeed.model_validate(bad)
@@ -254,8 +270,38 @@ def test_map_validation_and_error_paths(db_session: Session, tmp_path: Path):
     # Empty look with no maps refuses export.
     db_session.add(Look(name="empty", title="Empty", licence="MIT", attribution="Etch"))
     db_session.commit()
-    with pytest.raises(ValueError, match="no approved maps"):
+    with pytest.raises(ValueError, match="no approved region-backed maps"):
         maps.export_maps(db_session, look="empty")
+
+    # Atomicity: if the second map's SVG is missing, the first map is not committed either.
+    atomic_seed = tmp_path / "atomic.json"
+    atomic_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>'
+    atomic_seed.write_text(
+        json.dumps(
+            {
+                "maps": [
+                    {
+                        "name": "map:first",
+                        "aspect": 1.0,
+                        "spec": {"kind": "map"},
+                        "regions": [good_region],
+                        "svg": atomic_svg,
+                    },
+                    {
+                        "name": "map:second",
+                        "aspect": 1.0,
+                        "spec": {"kind": "map"},
+                        "regions": [good_region],
+                        "svg_file": "missing.svg",
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="cannot read svg"):
+        maps.import_maps(db_session, atomic_seed)
+    assert db_session.scalar(select(Concept).where(Concept.name == "map:first")) is None
 
     # Bad inline svg, escaping svg_file, unreadable svg_file, and non-svg file.
     for payload, pattern in (
@@ -336,7 +382,8 @@ def test_missing_word_concepts_geometric_svgs_and_icon_import(db_session: Sessio
     assert (red_circle.heading, red_circle.subject_group) == ("red circle", "unsorted")
     pic = db_session.scalar(select(Picture).where(Picture.concept_id == red_circle.id))
     assert pic is not None
-    assert (pic.origin, pic.source_ref, pic.status) == ("seeded", "seed:red-circle", "approved")
+    assert (pic.origin, pic.status) == ("seeded", "approved")
+    assert pic.source_ref.startswith("seed:red-circle:")
 
     # With a noto set covering the remaining 6, all 17 concepts are present and running again adds nothing.
     noto_path = _write_fake_noto(tmp_path, [e["ref"].partition(":")[2] for e in without_svg])
@@ -359,18 +406,21 @@ def test_missing_word_concepts_geometric_svgs_and_icon_import(db_session: Sessio
         ),
         encoding="utf-8",
     )
-    (tmp_path / "shape.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>', encoding="utf-8"
-    )
+    new_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>'
+    (tmp_path / "shape.svg").write_text(new_svg, encoding="utf-8")
     red_circle.heading = ""
     red_circle.subject_group = ""
     db_session.commit()
-    importer.import_icons(db_session, manifest)
+    updated = importer.import_icons(db_session, manifest)
+    assert (updated.pictures, updated.already_there) == (1, 0)
     assert (red_circle.heading, red_circle.subject_group) == ("red circle", "unsorted")
     assert [
         a.text for a in db_session.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == red_circle.id))
     ] == ["crimson circle"]
-    importer.import_icons(db_session, manifest)
+    stored_svgs = list(db_session.scalars(select(Picture.svg).where(Picture.concept_id == red_circle.id)))
+    assert new_svg in stored_svgs
+    again = importer.import_icons(db_session, manifest)
+    assert (again.pictures, again.already_there) == (0, 1)
     assert len(list(db_session.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == red_circle.id)))) == 1
 
 
@@ -404,5 +454,3 @@ def test_cli_import_export_maps_and_local_svg_icons(
     # Unreadable icon manifest still triggers the icon-set prompt cleanly.
     with pytest.raises(SystemExit, match="at least one icon set"):
         cli.main(["import", "icons", str(tmp_path / "nope.json")])
-    # Make sure tomllib import is kept active if referenced (avoid unused lint).
-    assert tomllib.loads("a = 1")["a"] == 1
