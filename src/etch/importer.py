@@ -10,6 +10,7 @@ Imported pictures start `approved`: a person already chose them for flashtap, an
 with until something better is approved. Licences are the sets' own (Noto: Apache-2.0, Lucide: ISC), kept on the look."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any, cast
 
@@ -17,8 +18,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
+from etch import settings
 from etch.library import digest
-from etch.models import Concept, Look, Picture
+from etch.models import Concept, ConceptAlias, Look, Picture
 
 SETS: dict[str, tuple[str, str, str]] = {
     # set -> (title, licence, attribution)
@@ -63,13 +65,46 @@ def _opt_str(entry: dict[str, Any], key: str, idx: int) -> str:
     return val
 
 
+def _str_list(entry: dict[str, Any], key: str, idx: int) -> list[str]:
+    raw = entry.get(key)
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or not all(isinstance(t, str) for t in cast("list[Any]", raw)):
+        raise ValueError(f"Entry {idx}: {key!r} must be a list of strings.")
+    return cast("list[str]", raw)
+
+
 def _tags(entry: dict[str, Any], idx: int) -> str:
-    raw_tags = entry.get("tags")
-    if raw_tags is None:
-        return ""
-    if not isinstance(raw_tags, list) or not all(isinstance(t, str) for t in cast("list[Any]", raw_tags)):
-        raise ValueError(f"Entry {idx}: 'tags' must be a list of strings.")
-    return " ".join(t.lower() for t in cast("list[str]", raw_tags))
+    return " ".join(t.lower() for t in _str_list(entry, "tags", idx))
+
+
+def ensure_look(db: Session, name: str) -> Look:
+    """Return the look called `name`, creating it when it is one of the built-in icon sets (`SETS`)."""
+    look = db.scalar(select(Look).where(Look.name == name))
+    if look is not None:
+        return look
+    if name not in SETS:
+        raise KeyError(f"There is no look called {name!r}.")
+    title, licence, attribution = SETS[name]
+    look = Look(name=name, title=title, licence=licence, attribution=attribution)
+    db.add(look)
+    db.flush()
+    return look
+
+
+def read_safe_svg(base_dir: Path, rel_path: str, idx: int) -> str:
+    """Read a standalone SVG file strictly inside `base_dir` (refusing traversal and non-SVG files)."""
+    root = base_dir.resolve()
+    candidate = (root / rel_path).resolve()
+    if not candidate.is_relative_to(root):
+        raise ValueError(f"Entry {idx}: svg path {rel_path!r} escapes {base_dir}.")
+    try:
+        svg_text = candidate.read_text(encoding="utf-8")
+    except OSError as e:
+        raise ValueError(f"Entry {idx}: cannot read svg {rel_path!r}: {e}") from e
+    if not svg_text.lstrip().startswith("<svg"):
+        raise ValueError(f"Entry {idx}: svg file {rel_path!r} does not start with <svg.")
+    return svg_text
 
 
 def _import_entries(
@@ -79,6 +114,8 @@ def _import_entries(
     *,
     ref_key: str,
     plural_key: str,
+    base_dir: Path | None = None,
+    default_look: str | None = None,
 ) -> ImportResult:
     # A set may be given as its `icons.json` or as the package folder that holds it (`node_modules/@iconify-json/noto`).
     sets = {name: _read(path / "icons.json" if path.is_dir() else path) for name, path in icon_sets.items()}
@@ -86,13 +123,7 @@ def _import_entries(
     for name in sets:
         if name not in SETS:
             raise ValueError(f"Unknown picture set {name!r}; known: {', '.join(SETS)}.")
-        look = db.scalar(select(Look).where(Look.name == name))
-        if look is None:
-            title, licence, attribution = SETS[name]
-            look = Look(name=name, title=title, licence=licence, attribution=attribution)
-            db.add(look)
-            db.flush()
-        looks[name] = look
+        looks[name] = ensure_look(db, name)
     made_concepts = made_pictures = existing = 0
     skipped: list[str] = []
     for idx, raw in enumerate(entries, start=1):
@@ -101,11 +132,24 @@ def _import_entries(
         entry = cast("dict[str, Any]", raw)
         ref = _opt_str(entry, ref_key, idx)
         set_name, _, icon = ref.partition(":")
-        svg = _svg(sets[set_name], icon) if set_name in sets else None
-        if svg is None:
-            skipped.append(ref)
-            continue
-        name = (_opt_str(entry, "name", idx) or icon).strip().lower()
+        svg_rel = _opt_str(entry, "svg", idx) if base_dir is not None else ""
+        if svg_rel and base_dir is not None:
+            svg = read_safe_svg(base_dir, svg_rel, idx)
+            look_name = (default_look or settings.default_look()).strip()
+            look = looks.setdefault(look_name, ensure_look(db, look_name))
+            name = (_opt_str(entry, "name", idx) or icon).strip().lower()
+            slug = re.sub(r"[^a-z0-9]+", "-", name).strip("-") or "asset"
+            origin, source_ref = "seeded", f"seed:{slug}"
+        else:
+            svg = _svg(sets[set_name], icon) if set_name in sets else None
+            if svg is None:
+                skipped.append(ref)
+                continue
+            look = looks[set_name]
+            name = (_opt_str(entry, "name", idx) or icon).strip().lower()
+            origin, source_ref = "imported", ref
+        heading = _opt_str(entry, "heading", idx).strip()
+        subject_group = _opt_str(entry, "subject_group", idx).strip()
         concept = db.scalar(select(Concept).where(Concept.name == name))
         if concept is None:
             concept = Concept(
@@ -113,14 +157,31 @@ def _import_entries(
                 plural=_opt_str(entry, plural_key, idx).strip().lower(),
                 category=_opt_str(entry, "category", idx),
                 tags=_tags(entry, idx),
+                heading=heading,
+                subject_group=subject_group,
             )
             db.add(concept)
             db.flush()
             made_concepts += 1
-        look = looks[set_name]
+        else:
+            if not concept.heading and heading:
+                concept.heading = heading
+            if not concept.subject_group and subject_group:
+                concept.subject_group = subject_group
+        raw_aliases = _str_list(entry, "aliases", idx)
+        if raw_aliases:
+            have = {
+                a.text.lower() for a in db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == concept.id))
+            }
+            excluded = {concept.name.lower(), concept.heading.lower()}
+            for piece in raw_aliases:
+                clean_alias = " ".join(piece.split()).lower()
+                if clean_alias and clean_alias not in excluded and clean_alias not in have:
+                    db.add(ConceptAlias(concept_id=concept.id, text=clean_alias, source="taxonomy"))
+                    have.add(clean_alias)
         if db.scalar(
             select(Picture.id).where(
-                Picture.concept_id == concept.id, Picture.look_id == look.id, Picture.source_ref == ref
+                Picture.concept_id == concept.id, Picture.look_id == look.id, Picture.source_ref == source_ref
             )
         ):
             existing += 1
@@ -131,8 +192,8 @@ def _import_entries(
                 look_id=look.id,
                 svg=svg,
                 svg_sha256=digest(svg),
-                origin="imported",
-                source_ref=ref,
+                origin=origin,
+                source_ref=source_ref,
                 status="approved",
             )
         )
@@ -150,12 +211,29 @@ def import_flashtap(db: Session, catalogue: Path, icon_sets: dict[str, Path]) ->
     return _import_entries(db, cast("list[Any]", entries), icon_sets, ref_key="id", plural_key="title_plural")
 
 
-def import_icons(db: Session, manifest_path: Path, icon_sets: dict[str, Path]) -> ImportResult:
-    """Import concepts listed as `[{"name", "ref", "plural"?, "category"?, "tags"?}, ...]` from iconify JSON sets."""
+def import_icons(
+    db: Session,
+    manifest_path: Path,
+    icon_sets: dict[str, Path] | None = None,
+    *,
+    look: str | None = None,
+) -> ImportResult:
+    """Import standalone concepts listed as `[{"name", "ref", "plural"?, "category"?, "tags"?, "heading"?, "subject_group"?, "aliases"?, "svg"?}, ...]`.
+
+    Entries with a local relative `"svg"` path load directly into `look` (default: `default_look` setting); entries
+    without `"svg"` load from the supplied iconify JSON `icon_sets` and are listed in `skipped` when absent."""
     try:
         entries = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise ValueError(f"Cannot read {manifest_path}: {e}") from e
     if not isinstance(entries, list):
         raise ValueError(f"{manifest_path} is not a JSON list.")
-    return _import_entries(db, cast("list[Any]", entries), icon_sets, ref_key="ref", plural_key="plural")
+    return _import_entries(
+        db,
+        cast("list[Any]", entries),
+        icon_sets or {},
+        ref_key="ref",
+        plural_key="plural",
+        base_dir=manifest_path.parent,
+        default_look=look,
+    )

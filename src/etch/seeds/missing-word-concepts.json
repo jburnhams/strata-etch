@@ -1,19 +1,251 @@
 [
-  { "name": "red circle", "plural": "red circles", "category": "shapes", "ref": "noto:red-circle", "tags": ["red", "circle", "shape"] },
-  { "name": "blue circle", "plural": "blue circles", "category": "shapes", "ref": "noto:blue-circle", "tags": ["blue", "circle", "shape"] },
-  { "name": "green circle", "plural": "green circles", "category": "shapes", "ref": "noto:green-circle", "tags": ["green", "circle", "shape"] },
-  { "name": "yellow circle", "plural": "yellow circles", "category": "shapes", "ref": "noto:yellow-circle", "tags": ["yellow", "circle", "shape"] },
-  { "name": "red square", "plural": "red squares", "category": "shapes", "ref": "noto:red-square", "tags": ["red", "square", "shape"] },
-  { "name": "blue square", "plural": "blue squares", "category": "shapes", "ref": "noto:blue-square", "tags": ["blue", "square", "shape"] },
-  { "name": "green square", "plural": "green squares", "category": "shapes", "ref": "noto:green-square", "tags": ["green", "square", "shape"] },
-  { "name": "orange square", "plural": "orange squares", "category": "shapes", "ref": "noto:orange-square", "tags": ["orange", "square", "shape"] },
-  { "name": "white square", "plural": "white squares", "category": "shapes", "ref": "noto:white-large-square", "tags": ["white", "square", "shape"] },
-  { "name": "black square", "plural": "black squares", "category": "shapes", "ref": "noto:black-large-square", "tags": ["black", "square", "shape"] },
-  { "name": "orange diamond", "plural": "orange diamonds", "category": "shapes", "ref": "noto:large-orange-diamond", "tags": ["orange", "diamond", "shape"] },
-  { "name": "keycap 10", "plural": "keycap 10s", "category": "symbols", "ref": "noto:keycap-10", "tags": ["ten", "number", "10"] },
-  { "name": "tooth", "plural": "teeth", "category": "body", "ref": "noto:tooth", "tags": ["tooth", "teeth", "body"] },
-  { "name": "thumbs up", "plural": "thumbs up", "category": "gestures", "ref": "noto:thumbs-up", "tags": ["thumb", "hand", "gesture"] },
-  { "name": "woman", "plural": "women", "category": "people", "ref": "noto:woman", "tags": ["woman", "person", "mother"] },
-  { "name": "man", "plural": "men", "category": "people", "ref": "noto:man", "tags": ["man", "person", "father"] },
-  { "name": "boy", "plural": "boys", "category": "people", "ref": "noto:boy", "tags": ["boy", "child", "brother"] }
+  {
+    "name": "red circle",
+    "heading": "red circle",
+    "plural": "red circles",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:red-circle",
+    "tags": [
+      "red",
+      "circle",
+      "shape"
+    ],
+    "svg": "svg/red-circle.svg"
+  },
+  {
+    "name": "blue circle",
+    "heading": "blue circle",
+    "plural": "blue circles",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:blue-circle",
+    "tags": [
+      "blue",
+      "circle",
+      "shape"
+    ],
+    "svg": "svg/blue-circle.svg"
+  },
+  {
+    "name": "green circle",
+    "heading": "green circle",
+    "plural": "green circles",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:green-circle",
+    "tags": [
+      "green",
+      "circle",
+      "shape"
+    ],
+    "svg": "svg/green-circle.svg"
+  },
+  {
+    "name": "yellow circle",
+    "heading": "yellow circle",
+    "plural": "yellow circles",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:yellow-circle",
+    "tags": [
+      "yellow",
+      "circle",
+      "shape"
+    ],
+    "svg": "svg/yellow-circle.svg"
+  },
+  {
+    "name": "red square",
+    "heading": "red square",
+    "plural": "red squares",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:red-square",
+    "tags": [
+      "red",
+      "square",
+      "shape"
+    ],
+    "svg": "svg/red-square.svg"
+  },
+  {
+    "name": "blue square",
+    "heading": "blue square",
+    "plural": "blue squares",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:blue-square",
+    "tags": [
+      "blue",
+      "square",
+      "shape"
+    ],
+    "svg": "svg/blue-square.svg"
+  },
+  {
+    "name": "green square",
+    "heading": "green square",
+    "plural": "green squares",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:green-square",
+    "tags": [
+      "green",
+      "square",
+      "shape"
+    ],
+    "svg": "svg/green-square.svg"
+  },
+  {
+    "name": "orange square",
+    "heading": "orange square",
+    "plural": "orange squares",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:orange-square",
+    "tags": [
+      "orange",
+      "square",
+      "shape"
+    ],
+    "svg": "svg/orange-square.svg"
+  },
+  {
+    "name": "white square",
+    "heading": "white square",
+    "plural": "white squares",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:white-large-square",
+    "tags": [
+      "white",
+      "square",
+      "shape"
+    ],
+    "svg": "svg/white-square.svg"
+  },
+  {
+    "name": "black square",
+    "heading": "black square",
+    "plural": "black squares",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:black-large-square",
+    "tags": [
+      "black",
+      "square",
+      "shape"
+    ],
+    "svg": "svg/black-square.svg"
+  },
+  {
+    "name": "orange diamond",
+    "heading": "orange diamond",
+    "plural": "orange diamonds",
+    "category": "shapes",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:large-orange-diamond",
+    "tags": [
+      "orange",
+      "diamond",
+      "shape"
+    ],
+    "svg": "svg/orange-diamond.svg"
+  },
+  {
+    "name": "keycap 10",
+    "heading": "keycap 10",
+    "plural": "keycap 10s",
+    "category": "symbols",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:keycap-10",
+    "tags": [
+      "ten",
+      "number",
+      "10"
+    ]
+  },
+  {
+    "name": "tooth",
+    "heading": "tooth",
+    "plural": "teeth",
+    "category": "body",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:tooth",
+    "tags": [
+      "tooth",
+      "teeth",
+      "body"
+    ]
+  },
+  {
+    "name": "thumbs up",
+    "heading": "thumbs up",
+    "plural": "thumbs up",
+    "category": "gestures",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:thumbs-up",
+    "tags": [
+      "thumb",
+      "hand",
+      "gesture"
+    ]
+  },
+  {
+    "name": "woman",
+    "heading": "woman",
+    "plural": "women",
+    "category": "people",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:woman",
+    "tags": [
+      "woman",
+      "person",
+      "mother"
+    ]
+  },
+  {
+    "name": "man",
+    "heading": "man",
+    "plural": "men",
+    "category": "people",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:man",
+    "tags": [
+      "man",
+      "person",
+      "father"
+    ]
+  },
+  {
+    "name": "boy",
+    "heading": "boy",
+    "plural": "boys",
+    "category": "people",
+    "subject_group": "unsorted",
+    "aliases": [],
+    "ref": "noto:boy",
+    "tags": [
+      "boy",
+      "child",
+      "brother"
+    ]
+  }
 ]
