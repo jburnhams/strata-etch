@@ -2,6 +2,21 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-20 (Etch, Phase 2 contract)
+
+**Concept kinds, aliases, versioned picture specs, interactive regions, by-name `/api/v1/` routes, manifests, and standalone icon imports (branch `claude/etch-phase2-contract`)**
+Implements the `strata-etch` half of Phase 2 of the cross-app learning ecosystem architecture (`docs` repo `tech/code/learning-architecture/`).
+
+- `src/etch/models.py`, `src/etch/migrations/20261220_dbc546336d2e_concept_kind_aliases_specs_and_picture_.py` (**new**): added `Concept.kind` (`illustration` | `diagram` | `map`, default `illustration`), `aliases` (`ConceptAlias`), `specs` (`PictureSpecRecord`), `Picture.spec_id`, `Picture.regions`, and `PictureRequest.spec`.
+- `src/etch/specs.py` (**new**): `PictureRegion` (normalised `0..1` `polygon`/`rect`/`circle` validation), `PictureSpec`, `PictureMeta`, `Manifest`, `ManifestItem`, `infer_kind` (`map:` / `diagram:` prefixes), `resolve_concept` (`heading` -> `name` -> `plural` -> `alias`), `save_spec`, and `put_picture`.
+- `src/etch/taxonomy.py`: ingests optional `aliases` (replaces `source="taxonomy"` rows for updated concepts) and `kind` columns while remaining backward-compatible.
+- `src/etch/library.py`: added `kind`, `spec_version`, and `regions` to `PictureDetail`; added `resolve_picture`, `meta_by_name`, `svg_by_name`, `png_by_name`, and `manifest`.
+- `src/etch/requests.py`: resolves requests through `specs.resolve_concept`; added optional validated `spec` on `create()` and `RequestOut`.
+- `src/etch/importer.py`, `src/etch/seeds/missing-word-concepts.json` (**new**): added `import_icons()` and the 17 early-learning Noto concept entries missing from the initial catalogue import.
+- `src/etch/server/app.py`, `src/etch/cli.py`: added `GET /api/v1/manifest`, `GET /api/v1/pictures/{name}/meta`, `GET /api/v1/pictures/{name}?look=&format=svg|png&size=`, `POST /api/v1/requests`, `etch import icons`, `etch manifest`, and `etch request --spec`.
+- `web/openapi.json`, `web/src/api.generated.ts`, `web/src/mocks/fixtures.ts`: regenerated schema/types and updated fixtures.
+- `tests/unit/test_specs.py` (**new**): covers geometry validation, prefix inference, specs/regions/manifest, taxonomy aliases/kind, icon seed, `/api/v1/` routes, and CLI commands.
+
 ## 2026-12-20 (Etch, taxonomy load)
 
 **`etch taxonomy load`: Etch takes its concept names from the taxonomy as a file (branch `taxonomy-load`)**

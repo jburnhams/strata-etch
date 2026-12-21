@@ -54,6 +54,9 @@ export function detailOf(p: PictureSummary): PictureDetail {
     heading: p.heading,
     subject_group: p.subject_group,
     tags: ['pet', 'animal'].slice(0, p.id % 3),
+    kind: 'illustration',
+    spec_version: null,
+    regions: null,
     look: p.look,
     look_title: lucide ? 'Lucide line icons' : 'Noto colour emoji',
     licence: lucide ? 'ISC' : 'Apache-2.0',
@@ -78,9 +81,27 @@ export function facetsOf(list: PictureSummary[]): Facets {
 
 /** Requests, newest first: one answered, one for a picture that is not approved, one open. */
 export const initialRequests: RequestOut[] = [
-  { id: 3, name: 'unicorn', audience: null, note: 'for a story', created: '2026-12-20T11:30:00Z', state: 'open', picture_id: null },
-  { id: 2, name: 'banana', audience: 'lucide', note: '', created: '2026-12-20T11:00:00Z', state: 'unapproved', picture_id: null },
-  { id: 1, name: 'cat', audience: null, note: '', created: '2026-12-20T10:30:00Z', state: 'answered', picture_id: 1 },
+  {
+    id: 3,
+    name: 'unicorn',
+    audience: null,
+    note: 'for a story',
+    created: '2026-12-20T11:30:00Z',
+    state: 'open',
+    picture_id: null,
+    spec: null,
+  },
+  {
+    id: 2,
+    name: 'banana',
+    audience: 'lucide',
+    note: '',
+    created: '2026-12-20T11:00:00Z',
+    state: 'unapproved',
+    picture_id: null,
+    spec: null,
+  },
+  { id: 1, name: 'cat', audience: null, note: '', created: '2026-12-20T10:30:00Z', state: 'answered', picture_id: 1, spec: null },
 ]
 
 export const GB = 1e9

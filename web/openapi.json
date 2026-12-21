@@ -214,6 +214,67 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "Manifest": {
+    "description": "Content-addressed snapshot of all approved pictures for a look (pinned by consumer apps and R2 exports).",
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ManifestItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "look": {
+      "title": "Look",
+      "type": "string"
+     },
+     "manifest_hash": {
+      "title": "Manifest Hash",
+      "type": "string"
+     }
+    },
+    "required": [
+     "manifest_hash",
+     "look",
+     "items"
+    ],
+    "title": "Manifest",
+    "type": "object"
+   },
+   "ManifestItem": {
+    "description": "One approved picture inside a content-addressed manifest snapshot.",
+    "properties": {
+     "heading": {
+      "title": "Heading",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "regions_hash": {
+      "title": "Regions Hash",
+      "type": "string"
+     },
+     "svg_sha256": {
+      "title": "Svg Sha256",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "heading",
+     "kind",
+     "svg_sha256",
+     "regions_hash"
+    ],
+    "title": "ManifestItem",
+    "type": "object"
+   },
    "Match": {
     "description": "A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` says it is within the\n`close_distance` setting; `picture_id` is the approved picture a request for its name (in no look in particular) would be answered with, if any.",
     "properties": {
@@ -376,6 +437,10 @@
       "title": "Id",
       "type": "integer"
      },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
      "licence": {
       "title": "Licence",
       "type": "string"
@@ -400,9 +465,34 @@
       "title": "Plural",
       "type": "string"
      },
+     "regions": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/PictureRegion"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Regions"
+     },
      "source_ref": {
       "title": "Source Ref",
       "type": "string"
+     },
+     "spec_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spec Version"
      },
      "status": {
       "title": "Status",
@@ -435,6 +525,9 @@
      "origin",
      "plural",
      "tags",
+     "kind",
+     "spec_version",
+     "regions",
      "look_title",
      "licence",
      "attribution",
@@ -444,6 +537,348 @@
      "decided"
     ],
     "title": "PictureDetail",
+    "type": "object"
+   },
+   "PictureMeta": {
+    "description": "Metadata returned for a picture resolved by descriptive name.",
+    "properties": {
+     "alt": {
+      "title": "Alt",
+      "type": "string"
+     },
+     "attribution": {
+      "title": "Attribution",
+      "type": "string"
+     },
+     "heading": {
+      "title": "Heading",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "look": {
+      "title": "Look",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "regions": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/PictureRegion"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Regions"
+     },
+     "spec_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spec Version"
+     },
+     "svg_sha256": {
+      "title": "Svg Sha256",
+      "type": "string"
+     }
+    },
+    "required": [
+     "picture_id",
+     "name",
+     "heading",
+     "kind",
+     "look",
+     "svg_sha256",
+     "spec_version",
+     "regions",
+     "alt",
+     "licence",
+     "attribution"
+    ],
+    "title": "PictureMeta",
+    "type": "object"
+   },
+   "PictureRegion": {
+    "description": "One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).",
+    "properties": {
+     "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+     },
+     "points": {
+      "anyOf": [
+       {
+        "items": {
+         "maxItems": 2,
+         "minItems": 2,
+         "prefixItems": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "number"
+          }
+         ],
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Points"
+     },
+     "r": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R"
+     },
+     "shape": {
+      "enum": [
+       "polygon",
+       "rect",
+       "circle"
+      ],
+      "title": "Shape",
+      "type": "string"
+     },
+     "x": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X"
+     },
+     "x0": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X0"
+     },
+     "x1": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X1"
+     },
+     "y": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y"
+     },
+     "y0": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y0"
+     },
+     "y1": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y1"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "shape",
+     "points",
+     "x0",
+     "y0",
+     "x1",
+     "y1",
+     "x",
+     "y",
+     "r"
+    ],
+    "title": "PictureRegion",
+    "type": "object"
+   },
+   "PictureSpec-Input": {
+    "description": "Look-independent structured brief for a complex diagram, map or scene (shared with `strata-agent` diagram).",
+    "properties": {
+     "alt": {
+      "default": "",
+      "title": "Alt",
+      "type": "string"
+     },
+     "canvas": {
+      "additionalProperties": true,
+      "title": "Canvas",
+      "type": "object"
+     },
+     "elements": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Elements",
+      "type": "array"
+     },
+     "forbidden": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Forbidden",
+      "type": "array"
+     },
+     "kind": {
+      "default": "diagram",
+      "enum": [
+       "illustration",
+       "diagram",
+       "map"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "labels": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Labels",
+      "type": "array"
+     },
+     "relations": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Relations",
+      "type": "array"
+     }
+    },
+    "title": "PictureSpec",
+    "type": "object"
+   },
+   "PictureSpec-Output": {
+    "description": "Look-independent structured brief for a complex diagram, map or scene (shared with `strata-agent` diagram).",
+    "properties": {
+     "alt": {
+      "default": "",
+      "title": "Alt",
+      "type": "string"
+     },
+     "canvas": {
+      "additionalProperties": true,
+      "title": "Canvas",
+      "type": "object"
+     },
+     "elements": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Elements",
+      "type": "array"
+     },
+     "forbidden": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Forbidden",
+      "type": "array"
+     },
+     "kind": {
+      "default": "diagram",
+      "enum": [
+       "illustration",
+       "diagram",
+       "map"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "labels": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Labels",
+      "type": "array"
+     },
+     "relations": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Relations",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind",
+     "elements",
+     "relations",
+     "labels",
+     "forbidden",
+     "canvas",
+     "alt"
+    ],
+    "title": "PictureSpec",
     "type": "object"
    },
    "PictureSummary": {
@@ -516,6 +951,16 @@
       "default": "",
       "title": "Note",
       "type": "string"
+     },
+     "spec": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PictureSpec-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -566,6 +1011,16 @@
       ],
       "title": "Picture Id"
      },
+     "spec": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PictureSpec-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "state": {
       "title": "State",
       "type": "string"
@@ -578,7 +1033,8 @@
      "note",
      "created",
      "state",
-     "picture_id"
+     "picture_id",
+     "spec"
     ],
     "title": "RequestOut",
     "type": "object"
@@ -1311,6 +1767,221 @@
      }
     },
     "summary": "Get System"
+   }
+  },
+  "/api/v1/manifest": {
+   "get": {
+    "operationId": "get_manifest_api_v1_manifest_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Look"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Manifest"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Manifest"
+   }
+  },
+  "/api/v1/pictures/{name}": {
+   "get": {
+    "operationId": "get_picture_by_name_api_v1_pictures__name__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Look"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "svg",
+       "enum": [
+        "svg",
+        "png"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "default": 256,
+       "title": "Size",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {},
+       "image/svg+xml": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Picture By Name"
+   }
+  },
+  "/api/v1/pictures/{name}/meta": {
+   "get": {
+    "operationId": "get_picture_meta_by_name_api_v1_pictures__name__meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Look"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureMeta"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Picture Meta By Name"
+   }
+  },
+  "/api/v1/requests": {
+   "post": {
+    "operationId": "post_v1_request_api_v1_requests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post V1 Request"
    }
   }
  }

@@ -10,13 +10,15 @@ against a concept the file does not name; a row with no name, heading or subject
 
 import csv
 import hashlib
+import re
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
-from etch.models import Concept
+from etch.models import Concept, ConceptAlias
+from etch.specs import infer_kind
 
 REQUIRED = ("name", "heading", "subject_group")
 
@@ -29,8 +31,23 @@ class LoadResult(ApiModel):
     untouched: int  # concepts the file does not mention
 
 
+def _parse_aliases(raw: str, exclude: set[str]) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for piece in re.split(r"[|,]", raw):
+        clean = " ".join(piece.split()).lower()
+        if not clean or clean in exclude or clean in seen:
+            continue
+        seen.add(clean)
+        out.append(clean)
+    return out
+
+
 def load(db: Session, path: Path, version: str = "") -> LoadResult:
-    """Apply the file to the concepts it names, in one commit. `version` labels the load (default: the file's hash)."""
+    """Apply the file to the concepts it names, in one commit. `version` labels the load (default: the file's hash).
+
+    Optional columns `aliases` (`|` or `,` separated; replaces `source="taxonomy"` rows when non-blank, keeping
+    existing aliases when blank) and `kind` (`illustration`, `diagram`, `map`) are ingested when present."""
     try:
         raw = path.read_bytes()
         # utf-8-sig: a spreadsheet's CSV starts with a byte order mark, which would otherwise glue itself to `name`.
@@ -39,14 +56,19 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
         raise ValueError(f"Cannot read {path}: {e}") from e
     if not rows:
         raise ValueError(f"{path} has no rows.")
-    missing = [col for col in REQUIRED if col not in rows[0]]
+    columns = set(rows[0].keys())
+    missing = [col for col in REQUIRED if col not in columns]
     if missing:
         raise ValueError(f"{path} lacks the column(s) {', '.join(missing)}.")
+    has_aliases = "aliases" in columns
+    has_kind = "kind" in columns
     # A short row leaves its trailing fields None; a blank is as useless as a missing value: refuse both with the line.
     for n, r in enumerate(rows, start=2):
         short = [col for col in REQUIRED if not (r.get(col) or "").strip()]
         if short:
             raise ValueError(f"{path} line {n} has no {', '.join(short)}.")
+        if has_kind and (r.get("kind") or "").strip():
+            infer_kind(r["name"], r["kind"])
     label = version or hashlib.sha256(raw).hexdigest()[:12]
     by_name = {c.name: c for c in db.scalars(select(Concept))}
     # A heading names one concept: within the file, and against the concepts the file does not touch (an earlier load).
@@ -62,6 +84,10 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
     for c in by_name.values():
         if c.heading and c.name not in wanted.values() and c.heading in wanted:
             raise ValueError(f"The heading {c.heading!r} is already held by {c.name!r}, which the file does not name.")
+    existing_aliases: dict[int, list[str]] = {}
+    if has_aliases:
+        for row in db.scalars(select(ConceptAlias).where(ConceptAlias.source == "taxonomy").order_by(ConceptAlias.id)):
+            existing_aliases.setdefault(row.concept_id, []).append(row.text)
     updated = unchanged = 0
     unknown: list[str] = []
     seen: set[str] = set()
@@ -72,12 +98,26 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
             unknown.append(name)
             continue
         seen.add(name)
-        new = (r["heading"].strip(), r["subject_group"].strip(), (r.get("plural") or "").strip() or c.plural)
-        if (c.heading, c.subject_group, c.plural) == new and c.taxonomy_version == label:
+        heading = r["heading"].strip()
+        group = r["subject_group"].strip()
+        plural = (r.get("plural") or "").strip() or c.plural
+        kind = infer_kind(name, r["kind"]) if has_kind and (r.get("kind") or "").strip() else c.kind
+        raw_aliases = (r.get("aliases") or "").strip() if has_aliases else ""
+        new_aliases = _parse_aliases(raw_aliases, {c.name.lower(), heading.lower()}) if raw_aliases else None
+        aliases_same = new_aliases is None or sorted(existing_aliases.get(c.id, [])) == sorted(new_aliases)
+        if (
+            (c.heading, c.subject_group, c.plural, c.kind) == (heading, group, plural, kind)
+            and aliases_same
+            and c.taxonomy_version == label
+        ):
             unchanged += 1
             continue
-        c.heading, c.subject_group, c.plural = new
+        c.heading, c.subject_group, c.plural, c.kind = heading, group, plural, kind
         c.taxonomy_version = label
+        if new_aliases is not None and not aliases_same:
+            db.execute(delete(ConceptAlias).where(ConceptAlias.concept_id == c.id, ConceptAlias.source == "taxonomy"))
+            for text in new_aliases:
+                db.add(ConceptAlias(concept_id=c.id, text=text, source="taxonomy"))
         updated += 1
     db.commit()
     return LoadResult(

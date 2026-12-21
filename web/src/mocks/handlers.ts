@@ -130,7 +130,12 @@ export const handlers = [
   }),
   http.get(at(paths.requests), ({ request }) => HttpResponse.json(requestPage(request.url, mock.requests))),
   http.post(at(paths.requests), async ({ request }) => {
-    const b = (await request.json()) as { name?: string; audience?: string | null; note?: string }
+    const b = (await request.json()) as {
+      name?: string
+      audience?: string | null
+      note?: string
+      spec?: RequestOut['spec']
+    }
     const name = (b.name ?? '').trim()
     if (!name) return refused('Say what the picture should show.')
     if (name.length > 120) return refused(`Use at most 120 characters for the name; this is ${name.length}.`)
@@ -143,6 +148,7 @@ export const handlers = [
       created: '2026-12-20T12:30:00Z',
       state: match ? (match.status === 'approved' ? 'answered' : 'unapproved') : 'open',
       picture_id: match?.status === 'approved' ? match.id : null,
+      spec: b.spec ?? null,
     }
     mock.requests = [entry, ...mock.requests]
     return HttpResponse.json(entry)
