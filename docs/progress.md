@@ -1,5 +1,11 @@
 # Progress log
 
+## 2026-12-21 Picture-match on a real corpus: the answer
+
+- Corpus v2 (strata-models #396) built from Etch's own pictures, run live: 8,858 outputs, none failed (candidates that were clearly behind were dropped early). Picture matching: **`clip-vit-bigg` combined, text weight 0.25, threshold 0.778**, holdout MRR 0.973 and 0.96 correct accepts with 0.036 wrong. Names alone: **keep bge-m3**, fitted distance about 0.35 (was the `0.3` placeholder), not applied until Etch embeds the evaluated text. See [implementation-plan.md](implementation-plan.md) E2.
+- The first run was slow: each candidate rebuilt its 1,350-picture index in every rung. strata-models #397 keeps the index across model reloads.
+- Caveats: the other names and descriptions were written by a free model, not checked by a person (some are ambiguous, which costs every candidate alike); a picture's second render is its mirror image, so image scores are optimistic against a truly different drawing of the same thing.
+
 ## 2026-12-21 Picture-match eval run live
 
 - Deployed strata-models (another session's #395 restart had just happened) and ran `picture-match` through the live queue: 484 outputs, 0 failed, results stored in the eval database. Answer: unclear, keep `bge-match`; the tune split (12 known items) is too small to separate candidates. CLIP picture reading looked best on both splits (MRR 1.0, no wrong or false accepts) but not by a margin the eval can call. No model or threshold chosen.

@@ -2,6 +2,11 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21 (picture-match decision)
+
+**The matching models are chosen: `clip-vit-bigg` combined for pictures, bge-m3 for names**
+Documentation only. From the live run of strata-models' `picture-match` on corpus v2; numbers, thresholds and caveats in docs/implementation-plan.md (E2) and docs/progress.md. `close_distance` is unchanged.
+
 ## 2026-12-21 (picture-match run)
 
 **The picture-match eval was run live; no model or threshold chosen yet**
