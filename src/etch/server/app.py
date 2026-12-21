@@ -1,6 +1,6 @@
 """The application server: `./etch serve` starts the FastAPI backend and serves the built React app.
 
-    ./etch serve [--host 127.0.0.1] [--port 8375]
+    ./etch serve [--host 127.0.0.1] [--port 8376]
 
 From strata-python: GET /api/health, GET and PUT /api/settings, GET /api/system, /api/docs, /api/openapi.json, the
 error answers ({detail, payload}) and the web app's pages. This app's own routes:
@@ -178,4 +178,4 @@ def create_app() -> FastAPI:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    web.serve(create_app(), argv, default_port=8375, banner=f"settings and records: {settings.SETTINGS.home()}")
+    web.serve(create_app(), argv, default_port=8376, banner=f"settings and records: {settings.SETTINGS.home()}")

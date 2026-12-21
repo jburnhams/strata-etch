@@ -2,6 +2,11 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21 (Etch, port)
+
+**Default port is 8376 (branch `etch-port-8376`)**
+Jonathan: create a PR for Etch. The deployment on the owner's machine found 8375 already held by another service, so it runs on 8376; the default in the CLI, the server, the unit file, the README and AGENTS.md now matches, so a fresh clone and the deployed unit agree.
+
 ## 2026-12-20 (Etch, Phase 2 contract)
 
 **Concept kinds, aliases, versioned picture specs, interactive regions, by-name `/api/v1/` routes, manifests, and standalone icon imports (branch `claude/etch-phase2-contract`)**
