@@ -73,7 +73,9 @@ def http_transport(method: str, path: str, body: dict[str, Any] | None) -> dict[
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:300]
         raise DrawingError(f"strata-agent refused the request ({e.code}): {detail}") from e
-    except (urllib.error.URLError, OSError, ValueError) as e:
+    except json.JSONDecodeError as e:
+        raise DrawingError(f"strata-agent answered something that is not JSON: {e}") from e
+    except (urllib.error.URLError, OSError) as e:
         raise DrawingError(f"Cannot reach strata-agent: {e}") from e
 
 
@@ -122,7 +124,7 @@ def submit(
     if concept is None:
         raise DrawingError(f"There is no concept called {name!r}.")
     stmt = select(PictureSpecRecord).where(PictureSpecRecord.concept_id == concept.id)
-    if spec_version:
+    if spec_version is not None:
         stmt = stmt.where(PictureSpecRecord.version == spec_version)
     spec = db.scalars(stmt.order_by(PictureSpecRecord.version.desc()).limit(1)).first()
     if spec is None:
@@ -184,14 +186,17 @@ def refresh(db: Session, job_id: int, *, transport: Transport | None = None) -> 
     if state in ("failed", "cancelled"):
         job.status = state
         job.failure = str(status.get("failure_detail") or status.get("failure_code") or state)[:400]
-    elif state == "succeeded" and status.get("candidate"):
-        _store(db, job, status["candidate"], transport)
+    elif state == "succeeded":
+        _store(db, job, status.get("candidate"), transport)
     job.updated = _now()
     db.commit()
     return _out(db, job)
 
 
-def _store(db: Session, job: DrawingJob, candidate: dict[str, Any], transport: Transport) -> None:
+def _store(db: Session, job: DrawingJob, candidate: dict[str, Any] | None, transport: Transport) -> None:
+    if not candidate:
+        job.status, job.failure = "failed", "strata-agent says the run succeeded but gave no drawing."
+        return
     if job.cost_usd > 0:
         job.status, job.failure = "failed", f"The run cost ${job.cost_usd:.4f}; a drawing may not cost anything."
         return
@@ -213,11 +218,15 @@ def _store(db: Session, job: DrawingJob, candidate: dict[str, Any], transport: T
     )
     job.picture_id = picture.id
     job.status = "stored"
-    transport(
-        "POST",
-        f"/api/etch/drawings/{job.remote_id}/consume",
-        {"picture_id": str(picture.id), "candidate_id": int(candidate.get("version", 1)), "svg_sha256": sha},
-    )
+    db.commit()  # the picture is kept before the hand-back, so a failed hand-back never loses or duplicates it
+    try:
+        transport(
+            "POST",
+            f"/api/etch/drawings/{job.remote_id}/consume",
+            {"picture_id": str(picture.id), "candidate_id": int(candidate.get("version", 1)), "svg_sha256": sha},
+        )
+    except DrawingError as e:
+        job.failure = f"Stored as picture #{picture.id}, but strata-agent did not take the receipt: {e}"[:400]
 
 
 def cancel(db: Session, job_id: int, *, transport: Transport | None = None) -> JobOut:

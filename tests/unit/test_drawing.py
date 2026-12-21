@@ -95,7 +95,8 @@ def test_a_finished_drawing_is_kept_as_an_unapproved_candidate_and_handed_back(r
     job = drawing.submit(ready, "cat", transport=Agent())
     agent = Agent({"status": "succeeded", "cost_usd": 0, "candidate": {"svg": SVG, "svg_sha256": SHA, "version": 2}})
     done = drawing.refresh(ready, job.id, transport=agent)
-    assert (done.status, done.picture_id) == ("stored", done.picture_id)
+    assert done.status == "stored"
+    assert done.picture_id is not None
     pic = ready.get(Picture, done.picture_id)
     assert pic is not None
     assert (pic.status, pic.origin, pic.source_ref, pic.svg_sha256) == (
@@ -187,6 +188,9 @@ def test_the_real_transport_sends_the_token_and_reads_json_and_errors(monkeypatc
             code = 422 if self.path.endswith("/bad") else 200
             self.send_response(code)
             self.end_headers()
+            if self.path.endswith("/html"):
+                self.wfile.write(b"<html>bad gateway</html>")
+                return
             self.wfile.write(json.dumps({"id": "r9"} if code == 200 else {"detail": "no"}).encode())
 
         do_GET = do_POST = _go
@@ -203,6 +207,8 @@ def test_the_real_transport_sends_the_token_and_reads_json_and_errors(monkeypatc
         assert drawing.http_transport("GET", "/ok", None) == {"id": "r9"}
         with pytest.raises(drawing.DrawingError, match="422"):
             drawing.http_transport("GET", "/bad", None)
+        with pytest.raises(drawing.DrawingError, match="not JSON"):
+            drawing.http_transport("GET", "/html", None)
     finally:
         server.shutdown()
     assert seen[0] == ("POST", "Bearer tok", b'{"a": 1}')
@@ -245,3 +251,30 @@ def test_the_commands_draw_list_and_cancel(
 
 def _off(*_: Any) -> dict[str, Any]:
     raise drawing.DrawingError("Drawing is off")
+
+
+def test_a_failed_receipt_keeps_the_picture_once_and_says_so(ready: Session):
+    job = drawing.submit(ready, "cat", transport=Agent())
+    candidate = {"svg": SVG, "svg_sha256": SHA, "version": 1}
+
+    def flaky(method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
+        if path.endswith("/consume"):
+            raise drawing.DrawingError("timeout")
+        return {"status": "succeeded", "candidate": candidate}
+
+    out = drawing.refresh(ready, job.id, transport=flaky)
+    assert (out.status, out.picture_id) == ("stored", 1 + 5)  # the sample library holds five pictures
+    assert "did not take the receipt: timeout" in out.failure
+    assert drawing.refresh(ready, job.id, transport=flaky).picture_id == out.picture_id  # no second picture
+    assert ready.query(Picture).filter(Picture.origin == "generated").count() == 1
+
+
+def test_a_succeeded_run_with_no_drawing_is_a_failed_job(ready: Session):
+    job = drawing.submit(ready, "cat", transport=Agent())
+    out = drawing.refresh(ready, job.id, transport=Agent({"status": "succeeded"}))
+    assert (out.status, "no drawing" in out.failure) == ("failed", True)
+
+
+def test_spec_version_zero_is_a_missing_spec_not_the_latest(ready: Session):
+    with pytest.raises(drawing.DrawingError, match="no spec"):
+        drawing.submit(ready, "cat", spec_version=0, transport=Agent())
