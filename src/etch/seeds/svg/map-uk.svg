@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <rect width="800" height="1000" fill="#dceefb"/>
+  <polygon data-region-id="scotland" points="336,20 496,60 560,180 512,300 576,380 464,440 320,420 240,320 272,200" fill="#81c784" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+  <polygon data-region-id="england" points="320,420 464,440 576,380 640,500 672,660 624,800 528,920 368,940 320,840 368,740 352,580 304,500" fill="#ffcc80" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+  <polygon data-region-id="wales" points="352,580 368,740 320,840 240,800 192,700 224,620 288,600" fill="#f48fb1" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+  <polygon data-region-id="northern_ireland" points="64,380 160,360 208,440 160,540 64,520 32,450" fill="#b39ddb" stroke="#2b3a42" stroke-width="2" stroke-linejoin="round"/>
+</svg>
