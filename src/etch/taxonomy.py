@@ -46,8 +46,8 @@ def _parse_aliases(raw: str, exclude: set[str]) -> list[str]:
 def load(db: Session, path: Path, version: str = "") -> LoadResult:
     """Apply the file to the concepts it names, in one commit. `version` labels the load (default: the file's hash).
 
-    Optional columns `aliases` (`|` or `,` separated; replaces `source="taxonomy"` rows for updated concepts) and `kind`
-    (`illustration`, `diagram`, `map`) are ingested when present."""
+    Optional columns `aliases` (`|` or `,` separated; replaces `source="taxonomy"` rows when non-blank, keeping
+    existing aliases when blank) and `kind` (`illustration`, `diagram`, `map`) are ingested when present."""
     try:
         raw = path.read_bytes()
         # utf-8-sig: a spreadsheet's CSV starts with a byte order mark, which would otherwise glue itself to `name`.
@@ -102,7 +102,8 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
         group = r["subject_group"].strip()
         plural = (r.get("plural") or "").strip() or c.plural
         kind = infer_kind(name, r["kind"]) if has_kind and (r.get("kind") or "").strip() else c.kind
-        new_aliases = _parse_aliases(r.get("aliases") or "", {c.name.lower(), heading.lower()}) if has_aliases else None
+        raw_aliases = (r.get("aliases") or "").strip() if has_aliases else ""
+        new_aliases = _parse_aliases(raw_aliases, {c.name.lower(), heading.lower()}) if raw_aliases else None
         aliases_same = new_aliases is None or sorted(existing_aliases.get(c.id, [])) == sorted(new_aliases)
         if (
             (c.heading, c.subject_group, c.plural, c.kind) == (heading, group, plural, kind)

@@ -233,10 +233,13 @@ def resolve_picture(db: Session, name: str, look: str | None = None) -> tuple[Pi
     """Resolve a descriptive name (heading, name, plural or alias) to its best approved picture."""
     from etch.requests import best_picture_id
 
+    wanted_look = (look or "").strip() or None
+    if wanted_look is not None and db.scalar(select(Look.id).where(Look.name == wanted_look)) is None:
+        raise KeyError(f"There is no look called {wanted_look!r}.")
     concept = resolve_concept(db, name)
     if concept is None:
         raise KeyError(f"There is no approved picture for {name!r}.")
-    _, picture_id = best_picture_id(db, concept.id, (look or "").strip() or None)
+    _, picture_id = best_picture_id(db, concept.id, wanted_look)
     if picture_id is None:
         raise KeyError(f"There is no approved picture for {name!r}.")
     return _row(db, picture_id)
@@ -276,23 +279,28 @@ def png_by_name(db: Session, name: str, look: str | None = None, size: int = 256
 
 
 def manifest(db: Session, look: str | None = None) -> Manifest:
-    """Content-addressed snapshot of every approved picture in `look` (default: `default_look` setting)."""
+    """Content-addressed snapshot of one approved picture per concept in `look` (default: `default_look` setting)."""
     target = (look or settings.default_look()).strip()
-    if look is not None and db.scalar(select(Look.id).where(Look.name == target)) is None:
+    if db.scalar(select(Look.id).where(Look.name == target)) is None:
         raise KeyError(f"There is no look called {target!r}.")
     rows = db.execute(
         _joined().where(Look.name == target, Picture.status == "approved").order_by(Concept.name, Picture.id)
     ).all()
-    items = [
-        ManifestItem(
-            name=c.name,
-            heading=c.heading,
-            kind=c.kind,
-            svg_sha256=p.svg_sha256,
-            regions_hash=regions_hash(p.regions),
+    seen_concepts: set[int] = set()
+    items: list[ManifestItem] = []
+    for p, c, _ in rows:
+        if c.id in seen_concepts:
+            continue
+        seen_concepts.add(c.id)
+        items.append(
+            ManifestItem(
+                name=c.name,
+                heading=c.heading,
+                kind=c.kind,
+                svg_sha256=p.svg_sha256,
+                regions_hash=regions_hash(p.regions),
+            )
         )
-        for p, c, _ in rows
-    ]
     payload = {"look": target, "items": [i.model_dump(mode="json") for i in items]}
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     digest_hex = hashlib.sha256(canonical).hexdigest()[:16]

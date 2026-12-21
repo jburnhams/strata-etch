@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from typing import Any, Literal
 
 from pydantic import Field, model_validator
-from sqlalchemy import func, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
@@ -56,6 +56,10 @@ class PictureRegion(ApiModel):
             in_unit(self.y0, "y0")
             in_unit(self.x1, "x1")
             in_unit(self.y1, "y1")
+            if self.x0 >= self.x1:
+                raise ValueError(f"Rect region {self.id!r}: x0 ({self.x0}) must be less than x1 ({self.x1}).")
+            if self.y0 >= self.y1:
+                raise ValueError(f"Rect region {self.id!r}: y0 ({self.y0}) must be less than y1 ({self.y1}).")
             if self.points is not None or any(v is not None for v in (self.x, self.y, self.r)):
                 raise ValueError(f"Rect region {self.id!r} only takes x0, y0, x1 and y1.")
         else:
@@ -142,27 +146,38 @@ def parse_regions(raw: list[dict[str, Any]] | None) -> list[PictureRegion] | Non
 
 
 def regions_hash(raw: list[dict[str, Any]] | None) -> str:
-    """Short deterministic SHA-256 of canonical region JSON, or empty string when there are no regions."""
-    if raw is None:
+    """Short deterministic SHA-256 of canonical validated region JSON, or empty string when absent or empty."""
+    parsed = parse_regions(raw)
+    if not parsed:
         return ""
-    canonical = json.dumps(raw, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    payload = [r.model_dump(mode="json", exclude_none=True) for r in parsed]
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(canonical).hexdigest()[:16]
 
 
 def resolve_concept(db: Session, name: str) -> Concept | None:
-    """Resolve a descriptive name case-insensitively: heading -> name -> plural -> alias (lowest Concept.id wins)."""
+    """Resolve a descriptive name case-insensitively in one query: heading -> name -> plural -> alias (lowest id wins)."""
     key = " ".join((name or "").split()).lower()
     if not key:
         return None
-    for column in (Concept.heading, Concept.name, Concept.plural):
-        row = db.scalar(select(Concept).where(func.lower(column) == key).order_by(Concept.id).limit(1))
-        if row is not None:
-            return row
+    alias_ids = select(ConceptAlias.concept_id).where(func.lower(ConceptAlias.text) == key)
+    priority = case(
+        (func.lower(Concept.heading) == key, 0),
+        (func.lower(Concept.name) == key, 1),
+        (func.lower(Concept.plural) == key, 2),
+        else_=3,
+    )
     return db.scalar(
         select(Concept)
-        .join(ConceptAlias, ConceptAlias.concept_id == Concept.id)
-        .where(func.lower(ConceptAlias.text) == key)
-        .order_by(Concept.id)
+        .where(
+            or_(
+                func.lower(Concept.heading) == key,
+                func.lower(Concept.name) == key,
+                func.lower(Concept.plural) == key,
+                Concept.id.in_(alias_ids),
+            )
+        )
+        .order_by(priority, Concept.id)
         .limit(1)
     )
 
@@ -181,7 +196,9 @@ def save_spec(
         raise ValueError("Say which concept the spec belongs to.")
     concept = db.scalar(select(Concept).where(Concept.name == clean))
     if concept is None:
-        concept = Concept(name=clean, kind=infer_kind(clean, spec.kind))
+        # Let a `map:`/`diagram:` prefix win over PictureSpec.kind's `"diagram"` default unless the caller set `kind`.
+        explicit_kind = spec.kind if "kind" in spec.model_fields_set else None
+        concept = Concept(name=clean, kind=infer_kind(clean, explicit_kind))
         db.add(concept)
         db.flush()
     current_max = (
@@ -224,14 +241,11 @@ def put_picture(
     if look is None:
         raise KeyError(f"There is no look called {look_name!r}.")
     concept = db.scalar(select(Concept).where(Concept.name == clean))
-    if concept is None:
-        concept = Concept(name=clean, kind=infer_kind(clean, kind))
-        db.add(concept)
-        db.flush()
-    elif kind is not None:
-        concept.kind = infer_kind(clean, kind)
+    resolved_kind = infer_kind(clean, kind) if (concept is None or kind is not None) else None
     spec_id: int | None = None
     if spec_version is not None:
+        if concept is None:
+            raise KeyError(f"Concept {clean!r} has no spec version {spec_version}.")
         spec_row = db.scalar(
             select(PictureSpecRecord).where(
                 PictureSpecRecord.concept_id == concept.id,
@@ -241,6 +255,12 @@ def put_picture(
         if spec_row is None:
             raise KeyError(f"Concept {clean!r} has no spec version {spec_version}.")
         spec_id = spec_row.id
+    if concept is None:
+        concept = Concept(name=clean, kind=resolved_kind or "illustration")
+        db.add(concept)
+        db.flush()
+    elif resolved_kind is not None:
+        concept.kind = resolved_kind
     regions_json = [r.model_dump(mode="json", exclude_none=True) for r in regions] if regions is not None else None
     sha = digest(svg)
     pic = Picture(

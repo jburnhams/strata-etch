@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import cli, db, importer, library, requests, specs, taxonomy
-from etch.models import ConceptAlias, Look
+from etch.models import Concept, ConceptAlias, Look
 
 MAP_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#eee"/></svg>'
@@ -28,6 +28,9 @@ def test_region_geometry_validation_enforces_unit_coords_and_shape_fields():
         {"id": "p", "label": "P", "shape": "polygon", "points": [(0.1, 0.2), (0.3, 0.4), (0.5, 0.6)], "x0": 0.1},
         {"id": "r", "label": "R", "shape": "rect", "x0": 0.0, "y0": 0.1, "x1": 0.5},
         {"id": "r", "label": "R", "shape": "rect", "x0": 0.0, "y0": 0.1, "x1": 0.5, "y1": 0.9, "r": 0.1},
+        {"id": "r", "label": "R", "shape": "rect", "x0": 0.8, "y0": 0.1, "x1": 0.2, "y1": 0.9},
+        {"id": "r", "label": "R", "shape": "rect", "x0": 0.1, "y0": 0.9, "x1": 0.5, "y1": 0.2},
+        {"id": "r", "label": "R", "shape": "rect", "x0": 0.5, "y0": 0.1, "x1": 0.5, "y1": 0.9},
         {"id": "c", "label": "C", "shape": "circle", "x": 0.5, "y": 0.5, "r": 0.0},
         {"id": "c", "label": "C", "shape": "circle", "x": 0.5, "y": 0.5, "r": 0.2, "x0": 0.1},
         {"id": "c", "label": "C", "shape": "circle", "x": 0.5, "y": 0.5},
@@ -82,12 +85,59 @@ def test_save_spec_put_picture_and_resolve_by_name_heading_plural_alias(db_sessi
     assert m1.manifest_hash == m2.manifest_hash
     assert len(m1.items) == 1
     assert (m1.items[0].name, m1.items[0].kind) == ("map:uk-countries", "map")
-    assert len(m1.items[0].regions_hash) == 16
+    expected_rhash = specs.regions_hash(
+        [
+            {
+                "id": "wales",
+                "label": "Wales",
+                "shape": "polygon",
+                "points": [[0.1, 0.2], [0.4, 0.2], [0.3, 0.7]],
+                "x0": None,
+                "y0": None,
+                "x1": None,
+                "y1": None,
+                "x": None,
+                "y": None,
+                "r": None,
+            }
+        ]
+    )
+    assert m1.items[0].regions_hash == expected_rhash
+    assert specs.regions_hash([]) == ""
+
+    # Adding a second approved picture for the same concept keeps one item in manifest matching meta_by_name.
+    pic2 = specs.put_picture(
+        db_session,
+        "map:uk-countries",
+        "early",
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="20"/></svg>',
+        status="approved",
+        source_ref="generated:alt",
+    )
+    assert pic2.id > pic.id
+    m_dedup = library.manifest(db_session, "early")
+    assert len(m_dedup.items) == 1
+    assert m_dedup.items[0].svg_sha256 == library.meta_by_name(db_session, "map:uk-countries", "early").svg_sha256
+
+    # Changing the approved picture's regions or adding another approved concept changes manifest_hash.
+    pic.regions = [{"id": "scotland", "label": "Scotland", "shape": "rect", "x0": 0.2, "y0": 0.0, "x1": 0.7, "y1": 0.4}]
+    db_session.commit()
+    m_changed = library.manifest(db_session, "early")
+    assert m_changed.manifest_hash != m1.manifest_hash
+    specs.put_picture(db_session, "cow", "early", MAP_SVG, status="approved")
+    m_more = library.manifest(db_session, "early")
+    assert m_more.manifest_hash != m_changed.manifest_hash
 
     detail = library.detail(db_session, pic.id)
     assert (detail.kind, detail.spec_version) == ("map", 2)
     assert detail.regions is not None
-    assert detail.regions[0].label == "Wales"
+    assert detail.regions[0].label == "Scotland"
+
+    # Default PictureSpec() leaves `map:`/`diagram:` prefixes in control of concept kind.
+    specs.save_spec(db_session, "map:europe", specs.PictureSpec())
+    europe = db_session.scalar(select(Concept).where(Concept.name == "map:europe"))
+    assert europe is not None
+    assert europe.kind == "map"
 
     with pytest.raises(ValueError, match="Say which concept"):
         specs.save_spec(db_session, "  ", spec_v1)
@@ -105,8 +155,51 @@ def test_save_spec_put_picture_and_resolve_by_name_heading_plural_alias(db_sessi
         library.meta_by_name(db_session, "unknown")
     with pytest.raises(KeyError, match="no look called"):
         library.manifest(db_session, "missing")
+    # Missing spec_version on a brand-new concept leaves no orphan Concept row in the session.
+    with pytest.raises(KeyError, match="no spec version 1"):
+        specs.put_picture(db_session, "diagram:orphan", "early", MAP_SVG, spec_version=1)
+    db_session.commit()
+    assert db_session.scalar(select(Concept).where(Concept.name == "diagram:orphan")) is None
+    with pytest.raises(KeyError, match="no look called"):
+        library.meta_by_name(db_session, "map:uk-countries", "missing")
+    with pytest.raises(KeyError, match="no look called"):
+        library.manifest(db_session)
     assert specs.regions_hash(None) == ""
     assert specs.parse_regions(None) is None
+
+
+def test_resolve_concept_precedence_heading_name_plural_alias(db_session: Session):
+    c_alias = Concept(name="c_alias")
+    c_plural = Concept(name="c_plural", plural="target")
+    c_name = Concept(name="target")
+    c_heading = Concept(name="c_heading", heading="target")
+    db_session.add_all([c_alias, c_plural, c_name, c_heading])
+    db_session.flush()
+    db_session.add(ConceptAlias(concept_id=c_alias.id, text="target", source="taxonomy"))
+    db_session.add(ConceptAlias(concept_id=c_alias.id, text="only-alias", source="taxonomy"))
+    db_session.commit()
+
+    got = specs.resolve_concept(db_session, "TARGET")
+    assert got is not None
+    assert got.id == c_heading.id
+    c_heading.heading = "other"
+    db_session.commit()
+    got = specs.resolve_concept(db_session, "target")
+    assert got is not None
+    assert got.id == c_name.id
+    c_name.name = "renamed"
+    db_session.commit()
+    got = specs.resolve_concept(db_session, "target")
+    assert got is not None
+    assert got.id == c_plural.id
+    c_plural.plural = "targets"
+    db_session.commit()
+    got = specs.resolve_concept(db_session, "target")
+    assert got is not None
+    assert got.id == c_alias.id
+    got = specs.resolve_concept(db_session, "only-alias")
+    assert got is not None
+    assert got.id == c_alias.id
 
 
 def test_taxonomy_load_ingests_aliases_and_kind_and_requests_resolve_them(
@@ -132,6 +225,14 @@ def test_taxonomy_load_ingests_aliases_and_kind_and_requests_resolve_them(
         encoding="utf-8",
     )
     assert taxonomy.load(db_session, csv_file, "v3").updated == 1
+    assert sorted(a.text for a in db_session.scalars(select(ConceptAlias))) == ["hound", "moggy"]
+
+    # Blank aliases cell keeps existing taxonomy aliases intact (matching plural/kind).
+    csv_file.write_text(
+        "name,heading,plural,subject_group,aliases,kind\ncat,cat (animal),cats,animal,,illustration\n",
+        encoding="utf-8",
+    )
+    assert taxonomy.load(db_session, csv_file, "v3").unchanged == 1
     assert sorted(a.text for a in db_session.scalars(select(ConceptAlias))) == ["hound", "moggy"]
 
     req = requests.create(db_session, "moggy")
@@ -173,6 +274,18 @@ def test_import_icons_and_missing_word_concepts_seed(db_session: Session, sample
     bad.write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="not a JSON list"):
         importer.import_icons(db_session, bad, {"noto": sample.noto})
+    bad_entry = tmp_path / "bad-entry.json"
+    bad_entry.write_text(json.dumps(["not-an-object"]), encoding="utf-8")
+    with pytest.raises(ValueError, match="Entry 1 must be a JSON object"):
+        importer.import_icons(db_session, bad_entry, {"noto": sample.noto})
+    bad_tags = tmp_path / "bad-tags.json"
+    bad_tags.write_text(json.dumps([{"name": "x", "ref": "noto:cat", "tags": "red"}]), encoding="utf-8")
+    with pytest.raises(ValueError, match="must be a list of strings"):
+        importer.import_icons(db_session, bad_tags, {"noto": sample.noto})
+    bad_field = tmp_path / "bad-field.json"
+    bad_field.write_text(json.dumps([{"name": 123, "ref": "noto:cat"}]), encoding="utf-8")
+    with pytest.raises(ValueError, match="must be a string"):
+        importer.import_icons(db_session, bad_field, {"noto": sample.noto})
     with pytest.raises(ValueError, match="Unknown picture set"):
         importer.import_icons(db_session, icon_list, {"bogus": sample.noto})
 
@@ -210,7 +323,13 @@ def test_v1_routes_and_cli_commands(
     png_r = client.get("/api/v1/pictures/map:uk-countries", params={"format": "png", "size": 32})
     assert (png_r.status_code, png_r.headers["content-type"], png_r.content[:4]) == (200, "image/png", b"\x89PNG")
     assert client.get("/api/v1/pictures/no-such-name").status_code == 404
+    assert client.get("/api/v1/pictures/map:uk-countries", params={"look": "missing"}).status_code == 404
     assert client.get("/api/v1/pictures/map:uk-countries", params={"format": "png", "size": 4}).status_code == 400
+
+    # Manifest with default look (no explicit `look` parameter).
+    default_man = client.get("/api/v1/manifest")
+    assert default_man.status_code == 200
+    assert default_man.json()["look"] == "noto"
 
     man = client.get("/api/v1/manifest", params={"look": "noto"})
     assert man.status_code == 200

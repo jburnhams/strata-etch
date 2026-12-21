@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel, Page
 
 from etch import settings
-from etch.models import Look, Picture, PictureRequest
+from etch.models import Concept, Look, Picture, PictureRequest
 from etch.specs import PictureSpec, resolve_concept
 
 MAX_NAME = 120
@@ -52,8 +52,14 @@ def best_picture_id(db: Session, concept_id: int, audience: str | None = None) -
     return True, best[0].id
 
 
-def _answer(db: Session, r: PictureRequest) -> RequestOut:
-    concept = resolve_concept(db, r.name)
+def _answer(db: Session, r: PictureRequest, concept_cache: dict[str, Concept | None] | None = None) -> RequestOut:
+    key = " ".join((r.name or "").split()).lower()
+    if concept_cache is not None and key in concept_cache:
+        concept = concept_cache[key]
+    else:
+        concept = resolve_concept(db, r.name)
+        if concept_cache is not None:
+            concept_cache[key] = concept
     state, picture_id = "open", None
     if concept is not None:
         has_any, picture_id = best_picture_id(db, concept.id, r.audience)
@@ -102,7 +108,8 @@ def page(db: Session, after: int | None = None, limit: int = 20) -> Page[Request
     if after is not None:
         stmt = stmt.where(PictureRequest.id < after)
     rows = list(db.scalars(stmt))
-    items = [_answer(db, r) for r in rows[:limit]]
+    cache: dict[str, Concept | None] = {}
+    items = [_answer(db, r, cache) for r in rows[:limit]]
     return Page[RequestOut](items=items, next=str(items[-1].id) if len(rows) > limit else None)
 
 

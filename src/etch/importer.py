@@ -54,12 +54,32 @@ def _svg(icons: dict[str, Any], name: str) -> str | None:
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">{icon["body"]}</svg>'
 
 
-def import_flashtap(db: Session, catalogue: Path, icon_sets: dict[str, Path]) -> ImportResult:
-    """Import the catalogue's pictures whose set is in `icon_sets` (set name to its `icons.json`, or the folder holding it). A catalogue entry whose
-    set was not given, or whose icon the set does not have, is listed in `skipped`, never silently dropped."""
-    entries = _read(catalogue).get("pictures")
-    if not isinstance(entries, list):
-        raise ValueError(f"{catalogue} has no list of pictures.")
+def _opt_str(entry: dict[str, Any], key: str, idx: int) -> str:
+    val = entry.get(key)
+    if val is None:
+        return ""
+    if not isinstance(val, str):
+        raise ValueError(f"Entry {idx}: {key!r} must be a string.")
+    return val
+
+
+def _tags(entry: dict[str, Any], idx: int) -> str:
+    raw_tags = entry.get("tags")
+    if raw_tags is None:
+        return ""
+    if not isinstance(raw_tags, list) or not all(isinstance(t, str) for t in cast("list[Any]", raw_tags)):
+        raise ValueError(f"Entry {idx}: 'tags' must be a list of strings.")
+    return " ".join(t.lower() for t in cast("list[str]", raw_tags))
+
+
+def _import_entries(
+    db: Session,
+    entries: list[Any],
+    icon_sets: dict[str, Path],
+    *,
+    ref_key: str,
+    plural_key: str,
+) -> ImportResult:
     # A set may be given as its `icons.json` or as the package folder that holds it (`node_modules/@iconify-json/noto`).
     sets = {name: _read(path / "icons.json" if path.is_dir() else path) for name, path in icon_sets.items()}
     looks: dict[str, Look] = {}
@@ -75,22 +95,24 @@ def import_flashtap(db: Session, catalogue: Path, icon_sets: dict[str, Path]) ->
         looks[name] = look
     made_concepts = made_pictures = existing = 0
     skipped: list[str] = []
-    for raw in cast("list[Any]", entries):
+    for idx, raw in enumerate(entries, start=1):
+        if not isinstance(raw, dict):
+            raise ValueError(f"Entry {idx} must be a JSON object.")
         entry = cast("dict[str, Any]", raw)
-        ref = str(entry.get("id", ""))
+        ref = _opt_str(entry, ref_key, idx)
         set_name, _, icon = ref.partition(":")
         svg = _svg(sets[set_name], icon) if set_name in sets else None
         if svg is None:
             skipped.append(ref)
             continue
-        name = str(entry.get("name") or icon).strip().lower()
+        name = (_opt_str(entry, "name", idx) or icon).strip().lower()
         concept = db.scalar(select(Concept).where(Concept.name == name))
         if concept is None:
             concept = Concept(
                 name=name,
-                plural=str(entry.get("title_plural") or "").strip().lower(),
-                category=str(entry.get("category") or ""),
-                tags=" ".join(str(t).lower() for t in cast("list[Any]", entry.get("tags") or [])),
+                plural=_opt_str(entry, plural_key, idx).strip().lower(),
+                category=_opt_str(entry, "category", idx),
+                tags=_tags(entry, idx),
             )
             db.add(concept)
             db.flush()
@@ -117,6 +139,15 @@ def import_flashtap(db: Session, catalogue: Path, icon_sets: dict[str, Path]) ->
         made_pictures += 1
     db.commit()
     return ImportResult(concepts=made_concepts, pictures=made_pictures, already_there=existing, skipped=skipped)
+
+
+def import_flashtap(db: Session, catalogue: Path, icon_sets: dict[str, Path]) -> ImportResult:
+    """Import the catalogue's pictures whose set is in `icon_sets` (set name to its `icons.json`, or the folder holding it). A catalogue entry whose
+    set was not given, or whose icon the set does not have, is listed in `skipped`, never silently dropped."""
+    entries = _read(catalogue).get("pictures")
+    if not isinstance(entries, list):
+        raise ValueError(f"{catalogue} has no list of pictures.")
+    return _import_entries(db, cast("list[Any]", entries), icon_sets, ref_key="id", plural_key="title_plural")
 
 
 def import_icons(db: Session, manifest_path: Path, icon_sets: dict[str, Path]) -> ImportResult:
@@ -127,59 +158,4 @@ def import_icons(db: Session, manifest_path: Path, icon_sets: dict[str, Path]) -
         raise ValueError(f"Cannot read {manifest_path}: {e}") from e
     if not isinstance(entries, list):
         raise ValueError(f"{manifest_path} is not a JSON list.")
-    sets = {name: _read(path / "icons.json" if path.is_dir() else path) for name, path in icon_sets.items()}
-    looks: dict[str, Look] = {}
-    for name in sets:
-        if name not in SETS:
-            raise ValueError(f"Unknown picture set {name!r}; known: {', '.join(SETS)}.")
-        look = db.scalar(select(Look).where(Look.name == name))
-        if look is None:
-            title, licence, attribution = SETS[name]
-            look = Look(name=name, title=title, licence=licence, attribution=attribution)
-            db.add(look)
-            db.flush()
-        looks[name] = look
-    made_concepts = made_pictures = existing = 0
-    skipped: list[str] = []
-    for raw in cast("list[Any]", entries):
-        entry = cast("dict[str, Any]", raw)
-        ref = str(entry.get("ref", ""))
-        set_name, _, icon = ref.partition(":")
-        svg = _svg(sets[set_name], icon) if set_name in sets else None
-        if svg is None:
-            skipped.append(ref)
-            continue
-        name = str(entry.get("name") or icon).strip().lower()
-        concept = db.scalar(select(Concept).where(Concept.name == name))
-        if concept is None:
-            concept = Concept(
-                name=name,
-                plural=str(entry.get("plural") or "").strip().lower(),
-                category=str(entry.get("category") or ""),
-                tags=" ".join(str(t).lower() for t in cast("list[Any]", entry.get("tags") or [])),
-            )
-            db.add(concept)
-            db.flush()
-            made_concepts += 1
-        look = looks[set_name]
-        if db.scalar(
-            select(Picture.id).where(
-                Picture.concept_id == concept.id, Picture.look_id == look.id, Picture.source_ref == ref
-            )
-        ):
-            existing += 1
-            continue
-        db.add(
-            Picture(
-                concept_id=concept.id,
-                look_id=look.id,
-                svg=svg,
-                svg_sha256=digest(svg),
-                origin="imported",
-                source_ref=ref,
-                status="approved",
-            )
-        )
-        made_pictures += 1
-    db.commit()
-    return ImportResult(concepts=made_concepts, pictures=made_pictures, already_there=existing, skipped=skipped)
+    return _import_entries(db, cast("list[Any]", entries), icon_sets, ref_key="ref", plural_key="plural")

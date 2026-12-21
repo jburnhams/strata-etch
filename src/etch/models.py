@@ -49,7 +49,8 @@ class Look(Base):
 
 class Concept(Base):
     """What a picture shows. `name` is what is asked for ("cat", or prefixed "map:uk-countries"); a concept's pictures
-    are its looks. `tags` is space-separated lower-case words, searched with `name`, `heading`, `plural` and aliases."""
+    are its looks. `tags` is space-separated lower-case words, searched with `name`, `heading` and `plural` in
+    `library.search`; by-name lookups and requests resolve `heading`, `name`, `plural` and `ConceptAlias` rows."""
 
     __tablename__ = "concepts"
 
