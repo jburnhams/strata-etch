@@ -7,14 +7,41 @@ from sqlalchemy.orm import Session
 
 from etch import library
 from etch.importer import import_flashtap
-from etch.models import Concept
-from etch.taxonomy import load
+from etch.models import Concept, ConceptAlias
+from etch.taxonomy import ALIAS_TEXT_LIMIT, load
 
 
 def _file(tmp_path: Path, body: str) -> Path:
     p = tmp_path / "concepts.csv"
     p.write_text("name,heading,plural,subject_group\n" + body, encoding="utf-8")
     return p
+
+
+def _aliases_file(tmp_path: Path, body: str) -> Path:
+    p = tmp_path / "aliases.csv"
+    p.write_text("name,heading,plural,subject_group,aliases\n" + body, encoding="utf-8")
+    return p
+
+
+def _alias_texts(session: Session, concept_name: str) -> list[str]:
+    return list(
+        session.scalars(
+            select(ConceptAlias.text)
+            .join(Concept, ConceptAlias.concept_id == Concept.id)
+            .where(Concept.name == concept_name)
+            .order_by(ConceptAlias.id)
+        )
+    )
+
+
+def _rows(session: Session) -> list[tuple[object, ...]]:
+    concepts = [
+        (c.id, c.name, c.heading, c.subject_group) for c in session.scalars(select(Concept).order_by(Concept.id))
+    ]
+    aliases = [
+        (a.concept_id, a.text, a.source) for a in session.scalars(select(ConceptAlias).order_by(ConceptAlias.id))
+    ]
+    return [*concepts, *aliases]
 
 
 def _import(db: Session, sample: Sample) -> None:
@@ -88,3 +115,41 @@ def test_a_heading_held_by_another_concept_is_refused(db_session: Session, sampl
     # naming the holder in the same file moves it on, so the swap is allowed
     r = load(db_session, _file(tmp_path, "cat,kitten,,animal\ndog,pet,,animal\n"))
     assert r.updated == 2
+
+
+def test_whitespace_separated_aliases_are_single_words(db_session: Session, sample: Sample, tmp_path: Path):
+    _import(db_session, sample)
+    load(db_session, _aliases_file(tmp_path, "cat,cat,cats,animal,kitty  feline\tpuss\n"), "v1")
+    assert _alias_texts(db_session, "cat") == ["kitty", "feline", "puss"]
+
+
+@pytest.mark.parametrize("cell", ["statue of liberty|lady liberty", "statue of liberty, lady liberty"])
+def test_a_delimiter_keeps_each_entry_a_phrase(db_session: Session, sample: Sample, tmp_path: Path, cell: str):
+    _import(db_session, sample)
+    load(db_session, _aliases_file(tmp_path, f'cat,cat,cats,animal,"{cell}"\n'), "v1")
+    assert _alias_texts(db_session, "cat") == ["statue of liberty", "lady liberty"]
+
+
+def test_a_lone_phrase_uses_a_trailing_delimiter(db_session: Session, sample: Sample, tmp_path: Path):
+    _import(db_session, sample)
+    load(db_session, _aliases_file(tmp_path, "cat,cat,cats,animal,house cat|\n"), "v1")
+    assert _alias_texts(db_session, "cat") == ["house cat"]
+
+
+def test_an_overlength_alias_is_refused_with_its_line_and_loads_nothing(
+    db_session: Session, sample: Sample, tmp_path: Path
+):
+    _import(db_session, sample)
+    before = _rows(db_session)
+    long = "x" * (ALIAS_TEXT_LIMIT + 1)
+    body = f"cat,cat,cats,animal,kitty\ndog,dog (animal),dogs,animal,{long}\n"
+    with pytest.raises(ValueError, match=r"line 3.*121 characters"):
+        load(db_session, _aliases_file(tmp_path, body), "v1")
+    db_session.rollback()
+    assert _rows(db_session) == before
+
+
+def test_an_alias_of_exactly_the_limit_is_accepted():
+    from etch.taxonomy import _parse_aliases
+
+    assert _parse_aliases("y" * ALIAS_TEXT_LIMIT, set()) == ["y" * ALIAS_TEXT_LIMIT]
