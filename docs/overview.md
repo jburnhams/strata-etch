@@ -8,11 +8,12 @@ Own and serve the pictures the strata apps use: SVG is the master, bitmaps are d
 
 - **Python CLI and HTTP server (`src/etch/`)**:
   Everything shared (settings files, the web server's common routes and error answers, the CLI's common commands, the database plumbing, the SVG renderer, the test fixtures and the gate) is [strata-python](https://github.com/jburnhams/strata-python); this package is the app's own declarations and logic.
-  - `cli.py`: command-line interface (`doctor`, `import flashtap`, `search`, `approve`, `unapprove`, `request`, `requests`, `set`, `serve`, `openapi`), invoked as `uv run etch` (the `etch` console script; `./etch` and `etch.cmd` wrap it).
-  - `server/app.py`: FastAPI application: strata-python's health, settings, system and docs routes and error answers, the typed `/api/pictures` and `/api/requests` routes, the SVG and PNG of a picture, and the built React app at every other path (falling back to `server/landing.html` when `web/` has not been built).
-  - `settings.py`: the one setting, `default_look` (the look a request is answered in when it names none), on strata-python's `Settings` (`~/.etch/settings.json`, `ETCH_HOME` override).
-  - `models.py`, `migrations/`, `strata-db.toml`, `db.py`: `looks`, `concepts`, `pictures` (the SVG itself, its hash, origin, source and status) and `requests`; their Alembic revisions; and where the database is.
+  - `cli.py`: command-line interface (`doctor`, `import flashtap`, `import icons`, `search`, `approve`, `unapprove`, `request`, `requests`, `taxonomy load`, `embed`, `match`, `manifest`, `set`, `serve`, `openapi`), invoked as `uv run etch` (the `etch` console script; `./etch` and `etch.cmd` wrap it).
+  - `server/app.py`: FastAPI application: strata-python's health, settings, system and docs routes and error answers, the typed `/api/pictures` and `/api/requests` routes, picture rendering, descriptive `/api/v1/` metadata/binary/manifest routes, and the built React app at every other path (falling back to `server/landing.html` when `web/` has not been built).
+  - `settings.py`: `default_look` and the unmeasured diagnostic `close_distance`, on strata-python's `Settings` (`~/.etch/settings.json`, `ETCH_HOME` override).
+  - `models.py`, `migrations/`, `strata-db.toml`, `db.py`: `looks`, `concepts`, `aliases`, `specs`, `pictures` (immutable SVG, hashes, regions, origin, source and status), `requests`, and text embeddings; their Alembic revisions; and where the database is.
   - `library.py`: search (every word at the start of a word in the name, plural, category or tags; cursor paging by id), facets, one picture, `set_status`, the SVG and the PNG (`render_svg_to_png`, 16 to 1024 px).
+  - `specs.py` and `taxonomy.py`: exact name/alias precedence, complex picture briefs and normalised hit regions, plus loading the taxonomy's files into Etch's own concept records.
   - `requests.py`: asking and listing. An ask's answer is read from the library each time (`answered`, `unapproved`, `open`), so approving a picture answers the asks for it with no further step.
   - `importer.py`: Flashtap's catalogue plus the iconify sets into concepts, looks and approved pictures; running it again adds nothing.
   - `system.py`: the app's own numbers on the shared System page (pictures, approved, requests, size of its home).

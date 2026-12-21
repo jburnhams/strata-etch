@@ -15,4 +15,5 @@ Fast and isolated: synthetic data, a migrated SQLite copy per test for the recor
 | `models.py`, `migrations/` | `test_database.py` | 100% | done | strata-python's standard tests: migrations up and down, schema matches the models |
 | `system.py` | `test_system.py` | 100% | done | folder sizes (files that vanish mid-walk) |
 | `cli.py`, `db.py` | `test_cli.py` | 100% | done | doctor, import, search, approve and unapprove, request and requests, set, serve delegation, openapi |
-| `server/app.py` | `test_server.py` | 100% | done | the committed `openapi.json`, landing/static index with its relative `<base>`, the library over HTTP (search, paging, detail, approve, SVG, PNG), requests, error bodies, system, settings, `main` |
+| `specs.py` | `test_specs.py` | 99% | done | validated regions, immutable specs, name/alias precedence, manifest hashes, and complex-name routes |
+| `server/app.py` | `test_server.py` | 98% | done | committed OpenAPI/static index, library and requests, errors, system, settings and main; the additional live shared-client suite is in tests/integration |

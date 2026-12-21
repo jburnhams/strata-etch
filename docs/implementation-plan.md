@@ -1,6 +1,19 @@
 # Implementation plan
 
-Etch's milestones follow [design.md](design.md) (section 9). The template's earlier milestones are at the foot.
+Etch's current status, replacing the stale milestone descriptions below it, follows [design.md](design.md) (the original proposal).
+
+- [x] **E0 first library** (2026-12-20): the imported library, approval, requests, PNG on demand, web screens and CLI.
+- [x] **E1 names and the v1 contract** (2026-12-21, #5): the taxonomy's `domains/pictures/concepts.csv` is loaded from a file into Etch's own concepts; taxonomy aliases resolve after heading, name and plural. Categories are illustration, diagram and map. Immutable specs, regions, `/api/v1/` descriptive routes, manifests and standalone icon imports are in main. Etch never calls `term.py` at runtime.
+- [x] **E1b usable client contract** (current change): the shared strata-python client exercised over real HTTP, including encoded descriptive names, hashes, metadata, manifests and requests; migration and deployment checks documented.
+- [ ] **E2 measured matching** (text half built; no model or threshold chosen): a new `picture-match` eval in strata-models, visual/text/combined evidence, then image embeddings, reviewed alias proposals and explicit `accept=close`. Unknown names never invent a canonical concept; `0.3` remains an unmeasured placeholder.
+- [ ] **E3 asynchronous drawing**: a strata-agent HTTP adapter over its existing `diagram-svg`/`diagram-shapes` authoring kinds, selected free models only for the bounded first trial, explicit Etch jobs, human-approved candidates, and SVG/render/gate safety checks. No local CLI adapter or automatic request-triggered spend.
+- [ ] **E4 looks, review and consumers**: prove one use-case-led non-imported look, complete rejection/replacement/history and candidate review, measure render caching, then deliver the pinned Flashtap snapshot/export pilot and real map/diagram consumers.
+
+## Current order and evidence
+
+The first useful consumer deliverable does not need model calls: exact names, approved specs and immutable pinned assets come before fuzzy matching and drawing. Every change keeps the scripts/check, integration, web, generated-type and both-database evidence current. Real model quality, production state and candidate appearance need their own evidence; proposed work is not a result. See `docs/design.md` for the original goals and resolved questions, and `docs/progress.md` for dated decisions.
+
+## Original milestones (superseded by the above)
 
 - [x] **E0 the first app** (2026-12-20): replace the template with the library: pictures, looks, concepts and requests in the database; import of Flashtap's catalogue and icon sets; search; approve and unapprove; requests answered from the library; PNG on demand; the Library, Picture and Requests screens; the CLI for the same.
 - [ ] **E1 names from the taxonomy**: resolve a request by the heading word, then by alias, using taxonomies' `term.py lookup` and the `pictures` domain it does not have yet (design.md, open questions).

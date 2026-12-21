@@ -2,7 +2,7 @@
 
 Etch owns and serves the pictures the strata apps use. A picture is stored as SVG and served as a bitmap on demand; it has a name, a look and a status (approved or not). A FastAPI backend and CLI (`src/etch/`) and a React 19 + TypeScript frontend (`web/`) built on [strata-react](https://github.com/jburnhams/strata-react), started from the python-app-template. The whole design, and what is still ahead (matching a request by embedding, writing a spec, drawing the picture through strata-agent), is in [docs/design.md](docs/design.md).
 
-What it does today: the library of pictures (searched by name, word or category; filtered by status, look and category), a page for each picture with where it came from and the **Approve / Unapprove** decision, and **requests**: ask for a picture by name and see whether the library already answers it with an approved picture. The library starts from Flashtap's pictures (Noto colour emoji and Lucide line icons), which `etch import flashtap` reads from Flashtap's catalogue and the two iconify icon sets; imported pictures start approved.
+What it does today: the library of pictures (searched by descriptive name, taxonomy heading, plural, alias, word or category; filtered by status, look and category), a page for each picture with provenance and the **Approve / Unapprove** decision, and **requests** answered from approved library pictures. Complex assets use `map:`/`diagram:` prefixes, immutable versioned `PictureSpec` records and validated normalised hit regions. The `/api/v1/` contract serves names, aliases, metadata, deterministic manifests and binary assets. The merged strata-python client is exercised against this API over real HTTP. Drawing, measured close matching and Etch-owned looks remain ahead.
 
 ## Quick start
 
@@ -24,7 +24,9 @@ The server code comes from [strata-python](https://github.com/jburnhams/strata-p
 
 For hot-reload frontend development, run `./etch serve` in one terminal and `cd web && npm run dev` in another (Vite proxies `/api` to `127.0.0.1:8376`).
 
-The API (see `/api/docs` on a running server): `GET /api/pictures` (search, paged), `GET /api/pictures/facets`, `GET /api/pictures/{id}`, `GET /api/pictures/{id}/svg` and `/png?size=`, `POST /api/pictures/{id}/approve` and `/unapprove`, `GET`/`POST /api/requests`, `DELETE /api/requests/{id}`.
+The API (see `/api/docs` on a running server): `GET /api/pictures` (search, paged), `GET /api/pictures/facets`, `GET /api/pictures/{id}`, `GET /api/pictures/{id}/svg` and `/png?size=`, `POST /api/pictures/{id}/approve` and `/unapprove`, `GET`/`POST /api/requests`, `DELETE /api/requests/{id}`. The compatible public contract is `GET /api/v1/manifest?look=`, `GET /api/v1/pictures/{name:path}/meta?look=`, `GET /api/v1/pictures/{name:path}?look=&format=svg|png&size=`, and `POST /api/v1/requests`. The older `/api/v1/pictures/{name:path}` forms remain for ordinary names; slash-bearing names use `GET /api/v1/picture?name=` and `/api/v1/picture/meta?name=`, avoiding ambiguous metadata suffixes and encoded-slash proxy restrictions. The hash in metadata and `X-Etch-Sha256` identifies the immutable SVG master; PNG responses use it as their source identifier, with cache entries still scoped by format and size. Manifests and metadata identify the selected immutable picture; live name lookups may change with a later approval, so a consumer must retain pinned bytes instead of resolving `latest` on replay.
+
+Release-backed client interoperability uses strata-python>=1.0.16 from PyPI: its shared client carries the v1 methods, unambiguous slash/query routing and the default port documented above. The earlier temporary `[tool.uv.sources]` pin was removed after [strata-python#283](https://github.com/jburnhams/strata-python/pull/283) was released; the lockfile records the released package rather than a second client implementation.
 
 ## Documentation
 
