@@ -248,21 +248,37 @@ def set_status(db: Session, picture_id: int, status: str) -> PictureDetail:
 
 
 def _review_row(db: Session, picture_id: int) -> tuple[Picture, Concept, Look]:
-    """Lock admission before reading review state, and return that current picture and its metadata.
+    """Admit a picture with one total lock order per database, and only then read its review state.
 
-    Picture admission comes first: the candidate supplies the immutable concept_id, which then names the review-group
-    sentinel for all its looks. The shared lock_row performs SQLite's primary-key no-op write before any SQLAlchemy
-    read, including the row lookup, so no earlier SELECT can establish a SQLite read snapshot. It waits on the
-    ordinary shared SQLite busy timeout, then reads current state after serialization; PostgreSQL instead locks those
-    rows FOR UPDATE. This is not a local transaction or a retry policy: the caller's single transaction still commits
-    or rolls back every change together.
+    PostgreSQL's concept is located by joining to the immutable picture FK while locking only `Concept`. The joined
+    picture is a snapshot read, not a row lock: every approval, rejection and reopening therefore takes Concept before
+    Picture, whether it will later approve a different candidate or unapprove the current winner. Taking the target
+    first and waiting for the concept would deadlock with that winner waiting in the opposite order. After group
+    admission the shared lock_row takes the target's FOR UPDATE lock and reads its current state.
+
+    SQLite must not use that joined lookup before admission: even a plain first SELECT could pin the stale snapshot.
+    Its separate branch makes the existing no-op picture UPDATE the first statement, serialising the database before
+    any reads, then locks the concept group for the same validation path. This is not a local transaction or a retry
+    policy: the caller's single transaction still commits or rolls back every change together.
     """
     try:
-        p = lock_row(db, Picture, picture_id)
+        if db.get_bind().dialect.name == "sqlite":
+            p = lock_row(db, Picture, picture_id)
+            c = lock_row(db, Concept, p.concept_id)
+        else:
+            c = db.scalars(
+                select(Concept)
+                .join(Picture, Picture.concept_id == Concept.id)
+                .where(Picture.id == picture_id)
+                .execution_options(populate_existing=True)
+                .with_for_update(of=Concept)
+            ).one_or_none()
+            if c is None:
+                raise KeyError(f"No Concept for picture {picture_id}.")
+            p = lock_row(db, Picture, picture_id)
     except KeyError:
         raise KeyError(f"There is no picture {picture_id}.") from None
-    c = lock_row(db, Concept, p.concept_id)
-    # A different candidate may have won the concept between these PostgreSQL locks; always review the current row.
+    # Both locks are now held. Always return current state, not the concept-finding snapshot read above.
     db.refresh(p)
     row = db.execute(_joined().where(Picture.id == picture_id)).first()
     if row is None:

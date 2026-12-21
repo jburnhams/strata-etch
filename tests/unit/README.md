@@ -2,7 +2,7 @@
 
 Shared commands, layout, hermetic setup and file-ownership rules are in [`tests/README.md`](../README.md); read that first. This file is owned by unit-test work.
 
-Fast and isolated: synthetic data, a migrated SQLite copy per test for the records; no external services, no network. `pytest tests/unit --cov` is what CI gates on (`fail_under` in `pyproject.toml`).
+Fast and isolated: synthetic data, a migrated SQLite copy per test for the records; no external services, no network. `pytest tests/unit --cov` is what CI gates on (`fail_under` in `pyproject.toml`). The two PostgreSQL-only different-picture races report a deliberate `requires a real throwaway PostgreSQL server; run with --pg` skip on SQLite. `uv run pytest tests/unit --pg` runs them and all ordinary tests on the plugin's throwaway PostgreSQL, never a live database; their database-level synchronization tests are not replaced with a SQLite simulation or a mocked lock.
 
 ## Where things are tested
 
@@ -10,7 +10,7 @@ Fast and isolated: synthetic data, a migrated SQLite copy per test for the recor
 | --- | --- | --- | --- | --- |
 | `settings.py` | `test_settings.py` | 100% | done | the default look, environment override, save/reset |
 | `importer.py` | `test_importer.py` | 100% | done | the sample catalogue and icon sets (`tests/utils/sample.py`) imported: concepts, looks, approved pictures, running twice, entries with no icon skipped, unreadable inputs |
-| `library.py` | `test_library.py` | 96% | done | search, facets, approval/rejection/reopening/restoration, immutable picture/spec/source identity, decision history, SVG/PNG, and deterministic two-connection SQLite approve/approve and approve/reject races that prove admission precedes every review SELECT |
+| `library.py` | `test_library.py` | 93% | done | search, facets, immutable identity and audit history; deterministic two-connection SQLite races whose first SQL is a write, plus explicit `--pg` same-group/different-picture approval/replacement and rejection races proving Concept-only lock then Picture lock, resolved selection, unchanged masters/specs/regions/source and failed-rejection rollback |
 | `requests.py` | `test_requests.py` | 100% | done | asking and its limits, the answer read live (answered, unapproved, open; the look asked for, then the default), paging, removing |
 | `models.py`, `migrations/` | `test_database.py` | 100% | done | strata-python's standard tests: migrations up and down, schema matches the models |
 | `system.py` | `test_system.py` | 100% | done | folder sizes (files that vanish mid-walk) |

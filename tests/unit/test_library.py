@@ -2,6 +2,7 @@ import threading
 
 import pytest
 from sqlalchemy import event
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 from strata_python.db.testing import scratch_engine
 
@@ -162,6 +163,155 @@ def test_sqlite_overlapping_approvals_have_one_identity_and_one_decision(tmp_pat
 
 
 SVG = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>'
+
+
+@pytest.fixture
+def pg_engine(db_engine: Engine, db_backend: str) -> Engine:
+    """These row-lock races need real PostgreSQL; the plugin's explicit `--pg` switch supplies only a throwaway one."""
+    if db_backend != "postgres":
+        pytest.skip("requires a real throwaway PostgreSQL server; run with --pg")
+    assert db_engine.dialect.name == "postgresql"
+    return db_engine
+
+
+@pytest.mark.parametrize("candidate_status", ["approved", "rejected"])
+def test_postgres_candidate_and_winner_reviews_share_group_first_admission(
+    pg_engine: Engine, db_session: Session, candidate_status: str
+):
+    # Two different pictures previously inverted Concept/Picture locks: accept p1 + reopen current p2 could deadlock.
+    name, look_name = "map:pg-race", "review-race"
+    db_session.add(lib.Look(name=look_name, title="Review race", licence="TEST"))
+    brief = specs.save_spec(db_session, name, specs.PictureSpec(kind="map", labels=["Wales"], alt="Wales"))
+    regions = [specs.PictureRegion(id="outline", label="Outline", shape="rect", x0=0.1, y0=0.2, x1=0.8, y1=0.9)]
+    candidate = specs.put_picture(
+        db_session,
+        name,
+        look_name,
+        "<svg xmlns='urn:p1'><rect/></svg>",
+        spec_version=1,
+        regions=regions,
+        source_ref="race:candidate",
+    )
+    winner = specs.put_picture(
+        db_session,
+        name,
+        look_name,
+        "<svg xmlns='urn:p2'><circle/></svg>",
+        spec_version=1,
+        regions=regions,
+        status="approved",
+        source_ref="race:winner",
+    )
+    db_session.commit()
+    original = {
+        p.id: (p.svg, p.svg_sha256, p.concept_id, p.look_id, p.source_ref, p.spec_id, p.regions)
+        for p in (candidate, winner)
+    }
+    original_ids = (candidate.id, winner.id)
+    original_brief = brief.body
+
+    current = threading.local()
+    first_at_commit = threading.Event()
+    competing_group_attempt = threading.Event()
+    statements: dict[int, list[str]] = {0: [], 1: []}
+    returns: list[lib.PictureDetail | None] = [None, None]
+    errors: list[BaseException | None] = [None, None]
+
+    @event.listens_for(pg_engine, "before_cursor_execute")
+    def observe_group_lock(conn, cursor, statement: str, parameters, context, executemany):
+        index = getattr(current, "worker", None)
+        if index is not None and " FOR UPDATE" in statement:
+            statements[index].append(statement)
+            if index == 1 and "FROM concepts" in statement:
+                # Hold the candidate until the other transaction has actually reached its group lock. Under the
+                # previous order it already holds Picture 2 here and blocks on Concept; the candidate's pending
+                # supersession of Picture 2 then completes the real database deadlock cycle.
+                competing_group_attempt.set()
+
+    def review(index: int) -> None:
+        current.worker = index
+        try:
+            with Session(pg_engine) as db:
+                if index == 0:
+
+                    @event.listens_for(db, "before_commit", once=True)
+                    def hold_candidate(_: Session):
+                        first_at_commit.set()
+                        assert competing_group_attempt.wait(timeout=20)
+
+                    returns[0] = (
+                        lib.set_status(db, original_ids[0], "approved")
+                        if candidate_status == "approved"
+                        else lib.reject_picture(db, original_ids[0], "Do not use")
+                    )
+                else:
+                    assert first_at_commit.wait(timeout=20)
+                    returns[1] = lib.set_status(db, original_ids[1], "candidate")
+        except BaseException as error:
+            errors[index] = error
+
+    workers = [threading.Thread(target=review, args=(index,)) for index in (0, 1)]
+    try:
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=30)
+            assert not worker.is_alive()
+    finally:
+        event.remove(pg_engine, "before_cursor_execute", observe_group_lock)
+    assert errors == [None, None]
+    assert competing_group_attempt.is_set()
+    for locked in statements.values():
+        # The first OF clause excludes the joined picture, so this is a real observed lock order, not an assumption
+        # about the PostgreSQL planner or a preliminary plain read of Picture.
+        assert "JOIN pictures" in locked[0]
+        assert "FOR UPDATE OF concepts" in locked[0]
+        assert "FOR UPDATE OF pictures" not in locked[0]
+        assert locked[1].startswith("SELECT pictures.")
+        assert locked[1].rstrip().endswith("FOR UPDATE")
+
+    with Session(pg_engine) as db:
+        invalid = specs.put_picture(
+            db, name, look_name, "<svg xmlns='urn:bad'><path/></svg>", source_ref="race:invalid-note"
+        )
+        db.commit()
+        with pytest.raises(ValueError, match="500 characters"):
+            lib.reject_picture(db, invalid.id, "x" * 501)
+    with Session(pg_engine) as db:
+        assert lib.detail(db, invalid.id).status == "candidate"
+        assert lib.decisions(db, invalid.id) == []
+
+    assert returns[0] is not None
+    assert returns[1] is not None
+    assert [p.id for p in returns if p is not None] == list(original_ids)
+    assert [p.status for p in returns if p is not None] == [candidate_status, "candidate"]
+    assert [p.svg_sha256 for p in returns if p is not None] == [original[p.id][1] for p in returns if p is not None]
+    spec_id = original[original_ids[0]][5]
+    assert spec_id == brief.id
+    with Session(pg_engine) as db:
+        assert [(row.id, row.status) for row in db.scalars(lib.select(lib.Picture).order_by(lib.Picture.id))] == [
+            (original_ids[0], candidate_status),
+            (original_ids[1], "candidate"),
+            (invalid.id, "candidate"),
+        ]
+        for picture_id, expected in original.items():
+            p = db.get(lib.Picture, picture_id)
+            assert p is not None
+            assert (p.svg, p.svg_sha256, p.concept_id, p.look_id, p.source_ref, p.spec_id, p.regions) == expected
+        assert db.get(lib.PictureSpecRecord, spec_id).body == original_brief
+        assert [(row.status, row.note) for row in lib.decisions(db, original_ids[0])] == [
+            (("approved", "") if candidate_status == "approved" else ("rejected", "Do not use"))
+        ]
+        expected_winner = [("candidate", "")]
+        if candidate_status == "approved":
+            expected_winner.insert(0, ("superseded", f"Superseded by picture {original_ids[0]}."))
+        assert [(row.status, row.note) for row in lib.decisions(db, original_ids[1])] == expected_winner
+        if candidate_status == "approved":
+            # p2 was first superseded by p1, then reopened; p1 remains the selected immutable master.
+            assert lib.meta_by_name(db, name, look_name).picture_id == original_ids[0]
+        else:
+            with pytest.raises(KeyError, match="no approved picture"):
+                lib.meta_by_name(db, name, look_name)
 
 
 def _overlapping_reviews(tmp_path, *, reject: bool):

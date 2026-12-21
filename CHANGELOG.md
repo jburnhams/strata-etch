@@ -2,9 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
-## 2026-12-21 (lifecycle review corrections)
+**Clears the PostgreSQL different-picture review deadlock**
+The independent re-review reproduced a `DeadlockDetected` on PostgreSQL: candidate approval had locked Picture 1 and its Concept, while concurrent unapproval of the current winner Picture 2 had locked that picture and waited for the Concept; approval then superseded Picture 2 and closed the cycle. All legitimate review actions now acquire PostgreSQL locks in one Concept-before-Picture order, without weakening SQLite's earlier block on any preliminary read.
 
-**SQLite admission and review controls now match their correctness claims**
+- `src/etch/library.py`: distinguishes SQLite's necessary first picture write from PostgreSQL's concept-group admission. PostgreSQL joins the immutable picture FK to find its Concept and uses `FOR UPDATE OF concepts` only, then locks the target picture and reads its current review state. Approval, rejection, reopening and current-winner unapproval all use that admission. No preliminary plain read is added to SQLite, every change remains in one caller-owned transaction, and SVG/spec/region/source identities are untouched.
+- `tests/unit/test_library.py`: two real two-session PostgreSQL races cover candidate approval/replacement and rejection against current-winner unapproval. A normal SQLAlchemy commit hook overlaps the contenders, and executed SQL proves Concept-only locking precedes picture locking on both. Both requests complete without deadlock; the accepted new master stays selected after old-art unapproval, rejection leaves no winner, exact per-picture history and raw identities survive, and a later invalid rejection leaves no partial change. The PostgreSQL-only cases skip with an explicit reason on SQLite and execute through the plugin's existing `--pg` switch, not a mocked database.
+- `docs/design.md`, `docs/progress.md`, `tests/unit/README.md`: record the finding, the different lock order needed on each engine, the actual regression coverage, and the distinction between these throwaway-database tests and independent pre-PR re-review or deployment.
+
+
 The independent lifecycle review reproduced SQLite snapshot-promotion failures, a live Cancel during rejection, and mutation errors incorrectly painted onto successful writes followed by failed reads. This change fixes those paths without changing immutable masters, review history, API contracts or migrations.
 
 - `src/etch/library.py`: starts review admission through strata-python's existing `db.writes.lock_row`, before the picture lookup on SQLite. Its primary-key no-op write acquires SQLite's write lock before any SELECT can pin a stale read snapshot; PostgreSQL still locks picture and concept rows `FOR UPDATE`, followed by refreshed review state. No image or metadata field changes just to acquire a lock. Approval, rejection and reopening now share this admission and retain their original idempotency, validation and savepoint behavior.
