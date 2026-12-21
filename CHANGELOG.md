@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21 (taxonomy whitespace aliases)
+
+**The taxonomy loader reads whitespace-separated aliases and rejects over-long ones before writing**
+The canonical `concepts.csv` separates single-word aliases with spaces, which the loader treated as one alias.
+
+- `src/etch/taxonomy.py`: an aliases cell without `|` or `,` is split on whitespace; with a delimiter each entry stays a phrase. Every alias is validated (120 characters, the column limit) before any row is touched, so a bad row cannot leave a partial load.
+- `tests/unit/test_taxonomy.py`: covers both forms, the limit and the no-partial-load guarantee.
+
 ## 2026-12-21 (release-backed client and rollout inputs)
 
 **Move Etch's compatible client dependency to the published 1.0.16 release and verify its live rollout inputs.** The roadmap asked for one shared client, reproducible dependencies and preservation of existing approved assets during the queued v1 rollout.

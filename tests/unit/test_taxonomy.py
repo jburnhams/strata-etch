@@ -1,20 +1,90 @@
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from sample import Sample
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from etch import library
+from etch import db, library, specs
 from etch.importer import import_flashtap
-from etch.models import Concept
-from etch.taxonomy import load
+from etch.models import Concept, ConceptAlias, Picture
+from etch.taxonomy import _parse_aliases, load
 
 
 def _file(tmp_path: Path, body: str) -> Path:
     p = tmp_path / "concepts.csv"
     p.write_text("name,heading,plural,subject_group\n" + body, encoding="utf-8")
     return p
+
+
+PHOENIX_CELL = (
+    "ascend ascension emerge fantasy firebird glory immortal rebirth reincarnation reinvent renewal revival revive "
+    "rise transform"
+)
+PHOENIX_ALIASES = PHOENIX_CELL.split()
+PHOENIX_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h10v10H0z"/></svg>'
+
+
+def _aliases_file(tmp_path: Path, body: str) -> Path:
+    p = tmp_path / "aliases.csv"
+    p.write_text("name,heading,plural,subject_group,aliases\n" + body, encoding="utf-8")
+    return p
+
+
+def _alias_texts(session: Session, concept_name: str) -> list[str]:
+    return list(
+        session.scalars(
+            select(ConceptAlias.text)
+            .join(Concept, ConceptAlias.concept_id == Concept.id)
+            .where(Concept.name == concept_name)
+            .order_by(ConceptAlias.id)
+        )
+    )
+
+
+def _concept_snapshot(session: Session) -> list[tuple[object, ...]]:
+    return [
+        (
+            c.id,
+            c.name,
+            c.plural,
+            c.category,
+            c.tags,
+            c.heading,
+            c.subject_group,
+            c.taxonomy_version,
+            c.kind,
+        )
+        for c in session.scalars(select(Concept).order_by(Concept.id))
+    ]
+
+
+def _picture_snapshot(session: Session) -> list[tuple[object, ...]]:
+    return [
+        (
+            p.id,
+            p.concept_id,
+            p.look_id,
+            p.svg,
+            p.svg_sha256,
+            p.origin,
+            p.source_ref,
+            p.status,
+            p.created,
+            p.decided,
+            p.spec_id,
+            p.regions,
+        )
+        for p in session.scalars(select(Picture).order_by(Picture.id))
+    ]
+
+
+def _alias_snapshot(session: Session) -> list[tuple[object, ...]]:
+    return [
+        (a.id, a.concept_id, a.text, a.source, a.request_ref)
+        for a in session.scalars(select(ConceptAlias).order_by(ConceptAlias.id))
+    ]
 
 
 def _import(db: Session, sample: Sample) -> None:

@@ -21,6 +21,7 @@ from etch.models import Concept, ConceptAlias
 from etch.specs import infer_kind
 
 REQUIRED = ("name", "heading", "subject_group")
+ALIAS_TEXT_LIMIT = 120  # ConceptAlias.text; validate before writing because PostgreSQL enforces VARCHAR(120).
 
 
 class LoadResult(ApiModel):
@@ -32,11 +33,20 @@ class LoadResult(ApiModel):
 
 
 def _parse_aliases(raw: str, exclude: set[str]) -> list[str]:
+    # The canonical CSV uses whitespace between single-word aliases. Once a delimiter is present, every entry is a
+    # phrase instead: this is how an explicitly multiword alias keeps its identity rather than becoming loose words.
+    pieces = re.split(r"[|,]", raw) if re.search(r"[|,]", raw) else raw.split()
     seen: set[str] = set()
     out: list[str] = []
-    for piece in re.split(r"[|,]", raw):
+    for piece in pieces:
         clean = " ".join(piece.split()).lower()
-        if not clean or clean in exclude or clean in seen:
+        if not clean:
+            continue
+        if len(clean) > ALIAS_TEXT_LIMIT:
+            raise ValueError(
+                f"Alias {clean!r} is {len(clean)} characters; aliases.text allows at most {ALIAS_TEXT_LIMIT}."
+            )
+        if clean in exclude or clean in seen:
             continue
         seen.add(clean)
         out.append(clean)
@@ -46,8 +56,10 @@ def _parse_aliases(raw: str, exclude: set[str]) -> list[str]:
 def load(db: Session, path: Path, version: str = "") -> LoadResult:
     """Apply the file to the concepts it names, in one commit. `version` labels the load (default: the file's hash).
 
-    Optional columns `aliases` (`|` or `,` separated; replaces `source="taxonomy"` rows when non-blank, keeping
-    existing aliases when blank) and `kind` (`illustration`, `diagram`, `map`) are ingested when present."""
+    Optional columns `aliases` and `kind` (`illustration`, `diagram`, `map`) are ingested when present. An aliases cell
+    without `|` or `,` contains whitespace-separated single-word aliases. With either delimiter, each delimited entry
+    remains one phrase (`statue of liberty|lady liberty`); a lone multiword phrase uses a trailing `|`. Non-blank aliases
+    replace `source="taxonomy"` rows, while a blank cell keeps existing aliases. Each alias is limited to 120 characters."""
     try:
         raw = path.read_bytes()
         # utf-8-sig: a spreadsheet's CSV starts with a byte order mark, which would otherwise glue itself to `name`.
@@ -63,12 +75,24 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
     has_aliases = "aliases" in columns
     has_kind = "kind" in columns
     # A short row leaves its trailing fields None; a blank is as useless as a missing value: refuse both with the line.
+    # Parse every alias before touching any row, so an overlength alias late in the file cannot leave a partial load.
+    parsed_aliases: list[list[str] | None] = []
     for n, r in enumerate(rows, start=2):
         short = [col for col in REQUIRED if not (r.get(col) or "").strip()]
         if short:
             raise ValueError(f"{path} line {n} has no {', '.join(short)}.")
         if has_kind and (r.get("kind") or "").strip():
             infer_kind(r["name"], r["kind"])
+        raw_aliases = (r.get("aliases") or "").strip() if has_aliases else ""
+        if raw_aliases:
+            try:
+                parsed_aliases.append(
+                    _parse_aliases(raw_aliases, {r["name"].strip().lower(), r["heading"].strip().lower()})
+                )
+            except ValueError as e:
+                raise ValueError(f"{path} line {n}: {e}") from e
+        else:
+            parsed_aliases.append(None)
     label = version or hashlib.sha256(raw).hexdigest()[:12]
     by_name = {c.name: c for c in db.scalars(select(Concept))}
     # A heading names one concept: within the file, and against the concepts the file does not touch (an earlier load).
@@ -91,7 +115,7 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
     updated = unchanged = 0
     unknown: list[str] = []
     seen: set[str] = set()
-    for r in rows:
+    for r, new_aliases in zip(rows, parsed_aliases, strict=True):
         name = r["name"].strip()
         c = by_name.get(name)
         if c is None:
@@ -102,8 +126,6 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
         group = r["subject_group"].strip()
         plural = (r.get("plural") or "").strip() or c.plural
         kind = infer_kind(name, r["kind"]) if has_kind and (r.get("kind") or "").strip() else c.kind
-        raw_aliases = (r.get("aliases") or "").strip() if has_aliases else ""
-        new_aliases = _parse_aliases(raw_aliases, {c.name.lower(), heading.lower()}) if raw_aliases else None
         aliases_same = new_aliases is None or sorted(existing_aliases.get(c.id, [])) == sorted(new_aliases)
         if (
             (c.heading, c.subject_group, c.plural, c.kind) == (heading, group, plural, kind)
