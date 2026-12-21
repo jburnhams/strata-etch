@@ -1,5 +1,10 @@
 # Progress log
 
+## 2026-12-21 Picture-match eval run live
+
+- Deployed strata-models (another session's #395 restart had just happened) and ran `picture-match` through the live queue: 484 outputs, 0 failed, results stored in the eval database. Answer: unclear, keep `bge-match`; the tune split (12 known items) is too small to separate candidates. CLIP picture reading looked best on both splits (MRR 1.0, no wrong or false accepts) but not by a margin the eval can call. No model or threshold chosen.
+- Next: a larger name-to-picture corpus (about 400 tune items), then rerun and choose the model and threshold.
+
 ## 2026-12-21 Finish-off of the earlier plan
 
 - Reviewed all local and pushed Etch work and discarded the stale branches. Merged strata-etch #8 (maps), #9 (whitespace aliases), #10 (lifecycle), taxonomies #206, strata-python #284 (pinned snapshots), flashtap #231 (pilot), strata-models #394 (picture-match eval) and strata-agent #198 (drawing adaptor, rebuilt; WIP #196 closed).
