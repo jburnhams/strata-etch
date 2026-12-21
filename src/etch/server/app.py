@@ -13,8 +13,12 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     POST   /api/pictures/{id}/approve | /unapprove                   set its status
     GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (needs `etch embed`)
     GET    /api/requests?after=&limit=                               requests, newest first, with their answers
-    POST   /api/requests {name, audience?, note?}                    ask for a picture
+    POST   /api/requests {name, audience?, note?, spec?}             ask for a picture
     DELETE /api/requests/{id}                                        remove a request
+    GET    /api/v1/manifest?look=                                    content-addressed approved manifest
+    GET    /api/v1/pictures/{name}/meta?look=                        metadata and regions resolved by name
+    GET    /api/v1/pictures/{name}?look=&format=svg|png&size=        SVG or PNG resolved by descriptive name
+    POST   /api/v1/requests {name, audience?, note?, spec?}          ask for an illustration, diagram or map
 
 The two image routes answer bytes, not an `ApiModel`, so they are not in the generated types: the web app puts their
 URL (`api.url`) in an `<img>`. A picture's drawn content never changes, so they are cached for a year per id and size.
@@ -25,7 +29,7 @@ models from `library` and `requests`), so `./etch openapi` writes `web/openapi.j
 
 import os
 from collections.abc import Sequence
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Query, Response
 from pydantic import BaseModel
@@ -34,7 +38,7 @@ from strata_python import web
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession, add_database
 
-from etch import __version__, db, embeddings, library, settings, system
+from etch import __version__, db, embeddings, library, settings, specs, system
 from etch import requests as asks
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,12 +46,14 @@ STATIC = os.path.join(HERE, "static")
 LANDING = os.path.join(HERE, "landing.html")
 COMMIT = web.source_commit(__file__)  # None when installed from a wheel
 FOREVER = {"Cache-Control": "public, max-age=31536000, immutable"}  # a picture's drawn content never changes
+BY_NAME_CACHE = "public, max-age=3600"  # a concept name may gain a newer approved picture
 
 
 class RequestIn(BaseModel):
     name: str
     audience: str | None = None
     note: str = ""
+    spec: specs.PictureSpec | None = None
 
 
 def create_app() -> FastAPI:
@@ -124,11 +130,48 @@ def create_app() -> FastAPI:
 
     @app.post("/api/requests")
     def post_request(b: RequestIn, s: DbSession) -> asks.RequestOut:
-        return asks.create(s, b.name, b.audience, b.note)
+        return asks.create(s, b.name, b.audience, b.note, spec=b.spec)
 
     @app.delete("/api/requests/{request_id}")
     def delete_request(request_id: int, s: DbSession) -> asks.RequestOut:
         return asks.remove(s, request_id)
+
+    @app.get("/api/v1/manifest")
+    def get_manifest(s: DbSession, look: str | None = None) -> specs.Manifest:
+        return library.manifest(s, look)
+
+    @app.get("/api/v1/pictures/{name}/meta")
+    def get_picture_meta_by_name(name: str, s: DbSession, look: str | None = None) -> specs.PictureMeta:
+        return library.meta_by_name(s, name, look)
+
+    @app.get(
+        "/api/v1/pictures/{name}",
+        response_class=Response,
+        responses={200: {"content": {"image/svg+xml": {}, "image/png": {}}}},
+    )
+    def get_picture_by_name(
+        name: str,
+        s: DbSession,
+        look: str | None = None,
+        format: Literal["svg", "png"] = "svg",
+        size: Annotated[int, Query()] = 256,
+    ) -> Response:
+        if format == "png":
+            data, sha = library.png_by_name(s, name, look, size)
+            media = "image/png"
+        else:
+            svg_text, sha = library.svg_by_name(s, name, look)
+            data = svg_text
+            media = "image/svg+xml"
+        return Response(
+            data,
+            media_type=media,
+            headers={"Cache-Control": BY_NAME_CACHE, "ETag": f'"{sha}"', "X-Etch-Sha256": sha},
+        )
+
+    @app.post("/api/v1/requests")
+    def post_v1_request(b: RequestIn, s: DbSession) -> asks.RequestOut:
+        return asks.create(s, b.name, b.audience, b.note, spec=b.spec)
 
     web.add_web(app, STATIC, LANDING)  # last: its catch-all serves the web app at every other path
     return app

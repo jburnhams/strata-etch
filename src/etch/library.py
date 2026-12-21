@@ -10,13 +10,16 @@ is `candidate` until a person approves it; only approved pictures answer a reque
 
 import datetime
 import hashlib
+import json
 
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import InstrumentedAttribute, Session
 from strata_python.contracts import ApiModel, Page
 from strata_python.svg.render import render_svg_to_png
 
-from etch.models import Concept, Look, Picture
+from etch import settings
+from etch.models import Concept, Look, Picture, PictureSpecRecord
+from etch.specs import Manifest, ManifestItem, PictureMeta, PictureRegion, parse_regions, regions_hash, resolve_concept
 
 STATUSES = ("candidate", "approved")
 MIN_SIZE, MAX_SIZE = 16, 1024
@@ -40,6 +43,9 @@ class PictureDetail(PictureSummary):
 
     plural: str
     tags: list[str]
+    kind: str
+    spec_version: int | None
+    regions: list[PictureRegion] | None
     look_title: str
     licence: str
     attribution: str
@@ -84,11 +90,24 @@ def _summary(p: Picture, c: Concept, look: Look) -> PictureSummary:
     )
 
 
-def _detail(p: Picture, c: Concept, look: Look) -> PictureDetail:
+def _spec_info(db: Session, spec_id: int | None) -> tuple[int | None, str]:
+    if spec_id is None:
+        return None, ""
+    row = db.get(PictureSpecRecord, spec_id)
+    if row is None:
+        return None, ""
+    return row.version, str(row.body.get("alt") or "")
+
+
+def _detail(db: Session, p: Picture, c: Concept, look: Look) -> PictureDetail:
+    spec_version, _ = _spec_info(db, p.spec_id)
     return PictureDetail(
         **_summary(p, c, look).model_dump(),
         plural=c.plural,
         tags=c.tags.split(),
+        kind=c.kind,
+        spec_version=spec_version,
+        regions=parse_regions(p.regions),
         look_title=look.title,
         licence=look.licence,
         attribution=look.attribution,
@@ -195,7 +214,7 @@ def _row(db: Session, picture_id: int) -> tuple[Picture, Concept, Look]:
 
 
 def detail(db: Session, picture_id: int) -> PictureDetail:
-    return _detail(*_row(db, picture_id))
+    return _detail(db, *_row(db, picture_id))
 
 
 def set_status(db: Session, picture_id: int, status: str) -> PictureDetail:
@@ -207,7 +226,85 @@ def set_status(db: Session, picture_id: int, status: str) -> PictureDetail:
         p.status = status
         p.decided = datetime.datetime.now(datetime.UTC)
         db.commit()
-    return _detail(p, c, look)
+    return _detail(db, p, c, look)
+
+
+def resolve_picture(db: Session, name: str, look: str | None = None) -> tuple[Picture, Concept, Look]:
+    """Resolve a descriptive name (heading, name, plural or alias) to its best approved picture."""
+    from etch.requests import best_picture_id
+
+    wanted_look = (look or "").strip() or None
+    if wanted_look is not None and db.scalar(select(Look.id).where(Look.name == wanted_look)) is None:
+        raise KeyError(f"There is no look called {wanted_look!r}.")
+    concept = resolve_concept(db, name)
+    if concept is None:
+        raise KeyError(f"There is no approved picture for {name!r}.")
+    _, picture_id = best_picture_id(db, concept.id, wanted_look)
+    if picture_id is None:
+        raise KeyError(f"There is no approved picture for {name!r}.")
+    return _row(db, picture_id)
+
+
+def meta_by_name(db: Session, name: str, look: str | None = None) -> PictureMeta:
+    """Metadata for an approved picture resolved by descriptive name."""
+    p, c, lk = resolve_picture(db, name, look)
+    spec_version, alt = _spec_info(db, p.spec_id)
+    return PictureMeta(
+        picture_id=p.id,
+        name=c.name,
+        heading=c.heading,
+        kind=c.kind,
+        look=lk.name,
+        svg_sha256=p.svg_sha256,
+        spec_version=spec_version,
+        regions=parse_regions(p.regions),
+        alt=alt,
+        licence=lk.licence,
+        attribution=lk.attribution,
+    )
+
+
+def svg_by_name(db: Session, name: str, look: str | None = None) -> tuple[str, str]:
+    """`(svg, svg_sha256)` for an approved picture resolved by descriptive name."""
+    p, _, _ = resolve_picture(db, name, look)
+    return p.svg, p.svg_sha256
+
+
+def png_by_name(db: Session, name: str, look: str | None = None, size: int = 256) -> tuple[bytes, str]:
+    """`(png_bytes, svg_sha256)` for an approved picture resolved by descriptive name."""
+    if not MIN_SIZE <= size <= MAX_SIZE:
+        raise ValueError(f"The size must be between {MIN_SIZE} and {MAX_SIZE} pixels; not {size}.")
+    svg_text, sha = svg_by_name(db, name, look)
+    return render_svg_to_png(svg_text, width=size), sha
+
+
+def manifest(db: Session, look: str | None = None) -> Manifest:
+    """Content-addressed snapshot of one approved picture per concept in `look` (default: `default_look` setting)."""
+    target = (look or settings.default_look()).strip()
+    if db.scalar(select(Look.id).where(Look.name == target)) is None:
+        raise KeyError(f"There is no look called {target!r}.")
+    rows = db.execute(
+        _joined().where(Look.name == target, Picture.status == "approved").order_by(Concept.name, Picture.id)
+    ).all()
+    seen_concepts: set[int] = set()
+    items: list[ManifestItem] = []
+    for p, c, _ in rows:
+        if c.id in seen_concepts:
+            continue
+        seen_concepts.add(c.id)
+        items.append(
+            ManifestItem(
+                name=c.name,
+                heading=c.heading,
+                kind=c.kind,
+                svg_sha256=p.svg_sha256,
+                regions_hash=regions_hash(p.regions),
+            )
+        )
+    payload = {"look": target, "items": [i.model_dump(mode="json") for i in items]}
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    digest_hex = hashlib.sha256(canonical).hexdigest()[:16]
+    return Manifest(manifest_hash=digest_hex, look=target, items=items)
 
 
 def svg(db: Session, picture_id: int) -> str:
