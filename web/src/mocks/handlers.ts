@@ -7,7 +7,7 @@
 // state: `server.use(picturesError)` in a test, `msw.use(picturesError)` in a story's beforeEach,
 // `states: { error: [picturesError] }` in the visual config.
 import { delay, HttpResponse, http } from 'msw'
-import type { PicturePage, PictureSummary, RequestOut, RequestPage, Settings } from '../api'
+import type { DecisionOut, PicturePage, PictureSummary, RequestOut, RequestPage, Settings } from '../api'
 import {
   defaultSettings,
   detailOf,
@@ -25,13 +25,19 @@ export const mock = {
   settings: { ...defaultSettings } as Settings,
   pictures: [...initialPictures] as PictureSummary[],
   requests: [...initialRequests] as RequestOut[],
+  specs: {} as Record<number, ReturnType<typeof detailOf>['spec']>,
+  regions: {} as Record<number, ReturnType<typeof detailOf>['regions']>,
+  decisions: {} as Record<number, DecisionOut[]>,
 }
 
 /** Back to the healthy state: call between tests and stories. */
 export function resetMock() {
   mock.settings = { ...defaultSettings }
-  mock.pictures = [...initialPictures]
+  mock.pictures = initialPictures.map(picture => ({ ...picture }))
   mock.requests = [...initialRequests]
+  mock.specs = {}
+  mock.regions = {}
+  mock.decisions = {}
 }
 
 // Matched as paths, so they answer whatever origin and base the app runs under.
@@ -48,6 +54,8 @@ export const paths = {
   png: '/api/pictures/:id/png',
   svg: '/api/pictures/:id/svg',
   approve: '/api/pictures/:id/approve',
+  reject: '/api/pictures/:id/reject',
+  decisions: '/api/pictures/:id/decisions',
   unapprove: '/api/pictures/:id/unapprove',
   requests: '/api/requests',
   request: '/api/requests/:id',
@@ -88,12 +96,51 @@ const unavailable = () => new HttpResponse(null, { status: 503, statusText: 'Ser
 const find = (id: unknown) => mock.pictures.find(p => p.id === Number(id))
 const notFound = (id: unknown) => refused(`There is no picture ${String(id)}.`, 404)
 
-function decide(id: unknown, status: 'approved' | 'candidate') {
+function decide(id: unknown, status: 'approved' | 'candidate' | 'rejected', note = '') {
   const found = find(id)
   if (!found) return notFound(id)
-  const next = { ...found, status }
-  mock.pictures = mock.pictures.map(p => (p === found ? next : p))
-  return HttpResponse.json({ ...detailOf(next), decided: '2026-12-20T12:00:00Z' })
+  if (status === 'rejected' && found.status !== 'candidate') return refused('Only a candidate can be rejected.')
+  if (status === 'approved' && !['candidate', 'approved', 'superseded'].includes(found.status)) {
+    return refused('Only a candidate or superseded picture can be approved.')
+  }
+  const numericId = Number(id)
+  if (found.status === status) return HttpResponse.json(pictureDetail(found))
+  if (status === 'approved') {
+    for (const old of mock.pictures.filter(
+      p => p.name === found.name && p.look === found.look && p.id !== numericId && p.status === 'approved',
+    )) {
+      old.status = 'superseded'
+      ;(mock.decisions[old.id] ??= []).push({
+        picture_id: old.id,
+        status: 'superseded',
+        note: `Superseded by picture ${numericId}.`,
+        actor: 'operator',
+        created: '2026-12-20T12:00:00Z',
+      })
+    }
+  }
+  found.status = status
+  ;(mock.decisions[numericId] ??= []).push({
+    picture_id: numericId,
+    status,
+    note,
+    actor: 'operator',
+    created: '2026-12-20T12:00:00Z',
+  })
+  return HttpResponse.json({ ...pictureDetail(found), decided: '2026-12-20T12:00:00Z' })
+}
+
+const historyFor = (id: unknown) => mock.decisions[Number(id)] ?? []
+
+function pictureDetail(p: (typeof mock.pictures)[number]) {
+  const spec = mock.specs[p.id] ?? null
+  return {
+    ...detailOf(p),
+    spec,
+    spec_version: spec ? 1 : null,
+    regions: mock.regions[p.id] ?? null,
+    decided: historyFor(p.id).at(-1)?.created ?? null,
+  }
 }
 
 /** One pixel of PNG, enough for an <img> to load in a browser; the mock does not draw. */
@@ -124,9 +171,20 @@ export const handlers = [
   http.get(at(paths.svg), () => new HttpResponse(squareSvg('#888'), { headers: { 'Content-Type': 'image/svg+xml' } })),
   http.post(at(paths.approve), ({ params }) => decide(params.id, 'approved')),
   http.post(at(paths.unapprove), ({ params }) => decide(params.id, 'candidate')),
+  http.post(at(paths.reject), async ({ params, request }) => {
+    const body = (await request.json()) as { note?: unknown }
+    if (typeof body.note !== 'string') return refused('Review note must be text.', 422)
+    if (body.note.length > 500) return refused('Keep review notes to 500 characters or fewer.', 422)
+    if (body.note.includes('\0')) return refused('Review notes must not contain a NUL character.')
+    return decide(params.id, 'rejected', body.note)
+  }),
+  http.get(at(paths.decisions), ({ params }) => {
+    if (!find(params.id)) return notFound(params.id)
+    return HttpResponse.json(historyFor(params.id))
+  }),
   http.get(at(paths.picture), ({ params }) => {
     const found = find(params.id)
-    return found ? HttpResponse.json(detailOf(found)) : notFound(params.id)
+    return found ? HttpResponse.json(pictureDetail(found)) : notFound(params.id)
   }),
   http.get(at(paths.requests), ({ request }) => HttpResponse.json(requestPage(request.url, mock.requests))),
   http.post(at(paths.requests), async ({ request }) => {
@@ -179,7 +237,10 @@ export const picturesLaterPageError = http.get(at(paths.pictures), ({ request })
 export const facetsError = http.get(at(paths.facets), unavailable)
 export const pictureLoading = http.get(at(paths.picture), () => delay('infinite'))
 export const pictureError = http.get(at(paths.picture), unavailable)
+export const decisionsError = http.get(at(paths.decisions), unavailable)
 export const approveFails = http.post(at(paths.approve), unavailable)
+export const unapproveFails = http.post(at(paths.unapprove), unavailable)
+export const rejectFails = http.post(at(paths.reject), unavailable)
 
 export const requestsLoading = http.get(at(paths.requests), () => delay('infinite'))
 export const requestsEmpty = http.get(at(paths.requests), () => HttpResponse.json({ items: [], next: null, total: null }))

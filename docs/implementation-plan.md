@@ -7,7 +7,7 @@ Etch's current status, replacing the stale milestone descriptions below it, foll
 - [x] **E1b usable client contract** (current change): the shared strata-python client exercised over real HTTP, including encoded descriptive names, hashes, metadata, manifests and requests; migration and deployment checks documented.
 - [ ] **E2 measured matching** (text half built; no model or threshold chosen): a new `picture-match` eval in strata-models, visual/text/combined evidence, then image embeddings, reviewed alias proposals and explicit `accept=close`. Unknown names never invent a canonical concept; `0.3` remains an unmeasured placeholder.
 - [ ] **E3 asynchronous drawing**: a strata-agent HTTP adapter over its existing `diagram-svg`/`diagram-shapes` authoring kinds, selected free models only for the bounded first trial, explicit Etch jobs, human-approved candidates, and SVG/render/gate safety checks. No local CLI adapter or automatic request-triggered spend.
-- [ ] **E4 looks, review and consumers**: prove one use-case-led non-imported look, complete rejection/replacement/history and candidate review, measure render caching, then deliver the pinned Flashtap snapshot/export pilot and real map/diagram consumers.
+- [/] **E4 looks, review and consumers**: immutable rejection/replacement/decision history and candidate review are implemented. Still to finish: prove one use-case-led non-imported look, measure render caching, then deliver the pinned Flashtap snapshot/export pilot and real map/diagram consumers.
 
 ## Current order and evidence
 

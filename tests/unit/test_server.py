@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sample import Sample
 from strata_python.testing import assert_openapi_current
 
-from etch import __version__, db
+from etch import __version__, db, specs
 from etch.importer import import_flashtap
 from etch.server import app as server_app
 from etch.server.app import create_app
@@ -15,6 +15,50 @@ OPENAPI = Path(__file__).parents[2] / "web" / "openapi.json"
 
 
 def test_the_committed_schema_is_what_the_server_answers():
+    # The web app's types are generated from this file (web/src/api.generated.ts); a route change without
+    # `./etch openapi` (then `npm run api-types` in web/) fails here, before the types drift from the server.
+    assert_openapi_current(create_app, OPENAPI)
+
+
+def test_review_decision_routes_reject_promote_and_read_history(client: TestClient, sample: Sample):
+    with db.session() as session:
+        import_flashtap(session, sample.catalogue, {"noto": sample.noto, "lucide": sample.lucide})
+        spec_record = specs.save_spec(session, "map:uk-countries", specs.PictureSpec(kind="map", labels=["Wales"]))
+        pic = specs.put_picture(
+            session,
+            "map:uk-countries",
+            "noto",
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>',
+            spec_version=spec_record.version,
+        )
+        pic_id = pic.id
+    # No generated art is approved merely through creation; an unknown ID has no history.
+    assert client.get(f"/api/pictures/{pic_id}/decisions").json() == []
+    assert client.get("/api/pictures/999/decisions").status_code == 404
+    blocked = client.post("/api/pictures/1/reject", json={"note": "Approved artwork is not a candidate"})
+    assert blocked.status_code == 400
+    rejected = client.post(f"/api/pictures/{pic_id}/reject", json={"note": "Labels overlap", "actor": "ignored"})
+    assert rejected.status_code == 200
+    assert rejected.json()["status"] == "rejected"
+    reopened = client.post(f"/api/pictures/{pic_id}/unapprove")
+    assert (reopened.status_code, reopened.json()["status"]) == (200, "candidate")
+    accepted = client.post(f"/api/pictures/{pic_id}/approve")
+    assert (accepted.status_code, accepted.json()["status"]) == (200, "approved")
+    history = client.get(f"/api/pictures/{pic_id}/decisions")
+    assert history.status_code == 200
+    assert [event["status"] for event in history.json()] == ["rejected", "candidate", "approved"]
+    assert history.json()[0] == {
+        "picture_id": pic_id,
+        "status": "rejected",
+        "note": "Labels overlap",
+        "actor": "operator",
+        "created": history.json()[0]["created"],
+    }
+    assert client.get("/api/pictures/1/decisions").json() == []
+    long_note = client.post(f"/api/pictures/{pic_id}/reject", json={"note": "x" * 501})
+    assert long_note.status_code == 422
+    assert client.post(f"/api/pictures/{pic_id}/reject", json={"note": "Already decided"}).status_code == 400
+
     # The web app's types are generated from this file (web/src/api.generated.ts); a route change without
     # `./etch openapi` (then `npm run api-types` in web/) fails here, before the types drift from the server.
     assert_openapi_current(create_app, OPENAPI)
