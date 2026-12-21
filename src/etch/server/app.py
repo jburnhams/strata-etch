@@ -10,7 +10,8 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/pictures/{id}                                        one picture with where it came from
     GET    /api/pictures/{id}/svg                                    its SVG (image/svg+xml)
     GET    /api/pictures/{id}/png?size=                              the same as a PNG, 16 to 1024 px wide (image/png)
-    POST   /api/pictures/{id}/approve | /unapprove                   set its status
+    GET    /api/pictures/{id}/decisions                            immutable review audit history
+    POST   /api/pictures/{id}/approve | /unapprove | /reject        approve/reopen candidates or reject pending ones
     GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (needs `etch embed`)
     GET    /api/requests?after=&limit=                               requests, newest first, with their answers
     POST   /api/requests {name, audience?, note?, spec?}             ask for a picture
@@ -32,7 +33,7 @@ from collections.abc import Sequence
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Query, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from strata_python import web
 from strata_python.contracts import Page
@@ -47,6 +48,12 @@ LANDING = os.path.join(HERE, "landing.html")
 COMMIT = web.source_commit(__file__)  # None when installed from a wheel
 FOREVER = {"Cache-Control": "public, max-age=31536000, immutable"}  # a picture's drawn content never changes
 BY_NAME_CACHE = "public, max-age=3600"  # a concept name may gain a newer approved picture
+
+
+class ReviewDecisionIn(BaseModel):
+    """An explicit rejection, optionally explained. The caller's HTTP identity is not a model/user claim."""
+
+    note: str = Field(default="", max_length=500)
 
 
 class RequestIn(BaseModel):
@@ -115,6 +122,14 @@ def create_app() -> FastAPI:
     @app.post("/api/pictures/{picture_id}/unapprove")
     def unapprove_picture(picture_id: int, s: DbSession) -> library.PictureDetail:
         return library.set_status(s, picture_id, "candidate")
+
+    @app.get("/api/pictures/{picture_id}/decisions")
+    def get_picture_decisions(picture_id: int, s: DbSession) -> list[library.DecisionOut]:
+        return library.decisions(s, picture_id)
+
+    @app.post("/api/pictures/{picture_id}/reject")
+    def reject_picture(picture_id: int, b: ReviewDecisionIn, s: DbSession) -> library.PictureDetail:
+        return library.reject_picture(s, picture_id, b.note)
 
     @app.get("/api/concepts/match")
     def get_concept_matches(

@@ -11,6 +11,24 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - `docs/progress.md`: distinguish released-client verification from still-required production rollout. Record repeat-identical live manifest payloads and the missing optional seed concepts; preserve the existing artwork and the read-only canonical taxonomy source. The separate active taxonomy working branch is not modified.
 - Compatibility remains release-backed, with no second client. In the same-day interoperability entry below, replace the earlier temporary-pin statement with its released resolution and record the shared-client release and CI evidence.
 
+## 2026-12-21 (auditable picture lifecycle)
+
+**Approval, rejection, replacement and restoration preserve immutable picture identity and an auditable review trail**
+The user authorized the remaining roadmap. Imported flat SVGs keep working, while candidates are reviewed without disturbing the current live picture and old approved work stays recoverable.
+
+- `src/etch/models.py`, `src/etch/migrations/20261221_99b4b3605633_picture_review_decisions.py` (**new**): additive `decisions` table for real status changes, an optional review note, an explicit operator role and UTC time. There are no invented human decisions for initial imports.
+- `src/etch/library.py`: serializes per-concept/look review writes on PostgreSQL and SQLite. `candidate`, `approved`, `rejected` and `superseded` statuses preserve SVG, digest, source, spec and regions; approval selects a new immutable identity. Explicit rejection/reopening carries its audit trail; restoring old approved work is another recorded decision rather than a silent deletion. Detail responses retain the attached immutable structured spec.
+- `src/etch/server/app.py`, `web/openapi.json`, `web/src/api.generated.ts`: adds typed decision-history queries and rejection with bounded notes. Keeps the v1 exact-name meta/binary responses and selection rules.
+- `web/src/api.ts`, `web/src/screens/PictureScreen.tsx`, `web/src/mocks/fixtures.ts`, `web/src/mocks/handlers.ts`: exposes structured briefs, complete hit-region geometry, licences, provenance and dated decisions. Adds candidate rejection with a bounded optional reason, cancellation, reopen after rejection, explicit restoration and error/empty/loading states. Operation labels retain the user's intent across pending and completion. Empty ordinary-icon specs are not padded with empty rows.
+- `web/tests/integration/PictureScreen.test.tsx`, `web/stories/picture.stories.tsx`: covers real MSW-backed rejection/review/error/cancellation/reopen/restoration flows and every hit-region shape, plus structured-spec, rejected and superseded stories. Picture-state fixtures reset independently so they cannot leak between tests.
+- `tests/unit/test_library.py`, `tests/unit/test_server.py`, `tests/integration/test_shared_client.py`: verifies failed-validation atomicity, immutable masters on rejection/replacement, manifest selection, previous-art restoration, no duplicate approval timestamps, unknown IDs, and the typed HTTP reject/reopen/history flow over real imported data.
+- `src/etch/cli.py`, `tests/unit/test_cli.py`: thin operator commands `etch reject ID [--note ...]` and `etch decisions ID`, using the same lifecycle library and audit rows; includes guarded wrong-state, bounded-note, JSON/text, empty-history and reopen/approve workflows rather than a second review mechanism.
+- `tests/unit/README.md`, `tests/integration/README.md`, `web/tests/README.md`: documents the expanded ownership and story-state coverage.
+- `README.md`, `AGENTS.md`, `docs/design.md`, `docs/overview.md`, `docs/implementation-plan.md`, `docs/progress.md`, `docs/deploying.md`: describes the actual review invariants, additive migration and acceptance checks, distinguishing immutable saved bytes from mutable live selection. Measured visual matching, generated drawing, the first Etch-owned look and measured render caching remain separate work, not claims of this commit.
+- `web/tests/visual/baselines/`: **new** light/dark structured-candidate, rejected and superseded baselines. Updates the affected existing wide/phone approved and waiting routes for the new spec/provenance/history sections after inspecting the diffs, not by changing the theme or tolerances.
+
+Validation and remaining rollout are recorded in `docs/progress.md` and the PR checks. No production model call, candidate auto-approval, automatic close threshold or public template-ID migration is introduced here.
+
 ## 2026-12-21 (v1 client interoperability and rollout proof)
 
 **Real shared-client coverage and encoded descriptive-name support**

@@ -1,6 +1,6 @@
 """The app's records: SQLAlchemy models, migrated by Alembic (`src/etch/migrations/`, declared in `src/etch/strata-db.toml`).
 
-Seven tables:
+Eight tables:
 - `looks`: a visual family (`noto`, `lucide`, and future audience variants).
 - `concepts`: what a picture shows (`name`, `plural`, `category`, `tags`, taxonomy `heading`/`subject_group`/`taxonomy_version`,
   and `kind`: `illustration`, `diagram` or `map`).
@@ -9,6 +9,7 @@ Seven tables:
 - `pictures`: one immutable SVG of a concept in a look, optionally linked to a `spec` and carrying normalised `regions`
   (`0..1` polygons/rects/circles for interactive `Hotspots`).
 - `requests`: picture requests by name (and optionally look and structured `spec`).
+- `decisions`: append-only review history for pictures, with status, note, operator and time. Never invented for old imports.
 - `concept_embeddings`: text vector of each concept (matching by meaning, `embeddings.py`).
 
 Each model change comes with a reviewed revision: `uv run strata-db revision -m "..."` writes it from the difference
@@ -103,7 +104,7 @@ class PictureSpecRecord(Base):
 
 class Picture(Base):
     """One SVG of a concept in a look. The drawn content (`svg`, `svg_sha256`) never changes; only `status` does
-    (`candidate` or `approved`, the design's review step) and the time it last changed. Ids grow and are never reused,
+    (`candidate`, `approved`, `rejected` or `superseded`) and the time it last changed. Ids grow and are never reused,
     so the library pages by `after=<id>`: hence AUTOINCREMENT on SQLite."""
 
     __tablename__ = "pictures"
@@ -126,6 +127,21 @@ class Picture(Base):
     decided: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     spec_id: Mapped[int | None] = mapped_column(ForeignKey("specs.id", ondelete="SET NULL"), default=None, index=True)
     regions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
+
+
+class PictureDecision(Base):
+    """An audit record of an actual review decision. Old approved imports have no invented human decision event."""
+
+    __tablename__ = "decisions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    picture_id: Mapped[int] = mapped_column(ForeignKey("pictures.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str] = mapped_column(String(500), default="", server_default="")
+    actor: Mapped[str] = mapped_column(String(80), default="operator", server_default="operator")
+    created: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
+    )
 
 
 class PictureRequest(Base):

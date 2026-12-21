@@ -1,5 +1,15 @@
 # Progress log
 
+## Current lifecycle validation (2026-12-21)
+
+- **61 unit tests** at **98.58% coverage**, plus **61 on Postgres**; **12 real integration/client tests**. Fresh migrations, model comparisons and downgrades pass on SQLite and PostgreSQL. The existing two vector-reflection warnings are unchanged. Backend/UI feature code and generated OpenAPI/TypeScript agree.
+- **61 frontend tests**, **100% statements, branches, functions and lines**; opaque `lint`, `typecheck` and generated-type checks pass. The picture suite covers rejection/cancellation/reopening/restoration/error and empty states. The independent review is requested for concurrency, migration and immutable selection, not inferred from coverage alone.
+- **108 baselines** written for the picture review and its stories. Existing approved/waiting wide and phone routes now show the immutable brief/provenance/history. **New** light/dark structured-spec, rejected and superseded states were inspected; ordinary imports omit empty spec fields. Unrelated library baseline files are retained rather than refreshed by the bulk command.
+- **Populated-upgrade rehearsal, beyond fresh migrations:** the actual pre-v1 PostgreSQL backup is restored into a throwaway PostgreSQL database, then migrated from `df6e68945ecd` to `99b4b3605633`. All **902 identities, source metadata and actual SVG bytes hash identically before and after**. New `decisions` remain empty and no spec/region values are invented. Existing pictures stay approved. The schema-only restore needs both the Etch namespace and pgvector created first, because the image table's vector type is in `public`; this validation does not reconnect to or change production.
+
+- The **existing** local service, on Etch's documented port, reports the merged v1 base and answers picture metadata by name. The verified custom PostgreSQL dump remains in the owner's private backup location; no credentials, paths or SQL are in the repo. Availability of that v1 base is not a claim that the later slash/meta fixes or lifecycle commits are live yet. As with the earlier public-data rehearsal, this is distinct from the isolated populated-upgrade evidence.
+- Remaining evidence-driven work: the two snapshot-decorator review findings; the full compatible client/deployment cutover; the actual `picture-match` eval before any `accept=close`; the bounded free-model drawing trial before any new candidate is approved; one intentional look; and measured render caching before adding it. No `0.3` threshold, model-generated alias or automatic request-triggered generation is authorized here.
+
 ## 2026-12-21: v1 delivered; shared-client and rollout work
 
 - jburnhams/strata-etch#5 merged at 06:35 UTC (`dacd4d5`), delivering kinds, aliases, immutable specs/versioning, regions, descriptive v1 routes, manifests and optional icon imports. Its 12 reported checks passed, with 3 platform/visual skips. Local validation of that commit also passed: 57 unit tests at 99.14% coverage and 10 pre-change integration tests.

@@ -16,11 +16,13 @@ A service file that names a launch command can go stale when the repo is restruc
 - Start the app only through the `etch` console script (`uv run etch serve`), never through a path to a source file.
 - Change the unit in the same change as any rename of the package, the command or the port.
 - After a restart, a port that answers is not proof the right app is running: compare `/api/health`'s `commit` with the checkout's (`git rev-parse HEAD`).
-- Records live outside the checkout (step 3), so redeploying never touches them; a new revision in `src/etch/migrations/` is applied on the first request after the restart. Additive migrations do not change stored SVG bytes. A by-name manifest may select a later approval; old template exports retain captured bytes rather than resolving a live name again.
+- Records live outside the checkout (step 3), so redeploying never touches them; a new revision in `src/etch/migrations/` is applied on the first request after the restart. Additive migrations do not change stored SVG bytes. A by-name manifest may select a later approval; old template exports retain captured bytes rather than resolving a live name again. The additive `decisions` migration adds review audit rows only: no picture master, spec version or region body is rewritten.
 
 ## v1 migration and acceptance
 
 Back up with the database owner's normal procedure before upgrading. Rehearse the additive revision on a copy, rather than treating an empty SQLite migration as a populated upgrade check. Keep the earlier SVG hashes/picture IDs and approved requests before migration, then compare them after starting with the new code. The schema check and unit suites cover SQLite and PostgreSQL, but they are not evidence about a private live deployment.
+
+A schema-only PostgreSQL dump also needs its namespace and pgvector created on the destination before restore: the picture vectors use `public.vector`, a type the schema filter does not include. The rehearsal used a throwaway database, applied every migration, and compared all 902 source identities, metadata and actual SVG bytes from the old schema through `99b4b3605633`. There must be no imported human decision rows or invented spec/region contents before a person reviews anything. Never drop or ignore those fields to make a restore succeed; if an optional old field did not exist, compare the fields common to both schemas and then verify its new nullable/default state. Keep SQL dumps, SQL output and credentials out of the repo.
 
 Populate a rehearsal with generic source placeholders:
 

@@ -2,6 +2,16 @@
 
 Status: original proposal written 2026-12-20, with implementation status clarified here on 2026-12-21. Sections 1–8 keep the original reasoning, not a claim that drawing is built. [../README.md](../README.md) and [implementation-plan.md](implementation-plan.md) are authoritative for the current API. #5 delivered taxonomy aliases, kinds, specs, regions, manifests and icon imports; the v1 name route captures `{name:path}` so an encoded slash resolves. Section 9 records confirmed decisions for the next work; section 10 is the proposal's historical evidence.
 
+## Picture review contract (implemented alongside E4)
+
+Pictures move through `candidate`, `approved`, `rejected` and `superseded`; their SVG, hash, source, spec and region bodies are immutable. One `decisions` table preserves actual review events with bounded notes, an explicit operator role (not a guessed identity) and timestamps. Initial imports do not imply a fabricated human review.
+
+Approval locks the concept, rereads the candidate, and writes the selected identity, supersession and audit records in one transaction (SQLite has a real file write lock; PostgreSQL also locks the concept row). A rejected or failed replacement leaves the existing approved picture untouched. Reopening rejected work and restoring an older accepted master are explicit decisions, so neither can erase earlier audit evidence. Idempotent approval does not fabricate another timestamp.
+
+The review endpoint and UI retain the attached immutable structured spec, normalized geometry, look/provenance and dated decisions. Candidate rejection has a bounded optional reason and a cancel path; reopening and restoring are explicit. Labels preserve the initiating action across pending and completion. The ordinary imported-icon/no-spec state is quiet rather than a page of empty fields. Generated checks and scores will belong to the typed drawing-job contract, not to guessed placeholders.
+
+The rest of this proposal retains useful rationale, not evidence of a chosen close-match threshold or a generated look. Measurement, the bounded free-model trial, one use-case-led look and a justified render cache remain future evidence-driven work. Old pinned assets keep their recorded bytes as approval changes live answers.
+
 ## 1. What Etch is
 
 Etch owns the illustrations every strata app shows, and serves them. A picture is **stored as SVG with the spec it was made from** and **served as a bitmap on demand** (PNG at a requested size, cached). An app asks for a picture by name and audience; Etch answers with a picture it has, a close match it is allowed to use, or a queued job that draws a new one. Etch owns the **look**: one visual system (line weight, palette, corner rounding, level of detail) in a few **audience variants**, so every app's pictures read as one family.

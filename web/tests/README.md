@@ -14,7 +14,7 @@ Vitest 5, Testing Library, user-event, MSW, and strata-react's test helpers (`st
 - Test what a user sees: query by role and accessible name, as a person would; no class-name queries, no snapshots.
 - One concept per `it`, named as a sentence. Cover the happy path, loading, empty, a server error and the edge values.
 - No arbitrary sleeps: `findBy*`, `waitFor`, or fake timers (`vi.useFakeTimers({ shouldAdvanceTime: true })` and `openApp(route, { user: { advanceTimers: vi.advanceTimersByTime } })` to run out the undo window).
-- Never mock a module or stub `fetch`: put the server into the state with MSW.
+- Never mock a module or stub `fetch`: put the server into the state with MSW. Await secondary reads too: the picture's spec/history is a separate DataView, so `No recorded decisions` appears after its request, not when the picture itself first renders. The picture suite exercises rejection/cancellation/reopening/restoration, bounded notes and every hit-region shape; the Storybook structured/rejected/superseded states complement these flows.
 - Copy from strata-react's `format` joins counts with a non-breaking space: match `/^2\spictures$/`, not a typed `"2 greetings selected"`.
 - A bug found while testing: write `it.todo` or `it.fails`, comment it as a finding, and don't change app behaviour in a test-only change.
 
