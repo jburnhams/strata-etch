@@ -1,6 +1,6 @@
 # Etch: design
 
-Status: **proposal** (2026-12-20), written before any Etch code. The open questions in §9 are Jonathan's; the rest follows from what the sibling repos do today (read 2026-12-20, so check the named files before relying on a detail).
+Status: original proposal written 2026-12-20, with implementation status clarified here on 2026-12-21. Sections 1–8 keep the original reasoning, not a claim that drawing is built. [../README.md](../README.md) and [implementation-plan.md](implementation-plan.md) are authoritative for the current API. #5 delivered taxonomy aliases, kinds, specs, regions, manifests and icon imports; the v1 name route captures `{name:path}` so an encoded slash resolves. Section 9 records confirmed decisions for the next work; section 10 is the proposal's historical evidence.
 
 ## 1. What Etch is
 
@@ -101,19 +101,18 @@ Milestones, each shippable:
 
 Costs and risks to watch: strata-agent's diagram task has run on real models but its docs give no success rate per brief on pictures like these (they are about lessons' diagrams, a hen beside a barn), so the quality of a generated picture is unknown and step 3 starts with an eval on ~20 concepts against the imported pictures (the Noto set, the one with colour, as the reference of "recognisable"); a model call per miss costs money, so a per-day budget and a request log decide what is drawn first; the spec is the contract between draws, so its schema is versioned.
 
-## 9. Questions for Jonathan
+## 9. Decisions confirmed on 2026-12-21
 
-1. **Imported pictures and the Etch look.** Should flashtap's 902 pictures (863 Noto colour emoji, 39 Lucide line icons) be the seed set as they are, each in a look of its own (`noto`, `lucide`), or only a test reference while Etch draws everything in its own look? Recommend: import as seeds, never replace one unless an Etch-look picture is approved for the same concept.
-2. **Package name and port.** Rename `src/app` to `src/etch` (and `./etch`)? A port for `serve` (the template's 8360 is shared by strata-agent's default; flashtap uses 8361, strata-models 8366). Recommend `etch`, and a free port you pick.
-3. **Audiences.** Which variants first? Recommend three, named for what the pictures are for, never an age: `early` (strata-agent's `child-vivid`: bold, few parts, big shapes), `learner` (its `educational` look: honest colour, every part nameable), `plain` (its `clean-technical` look: for adults and tools). Are those right, and does flashtap need the first only for now?
-4. **A `pictures` domain in taxonomies.** OK to start one (a scope note and a first batch seeded from flashtap's words)? Without it Etch has no approved names, so milestone 2 waits for it. Alternative: Etch keeps its own concept list for now and the domain is built from it later.
-5. **Who may ask, and is anything private?** These pictures are generic, so no login is assumed beyond the app's own network rules. Confirm; if pictures of family or learners ever enter, that is a different store.
-6. **Budget and models.** Free groups only (strata-agent's current rule) or may Etch spend on Haiku for specs and a paid drawing model? Recommend: Haiku for specs (cheap, measured later), free groups for drawing until a run shows the quality is too low.
-7. **Approval.** Should a generated picture go live only after a person approves it in the review queue, or auto-approve when the scores pass? Recommend: review at first, auto-approve per concept category once its pass rate is known.
-8. **Licensing.** Noto (Apache-2.0) and Lucide (ISC) need no attribution when shown, only their notices kept in NOTICE. Fine, or would you rather draw replacements before anything is public?
-9. **A drawing route in strata-agent.** No HTTP route takes a diagram brief today. OK for Etch's first milestone with generation to add one there (`POST` a brief, `GET` the run and its SVG), or should Etch run strata-agent's CLI on the same machine? Recommend the route.
+- Build the v1 consumer contract, a pinned-manifest pilot, measured matching, governed drawing, then looks/review/lifecycle and consumer migration. The contract and pilot need no model calls.
+- **Taxonomy and compatibility:** the taxonomy now has `domains/pictures/concepts.csv`; Etch owns its concepts and loads that file. Exact resolution is heading → name → plural → alias. Places, spaces, parentheses and encoded slashes work through the shared client. Unknown names remain requests, never invented canonical vocabulary.
+- **Drawing boundary:** Etch adds a narrow asynchronous HTTP adapter in strata-agent over its existing diagram authoring kinds. Etch owns pictures/specs/jobs; strata-agent owns execution. No CLI subprocess path and no Etch-side second drawing engine.
+- **Budget:** the first bounded trial uses explicitly free models only, with provenance and cost recorded. Paid expansion needs a new explicit user cap. No request-triggered automatic spend, and no unreviewed drawing is approved.
+- **Approval and lifecycle:** every candidate is human-approved before it goes live. Previous approved art remains immutable until replacement approval; rejection/supersession and its review UI are remaining work.
+- **Looks:** prove one use-case-led, non-imported look before defining a wider audience vocabulary. Do not presume the original `early`/`learner`/`plain` targets. Request `audience` currently names an existing look, not a separate age/user group.
+- **Seed imports and privacy:** keep the 902 original icons as `noto`/`lucide` looks and retain their licence/attribution records; imported pictures start approved. No login or personal-photo store is part of this work.
+- **Matching:** the text half is diagnostic. Select text/image/combined models and abstention thresholds from a new real `picture-match` eval; never promote the unmeasured `0.3` placeholder into a production decision.
 
-## 10. Where each claim comes from, and how sure it is
+## 10. Historical sources of the original proposal
 
 Read directly in code or config (high confidence): flashtap `src/flashtap/pictures/catalogue.json` (902 entries, 863 `noto`, 39 `lucide`, fields, and its `sources` licences), `tools/build_pictures.py`, `tools/add_lucide_pictures.py`, `web/play/fit.ts`; strata-react `src/components/picture.tsx`, `src/lib/pictures.ts`, `package.json` (the two `@iconify-json` dependencies); strata-agent `src/strataagent/diagrams/looks.py` (look names and aliases), `diagrams/brief.py`, `cli.py` (`cmd_diagram`), `server/app.py` and `store.py` (`RunCreateIn`: the routes, none takes a brief), `settings.py` (`diagram_model`); strata-models `models.toml` (roles `text-embed` bge-m3, `image-embed` clip-vit-b-32, `summarise` Haiku, `write` Sonnet, `svg-draw`), `runtimes/clip.py` (`texts`), `README.md`; strata-python `clients/models.py` (`embed`, `embed_text`), `svg/render.py` (resvg, no system fonts), `db/vectors.py`; taxonomies `domains/` (the seven domains), `tools/term.py` (`lookup`, `changes`, `intake`) and `CLAUDE.md` (`term-request`).
 

@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21 (v1 client interoperability and rollout proof)
+
+**Real shared-client coverage and encoded descriptive-name support**
+Jonathan authorized the remaining Etch roadmap and #5 merged; this change tests and documents the delivered contract, with separate shared-library work for snapshots, measured matching and free-only asynchronous drawing.
+
+- `src/etch/server/app.py`: v1 metadata and content routes use `{name:path}` so encoded slashes survive ASGI decoding before routing. Correct normal routing for existing named pictures is preserved.
+- `tests/integration/test_shared_client.py` (**new**): real `EtchClient` against a real local HTTP server: metadata/specs/regions, SVG/PNG bodies, manifests, and open spec requests; case-insensitive aliases with slashes, spaces, parentheses and percent characters. Tests follow the client's real raw-byte API, and valid request audiences name existing looks.
+- `pyproject.toml`, `uv.lock`: temporarily pin strata-python to merged-client commit `6a0c787f52207a9569d827a25df8da68ab3d0aae` until a PyPI release contains #279. No second client.
+- `README.md`, `AGENTS.md`, `docs/design.md`, `docs/overview.md`, `docs/implementation-plan.md`, `docs/progress.md`, `docs/deploying.md`: replace stale milestone descriptions, mark original proposal evidence historical, record current decisions, and add generic migration/rollout acceptance checks.
+- `tests/unit/README.md`, `tests/integration/README.md`: document specs/client coverage and ownership for the new real-client path.
+
 ## 2026-12-20 (Etch, Phase 2 contract)
 
 **Concept kinds, aliases, versioned picture specs, interactive regions, by-name `/api/v1/` routes, manifests, and standalone icon imports (branch `claude/etch-phase2-contract`)**

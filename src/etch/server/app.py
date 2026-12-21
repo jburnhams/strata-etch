@@ -140,12 +140,48 @@ def create_app() -> FastAPI:
     def get_manifest(s: DbSession, look: str | None = None) -> specs.Manifest:
         return library.manifest(s, look)
 
-    @app.get("/api/v1/pictures/{name}/meta")
+    def picture_response(name: str, s: Session, look: str | None, format: Literal["svg", "png"], size: int) -> Response:
+        if format == "png":
+            data, sha = library.png_by_name(s, name, look, size)
+            media = "image/png"
+        else:
+            svg_text, sha = library.svg_by_name(s, name, look)
+            data = svg_text
+            media = "image/svg+xml"
+        # The hash identifies the immutable SVG master, not a particular PNG encoding.
+        return Response(
+            data,
+            media_type=media,
+            headers={"Cache-Control": BY_NAME_CACHE, "ETag": f'"{sha}"', "X-Etch-Sha256": sha},
+        )
+
+    # Query forms avoid the ambiguity between a slash-bearing name ending `/meta` and the metadata suffix.
+    @app.get("/api/v1/picture/meta")
+    def get_picture_meta_by_query(
+        name: Annotated[str, Query(min_length=1)], s: DbSession, look: str | None = None
+    ) -> specs.PictureMeta:
+        return library.meta_by_name(s, name, look)
+
+    @app.get(
+        "/api/v1/picture",
+        response_class=Response,
+        responses={200: {"content": {"image/svg+xml": {}, "image/png": {}}}},
+    )
+    def get_picture_by_query(
+        name: Annotated[str, Query(min_length=1)],
+        s: DbSession,
+        look: str | None = None,
+        format: Literal["svg", "png"] = "svg",
+        size: Annotated[int, Query()] = 256,
+    ) -> Response:
+        return picture_response(name, s, look, format, size)
+
+    @app.get("/api/v1/pictures/{name:path}/meta")
     def get_picture_meta_by_name(name: str, s: DbSession, look: str | None = None) -> specs.PictureMeta:
         return library.meta_by_name(s, name, look)
 
     @app.get(
-        "/api/v1/pictures/{name}",
+        "/api/v1/pictures/{name:path}",
         response_class=Response,
         responses={200: {"content": {"image/svg+xml": {}, "image/png": {}}}},
     )
@@ -156,18 +192,7 @@ def create_app() -> FastAPI:
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
     ) -> Response:
-        if format == "png":
-            data, sha = library.png_by_name(s, name, look, size)
-            media = "image/png"
-        else:
-            svg_text, sha = library.svg_by_name(s, name, look)
-            data = svg_text
-            media = "image/svg+xml"
-        return Response(
-            data,
-            media_type=media,
-            headers={"Cache-Control": BY_NAME_CACHE, "ETag": f'"{sha}"', "X-Etch-Sha256": sha},
-        )
+        return picture_response(name, s, look, format, size)
 
     @app.post("/api/v1/requests")
     def post_v1_request(b: RequestIn, s: DbSession) -> asks.RequestOut:

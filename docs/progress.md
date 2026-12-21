@@ -1,5 +1,15 @@
 # Progress log
 
+## 2026-12-21: v1 delivered; shared-client and rollout work
+
+- jburnhams/strata-etch#5 merged at 06:35 UTC (`dacd4d5`), delivering kinds, aliases, immutable specs/versioning, regions, descriptive v1 routes, manifests and optional icon imports. Its 12 reported checks passed, with 3 platform/visual skips. Local validation of that commit also passed: 57 unit tests at 99.14% coverage and 10 pre-change integration tests.
+- Remaining-roadmap decisions: asynchronous HTTP adapter in strata-agent; explicit free models only for the first bounded drawing trial; one use-case-led look; human approval before generated candidates are live. No paid expansion is authorized.
+- Actual pilot inventory: Flashtap's 71 level-zero + 121 later words are 192 unique references (175 catalogue, 17 optional seeds). These need exact descriptive references, not semantic matching. Raw IDs remain import provenance; catalogue/seed names provide the intended existing concept. Canonical picture names and learner display labels are separate (the catalogue may call the picture `red apple` where the learner is prompted for `apple`).
+- Real client smoke tests and the independent final review found slashed advertised assets returned 404; `{name:path}` captures them after ASGI decoding. Query fallbacks handle slash-bearing names ending `/meta`. Review found no further requested-scope defects and checked populated upgrades on both databases. The merged client's `svg`/`png` return raw bytes. The tests use these actual methods, not invented wrappers or a new client, and request audiences name existing looks.
+- Populated local public-data rehearsal: 902 pictures imported, 902 taxonomy rows updated, 17 optional icons imported (again to verify idempotency). The 880-entry `noto` manifest repeats byte-for-byte with hash `e88083a1e67666e1`. A separate populated rehearsal migrated real dc1023c data and preserved all 902 SVG hashes, source references, origins and statuses. These are local public-data rehearsals, not a production health check.
+- All 57 unit tests passed on local Postgres, as well as SQLite, and `strata-db check` passed fresh migrations/model comparisons/downgrades on both. Postgres has existing `SAWarning: Did not recognize type 'vector'` warnings. A populated old-version upgrade check and final independent review are tracked separately from the fresh-migration result. The interoperability test checks PNG bodies byte-for-byte independently of `X-Etch-Sha256`, which is the immutable SVG hash rather than a PNG encoding hash.
+
+
 ## 2026-12-20: text matching, before the eval
 
 - Asked for: continue the build. E1 (taxonomy) and E3 (specs, drawing) wait on Jonathan's design questions 4, 6 and 9, so this is the text half of E2.

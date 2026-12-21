@@ -16,4 +16,28 @@ A service file that names a launch command can go stale when the repo is restruc
 - Start the app only through the `etch` console script (`uv run etch serve`), never through a path to a source file.
 - Change the unit in the same change as any rename of the package, the command or the port.
 - After a restart, a port that answers is not proof the right app is running: compare `/api/health`'s `commit` with the checkout's (`git rev-parse HEAD`).
-- Records live outside the checkout (step 3), so redeploying never touches them; a new revision in `src/etch/migrations/` is applied on the first request after the restart.
+- Records live outside the checkout (step 3), so redeploying never touches them; a new revision in `src/etch/migrations/` is applied on the first request after the restart. Additive migrations do not change stored SVG bytes. A by-name manifest may select a later approval; old template exports retain captured bytes rather than resolving a live name again.
+
+## v1 migration and acceptance
+
+Back up with the database owner's normal procedure before upgrading. Rehearse the additive revision on a copy, rather than treating an empty SQLite migration as a populated upgrade check. Keep the earlier SVG hashes/picture IDs and approved requests before migration, then compare them after starting with the new code. The schema check and unit suites cover SQLite and PostgreSQL, but they are not evidence about a private live deployment.
+
+Populate a rehearsal with generic source placeholders:
+
+```sh
+uv run etch import flashtap /home/ada/flashtap/src/flashtap/pictures/catalogue.json --noto /home/ada/iconify/noto --lucide /home/ada/iconify/lucide
+uv run etch taxonomy load /home/ada/taxonomies/domains/pictures/concepts.csv
+# Optional seed missing from the catalogue; run twice to prove idempotency.
+uv run etch import icons /home/ada/etch/src/etch/seeds/missing-word-concepts.json --noto /home/ada/iconify/noto
+```
+
+Keep licence/attribution records and approved imports. Aliases, kinds, specs, regions and request specs must not invent canonical names. Accept a rollout only after its own checks:
+
+- `uv run strata-db check` passes fresh migration/model/downgrade checks on SQLite and Postgres with pgvector. A populated-copy rehearsal covers what an empty migration cannot.
+- `./scripts/check`, the Python integration tests, web gates and visual suite for UI changes pass.
+- `uv run etch manifest --look noto --json` repeats byte-for-byte. Check each look consumers pin, not just the default.
+- Exercise encoded descriptive names and slashes; inspect media types, `X-Etch-Sha256`, SVG body hashes, regions and immutable spec versions.
+- Use strata-python's real `EtchClient` (`available`, `meta`, `svg`, `png`, `manifest`, `request`) with `STRATA_ETCH_URL` pointing to the deployment. Its SVG/PNG methods return raw bytes.
+- Snapshot/export consumers retain pinned bytes, full regions/specs, manifest hash and licence metadata. Test that a later live approval does not change an old pinned export.
+
+Drawing and close matching remain disabled until their real-model evaluation and adapter checks are done. Never treat the diagnostic `close_distance=0.3` as a production match threshold.
