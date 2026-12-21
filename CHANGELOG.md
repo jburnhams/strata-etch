@@ -2,6 +2,11 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21 (picture-match run)
+
+**The picture-match eval was run live; no model or threshold chosen yet**
+Documentation only. 11 candidates, 484 outputs, none failed; the pre-registered answer is "unclear, keep `bge-match`" because the tune split holds 12 known items. A larger corpus is the next step (docs/implementation-plan.md, E2).
+
 ## 2026-12-21 (drawing client)
 
 **Etch can ask strata-agent to draw a concept's spec and keeps the result as an unapproved candidate**
