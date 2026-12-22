@@ -5,8 +5,8 @@ Which model and which distance count as "close" are for strata-models' `picture-
 been run (no eval measures name to picture matching today). So nothing here picks a model: the service's default is
 used, the model is read back from what it answered and stored with every vector, and the query is made by the model of
 the rows it searches, never by whatever the default is now (vectors of two models are not comparable). The one number,
-`close_distance`, is a placeholder setting until that eval gives a threshold; a match carries its distance so a caller
-can judge for itself.
+`close_distance`, is 0.35, the distance that eval fitted, checked on the live library; it only marks a match `close`, and a match
+carries its distance so a caller can judge for itself.
 
 A concept's text is its heading (else name), plural, subject group (else category), tags and description: the definition and aliases the design wants come with the
 taxonomy, and `build` re-embeds a concept whose text has changed, so they will arrive without a new mechanism."""
