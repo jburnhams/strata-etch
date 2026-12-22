@@ -7,8 +7,9 @@ ETCH_DEFAULT_LOOK overrides the file (handy for tests and one-off runs).
                 The bearer token is never a setting: it is read from the ETCH_AGENT_TOKEN environment variable.
   author_model, judge_model  exact registry ids of the free models that draw and judge; there is no default, so nothing is
                 drawn until a person chooses them (a drawing run may never cost anything).
-  close_distance  how far (cosine distance, 0 to 2) a concept may be from a name and still count as a close match. A
-                  placeholder, not a measured value: strata-models' `picture-match` eval is to choose it (design.md §4).
+  close_distance  how far (cosine distance, 0 to 2) a concept may be from a name and still count as a close match. The
+                  default, 0.35, is the distance strata-models' `picture-match` eval fitted for names, checked on the live
+                  library (docs/implementation-plan.md E2); it only marks a match `close`.
 
 The file handling, precedence, validation and the `GET`/`PUT /api/settings` routes are
 [strata_python.settings](https://github.com/jburnhams/strata-python); this module only declares the app's settings."""
@@ -22,7 +23,7 @@ SETTINGS = Settings(
         Setting("agent_url", default="", normalise=lambda v: v.strip().rstrip("/")),
         Setting("author_model", default="", normalise=lambda v: v.strip()),
         Setting("judge_model", default="", normalise=lambda v: v.strip()),
-        Setting("close_distance", default="0.3", normalise=number_between(0, 2)),
+        Setting("close_distance", default="0.35", normalise=number_between(0, 2)),
     ],
 )
 

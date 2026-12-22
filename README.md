@@ -20,7 +20,7 @@ uv run etch export maps -o maps.json --svg-dir maps-svg                         
 uv run etch search pet               # find pictures; --status candidate lists those waiting for approval
 uv run etch approve 12               # or unapprove 12; `etch reject 12 [--note ...]`; `etch decisions 12` shows audit history
 uv run etch request unicorn          # ask for a picture; `etch requests` lists the asks and their answers
-uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is a placeholder)
+uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is 0.35, from the picture-match eval)
 uv run etch taxonomy load concepts.csv   # headings and subject groups from the taxonomy (taxonomies repo: domains/pictures/concepts.csv)
 uv run etch serve                    # the web app and API on http://127.0.0.1:8376/
 ```

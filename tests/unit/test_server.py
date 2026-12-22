@@ -160,7 +160,7 @@ def test_the_system_page_counts_pictures_and_requests_and_settings_roundtrip(loa
 
     assert loaded.get("/api/settings").json() == {
         "default_look": "noto",
-        "close_distance": "0.3",
+        "close_distance": "0.35",
         "agent_url": "",
         "author_model": "",
         "judge_model": "",
@@ -168,7 +168,7 @@ def test_the_system_page_counts_pictures_and_requests_and_settings_roundtrip(loa
     assert loaded.put("/api/settings", json={"default_look": "  "}).status_code == 400
     assert loaded.put("/api/settings", json={"default_look": "lucide"}).json() == {
         "default_look": "lucide",
-        "close_distance": "0.3",
+        "close_distance": "0.35",
         "agent_url": "",
         "author_model": "",
         "judge_model": "",
