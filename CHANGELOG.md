@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (drawing budget)
+
+**A drawing may use 30 turns and 250 000 tokens in, not 15 and 100 000; it still may never cost money**
+- With strata-agent judging every drawing on realism (strata-agent #209), five of nine runs ended `budget_exhausted` on the defaults. `drawing.MAX_TURNS`, `MAX_TOKENS_IN` go in the request's `budget`.
+- `tests/unit/test_drawing.py`.
+
 ## 2026-12-22 (spec: replacing a picture)
 
 **The spec prompt asks the writer to follow the notes about the picture being replaced (rule 9); prompt version 3**

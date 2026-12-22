@@ -59,7 +59,7 @@ def test_a_request_names_the_spec_the_models_and_a_zero_budget(ready: Session):
     assert (method, path) == ("POST", "/api/etch/drawings")
     assert body is not None
     assert body["models"] == {"author": "free-author", "judge": "free-judge"}
-    assert body["budget"] == {"max_cost_usd": 0}
+    assert body["budget"] == {"max_cost_usd": 0, "max_turns": 30, "max_tokens_in": 250_000}
     assert body["target"] == "cat"
     assert body["definition"]["picture"]["elements"][0]["id"] == "cat"
     assert body["idempotency_key"] == "etch-1-1-3-1"
