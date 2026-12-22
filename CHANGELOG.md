@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (default look by complexity)
+
+**A drawing with no `--look` is made in `child-vivid` when simple and `educational` otherwise**
+- `drawing.look_for`: at most 5 elements and 2 labels is simple (`child-vivid`); anything bigger or more labelled is `educational`. `--look` still wins, and `default_look` still only decides which existing picture answers a request. The look must be registered here (`etch look add`).
+- `tests/unit/test_drawing.py`.
+
 ## 2026-12-22 (looks of Etch's own)
 
 **`etch look add` makes a look for pictures drawn here, so they are not filed under an imported icon set**
