@@ -57,10 +57,17 @@ def test_importing_a_folder_saves_one_spec_per_brief_and_changes_nothing_the_sec
     (tmp_path / "index.json").write_text("[]", encoding="utf-8")  # the corpus's list of its files
     (tmp_path / "bad.json").write_text("{nope", encoding="utf-8")
     (tmp_path / "empty.json").write_text(json.dumps({**BRIEF, "title": "", "elements": [{"id": "x", "what": "y"}]}))
-    (tmp_path / "big.json").write_text(json.dumps({**BRIEF, "title": "Big", "elements": []}), encoding="utf-8")
+    many = [{"id": f"e{i}", "what": "a thing"} for i in range(41)]
+    (tmp_path / "big.json").write_text(json.dumps({**BRIEF, "title": "Big", "elements": many}), encoding="utf-8")
+    (tmp_path / "twin.json").write_text(json.dumps(BRIEF), encoding="utf-8")  # the same title as a.json
     first = briefs.import_briefs(library, tmp_path)
     assert first.saved == ["diagram:parts of a plant cell"]
-    assert len(first.skipped) == 3
+    reasons = " | ".join(first.skipped)
+    assert len(first.skipped) == 4
+    assert "not JSON" in reasons
+    assert "no title" in reasons
+    assert "too big" in reasons
+    assert "already has the title" in reasons
     concept = library.scalars(select(Concept).where(Concept.name == "diagram:parts of a plant cell")).one()
     assert concept.kind == "diagram"
     assert (

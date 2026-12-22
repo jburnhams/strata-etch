@@ -5,7 +5,7 @@ A brief maps onto a spec like this: its elements, labels and canvas size carry o
 sentence ("nucleus is left of vacuole", the forms strata-agent also checks with code), each requirement a further sentence the
 judge checks; the judge's own `spec.intent` is the alt text (else the title). The brief's palette and background are not
 carried: the look supplies them. A brief that does not fit the bounds strata-agent accepts (40 elements, 40 labels, 80
-relations, at least one relation) is left out and named, never trimmed."""
+relations in all, requirements counting as relations, and at least one) is left out and named, never trimmed."""
 
 import json
 from pathlib import Path
@@ -99,6 +99,7 @@ def import_briefs(db: Session, source: Path) -> BriefsResult:
     if not source.exists() or not files:
         raise FileNotFoundError(f"There are no brief files at {source}.")
     result = BriefsResult(saved=[], already_there=[], skipped=[])
+    seen: set[str] = set()
     for f in files:
         try:
             raw: Any = json.loads(f.read_text(encoding="utf-8"))
@@ -113,6 +114,10 @@ def import_briefs(db: Session, source: Path) -> BriefsResult:
             result.skipped.append(f"{f.name}: it has no title")
             continue
         name = f"diagram:{title}"
+        if name in seen:
+            result.skipped.append(f"{f.name}: another brief in this run already has the title {title!r}")
+            continue
+        seen.add(name)
         try:
             spec = to_spec(brief)
         except ValueError as e:
