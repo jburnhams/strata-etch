@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (picture matching)
+
+**New candidates are matched against the library with the eval's picture model and threshold**
+- `src/etch/picmatch.py`: `clip-vit-bigg`, picture and the concept's description fused at text weight 0.25, accept at 0.778 (strata-models `picture-match`, E2). Pictures are rendered 256 px on white and embedded by strata-models' `image-embed` role. Per picture it keeps a `verdict`: `matches`, `looks-like-other` or `unclear`, the best concept and score, the own-concept score and rank, and the closest other picture of its own concept. Advice for review only; nothing is approved or rejected by it.
+- Tables `picture_embeddings`, `concept_clip_texts`, `picture_checks` (migration `20261222_4955d258de61`). `etch check [PICTURE ...]` embeds what is missing and checks the given pictures (default: every candidate); `GET /api/pictures/{id}/check`.
+- `src/etch/drawing.py`: a drawing that comes back is checked at once, when the library has been embedded; a missing service or build never fails the drawing.
+- `tests/unit/test_picmatch.py`; `web/openapi.json` and `web/src/api.generated.ts` regenerated. Not done: showing the verdict in the review screen.
+
 ## 2026-12-22 (close distance)
 
 **`close_distance` is 0.35, the eval's fitted value, now that names are embedded with their descriptions**
