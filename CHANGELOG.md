@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (drawing budget, raised)
+
+**A drawing may use 50 turns and 500 000 tokens in**
+- Jonathan: do not limit turns or tokens much, a complex picture may need them. The judge's repeated-complaint stop and the cost ceiling are the guards against waste. `MAX_TURNS` 50, `MAX_TOKENS_IN` 500 000 (the most strata-agent accepts); supersedes the 30 and 250 000 below.
+- `tests/unit/test_drawing.py`.
+
 ## 2026-12-22 (paid drawings)
 
 **`etch draw --author MODEL --max-cost DOLLARS` draws with another (paid) author under a cost ceiling of at most $1**

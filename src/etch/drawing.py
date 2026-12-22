@@ -113,8 +113,8 @@ SIMPLE_ELEMENTS, SIMPLE_LABELS = 5, 2
 # A run's limits (never money: that is always 0). The defaults, 15 turns and 100 000 tokens in, ran out once every drawing
 # was also judged on realism (2026-12-22: five of nine runs ended budget_exhausted).
 MAX_COST_CEILING = 1.0  # dollars a person may allow one drawing (strata-agent refuses more)
-MAX_TURNS = 30
-MAX_TOKENS_IN = 250_000
+MAX_TURNS = 50
+MAX_TOKENS_IN = 500_000
 
 
 def look_for(body: dict[str, Any]) -> str:
