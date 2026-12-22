@@ -35,3 +35,7 @@ Rules for every spec:
    by the canvas edge.
 8. Keep it as small as the picture allows: only the elements and relations that matter. Required labels are at most 40, and
    elements at most 40.
+9. Replacing a picture. When the notes say a picture is being replaced, show what that picture shows: the same subject, the
+   same count (a bunch of grapes stays a bunch; a pair of cherries stays a pair) and the same pose, only redrawn. The name
+   alone is not enough: "grape" and "ham" each name more than one thing, so follow the notes over your first idea of the name.
+   If the notes do not say, choose the most common everyday meaning and state it in "alt".
