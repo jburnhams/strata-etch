@@ -30,7 +30,8 @@ MODEL = "clip-vit-bigg"
 TEXT_WEIGHT = 0.25
 ACCEPT = 0.778
 RENDER_PX = 256
-BATCH = 32
+BATCH = 32  # texts per request
+PICTURE_BATCH = 8  # pictures per request: clip-vit-bigg holds about 9 GB for 32 at once, and the GPU is shared
 
 
 class BuildResult(ApiModel):
@@ -76,8 +77,8 @@ def build(db: Session) -> BuildResult:
         for p in db.scalars(select(Picture).where(Picture.status.in_(("approved", "candidate"))).order_by(Picture.id))
         if p.id not in held or held[p.id].svg_sha256 != p.svg_sha256 or held[p.id].model != MODEL
     ]
-    for i in range(0, len(todo), BATCH):
-        batch = todo[i : i + BATCH]
+    for i in range(0, len(todo), PICTURE_BATCH):
+        batch = todo[i : i + PICTURE_BATCH]
         with tempfile.TemporaryDirectory(prefix="etch-check-") as tmp:
             paths: list[str] = []
             for p in batch:
