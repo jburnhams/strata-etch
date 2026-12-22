@@ -3,7 +3,7 @@ beside a barn). The arrangement is the point, so the relations carry it.
 
 Detail to give:
 
-- 3 to 12 elements (different things; many alike parts are one element with a count), each with its id, shape, colour and any distinguishing pattern. Give the background or ground its own
+- One element for each different thing (many alike parts are one element with a count), each with its id, shape, colour and any distinguishing pattern. Give the background or ground its own
   element if things must sit on it (grass, sea, sky).
 - One relation per arrangement fact, using the exact forms in the rules. Order along a line with "left of" or "above" for
   each neighbouring pair, not only the ends. Add "level with" or "in line with" for things that share a row or column.
