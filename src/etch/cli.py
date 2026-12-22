@@ -3,6 +3,7 @@
 
     etch import flashtap CATALOGUE --noto PATH [--lucide PATH]   add flashtap's pictures to the library
     etch import icons FILE [--noto PATH] [--lucide PATH] [--look NAME]   add standalone concept icons / seed SVGs
+    etch import briefs SOURCE                                    add diagram briefs as diagram concepts with their specs
     etch import maps [FILE] [--look NAME]                        add declarative region-backed maps to the library
     etch export maps [-o FILE] [--look NAME] [--svg-dir DIR]     export approved region-backed maps as JSON
     etch search [WORDS...] [--status candidate|approved|rejected|superseded] [--look NAME]        find pictures
@@ -31,6 +32,7 @@ from strata_python.clients import models
 
 from etch import (
     __version__,
+    briefs,
     db,
     describe,
     drawing,
@@ -115,6 +117,18 @@ def cmd_import_icons(args: argparse.Namespace) -> int:
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
     return _say_import(args, result)
+
+
+def cmd_import_briefs(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            r = briefs.import_briefs(s, Path(args.source))
+    except (FileNotFoundError, ValueError) as e:
+        sys.exit(str(e))
+    lines = [f"{len(r.saved)} specs saved, {len(r.already_there)} already had one, {len(r.skipped)} left out"]
+    lines += [f"  left out: {x}" for x in r.skipped]
+    _say(args, r.model_dump(mode="json"), "\n".join(lines))
+    return 0
 
 
 def cmd_import_maps(args: argparse.Namespace) -> int:
@@ -411,6 +425,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     ic.add_argument("--look", help="look for local seed SVGs (default: the default_look setting)")
     ic.add_argument("--json", action="store_true")
     ic.set_defaults(fn=cmd_import_icons)
+    bf = imp_sub.add_parser(
+        "briefs", help="diagram briefs (a file or folder of DiagramBrief JSON) as diagram concepts with their specs"
+    )
+    bf.add_argument("source", help="a brief JSON file, or a folder of them (strata-agent's docs/diagram-briefs/corpus)")
+    bf.add_argument("--json", action="store_true")
+    bf.set_defaults(fn=cmd_import_briefs)
     im = imp_sub.add_parser("maps", help="declarative region-backed maps (defaults to bundled seeds/maps.json)")
     im.add_argument("file", nargs="?", help="JSON map seed file (default: bundled src/etch/seeds/maps.json)")
     im.add_argument("--look", help="target look (default: the default_look setting)")
