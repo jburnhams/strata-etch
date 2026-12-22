@@ -2,6 +2,26 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (spec realism rule)
+
+**The spec prompt asks for touching supports, merged outlines and nothing cropped (rule 7); prompt version 2**
+- Jonathan: the bridge touched no ground and the bone had every part outlined inside. strata-agent now judges every Etch drawing on those (strata-agent #209); the spec prompt tells the writer to make them easy to meet, with `a overlaps b` as the checkable form for things that must join. `specwriter.VERSION = 2`, so new specs carry `<kind>-v2`.
+- `src/etch/spec_prompts/`, `tests/unit/test_specwriter.py`.
+
+## 2026-12-22 (spec-writing prompt)
+
+**One prompt for how a spec is written, for the app and for subagents, with a version for illustrations and one for diagrams**
+- Jonathan: specs need consistent detail and rules the judge can check (the three little pigs' houses said "plank lines" but nothing made a plain box fail). `src/etch/spec_prompts/` holds `common.md` (the JSON shape and the rules: concrete and visible, relations true or false at a glance in the forms strata-agent also checks with code, say what tells similar things apart, exact counts, no style words, concrete forbidden entries, as small as the picture allows), `illustration.md` and `diagram.md` (the detail each kind needs, with an example).
+- `etch spec-prompt KIND` prints it for a person or subagent. `etch spec-write NAME [--kind K] [--note TEXT]` sends it to the `free` group and saves the answer as the concept's next spec version with `prompt_version` `<kind>-vN`. An unusable answer, or one over the bounds a drawing accepts, is refused with its reason.
+- `src/etch/specwriter.py`, `tests/unit/test_specwriter.py`.
+
+## 2026-12-22 (review screen)
+
+**A drawn candidate shows how it was made, its library check and the pictures it sits beside**
+- Jonathan: each new picture should link to and give details of the agent process. `DrawingJob.agent_run_id` (migration `c3d9a7e51b20`) is kept from strata-agent's status (`agent_run_id`, strata-agent #208). `PictureDetail.drawing` gives the job, author and judge models, cost and the run link (`<agent_runs_url>/<id>`; the new `agent_runs_url` setting says where run pages are). `PictureDetail.others` lists the approved pictures of the same concept in any look.
+- The picture screen shows "How it was drawn", the "Library check" of a candidate (verdict and score, or "No check" when none was kept) and "Already approved for this concept" beside it. Approval stays by hand.
+- `tests/unit/test_drawing.py`, `web/tests/integration/PictureScreen.test.tsx`.
+
 ## 2026-12-22 (picture check batch)
 
 **Pictures are embedded 8 at a time**

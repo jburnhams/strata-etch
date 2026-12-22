@@ -21,6 +21,6 @@ Example (shape only):
  "elements":[{"id":"grass","what":"a strip of grass along the bottom"},
              {"id":"barn","what":"a red barn: a square body, a darker triangular roof, a tall dark door"},
              {"id":"hen","what":"a small cream hen with a round body, a head, a yellow beak and two legs"}],
- "relations":["hen is left of barn","hen does not touch barn","hen is inside grass","the hen is clearly smaller than the barn",
+ "relations":["hen is left of barn","hen does not touch barn","hen is inside grass","hen overlaps grass (its feet rest on it)","the hen is clearly smaller than the barn",
               "each label sits next to the thing it names and is easy to read"],
  "labels":["hen","barn"],"forbidden":["any text other than the labels"],"canvas":{"width":600,"height":360}}
