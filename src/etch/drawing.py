@@ -16,7 +16,7 @@ import os
 import urllib.error
 import urllib.request
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -106,6 +106,18 @@ def _out(db: Session, job: DrawingJob) -> JobOut:
     )
 
 
+SIMPLE_ELEMENTS, SIMPLE_LABELS = 5, 2
+
+
+def look_for(body: dict[str, Any]) -> str:
+    """The look to draw in when none is asked for: child-vivid for a simple picture (at most 5 elements and 2 labels),
+    educational for anything bigger or more labelled."""
+    elements = cast("list[object]", body.get("elements") or [])
+    labels = cast("list[object]", body.get("labels") or [])
+    simple = len(elements) <= SIMPLE_ELEMENTS and len(labels) <= SIMPLE_LABELS
+    return "child-vivid" if simple else "educational"
+
+
 def submit(
     db: Session,
     name: str,
@@ -114,7 +126,7 @@ def submit(
     spec_version: int | None = None,
     transport: Transport | None = None,
 ) -> JobOut:
-    """Ask strata-agent to draw `name` from its latest (or the given) spec version in `look` (default: the default look).
+    """Ask strata-agent to draw `name` from its latest (or the given) spec version in `look` (default: chosen by how complex the spec is, see look_for).
     DrawingError, with the sentence to show, when the models are not chosen, the concept or spec is missing, a drawing of
     the same spec and look is still under way, or strata-agent refuses."""
     transport = transport or http_transport
@@ -130,8 +142,11 @@ def submit(
     spec = db.scalars(stmt.order_by(PictureSpecRecord.version.desc()).limit(1)).first()
     if spec is None:
         raise DrawingError(f"{concept.name!r} has no spec to draw from; save one first.")
-    look_name = look or settings.default_look()
+    look_name = look or look_for(spec.body)
     look_row = db.scalar(select(Look).where(Look.name == look_name))
+    if look_row is None and not look:  # the chosen look is not registered here yet: use the default look
+        look_name = settings.default_look()
+        look_row = db.scalar(select(Look).where(Look.name == look_name))
     if look_row is None:
         raise DrawingError(f"There is no look called {look_name!r}.")
     same = [DrawingJob.spec_id == spec.id, DrawingJob.look_id == look_row.id]

@@ -6,7 +6,7 @@ import pytest
 from sample import Sample
 from sqlalchemy.orm import Session
 
-from etch import cli, drawing, picmatch, settings, specs
+from etch import cli, drawing, importer, picmatch, settings, specs
 from etch.library import STATUSES
 from etch.models import Picture
 
@@ -38,6 +38,8 @@ def ready(library: Session, monkeypatch: pytest.MonkeyPatch) -> Session:
     monkeypatch.setenv("ETCH_AUTHOR_MODEL", "free-author")
     monkeypatch.setenv("ETCH_JUDGE_MODEL", "free-judge")
     specs.save_spec(library, "cat", SPEC)
+    importer.add_look(library, "child-vivid", "Child vivid")
+    importer.add_look(library, "educational", "Educational")
     return library
 
 
@@ -52,7 +54,7 @@ def test_nothing_is_drawn_until_the_free_models_are_chosen(library: Session):
 def test_a_request_names_the_spec_the_models_and_a_zero_budget(ready: Session):
     agent = Agent()
     job = drawing.submit(ready, "Cat", transport=agent)
-    assert (job.status, job.remote_id, job.spec_version, job.look) == ("running", "run-1", 1, "noto")
+    assert (job.status, job.remote_id, job.spec_version, job.look) == ("running", "run-1", 1, "child-vivid")
     method, path, body = agent.calls[0]
     assert (method, path) == ("POST", "/api/etch/drawings")
     assert body is not None
@@ -60,7 +62,7 @@ def test_a_request_names_the_spec_the_models_and_a_zero_budget(ready: Session):
     assert body["budget"] == {"max_cost_usd": 0}
     assert body["target"] == "cat"
     assert body["definition"]["picture"]["elements"][0]["id"] == "cat"
-    assert body["idempotency_key"] == "etch-1-1-1-1"
+    assert body["idempotency_key"] == "etch-1-1-3-1"
 
 
 def test_a_missing_concept_spec_or_look_and_a_drawing_under_way_are_refused(ready: Session):
@@ -175,7 +177,7 @@ def test_failed_and_cancelled_runs_are_recorded_and_a_new_drawing_gets_a_new_key
     agent = Agent()
     second = drawing.submit(ready, "cat", transport=agent)
     assert agent.calls[0][2] is not None
-    assert agent.calls[0][2]["idempotency_key"] == "etch-1-1-1-2"
+    assert agent.calls[0][2]["idempotency_key"] == "etch-1-1-3-2"
     out = drawing.refresh(ready, second.id, transport=Agent({"status": "cancelled", "failure_code": "cancelled"}))
     assert out.status == "cancelled"
     assert drawing.refresh(ready, second.id, transport=Agent({"status": "running"})).status == "cancelled"
@@ -260,11 +262,12 @@ def test_the_commands_draw_list_and_cancel(
     assert cli.main(args) == 0
     with db.session() as s:
         specs.save_spec(s, "cat", SPEC)
+    assert cli.main(["look", "add", "child-vivid", "--title", "Child vivid"]) == 0
     agent = Agent()
     monkeypatch.setattr(drawing, "http_transport", agent)
     capsys.readouterr()
     assert cli.main(["draw", "cat"]) == 0
-    assert "drawing #1: 'cat' in noto, spec v1: running" in capsys.readouterr().out
+    assert "drawing #1: 'cat' in child-vivid, spec v1: running" in capsys.readouterr().out
     assert cli.main(["jobs", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)[0]["status"] == "running"
     agent.answer = {"status": "failed", "failure_detail": "no luck"}
@@ -312,3 +315,24 @@ def test_a_succeeded_run_with_no_drawing_is_a_failed_job(ready: Session):
 def test_spec_version_zero_is_a_missing_spec_not_the_latest(ready: Session):
     with pytest.raises(drawing.DrawingError, match="no spec"):
         drawing.submit(ready, "cat", spec_version=0, transport=Agent())
+
+
+def test_look_for_chooses_by_complexity() -> None:
+    assert drawing.look_for({"elements": [{}] * 5, "labels": ["a", "b"]}) == "child-vivid"
+    assert drawing.look_for({}) == "child-vivid"
+    assert drawing.look_for({"elements": [{}] * 6}) == "educational"
+    assert drawing.look_for({"elements": [{}], "labels": ["a", "b", "c"]}) == "educational"
+
+
+def test_submit_uses_the_complexity_look_the_explicit_look_and_the_default_when_unregistered(ready: Session):
+    from sqlalchemy import delete
+
+    from etch.models import Look
+
+    big = SPEC.model_copy(update={"elements": [{"id": str(i)} for i in range(6)]})
+    specs.save_spec(ready, "big", big)
+    assert drawing.submit(ready, "big", transport=Agent()).look == "educational"
+    assert drawing.submit(ready, "cat", look="lucide", transport=Agent()).look == "lucide"
+    ready.execute(delete(Look).where(Look.name == "child-vivid"))
+    ready.commit()
+    assert drawing.submit(ready, "cat", transport=Agent()).look == "noto"
