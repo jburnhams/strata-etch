@@ -93,6 +93,27 @@ def ensure_look(db: Session, name: str) -> Look:
     return look
 
 
+LOOK_NAME = re.compile(r"[a-z][a-z0-9-]{0,39}")
+
+
+def add_look(db: Session, name: str, title: str, licence: str = "", attribution: str = "") -> Look:
+    """Make a look of Etch's own (pictures drawn here, not imported from an icon set). ValueError for a bad or taken name."""
+    clean = (name or "").strip()
+    if not LOOK_NAME.fullmatch(clean):
+        raise ValueError(
+            "A look's name is lower-case letters, digits and hyphens, starting with a letter (at most 40)."
+        )
+    if db.scalar(select(Look).where(Look.name == clean)) is not None:
+        raise ValueError(f"There is already a look called {clean!r}.")
+    heading = " ".join((title or "").split())
+    if not heading:
+        raise ValueError("Give the look a title a person can read.")
+    look = Look(name=clean, title=heading[:120], licence=licence.strip()[:120], attribution=attribution.strip()[:300])
+    db.add(look)
+    db.commit()
+    return look
+
+
 def read_safe_svg(base_dir: Path, rel_path: str, idx: int) -> str:
     """Read a standalone SVG file strictly inside `base_dir` (refusing traversal and non-SVG files)."""
     root = base_dir.resolve()
