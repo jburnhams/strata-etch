@@ -42,4 +42,4 @@ Keep licence/attribution records and approved imports. Aliases, kinds, specs, re
 - Use strata-python's real `EtchClient` (`available`, `meta`, `svg`, `png`, `manifest`, `request`) with `STRATA_ETCH_URL` pointing to the deployment. Its SVG/PNG methods return raw bytes.
 - Snapshot/export consumers retain pinned bytes, full regions/specs, manifest hash and licence metadata. Test that a later live approval does not change an old pinned export.
 
-Drawing and close matching remain disabled until their real-model evaluation and adapter checks are done. Never treat the diagnostic `close_distance=0.3` as a production match threshold.
+Drawing and close matching remain disabled until their real-model evaluation and adapter checks are done. `close_distance` is 0.35 (the eval's fitted value, checked on the live library); it only marks a match as `close` and accepts nothing by itself.

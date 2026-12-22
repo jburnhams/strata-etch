@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (close distance)
+
+**`close_distance` is 0.35, the eval's fitted value, now that names are embedded with their descriptions**
+- Live library described and re-embedded (880 concepts). 778 other-name queries: top-1 right 62%; at 0.35, 19% accepted, 83% of those right; at 0.4, 46% accepted, 78% right; 0 of 20 absent names accepted at 0.35 (1 at 0.4); the old 0.3 accepted 3%.
+- `close` stays a hint on a match; nothing is accepted automatically. `src/etch/settings.py`, `docs/implementation-plan.md`.
+
 ## 2026-12-22 (concept descriptions)
 
 **Each concept gets a one-line description, embedded with the rest of its text**

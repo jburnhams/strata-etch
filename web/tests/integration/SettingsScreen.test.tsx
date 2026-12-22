@@ -15,7 +15,7 @@ describe('Settings', () => {
     expect(await screen.findByText('Saved', { selector: '[role=status]' })).toBeInTheDocument()
     expect(mock.settings).toEqual({
       default_look: 'lucide',
-      close_distance: '0.3',
+      close_distance: '0.35',
       agent_url: '',
       author_model: '',
       judge_model: '',

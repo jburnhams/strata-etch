@@ -22,7 +22,7 @@ SETTINGS = Settings(
         Setting("agent_url", default="", normalise=lambda v: v.strip().rstrip("/")),
         Setting("author_model", default="", normalise=lambda v: v.strip()),
         Setting("judge_model", default="", normalise=lambda v: v.strip()),
-        Setting("close_distance", default="0.3", normalise=number_between(0, 2)),
+        Setting("close_distance", default="0.35", normalise=number_between(0, 2)),
     ],
 )
 

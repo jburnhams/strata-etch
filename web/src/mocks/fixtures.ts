@@ -5,7 +5,7 @@ import type { Facets, PictureDetail, PictureSummary, RequestOut, Settings, Syste
 
 export const defaultSettings: Settings = {
   default_look: 'noto',
-  close_distance: '0.3',
+  close_distance: '0.35',
   agent_url: '',
   author_model: '',
   judge_model: '',
