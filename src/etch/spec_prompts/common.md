@@ -39,3 +39,11 @@ Rules for every spec:
    same count (a bunch of grapes stays a bunch; a pair of cherries stays a pair) and the same pose, only redrawn. The name
    alone is not enough: "grape" and "ham" each name more than one thing, so follow the notes over your first idea of the name.
    If the notes do not say, choose the most common everyday meaning and state it in "alt".
+10. Recognition first. Ask what a typical picture of this thing shows that makes people name it at a glance (a grape bunch:
+    many small berries in a tapering cluster, a curved stem, a leaf; a lamp: a shade, a neck and a base) and put those
+    cues in the spec. Do not forbid a cue that people expect (no "no leaves" for grapes, no "no highlights" unless the notes ask),
+    and do not make a natural thing a neat grid, pyramid or row of identical shapes: say it is organic, with sizes that vary a
+    little and parts that overlap or nestle. A bare geometric stand-in (circles and a stick for fruit) is a failed picture.
+11. Repeated parts are one element with a count ("a tapering cluster of about 15 berries, sizes varying a little"), not one
+    element per part. The element limit is for different things, so it never forces a bunch, a crowd or a pattern down to a
+    handful of parts.

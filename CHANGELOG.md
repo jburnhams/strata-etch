@@ -8,6 +8,12 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - Jonathan: do not limit turns or tokens much, a complex picture may need them. The judge's repeated-complaint stop and the cost ceiling are the guards against waste. `MAX_TURNS` 50, `MAX_TOKENS_IN` 500 000 (the most strata-agent accepts); supersedes the 30 and 250 000 below.
 - `tests/unit/test_drawing.py`.
 
+## 2026-12-22 (spec prompt v4)
+
+**The spec prompt asks for the cues that make a thing recognisable and counts repeated parts as one element; prompt version 4**
+- Jonathan asked whether the grapes would have gone better with a better starting spec. They would: the v3 spec listed six identical circles as six elements (the 1 to 5 element guidance and "keep it small" pushed the writer) and forbade leaves and highlights, so the drawing was a pyramid of balls that CLIP scored 0.70 and a vision critique called geometric. Rules 10 (recognition cues, organic not grid, never forbid an expected cue) and 11 (repeated parts are one counted element) are added; `VERSION = 4`.
+- `tests/unit/test_specwriter.py`.
+
 ## 2026-12-22 (paid drawings)
 
 **`etch draw --author MODEL --max-cost DOLLARS` draws with another (paid) author under a cost ceiling of at most $1**
