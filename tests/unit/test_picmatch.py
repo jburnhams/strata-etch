@@ -150,3 +150,13 @@ def test_the_check_command_and_route(
     clip.down = True
     with pytest.raises(SystemExit, match="not reachable"):
         cli.main(["check", "1"])
+
+
+def test_pictures_are_embedded_a_few_at_a_time(library: Session, clip: FakeModels, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(picmatch, "PICTURE_BATCH", 2)
+    n = len(list(library.scalars(select(Picture))))
+    assert n > 2
+    picmatch.build(library)
+    sizes = [len(j["params"]["paths"]) for j in clip.jobs if j["params"].get("paths")]
+    assert max(sizes) == 2
+    assert sum(sizes) == n

@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (picture check batch)
+
+**Pictures are embedded 8 at a time**
+- 32 pictures at once held about 9 GB of the shared GPU (the model's registered VRAM figure was wrong, now fixed in strata-models). `picmatch.PICTURE_BATCH = 8`; texts stay at 32 a request.
+- `tests/unit/test_picmatch.py`.
+
 ## 2026-12-22 (default look by complexity)
 
 **A drawing with no `--look` is made in `child-vivid` when simple and `educational` otherwise**
