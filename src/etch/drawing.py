@@ -109,6 +109,10 @@ def _out(db: Session, job: DrawingJob) -> JobOut:
 
 
 SIMPLE_ELEMENTS, SIMPLE_LABELS = 5, 2
+# A run's limits (never money: that is always 0). The defaults, 15 turns and 100 000 tokens in, ran out once every drawing
+# was also judged on realism (2026-12-22: five of nine runs ended budget_exhausted).
+MAX_TURNS = 30
+MAX_TOKENS_IN = 250_000
 
 
 def look_for(body: dict[str, Any]) -> str:
@@ -174,7 +178,7 @@ def submit(
         "idempotency_key": job.idempotency_key,
         "definition": {"version": spec.version, "key": concept.name, "picture": spec.body},
         "models": {"author": author, "judge": judge},
-        "budget": {"max_cost_usd": 0},
+        "budget": {"max_cost_usd": 0, "max_turns": MAX_TURNS, "max_tokens_in": MAX_TOKENS_IN},
         "look": {"name": look_row.name, "title": look_row.title, "licence": look_row.licence},
     }
     try:
