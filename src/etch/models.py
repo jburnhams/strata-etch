@@ -256,6 +256,9 @@ class DrawingJob(Base):
     failure: Mapped[str] = mapped_column(String(400), default="", server_default="")
     picture_id: Mapped[int | None] = mapped_column(ForeignKey("pictures.id", ondelete="SET NULL"), default=None)
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0, server_default="0")
+    max_cost_usd: Mapped[float] = mapped_column(
+        Float, default=0.0, server_default="0"
+    )  # the ceiling asked for; 0 is free
     agent_run_id: Mapped[int | None] = mapped_column(Integer, default=None)  # strata-agent's run page for this drawing
     created: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)

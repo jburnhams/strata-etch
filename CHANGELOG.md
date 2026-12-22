@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (paid drawings)
+
+**`etch draw --author MODEL --max-cost DOLLARS` draws with another (paid) author under a cost ceiling of at most $1**
+- Jonathan: paid models are fine for the pictures the free ones draw badly. The default is unchanged (free models, ceiling 0). `DrawingJob.max_cost_usd` (migration `d7e2b4a91c33`) keeps the ceiling asked for; a run that cost more than it is not kept. Needs strata-agent #211 and the model in its `allowed_models`.
+- `tests/unit/test_drawing.py`.
+
 ## 2026-12-22 (drawing budget)
 
 **A drawing may use 30 turns and 250 000 tokens in, not 15 and 100 000; it still may never cost money**
