@@ -68,6 +68,9 @@ class Concept(Base):
     subject_group: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
     taxonomy_version: Mapped[str] = mapped_column(String(40), default="", server_default="")
     kind: Mapped[str] = mapped_column(String(20), default="illustration", server_default="illustration", index=True)
+    # One plain sentence on what a picture of it shows, written by a model (`etch describe`); empty until then. It is
+    # part of the text that is embedded for matching names (strata-models' picture-match eval matched on it).
+    description: Mapped[str] = mapped_column(String(400), default="", server_default="")
 
 
 class ConceptAlias(Base):

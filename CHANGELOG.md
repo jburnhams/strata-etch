@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (concept descriptions)
+
+**Each concept gets a one-line description, embedded with the rest of its text**
+Jonathan: carry on with matching names; the eval matched names against a description, which Etch did not store.
+- `src/etch/models.py` and migration `20261222_a89c6d46739e`: `Concept.description` (empty until written).
+- `src/etch/describe.py`, `etch describe [--all] [--limit N]`: asks strata-models' `free` group (not a model id) for a plain sentence per concept, in batches of 40; a concept the model leaves out stays empty and is tried again.
+- `src/etch/embeddings.py`: the description is part of a concept's embedded text, so `etch embed` re-embeds a concept once it has one.
+- `tests/unit/test_describe.py`. Next: run it on the live library, then try a close distance of about 0.35 on real requests before `close_distance` changes.
+
 ## 2026-12-21 (picture-match decision)
 
 **The matching models are chosen: `clip-vit-bigg` combined for pictures, bge-m3 for names**
