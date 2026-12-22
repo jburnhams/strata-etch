@@ -19,7 +19,7 @@ from etch.embeddings import APP
 from etch.models import Concept, PictureSpecRecord
 from etch.specs import PictureSpec, infer_kind, resolve_concept, save_spec
 
-VERSION = 3
+VERSION = 5
 GROUP = "free"
 KINDS = ("illustration", "diagram")
 

@@ -3,7 +3,7 @@ fallen flag, a chick walking away).
 
 Detail to give:
 
-- 1 to 5 elements. The main subject is first; each part that matters for recognition (handle, beak, stalk) is its own element
+- One element for each part that matters (many alike parts are one element with a count). The main subject is first; each part that matters for recognition (handle, beak, stalk) is its own element
   or is named inside the subject's "what".
 - Say the pose or state when it matters (open or closed, whole or broken, facing the viewer or away) in the subject's "what"
   and again as a relation, because a judge checks the relation.
