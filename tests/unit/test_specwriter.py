@@ -34,6 +34,7 @@ def test_each_kind_has_a_prompt_with_the_shared_rules():
         assert "merged shape" in text  # the realism rule
         assert "cropped" in text
         assert "Replacing a picture" in text
+        assert "Recognition first" in text and "Repeated parts are one element" in text
         assert f"Kind: {kind}." in text
     with pytest.raises(ValueError, match="Kind must be"):
         specwriter.prompt("map")
