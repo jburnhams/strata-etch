@@ -3,6 +3,7 @@
 
     etch import flashtap CATALOGUE --noto PATH [--lucide PATH]   add flashtap's pictures to the library
     etch import icons FILE [--noto PATH] [--lucide PATH] [--look NAME]   add standalone concept icons / seed SVGs
+    etch look add NAME --title TITLE [--licence L] [--attribution A]                make a look of Etch's own
     etch import briefs SOURCE                                    add diagram briefs as diagram concepts with their specs
     etch import maps [FILE] [--look NAME]                        add declarative region-backed maps to the library
     etch export maps [-o FILE] [--look NAME] [--svg-dir DIR]     export approved region-backed maps as JSON
@@ -128,6 +129,17 @@ def cmd_import_briefs(args: argparse.Namespace) -> int:
     lines = [f"{len(r.saved)} specs saved, {len(r.already_there)} already had one, {len(r.skipped)} left out"]
     lines += [f"  left out: {x}" for x in r.skipped]
     _say(args, r.model_dump(mode="json"), "\n".join(lines))
+    return 0
+
+
+def cmd_look_add(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            look = importer.add_look(s, args.name, args.title, args.licence, args.attribution)
+            made = {"name": look.name, "title": look.title}
+    except ValueError as e:
+        sys.exit(str(e))
+    _say(args, made, f"look {made['name']!r} made ({made['title']})")
     return 0
 
 
@@ -436,6 +448,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     im.add_argument("--look", help="target look (default: the default_look setting)")
     im.add_argument("--json", action="store_true")
     im.set_defaults(fn=cmd_import_maps)
+
+    lk = sub.add_parser("look", help="looks of Etch's own (pictures drawn here, not imported)")
+    lk_sub = lk.add_subparsers(dest="action", required=True)
+    la = lk_sub.add_parser("add", help="make a look")
+    la.add_argument("name", help="the short word a request and a URL use, e.g. etch")
+    la.add_argument("--title", required=True, help="what a person reads, e.g. 'Etch flat colour'")
+    la.add_argument("--licence", default="", help="licence of the pictures (default: none stated)")
+    la.add_argument("--attribution", default="")
+    la.add_argument("--json", action="store_true")
+    la.set_defaults(fn=cmd_look_add)
 
     ex = sub.add_parser("export", help="export assets from the library")
     ex_sub = ex.add_subparsers(dest="kind", required=True)

@@ -6,6 +6,7 @@ from sample import Sample
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from etch import cli, importer
 from etch.importer import import_flashtap
 from etch.models import Concept, Look, Picture
 
@@ -68,3 +69,24 @@ def test_an_icon_set_may_be_given_as_the_folder_holding_its_icons_json(
         (folders[name] / "icons.json").write_text(icons.read_text(encoding="utf-8"), encoding="utf-8")
     r = import_flashtap(db_session, sample.catalogue, folders)
     assert (r.pictures, r.skipped) == (5, ["noto:no-such-icon"])
+
+
+def test_a_look_of_etchs_own_is_made_once_and_named_plainly(library: Session):
+    look = importer.add_look(library, "etch", "Etch flat colour", "CC0")
+    assert (look.name, look.title, look.licence, look.attribution) == ("etch", "Etch flat colour", "CC0", "")
+    for bad, why in (
+        ("noto", "icon set"),
+        ("Etch", "lower-case"),
+        ("1etch", "lower-case"),
+        ("etch", "already"),
+        ("new", "title"),
+    ):
+        with pytest.raises(ValueError, match=why):
+            importer.add_look(library, bad, "" if bad == "new" else "x")
+
+
+def test_the_look_command_makes_a_look_and_refuses_a_taken_name(client: object, capsys: pytest.CaptureFixture[str]):
+    assert cli.main(["look", "add", "etch", "--title", "Etch flat colour", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"name": "etch", "title": "Etch flat colour"}
+    with pytest.raises(SystemExit, match="already"):
+        cli.main(["look", "add", "etch", "--title", "Again"])

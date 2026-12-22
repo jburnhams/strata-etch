@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (looks of Etch's own)
+
+**`etch look add` makes a look for pictures drawn here, so they are not filed under an imported icon set**
+- The only looks were the imported `noto` (Google, Apache-2.0, with attribution) and `lucide`, and `default_look` is `noto`, so the first drawings were filed under Noto's licence. `src/etch/importer.py` `add_look` and `etch look add NAME --title T [--licence L] [--attribution A]` make a look of Etch's own (lower-case name, unique, with a title). `etch draw NAME --look NAME` draws into it.
+- `tests/unit/test_importer.py`.
+
 ## 2026-12-22 (diagram briefs)
 
 **`etch import briefs` turns strata-agent's diagram corpus into diagram concepts with specs, ready to draw**
