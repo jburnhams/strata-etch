@@ -162,6 +162,7 @@ def test_the_system_page_counts_pictures_and_requests_and_settings_roundtrip(loa
         "default_look": "noto",
         "close_distance": "0.35",
         "agent_url": "",
+        "agent_runs_url": "",
         "author_model": "",
         "judge_model": "",
     }
@@ -170,6 +171,7 @@ def test_the_system_page_counts_pictures_and_requests_and_settings_roundtrip(loa
         "default_look": "lucide",
         "close_distance": "0.35",
         "agent_url": "",
+        "agent_runs_url": "",
         "author_model": "",
         "judge_model": "",
     }

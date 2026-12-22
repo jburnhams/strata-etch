@@ -19,6 +19,7 @@ export type PictureDetail = Schema<'PictureDetail'>
 export type PicturePage = Schema<'Page_PictureSummary_'>
 export type Facets = Schema<'Facets'>
 /** One prior candidate acceptance can be inspected later. Footprints are supplied by the server. */
+export type CheckOut = Schema<'CheckOut'>
 export type DecisionOut = Schema<'DecisionOut'>
 export type RequestOut = Schema<'RequestOut'>
 export type RequestPage = Schema<'Page_RequestOut_'>
@@ -35,6 +36,7 @@ export const keys = {
   pictures: ['pictures'],
   facets: ['pictures', 'facets'],
   picture: (id: number) => ['pictures', 'one', id],
+  check: (id: number) => ['pictures', 'one', id, 'check'],
   decisions: (id: number) => ['pictures', 'one', id, 'decisions'],
   requests: ['requests'],
 } as const

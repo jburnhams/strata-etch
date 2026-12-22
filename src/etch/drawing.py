@@ -45,6 +45,7 @@ class JobOut(ApiModel):
     picture_id: int | None
     remote_id: str
     cost_usd: float
+    agent_run_id: int | None = None
 
 
 def _now() -> datetime.datetime:
@@ -103,6 +104,7 @@ def _out(db: Session, job: DrawingJob) -> JobOut:
         picture_id=job.picture_id,
         remote_id=job.remote_id,
         cost_usd=job.cost_usd,
+        agent_run_id=job.agent_run_id,
     )
 
 
@@ -198,6 +200,9 @@ def refresh(db: Session, job_id: int, *, transport: Transport | None = None) -> 
         return _out(db, job)
     status = transport("GET", f"/api/etch/drawings/{job.remote_id}", None)
     job.cost_usd = float(status.get("cost_usd", 0) or 0)
+    run = status.get("agent_run_id")
+    if isinstance(run, int):
+        job.agent_run_id = run
     state = status.get("status")
     if state in ("failed", "cancelled"):
         job.status = state

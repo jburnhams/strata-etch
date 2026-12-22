@@ -20,7 +20,7 @@ import {
   useAsyncAction,
   useLoad,
 } from 'strata-react'
-import { api, keys, orMissing, pictureUrl, type DecisionOut, type PictureDetail, statusWord } from '../api'
+import { api, keys, orMissing, pictureUrl, type CheckOut, type DecisionOut, type PictureDetail, statusWord } from '../api'
 
 export function describePicture(p: PictureDetail): string {
   if (p.decided) return `${statusWord(p.status)} on ${format.dateTime(p.decided)}.`
@@ -182,6 +182,31 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
           { term: 'SVG SHA-256', value: p.svg_sha256 },
         ]}
       />
+      {p.drawing && <DrawingSection p={p} />}
+      {p.status === 'candidate' && <CheckSection id={p.id} />}
+      {p.others.length > 0 && (
+        <section aria-labelledby="others" className="grid gap-2">
+          <h2 id="others" className="type-heading">
+            Already approved for this concept
+          </h2>
+          <ul className="flex flex-wrap gap-4">
+            {p.others.map(other => (
+              <li key={other.id} className="grid justify-items-center gap-1">
+                <img
+                  src={pictureUrl(other.id, 256)}
+                  alt={`${p.name} in ${other.look}`}
+                  width={128}
+                  height={128}
+                  className="size-32 rounded-surface border border-border bg-card object-contain p-2"
+                />
+                <a href={`${other.id}`} className="type-body-sm">
+                  #{other.id}, {other.look}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {p.status === 'candidate' && showReject && (
         <RejectForm
           review={review}
@@ -239,6 +264,77 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
         Back to the library
       </ButtonLink>
     </>
+  )
+}
+
+function DrawingSection({ p }: { p: PictureDetail }) {
+  const d = p.drawing
+  if (!d) return null
+  return (
+    <section aria-labelledby="drawing" className="grid gap-2">
+      <h2 id="drawing" className="type-heading">
+        How it was drawn
+      </h2>
+      <PropertyList
+        label="How it was drawn"
+        items={[
+          { term: 'Drawing job', value: `#${d.job_id}` },
+          { term: 'Drawn by', value: d.author_model },
+          { term: 'Judged by', value: d.judge_model },
+          { term: 'Cost', value: `$${d.cost_usd.toFixed(4)}` },
+          {
+            term: 'Agent run',
+            value: d.agent_run_url ? (
+              <a href={d.agent_run_url} target="_blank" rel="noreferrer">
+                Run {d.agent_run_id} in strata-agent
+              </a>
+            ) : (
+              orMissing(d.agent_run_id === null ? '' : `Run ${d.agent_run_id}`)
+            ),
+          },
+        ]}
+      />
+    </section>
+  )
+}
+
+const verdictWords: Record<string, string> = {
+  matches: 'Matches the concept',
+  'looks-like-other': 'Looks more like something else',
+  unclear: 'Unclear',
+}
+
+function CheckSection({ id }: { id: number }) {
+  const load = useLoad({
+    queryKey: keys.check(id),
+    queryFn: () => api.get('/api/pictures/{picture_id}/check', { path: { picture_id: id } }),
+  })
+  return (
+    <section aria-labelledby="library-check" className="grid gap-2">
+      <h2 id="library-check" className="type-heading">
+        Library check
+      </h2>
+      <DataView
+        state={load}
+        isEmpty={() => false}
+        skeleton={<Skeleton className="h-16 w-full" />}
+        empty={<EmptyState title="No check">The check has not run.</EmptyState>}
+      >
+        {(c: CheckOut) => (
+          <PropertyList
+            label="Library check"
+            items={[
+              { term: 'Verdict', value: verdictWords[c.verdict] ?? c.verdict },
+              { term: 'Closest concept', value: c.best_concept ? `${c.best_concept} (${c.best_score?.toFixed(2)})` : 'None' },
+              {
+                term: 'Its own concept',
+                value: c.own_score === null ? 'No reference picture yet' : `score ${c.own_score.toFixed(2)}, rank ${c.own_rank}`,
+              },
+            ]}
+          />
+        )}
+      </DataView>
+    </section>
   )
 }
 

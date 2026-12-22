@@ -89,6 +89,24 @@ describe('Picture', () => {
     expect(await screen.findByText('No recorded decisions')).toBeInTheDocument()
   })
 
+  it('shows how a drawn candidate was made, its library check and the pictures it sits beside', async () => {
+    mock.drawings[5] = {
+      job_id: 9,
+      author_model: 'free',
+      judge_model: 'free',
+      cost_usd: 0,
+      agent_run_id: 11939,
+      agent_run_url: 'https://example.test/runs/11939',
+    }
+    mock.others[5] = [{ id: 1, look: 'noto' }]
+    openApp('/pictures/5')
+    const link = await screen.findByRole('link', { name: 'Run 11939 in strata-agent' })
+    expect(link).toHaveAttribute('href', 'https://example.test/runs/11939')
+    expect(await screen.findByText('Unclear')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /in noto/ })).toBeInTheDocument()
+    expect(screen.getByText('Drawing job')).toBeInTheDocument()
+  })
+
   it('rejects a pending candidate with a bounded note', async () => {
     const { user } = openApp('/pictures/5')
     await user.click(await screen.findByRole('button', { name: 'Reject' }))

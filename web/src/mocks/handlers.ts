@@ -7,7 +7,7 @@
 // state: `server.use(picturesError)` in a test, `msw.use(picturesError)` in a story's beforeEach,
 // `states: { error: [picturesError] }` in the visual config.
 import { delay, HttpResponse, http } from 'msw'
-import type { DecisionOut, PicturePage, PictureSummary, RequestOut, RequestPage, Settings } from '../api'
+import type { DecisionOut, PictureDetail, PicturePage, PictureSummary, RequestOut, RequestPage, Settings } from '../api'
 import {
   defaultSettings,
   detailOf,
@@ -28,6 +28,8 @@ export const mock = {
   specs: {} as Record<number, ReturnType<typeof detailOf>['spec']>,
   regions: {} as Record<number, ReturnType<typeof detailOf>['regions']>,
   decisions: {} as Record<number, DecisionOut[]>,
+  drawings: {} as Record<number, PictureDetail['drawing']>,
+  others: {} as Record<number, PictureDetail['others']>,
 }
 
 /** Back to the healthy state: call between tests and stories. */
@@ -36,6 +38,8 @@ export function resetMock() {
   mock.pictures = initialPictures.map(picture => ({ ...picture }))
   mock.requests = [...initialRequests]
   mock.specs = {}
+  mock.drawings = {}
+  mock.others = {}
   mock.regions = {}
   mock.decisions = {}
 }
@@ -56,6 +60,7 @@ export const paths = {
   approve: '/api/pictures/:id/approve',
   reject: '/api/pictures/:id/reject',
   decisions: '/api/pictures/:id/decisions',
+  check: '/api/pictures/:id/check',
   unapprove: '/api/pictures/:id/unapprove',
   requests: '/api/requests',
   request: '/api/requests/:id',
@@ -139,6 +144,8 @@ function pictureDetail(p: (typeof mock.pictures)[number]) {
     spec,
     spec_version: spec ? 1 : null,
     regions: mock.regions[p.id] ?? null,
+    drawing: mock.drawings[p.id] ?? null,
+    others: mock.others[p.id] ?? [],
     decided: historyFor(p.id).at(-1)?.created ?? null,
   }
 }
@@ -181,6 +188,21 @@ export const handlers = [
   http.get(at(paths.decisions), ({ params }) => {
     if (!find(params.id)) return notFound(params.id)
     return HttpResponse.json(historyFor(params.id))
+  }),
+  http.get(at(paths.check), ({ params }) => {
+    const found = find(params.id)
+    if (!found) return notFound(params.id)
+    return HttpResponse.json({
+      picture_id: Number(params.id),
+      model: 'clip-vit-bigg',
+      verdict: 'unclear',
+      best_concept: found.name,
+      best_score: 0.6,
+      own_score: null,
+      own_rank: null,
+      nearest_picture_id: null,
+      nearest_similarity: null,
+    })
   }),
   http.get(at(paths.picture), ({ params }) => {
     const found = find(params.id)
