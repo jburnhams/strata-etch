@@ -269,7 +269,17 @@ def _say_job(args: argparse.Namespace, j: drawing.JobOut) -> None:
 def cmd_draw(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
-            _say_job(args, drawing.submit(s, args.name, look=args.look, spec_version=args.spec_version))
+            _say_job(
+                args,
+                drawing.submit(
+                    s,
+                    args.name,
+                    look=args.look,
+                    spec_version=args.spec_version,
+                    author=args.author,
+                    max_cost=args.max_cost,
+                ),
+            )
     except drawing.DrawingError as e:
         sys.exit(str(e))
     return 0
@@ -530,6 +540,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--look", help="the look to draw and record it in (default: child-vivid for a simple spec, else educational)"
     )
     dr.add_argument("--spec-version", type=int, help="draw this spec version instead of the latest")
+    dr.add_argument(
+        "--author",
+        help="author model for this drawing (default: the author_model setting); a paid one needs --max-cost",
+    )
+    dr.add_argument(
+        "--max-cost",
+        type=float,
+        default=0,
+        help="most this drawing may cost in dollars, up to 1 (default 0: free models only)",
+    )
     dr.add_argument("--json", action="store_true")
     dr.set_defaults(fn=cmd_draw)
 

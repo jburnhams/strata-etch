@@ -1,8 +1,9 @@
 """Drawing: Etch asks strata-agent to draw a concept's spec, and keeps what comes back as an unapproved candidate.
 
 strata-agent owns the run (its `/api/etch/drawings` routes, enabled by its `etch-service.json`); Etch owns the job, the
-picture and the review. A drawing runs on exactly the two free models named in the settings (`author_model`,
-`judge_model`) with a zero cost cap, and nothing is drawn unless `agent_url` and both models are set. A returned drawing
+picture and the review. A drawing runs on the two free models named in the settings (`author_model`,
+`judge_model`) with a zero cost cap, unless a person asks for another author and a cost ceiling (`etch draw --author MODEL
+--max-cost DOLLARS`, at most 1); nothing is drawn unless `agent_url` and both models are set. A returned drawing
 is stored with `status="candidate"` and linked to the spec version it was drawn from; a person approves it in the
 review queue. The call is asynchronous: `submit` returns at once and `refresh` collects the answer.
 
@@ -111,6 +112,7 @@ def _out(db: Session, job: DrawingJob) -> JobOut:
 SIMPLE_ELEMENTS, SIMPLE_LABELS = 5, 2
 # A run's limits (never money: that is always 0). The defaults, 15 turns and 100 000 tokens in, ran out once every drawing
 # was also judged on realism (2026-12-22: five of nine runs ended budget_exhausted).
+MAX_COST_CEILING = 1.0  # dollars a person may allow one drawing (strata-agent refuses more)
 MAX_TURNS = 30
 MAX_TOKENS_IN = 250_000
 
@@ -130,13 +132,17 @@ def submit(
     *,
     look: str | None = None,
     spec_version: int | None = None,
+    author: str | None = None,
+    max_cost: float = 0,
     transport: Transport | None = None,
 ) -> JobOut:
     """Ask strata-agent to draw `name` from its latest (or the given) spec version in `look` (default: chosen by how complex the spec is, see look_for).
     DrawingError, with the sentence to show, when the models are not chosen, the concept or spec is missing, a drawing of
     the same spec and look is still under way, or strata-agent refuses."""
     transport = transport or http_transport
-    author, judge = settings.SETTINGS.get("author_model"), settings.SETTINGS.get("judge_model")
+    author, judge = author or settings.SETTINGS.get("author_model"), settings.SETTINGS.get("judge_model")
+    if not 0 <= max_cost <= MAX_COST_CEILING:
+        raise DrawingError(f"The cost ceiling must be between 0 and {MAX_COST_CEILING} dollars.")
     if not author or not judge:
         raise DrawingError("Choose the free models first: etch set author_model ID, and etch set judge_model ID.")
     concept = resolve_concept(db, name)
@@ -168,6 +174,7 @@ def submit(
         idempotency_key=f"etch-{concept.id}-{spec.id}-{look_row.id}-{n + 1}",
         author_model=author,
         judge_model=judge,
+        max_cost_usd=max_cost,
     )
     db.add(job)
     db.flush()
@@ -178,7 +185,7 @@ def submit(
         "idempotency_key": job.idempotency_key,
         "definition": {"version": spec.version, "key": concept.name, "picture": spec.body},
         "models": {"author": author, "judge": judge},
-        "budget": {"max_cost_usd": 0, "max_turns": MAX_TURNS, "max_tokens_in": MAX_TOKENS_IN},
+        "budget": {"max_cost_usd": max_cost, "max_turns": MAX_TURNS, "max_tokens_in": MAX_TOKENS_IN},
         "look": {"name": look_row.name, "title": look_row.title, "licence": look_row.licence},
     }
     try:
@@ -222,8 +229,11 @@ def _store(db: Session, job: DrawingJob, candidate: dict[str, Any] | None, trans
     if not candidate:
         job.status, job.failure = "failed", "strata-agent says the run succeeded but gave no drawing."
         return
-    if job.cost_usd > 0:
-        job.status, job.failure = "failed", f"The run cost ${job.cost_usd:.4f}; a drawing may not cost anything."
+    if job.cost_usd > job.max_cost_usd:
+        job.status, job.failure = (
+            "failed",
+            f"The run cost ${job.cost_usd:.4f}, over its ${job.max_cost_usd:.2f} ceiling (a drawing costs nothing unless a person asked for more).",
+        )
         return
     svg = str(candidate.get("svg", ""))
     sha = hashlib.sha256(svg.encode("utf-8")).hexdigest()

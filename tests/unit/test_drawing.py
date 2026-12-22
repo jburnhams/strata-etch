@@ -160,7 +160,7 @@ def test_a_drawing_that_cost_something_or_has_a_wrong_hash_is_not_kept(ready: Se
         ready, paid.id, transport=Agent({"status": "succeeded", "cost_usd": 0.01, "candidate": candidate})
     )
     assert out.status == "failed"
-    assert "may not cost anything" in out.failure
+    assert "over its $0.00 ceiling" in out.failure
     bad = drawing.submit(ready, "cat", transport=Agent())
     assert bad.status == "running"
     out = drawing.refresh(
@@ -366,3 +366,24 @@ def test_a_picture_has_no_run_link_without_the_setting_or_a_run_id(ready: Sessio
     detail = library.detail(ready, out.picture_id)
     assert detail.drawing is not None
     assert (detail.drawing.agent_run_id, detail.drawing.agent_run_url) == (None, "")
+
+
+def test_a_paid_author_with_a_ceiling_is_asked_for_and_a_run_within_it_is_kept(ready: Session):
+    agent = Agent()
+    job = drawing.submit(ready, "cat", author="claude-sonnet-5-5", max_cost=0.5, transport=agent)
+    body = agent.calls[0][2]
+    assert body is not None
+    assert body["models"]["author"] == "claude-sonnet-5-5"
+    assert body["budget"]["max_cost_usd"] == 0.5
+    done = {"status": "succeeded", "cost_usd": 0.2, "candidate": {"svg": SVG, "svg_sha256": SHA}}
+    assert drawing.refresh(ready, job.id, transport=Agent(done)).status == "stored"
+    dear = drawing.submit(ready, "cat", author="claude-sonnet-5-5", max_cost=0.1, transport=Agent())
+    over = {"status": "succeeded", "cost_usd": 0.2, "candidate": {"svg": SVG, "svg_sha256": SHA}}
+    out = drawing.refresh(ready, dear.id, transport=Agent(over))
+    assert (out.status, "over its $0.10 ceiling" in out.failure) == ("failed", True)
+
+
+def test_a_cost_ceiling_above_a_dollar_or_below_zero_is_refused(ready: Session):
+    for bad in (1.5, -1):
+        with pytest.raises(drawing.DrawingError, match="between 0 and 1"):
+            drawing.submit(ready, "cat", max_cost=bad, transport=Agent())
