@@ -11,8 +11,8 @@ The HTTP step is a function (`Transport`) so tests, and a caller with another cl
 import datetime
 import hashlib
 import json
-import os
 import logging
+import os
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -239,7 +239,7 @@ def _check(db: Session, picture_id: int) -> None:
     try:
         picmatch.build(db)
         picmatch.check(db, picture_id)
-    except Exception:  # noqa: BLE001 - advice only: whatever goes wrong here must not stop the receipt reaching strata-agent
+    except Exception:
         logging.getLogger(__name__).warning("could not check picture %s against the library", picture_id, exc_info=True)
         db.rollback()
 
