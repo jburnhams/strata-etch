@@ -103,8 +103,50 @@ describe('Picture', () => {
     const link = await screen.findByRole('link', { name: 'Run 11939 in strata-agent' })
     expect(link).toHaveAttribute('href', 'https://example.test/runs/11939')
     expect(await screen.findByText('Unclear')).toBeInTheDocument()
+    expect(screen.getByText('cat, score 0.6')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /in noto/ })).toBeInTheDocument()
     expect(screen.getByText('Drawing job')).toBeInTheDocument()
+  })
+
+  it('says so when a candidate has no check yet, and shows a drawing without a run link', async () => {
+    mock.checks[5] = null
+    mock.drawings[5] = {
+      job_id: 9,
+      author_model: 'free',
+      judge_model: 'free',
+      cost_usd: 0,
+      agent_run_id: 12,
+      agent_run_url: '',
+    }
+    openApp('/pictures/5')
+    expect(await screen.findByText('No check')).toBeInTheDocument()
+    expect(screen.getByText('Run 12')).toBeInTheDocument()
+  })
+
+  it('shows a matching check, and an older drawing that has no agent run', async () => {
+    mock.checks[5] = {
+      picture_id: 5,
+      model: 'clip-vit-bigg',
+      verdict: 'something-new',
+      best_concept: null,
+      best_score: null,
+      own_score: 0.83,
+      own_rank: 1,
+      nearest_picture_id: 1,
+      nearest_similarity: 0.77,
+    }
+    mock.drawings[5] = {
+      job_id: 3,
+      author_model: 'free',
+      judge_model: 'free',
+      cost_usd: 0,
+      agent_run_id: null,
+      agent_run_url: '',
+    }
+    openApp('/pictures/5')
+    expect(await screen.findByText('something-new')).toBeInTheDocument()
+    expect(screen.getByText('score 0.83, rank 1')).toBeInTheDocument()
+    expect(screen.getByText('none, score none')).toBeInTheDocument()
   })
 
   it('rejects a pending candidate with a bounded note', async () => {

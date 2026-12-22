@@ -182,7 +182,7 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
           { term: 'SVG SHA-256', value: p.svg_sha256 },
         ]}
       />
-      {p.drawing && <DrawingSection p={p} />}
+      {p.drawing && <DrawingSection d={p.drawing} />}
       {p.status === 'candidate' && <CheckSection id={p.id} />}
       {p.others.length > 0 && (
         <section aria-labelledby="others" className="grid gap-2">
@@ -267,9 +267,7 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
   )
 }
 
-function DrawingSection({ p }: { p: PictureDetail }) {
-  const d = p.drawing
-  if (!d) return null
+function DrawingSection({ d }: { d: NonNullable<PictureDetail['drawing']> }) {
   return (
     <section aria-labelledby="drawing" className="grid gap-2">
       <h2 id="drawing" className="type-heading">
@@ -307,7 +305,12 @@ const verdictWords: Record<string, string> = {
 function CheckSection({ id }: { id: number }) {
   const load = useLoad({
     queryKey: keys.check(id),
-    queryFn: () => api.get('/api/pictures/{picture_id}/check', { path: { picture_id: id } }),
+    // A picture nobody has checked yet has no kept check (the server says 404): that is "no check", not a failure.
+    queryFn: () =>
+      api
+        .get('/api/pictures/{picture_id}/check', { path: { picture_id: id } })
+        .then(c => [c])
+        .catch(() => []),
   })
   return (
     <section aria-labelledby="library-check" className="grid gap-2">
@@ -316,23 +319,26 @@ function CheckSection({ id }: { id: number }) {
       </h2>
       <DataView
         state={load}
-        isEmpty={() => false}
+        isEmpty={kept => kept.length === 0}
         skeleton={<Skeleton className="h-16 w-full" />}
-        empty={<EmptyState title="No check">The check has not run.</EmptyState>}
+        empty={<EmptyState title="No check">The library has not checked this picture yet.</EmptyState>}
       >
-        {(c: CheckOut) => (
-          <PropertyList
-            label="Library check"
-            items={[
-              { term: 'Verdict', value: verdictWords[c.verdict] ?? c.verdict },
-              { term: 'Closest concept', value: c.best_concept ? `${c.best_concept} (${c.best_score?.toFixed(2)})` : 'None' },
-              {
-                term: 'Its own concept',
-                value: c.own_score === null ? 'No reference picture yet' : `score ${c.own_score.toFixed(2)}, rank ${c.own_rank}`,
-              },
-            ]}
-          />
-        )}
+        {(kept: CheckOut[]) =>
+          kept.map(c => (
+            <PropertyList
+              key={c.picture_id}
+              label="Library check"
+              items={[
+                { term: 'Verdict', value: verdictWords[c.verdict] ?? c.verdict },
+                { term: 'Closest concept', value: `${c.best_concept ?? 'none'}, score ${c.best_score ?? 'none'}` },
+                {
+                  term: 'Its own concept',
+                  value: c.own_score === null ? 'No reference picture yet' : `score ${c.own_score.toFixed(2)}, rank ${c.own_rank}`,
+                },
+              ]}
+            />
+          ))
+        }
       </DataView>
     </section>
   )

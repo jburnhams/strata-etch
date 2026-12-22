@@ -7,7 +7,7 @@
 // state: `server.use(picturesError)` in a test, `msw.use(picturesError)` in a story's beforeEach,
 // `states: { error: [picturesError] }` in the visual config.
 import { delay, HttpResponse, http } from 'msw'
-import type { DecisionOut, PictureDetail, PicturePage, PictureSummary, RequestOut, RequestPage, Settings } from '../api'
+import type { CheckOut, DecisionOut, PictureDetail, PicturePage, PictureSummary, RequestOut, RequestPage, Settings } from '../api'
 import {
   defaultSettings,
   detailOf,
@@ -30,6 +30,8 @@ export const mock = {
   decisions: {} as Record<number, DecisionOut[]>,
   drawings: {} as Record<number, PictureDetail['drawing']>,
   others: {} as Record<number, PictureDetail['others']>,
+  /** A kept library check by picture; `null` is a picture with none (the answer is a 404). */
+  checks: {} as Record<number, CheckOut | null>,
 }
 
 /** Back to the healthy state: call between tests and stories. */
@@ -40,6 +42,7 @@ export function resetMock() {
   mock.specs = {}
   mock.drawings = {}
   mock.others = {}
+  mock.checks = {}
   mock.regions = {}
   mock.decisions = {}
 }
@@ -137,6 +140,18 @@ function decide(id: unknown, status: 'approved' | 'candidate' | 'rejected', note
 
 const historyFor = (id: unknown) => mock.decisions[Number(id)] ?? []
 
+const unclearCheck = (id: number): CheckOut => ({
+  picture_id: id,
+  model: 'clip-vit-bigg',
+  verdict: 'unclear',
+  best_concept: 'cat',
+  best_score: 0.6,
+  own_score: null,
+  own_rank: null,
+  nearest_picture_id: null,
+  nearest_similarity: null,
+})
+
 function pictureDetail(p: (typeof mock.pictures)[number]) {
   const spec = mock.specs[p.id] ?? null
   return {
@@ -192,17 +207,8 @@ export const handlers = [
   http.get(at(paths.check), ({ params }) => {
     const found = find(params.id)
     if (!found) return notFound(params.id)
-    return HttpResponse.json({
-      picture_id: Number(params.id),
-      model: 'clip-vit-bigg',
-      verdict: 'unclear',
-      best_concept: found.name,
-      best_score: 0.6,
-      own_score: null,
-      own_rank: null,
-      nearest_picture_id: null,
-      nearest_similarity: null,
-    })
+    const kept = mock.checks[found.id] ?? unclearCheck(found.id)
+    return mock.checks[found.id] === null ? refused('This picture has no check yet.', 404) : HttpResponse.json(kept)
   }),
   http.get(at(paths.picture), ({ params }) => {
     const found = find(params.id)

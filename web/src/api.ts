@@ -19,8 +19,9 @@ export type PictureDetail = Schema<'PictureDetail'>
 export type PicturePage = Schema<'Page_PictureSummary_'>
 export type Facets = Schema<'Facets'>
 /** One prior candidate acceptance can be inspected later. Footprints are supplied by the server. */
-export type CheckOut = Schema<'CheckOut'>
 export type DecisionOut = Schema<'DecisionOut'>
+/** `GET /api/pictures/{id}/check`: how a picture sits against the library (verdict, scores, nearest picture). */
+export type CheckOut = Schema<'CheckOut'>
 export type RequestOut = Schema<'RequestOut'>
 export type RequestPage = Schema<'Page_RequestOut_'>
 /** `GET /api/system`: strata-python's SystemInfo plus this app's own numbers (src/etch/system.py AppNumbers),
