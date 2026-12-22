@@ -31,6 +31,8 @@ def test_each_kind_has_a_prompt_with_the_shared_rules():
     for kind in specwriter.KINDS:
         text = specwriter.prompt(kind)
         assert "Be concrete and visible" in text
+        assert "merged shape" in text  # the realism rule
+        assert "cropped" in text
         assert f"Kind: {kind}." in text
     with pytest.raises(ValueError, match="Kind must be"):
         specwriter.prompt("map")

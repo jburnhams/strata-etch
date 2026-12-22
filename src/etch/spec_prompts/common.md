@@ -29,7 +29,7 @@ Rules for every spec:
 6. "forbidden" entries are specific things a wrong picture would contain ("a plain unpatterned coloured box for a house body",
    "any text other than the labels"), never general wishes ("ugly", "low quality").
 7. Realism. Every drawing is also judged on three things, so write the spec to make them easy: things that stand on, span or hang
-   from something touch it (give a relation such as "the bridge deck meets the bank at both ends"); the parts of one object are
+   from something touch it (give a relation such as "bridge deck overlaps left bank" and "bridge deck overlaps right bank": "a overlaps b" is the form that checks a join); the parts of one object are
    one merged shape, with only the overall silhouette outlined and no outline lines inside where parts join (say so in that
    element's "what" when parts could be outlined separately, such as the ends of a bone or the arms of a chair); nothing is cropped
    by the canvas edge.

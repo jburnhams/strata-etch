@@ -16,5 +16,5 @@ Example (shape only):
 {"kind":"illustration","alt":"A red open umbrella seen from the side.",
  "elements":[{"id":"canopy","what":"a red dome canopy with a darker outline and one centre rib"},
              {"id":"handle","what":"a dark hooked handle under the canopy"}],
- "relations":["handle is below canopy","the umbrella is centred and fills about two thirds of the height","the canopy is open, not folded"],
+ "relations":["handle is below canopy","handle overlaps canopy","the umbrella is centred and fills about two thirds of the height","the canopy is open, not folded"],
  "labels":[],"forbidden":["rain","a person holding it"],"canvas":{"width":512,"height":512}}
