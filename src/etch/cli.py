@@ -13,6 +13,7 @@
     etch manifest [--look NAME]                                                content-addressed approved manifest
     etch draw NAME [--look NAME] [--spec-version N]                            ask strata-agent to draw a concept's spec
     etch jobs [--refresh] / etch cancel JOB                                    list drawings, collect finished ones, stop one
+    etch check [PICTURE ...]                                                   match pictures against the library (strata-models)
     etch describe [--all] [--limit N]                                          write a one-line description of each concept (strata-models free group)
     etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
@@ -28,8 +29,22 @@ from typing import TYPE_CHECKING, Any, cast
 from strata_python import cli as shared
 from strata_python.clients import models
 
-from etch import __version__, db, describe, drawing, embeddings, importer, library, maps, settings, specs, taxonomy
+from etch import (
+    __version__,
+    db,
+    describe,
+    drawing,
+    embeddings,
+    importer,
+    library,
+    maps,
+    picmatch,
+    settings,
+    specs,
+    taxonomy,
+)
 from etch import requests as asks
+from etch.models import Picture
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
@@ -300,6 +315,33 @@ def cmd_describe(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_check(args: argparse.Namespace) -> int:
+    from sqlalchemy import select
+
+    with db.session() as s:
+        try:
+            built = picmatch.build(s)
+            ids = args.picture or list(
+                s.scalars(select(Picture.id).where(Picture.status == "candidate").order_by(Picture.id))
+            )
+            rows: list[picmatch.CheckOut] = []
+            for i in ids:
+                picmatch.check(s, i)
+                rows.append(picmatch.out(s, i))
+        except models.Unavailable as e:
+            sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
+        except (KeyError, ValueError) as e:
+            sys.exit(str(e.args[0]))
+    lines = [f"embedded {built.pictures} pictures and {built.concepts} concept texts"]
+    for r in rows:
+        lines.append(
+            f"#{r.picture_id}: {r.verdict}; best {r.best_concept} {r.best_score}; own {r.own_score} (rank {r.own_rank}); "
+            f"nearest own picture #{r.nearest_picture_id} {r.nearest_similarity}"
+        )
+    _say(args, [r.model_dump(mode="json") for r in rows], "\n".join(lines))
+    return 0
+
+
 def cmd_embed(args: argparse.Namespace) -> int:
     with db.session() as s:
         try:
@@ -449,6 +491,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     mn.add_argument("--json", action="store_true")
     mn.set_defaults(fn=cmd_manifest)
 
+    ck = sub.add_parser(
+        "check", help="match pictures against the library: which concept each looks like (default: every candidate)"
+    )
+    ck.add_argument("picture", nargs="*", type=int, help="picture ids (default: all candidates)")
+    ck.add_argument("--json", action="store_true")
+    ck.set_defaults(fn=cmd_check)
     ds = sub.add_parser("describe", help="write a one-line description of each concept, for matching names by meaning")
     ds.add_argument("--all", action="store_true", help="describe every concept again")
     ds.add_argument("--limit", type=int, help="at most this many concepts now")

@@ -6,7 +6,7 @@ import pytest
 from sample import Sample
 from sqlalchemy.orm import Session
 
-from etch import cli, drawing, settings, specs
+from etch import cli, drawing, picmatch, settings, specs
 from etch.library import STATUSES
 from etch.models import Picture
 
@@ -89,6 +89,40 @@ def test_a_refused_request_leaves_no_job(ready: Session):
 def test_an_answer_without_a_run_id_is_a_failed_job(ready: Session):
     job = drawing.submit(ready, "cat", transport=lambda *_: {})
     assert (job.status, job.failure) == ("failed", "strata-agent gave no run id.")
+
+
+def _finished() -> Agent:
+    return Agent({"status": "succeeded", "cost_usd": 0, "candidate": {"svg": SVG, "svg_sha256": SHA, "version": 2}})
+
+
+def test_a_new_drawing_is_checked_against_the_library_once_that_is_embedded(
+    ready: Session, monkeypatch: pytest.MonkeyPatch
+):
+    checked: list[int] = []
+    monkeypatch.setattr(picmatch, "build", lambda db: picmatch.BuildResult(pictures=0, concepts=0))
+    monkeypatch.setattr(picmatch, "check", lambda db, picture_id: checked.append(picture_id))
+    job = drawing.submit(ready, "cat", transport=Agent())
+    drawing.refresh(ready, job.id, transport=_finished())  # the library is not embedded: no check
+    assert checked == []
+    other = drawing.submit(ready, "cat", spec_version=1, transport=Agent(), look="lucide")
+    monkeypatch.setattr(picmatch, "built", lambda db: True)
+    done = drawing.refresh(ready, other.id, transport=_finished())
+    assert checked == [done.picture_id]
+
+
+def test_a_check_that_goes_wrong_never_stops_the_drawing_being_kept_and_handed_back(
+    ready: Session, monkeypatch: pytest.MonkeyPatch
+):
+    def broken(db: Session) -> None:
+        raise RuntimeError("renderer fell over")
+
+    monkeypatch.setattr(picmatch, "built", lambda db: True)
+    monkeypatch.setattr(picmatch, "build", broken)
+    job = drawing.submit(ready, "cat", transport=Agent())
+    agent = _finished()
+    done = drawing.refresh(ready, job.id, transport=agent)
+    assert done.status == "stored"
+    assert agent.calls[-1][1].endswith("/consume")
 
 
 def test_a_finished_drawing_is_kept_as_an_unapproved_candidate_and_handed_back(ready: Session):

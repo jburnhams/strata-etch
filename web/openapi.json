@@ -1,6 +1,101 @@
 {
  "components": {
   "schemas": {
+   "CheckOut": {
+    "properties": {
+     "best_concept": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Concept"
+     },
+     "best_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Score"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "nearest_picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nearest Picture Id"
+     },
+     "nearest_similarity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nearest Similarity"
+     },
+     "own_rank": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own Rank"
+     },
+     "own_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own Score"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "verdict": {
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "picture_id",
+     "verdict",
+     "best_concept",
+     "best_score",
+     "own_score",
+     "own_rank",
+     "nearest_picture_id",
+     "nearest_similarity",
+     "model"
+    ],
+    "title": "CheckOut",
+    "type": "object"
+   },
    "Count": {
     "properties": {
      "count": {
@@ -1494,6 +1589,45 @@
      }
     },
     "summary": "Approve Picture"
+   }
+  },
+  "/api/pictures/{picture_id}/check": {
+   "get": {
+    "operationId": "get_picture_check_api_pictures__picture_id__check_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Picture Check"
    }
   },
   "/api/pictures/{picture_id}/decisions": {

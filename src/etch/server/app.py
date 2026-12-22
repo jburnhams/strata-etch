@@ -12,6 +12,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/pictures/{id}/png?size=                              the same as a PNG, 16 to 1024 px wide (image/png)
     GET    /api/pictures/{id}/decisions                            immutable review audit history
     POST   /api/pictures/{id}/approve | /unapprove | /reject        approve/reopen candidates or reject pending ones
+    GET    /api/pictures/{id}/check                                  what matching it against the library found (`etch check`)
     GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (needs `etch embed`)
     GET    /api/requests?after=&limit=                               requests, newest first, with their answers
     POST   /api/requests {name, audience?, note?, spec?}             ask for a picture
@@ -39,7 +40,7 @@ from strata_python import web
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession, add_database
 
-from etch import __version__, db, embeddings, library, settings, specs, system
+from etch import __version__, db, embeddings, library, picmatch, settings, specs, system
 from etch import requests as asks
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -130,6 +131,10 @@ def create_app() -> FastAPI:
     @app.post("/api/pictures/{picture_id}/reject")
     def reject_picture(picture_id: int, b: ReviewDecisionIn, s: DbSession) -> library.PictureDetail:
         return library.reject_picture(s, picture_id, b.note)
+
+    @app.get("/api/pictures/{picture_id}/check")
+    def get_picture_check(picture_id: int, s: DbSession) -> picmatch.CheckOut:
+        return picmatch.out(s, picture_id)
 
     @app.get("/api/concepts/match")
     def get_concept_matches(

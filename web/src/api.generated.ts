@@ -105,6 +105,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pictures/{picture_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Picture Check */
+        get: operations["get_picture_check_api_pictures__picture_id__check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pictures/{picture_id}/decisions": {
         parameters: {
             query?: never;
@@ -366,6 +383,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CheckOut */
+        CheckOut: {
+            /** Best Concept */
+            best_concept: string | null;
+            /** Best Score */
+            best_score: number | null;
+            /** Model */
+            model: string;
+            /** Nearest Picture Id */
+            nearest_picture_id: number | null;
+            /** Nearest Similarity */
+            nearest_similarity: number | null;
+            /** Own Rank */
+            own_rank: number | null;
+            /** Own Score */
+            own_score: number | null;
+            /** Picture Id */
+            picture_id: number;
+            /** Verdict */
+            verdict: string;
+        };
         /** Count */
         Count: {
             /** Count */
@@ -977,6 +1015,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PictureDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_picture_check_api_pictures__picture_id__check_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckOut"];
                 };
             };
             /** @description Validation Error */

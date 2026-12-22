@@ -11,6 +11,7 @@ The HTTP step is a function (`Transport`) so tests, and a caller with another cl
 import datetime
 import hashlib
 import json
+import logging
 import os
 import urllib.error
 import urllib.request
@@ -21,7 +22,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
-from etch import settings
+from etch import picmatch, settings
 from etch.models import Concept, DrawingJob, Look, Picture, PictureSpecRecord
 from etch.specs import put_picture, resolve_concept
 
@@ -219,6 +220,7 @@ def _store(db: Session, job: DrawingJob, candidate: dict[str, Any] | None, trans
     job.picture_id = picture.id
     job.status = "stored"
     db.commit()  # the picture is kept before the hand-back, so a failed hand-back never loses or duplicates it
+    _check(db, picture.id)
     try:
         transport(
             "POST",
@@ -227,6 +229,19 @@ def _store(db: Session, job: DrawingJob, candidate: dict[str, Any] | None, trans
         )
     except DrawingError as e:
         job.failure = f"Stored as picture #{picture.id}, but strata-agent did not take the receipt: {e}"[:400]
+
+
+def _check(db: Session, picture_id: int) -> None:
+    """Match the new candidate against the library for the review, when the library has been embedded. Best effort: the
+    drawing is already kept, and `etch check` can do it later, so a missing service or build is not a failure."""
+    if not picmatch.built(db):
+        return
+    try:
+        picmatch.build(db)
+        picmatch.check(db, picture_id)
+    except Exception:
+        logging.getLogger(__name__).warning("could not check picture %s against the library", picture_id, exc_info=True)
+        db.rollback()
 
 
 def cancel(db: Session, job_id: int, *, transport: Transport | None = None) -> JobOut:
