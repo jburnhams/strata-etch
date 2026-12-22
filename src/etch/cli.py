@@ -13,6 +13,7 @@
     etch manifest [--look NAME]                                                content-addressed approved manifest
     etch draw NAME [--look NAME] [--spec-version N]                            ask strata-agent to draw a concept's spec
     etch jobs [--refresh] / etch cancel JOB                                    list drawings, collect finished ones, stop one
+    etch describe [--all] [--limit N]                                          write a one-line description of each concept (strata-models free group)
     etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch taxonomy load FILE [--version TEXT]                                   take headings and subject groups from the taxonomy"""
@@ -27,7 +28,7 @@ from typing import TYPE_CHECKING, Any, cast
 from strata_python import cli as shared
 from strata_python.clients import models
 
-from etch import __version__, db, drawing, embeddings, importer, library, maps, settings, specs, taxonomy
+from etch import __version__, db, describe, drawing, embeddings, importer, library, maps, settings, specs, taxonomy
 from etch import requests as asks
 
 if TYPE_CHECKING:
@@ -285,6 +286,20 @@ def cmd_requests(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_describe(args: argparse.Namespace) -> int:
+    with db.session() as s:
+        try:
+            r = describe.build(s, everything=args.all, limit=args.limit)
+        except models.Unavailable as e:
+            sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
+    _say(
+        args,
+        r.model_dump(mode="json"),
+        f"{r.described} concepts described, {r.skipped} skipped (no usable answer), {r.remaining} still without one",
+    )
+    return 0
+
+
 def cmd_embed(args: argparse.Namespace) -> int:
     with db.session() as s:
         try:
@@ -434,6 +449,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     mn.add_argument("--json", action="store_true")
     mn.set_defaults(fn=cmd_manifest)
 
+    ds = sub.add_parser("describe", help="write a one-line description of each concept, for matching names by meaning")
+    ds.add_argument("--all", action="store_true", help="describe every concept again")
+    ds.add_argument("--limit", type=int, help="at most this many concepts now")
+    ds.add_argument("--json", action="store_true")
+    ds.set_defaults(fn=cmd_describe)
     em = sub.add_parser("embed", help="embed the concepts' text with strata-models, so names can be matched by meaning")
     em.add_argument("--all", action="store_true", help="embed every concept again (adopting a new model)")
     em.add_argument("--model", help="the text-embed model to pin (default: the service's)")
