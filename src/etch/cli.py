@@ -3,7 +3,7 @@
 
     etch import flashtap CATALOGUE --noto PATH [--lucide PATH]   add flashtap's pictures to the library
     etch import icons FILE [--noto PATH] [--lucide PATH] [--look NAME]   add standalone concept icons / seed SVGs
-    etch look add NAME --title TITLE [--licence L]                make a look of Etch's own
+    etch look add NAME --title TITLE [--licence L] [--attribution A]                make a look of Etch's own
     etch import briefs SOURCE                                    add diagram briefs as diagram concepts with their specs
     etch import maps [FILE] [--look NAME]                        add declarative region-backed maps to the library
     etch export maps [-o FILE] [--look NAME] [--svg-dir DIR]     export approved region-backed maps as JSON

@@ -103,6 +103,8 @@ def add_look(db: Session, name: str, title: str, licence: str = "", attribution:
         raise ValueError(
             "A look's name is lower-case letters, digits and hyphens, starting with a letter (at most 40)."
         )
+    if clean in SETS:
+        raise ValueError(f"{clean!r} is the name of an imported icon set; the import makes that look.")
     if db.scalar(select(Look).where(Look.name == clean)) is not None:
         raise ValueError(f"There is already a look called {clean!r}.")
     heading = " ".join((title or "").split())
