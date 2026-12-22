@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (spec: replacing a picture)
+
+**The spec prompt asks the writer to follow the notes about the picture being replaced (rule 9); prompt version 3**
+- The first Lucide replacements showed "grape" as one grape where the icon is a bunch, and "ham" as slices where the icon is a leg: a name alone has more than one meaning. Pass what the old picture shows with `etch spec-write NAME --note "..."`; the prompt now says to keep its subject, count and pose.
+- `src/etch/spec_prompts/common.md`, `specwriter.VERSION = 3`, `tests/unit/test_specwriter.py`.
+
 ## 2026-12-22 (spec realism rule)
 
 **The spec prompt asks for touching supports, merged outlines and nothing cropped (rule 7); prompt version 2**
