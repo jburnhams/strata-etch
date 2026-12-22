@@ -184,6 +184,57 @@ class ConceptEmbedding(Base):
     vector: Mapped[list[float]] = mapped_column(Vector())
 
 
+class PictureEmbedding(Base):
+    """The CLIP vector of a picture's rendering (`etch check`, picmatch.py). `svg_sha256` is the drawing that was
+    rendered, so a vector is never trusted for a different drawing; `model` is the one that made it."""
+
+    __tablename__ = "picture_embeddings"
+    __table_args__ = (UniqueConstraint("picture_id", name="uq_picture_embeddings_picture"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    picture_id: Mapped[int] = mapped_column(ForeignKey("pictures.id", ondelete="CASCADE"))
+    model: Mapped[str] = mapped_column(String(120))
+    svg_sha256: Mapped[str] = mapped_column(String(64))
+    vector: Mapped[list[float]] = mapped_column(Vector())
+
+
+class ConceptClipText(Base):
+    """The CLIP text vector of a concept's description, the text half of picture matching (picmatch.py)."""
+
+    __tablename__ = "concept_clip_texts"
+    __table_args__ = (UniqueConstraint("concept_id", name="uq_concept_clip_texts_concept"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"))
+    model: Mapped[str] = mapped_column(String(120))
+    text: Mapped[str] = mapped_column(Text)
+    vector: Mapped[list[float]] = mapped_column(Vector())
+
+
+class PictureCheck(Base):
+    """What matching the picture against the library found, kept for review: the concept it matched best and how well
+    (`best_*`), how well it matched its own concept (`own_score`, `own_rank`; none when the concept has no other
+    picture to compare with), the closest other picture of its own concept, and the `verdict`: `matches`,
+    `looks-like-other` or `unclear`. Nothing here changes a picture's status; a person still decides."""
+
+    __tablename__ = "picture_checks"
+    __table_args__ = (UniqueConstraint("picture_id", name="uq_picture_checks_picture"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    picture_id: Mapped[int] = mapped_column(ForeignKey("pictures.id", ondelete="CASCADE"))
+    model: Mapped[str] = mapped_column(String(120))
+    verdict: Mapped[str] = mapped_column(String(20))
+    best_concept_id: Mapped[int | None] = mapped_column(ForeignKey("concepts.id", ondelete="SET NULL"), default=None)
+    best_score: Mapped[float | None] = mapped_column(Float, default=None)
+    own_score: Mapped[float | None] = mapped_column(Float, default=None)
+    own_rank: Mapped[int | None] = mapped_column(Integer, default=None)
+    nearest_picture_id: Mapped[int | None] = mapped_column(ForeignKey("pictures.id", ondelete="SET NULL"), default=None)
+    nearest_similarity: Mapped[float | None] = mapped_column(Float, default=None)
+    checked: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
+    )
+
+
 class DrawingJob(Base):
     """A drawing asked of strata-agent: one spec version of a concept, in one look. Etch owns the job and the picture;
     strata-agent owns the run (`remote_id`). `status` is `submitted`, `running`, `failed`, `cancelled` or `stored` (the
