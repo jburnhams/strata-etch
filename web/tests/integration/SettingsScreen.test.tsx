@@ -17,6 +17,7 @@ describe('Settings', () => {
       default_look: 'lucide',
       close_distance: '0.35',
       agent_url: '',
+      agent_runs_url: '',
       author_model: '',
       judge_model: '',
     })

@@ -7,6 +7,7 @@ export const defaultSettings: Settings = {
   default_look: 'noto',
   close_distance: '0.35',
   agent_url: '',
+  agent_runs_url: '',
   author_model: '',
   judge_model: '',
 }
@@ -74,6 +75,8 @@ export function detailOf(p: PictureSummary): PictureDetail {
     status: p.status,
     created: '2026-12-20T10:00:00Z',
     decided: null,
+    drawing: null,
+    others: [],
   }
 }
 

@@ -430,8 +430,28 @@ export interface components {
             /** Status */
             status: string;
         };
+        /**
+         * DrawingInfo
+         * @description How a drawn picture was made: the job, its models and strata-agent's run page (a link when `agent_runs_url` is set).
+         */
+        DrawingInfo: {
+            /** Agent Run Id */
+            agent_run_id: number | null;
+            /** Agent Run Url */
+            agent_run_url: string;
+            /** Author Model */
+            author_model: string;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Job Id */
+            job_id: number;
+            /** Judge Model */
+            judge_model: string;
+        };
         /** EtchSettings */
         EtchSettings: {
+            /** Agent Runs Url */
+            agent_runs_url: string;
             /** Agent Url */
             agent_url: string;
             /** Author Model */
@@ -555,6 +575,16 @@ export interface components {
             /** Picture Id */
             picture_id: number | null;
         };
+        /**
+         * OtherPicture
+         * @description Another approved picture of the same concept, in whichever look: what a new candidate would sit beside.
+         */
+        OtherPicture: {
+            /** Id */
+            id: number;
+            /** Look */
+            look: string;
+        };
         /** Page[PictureSummary] */
         Page_PictureSummary_: {
             /** Items */
@@ -589,6 +619,7 @@ export interface components {
             created: string;
             /** Decided */
             decided: string | null;
+            drawing: components["schemas"]["DrawingInfo"] | null;
             /** Heading */
             heading: string;
             /** Id */
@@ -605,6 +636,8 @@ export interface components {
             name: string;
             /** Origin */
             origin: string;
+            /** Others */
+            others: components["schemas"]["OtherPicture"][];
             /** Plural */
             plural: string;
             /** Regions */

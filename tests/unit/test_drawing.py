@@ -336,3 +336,33 @@ def test_submit_uses_the_complexity_look_the_explicit_look_and_the_default_when_
     ready.execute(delete(Look).where(Look.name == "child-vivid"))
     ready.commit()
     assert drawing.submit(ready, "cat", transport=Agent()).look == "noto"
+
+
+def test_the_agent_run_page_is_kept_and_shown_on_the_picture(ready: Session, monkeypatch: pytest.MonkeyPatch):
+    from etch import library
+
+    monkeypatch.setenv("ETCH_AGENT_RUNS_URL", "https://example.test/agent/runs/")
+    job = drawing.submit(ready, "cat", transport=Agent())
+    done = {"status": "succeeded", "agent_run_id": 77, "candidate": {"svg": SVG, "svg_sha256": SHA}}
+    out = drawing.refresh(ready, job.id, transport=Agent(done))
+    assert (out.status, out.agent_run_id) == ("stored", 77)
+    assert out.picture_id is not None
+    detail = library.detail(ready, out.picture_id)
+    assert detail.drawing is not None
+    assert detail.drawing.agent_run_url == "https://example.test/agent/runs/77"
+    assert detail.drawing.author_model == "free-author"
+    assert [o.look for o in detail.others] == ["noto"]
+
+
+def test_a_picture_has_no_run_link_without_the_setting_or_a_run_id(ready: Session, monkeypatch: pytest.MonkeyPatch):
+    from etch import library
+
+    monkeypatch.setenv("ETCH_AGENT_RUNS_URL", "")
+    job = drawing.submit(ready, "cat", transport=Agent())
+    out = drawing.refresh(
+        ready, job.id, transport=Agent({"status": "succeeded", "candidate": {"svg": SVG, "svg_sha256": SHA}})
+    )
+    assert out.picture_id is not None
+    detail = library.detail(ready, out.picture_id)
+    assert detail.drawing is not None
+    assert (detail.drawing.agent_run_id, detail.drawing.agent_run_url) == (None, "")

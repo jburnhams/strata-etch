@@ -12,6 +12,7 @@ import datetime
 import hashlib
 import json
 
+from pydantic import Field
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import InstrumentedAttribute, Session
 from strata_python.contracts import ApiModel, Page
@@ -19,7 +20,7 @@ from strata_python.db.writes import lock_row
 from strata_python.svg.render import render_svg_to_png
 
 from etch import settings
-from etch.models import Concept, Look, Picture, PictureDecision, PictureSpecRecord
+from etch.models import Concept, DrawingJob, Look, Picture, PictureDecision, PictureSpecRecord
 from etch.specs import (
     Manifest,
     ManifestItem,
@@ -49,6 +50,24 @@ class PictureSummary(ApiModel):
     origin: str
 
 
+class DrawingInfo(ApiModel):
+    """How a drawn picture was made: the job, its models and strata-agent's run page (a link when `agent_runs_url` is set)."""
+
+    job_id: int
+    author_model: str
+    judge_model: str
+    cost_usd: float
+    agent_run_id: int | None
+    agent_run_url: str
+
+
+class OtherPicture(ApiModel):
+    """Another approved picture of the same concept, in whichever look: what a new candidate would sit beside."""
+
+    id: int
+    look: str
+
+
 class PictureDetail(PictureSummary):
     """One picture with where it came from. `decided` is when its status last changed, none if it never has."""
 
@@ -65,6 +84,8 @@ class PictureDetail(PictureSummary):
     svg_sha256: str
     created: datetime.datetime
     decided: datetime.datetime | None
+    drawing: DrawingInfo | None = None
+    others: list[OtherPicture] = Field(default_factory=lambda: list[OtherPicture]())
 
 
 class DecisionOut(ApiModel):
@@ -121,6 +142,32 @@ def _spec_info(db: Session, spec_id: int | None) -> tuple[int | None, PictureSpe
     return row.version, PictureSpec.model_validate(row.body)
 
 
+def _drawing_info(db: Session, p: Picture) -> DrawingInfo | None:
+    job = db.scalars(select(DrawingJob).where(DrawingJob.picture_id == p.id).order_by(DrawingJob.id.desc())).first()
+    if job is None:
+        return None
+    base = settings.SETTINGS.get("agent_runs_url")
+    url = f"{base}/{job.agent_run_id}" if base and job.agent_run_id else ""
+    return DrawingInfo(
+        job_id=job.id,
+        author_model=job.author_model,
+        judge_model=job.judge_model,
+        cost_usd=job.cost_usd,
+        agent_run_id=job.agent_run_id,
+        agent_run_url=url,
+    )
+
+
+def _others(db: Session, p: Picture) -> list[OtherPicture]:
+    rows = db.execute(
+        select(Picture.id, Look.name)
+        .join(Look, Look.id == Picture.look_id)
+        .where(Picture.concept_id == p.concept_id, Picture.status == "approved", Picture.id != p.id)
+        .order_by(Picture.id)
+    )
+    return [OtherPicture(id=i, look=name) for i, name in rows]
+
+
 def _detail(db: Session, p: Picture, c: Concept, look: Look) -> PictureDetail:
     spec_version, spec = _spec_info(db, p.spec_id)
     return PictureDetail(
@@ -138,6 +185,8 @@ def _detail(db: Session, p: Picture, c: Concept, look: Look) -> PictureDetail:
         svg_sha256=p.svg_sha256,
         created=_utc(p.created) or p.created,
         decided=_utc(p.decided),
+        drawing=_drawing_info(db, p),
+        others=_others(db, p),
     )
 
 

@@ -149,8 +149,58 @@
     "title": "DecisionOut",
     "type": "object"
    },
+   "DrawingInfo": {
+    "description": "How a drawn picture was made: the job, its models and strata-agent's run page (a link when `agent_runs_url` is set).",
+    "properties": {
+     "agent_run_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Agent Run Id"
+     },
+     "agent_run_url": {
+      "title": "Agent Run Url",
+      "type": "string"
+     },
+     "author_model": {
+      "title": "Author Model",
+      "type": "string"
+     },
+     "cost_usd": {
+      "title": "Cost Usd",
+      "type": "number"
+     },
+     "job_id": {
+      "title": "Job Id",
+      "type": "integer"
+     },
+     "judge_model": {
+      "title": "Judge Model",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job_id",
+     "author_model",
+     "judge_model",
+     "cost_usd",
+     "agent_run_id",
+     "agent_run_url"
+    ],
+    "title": "DrawingInfo",
+    "type": "object"
+   },
    "EtchSettings": {
     "properties": {
+     "agent_runs_url": {
+      "title": "Agent Runs Url",
+      "type": "string"
+     },
      "agent_url": {
       "title": "Agent Url",
       "type": "string"
@@ -175,6 +225,7 @@
     "required": [
      "default_look",
      "agent_url",
+     "agent_runs_url",
      "author_model",
      "judge_model",
      "close_distance"
@@ -466,6 +517,25 @@
     "title": "Match",
     "type": "object"
    },
+   "OtherPicture": {
+    "description": "Another approved picture of the same concept, in whichever look: what a new candidate would sit beside.",
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "look": {
+      "title": "Look",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "look"
+    ],
+    "title": "OtherPicture",
+    "type": "object"
+   },
    "Page_PictureSummary_": {
     "properties": {
      "items": {
@@ -574,6 +644,16 @@
       ],
       "title": "Decided"
      },
+     "drawing": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DrawingInfo"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "heading": {
       "title": "Heading",
       "type": "string"
@@ -605,6 +685,13 @@
      "origin": {
       "title": "Origin",
       "type": "string"
+     },
+     "others": {
+      "items": {
+       "$ref": "#/components/schemas/OtherPicture"
+      },
+      "title": "Others",
+      "type": "array"
      },
      "plural": {
       "title": "Plural",
@@ -690,7 +777,9 @@
      "source_ref",
      "svg_sha256",
      "created",
-     "decided"
+     "decided",
+     "drawing",
+     "others"
     ],
     "title": "PictureDetail",
     "type": "object"
