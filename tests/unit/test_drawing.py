@@ -4,11 +4,12 @@ from typing import Any
 
 import pytest
 from sample import Sample
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import cli, drawing, importer, picmatch, settings, specs
 from etch.library import STATUSES
-from etch.models import Picture
+from etch.models import DrawingJob, Picture
 
 SPEC = specs.PictureSpec(
     kind="diagram",
@@ -281,6 +282,10 @@ def test_the_commands_draw_list_and_cancel(
     assert cli.main(["cancel", "2"]) == 0
     assert "cancelled" in capsys.readouterr().out
     assert cli.main(["draw", "cat"]) == 0
+    assert cli.main(["cancel", "3"]) == 0
+    assert cli.main(["draw", "cat", "--author", "claude-haiku-5-5", "--max-cost", "0.25", "--json"]) == 0
+    with db.session() as s:
+        assert max(j.max_cost_usd for j in s.scalars(select(DrawingJob))) == 0.25
     monkeypatch.setattr(drawing, "http_transport", _off)
     with pytest.raises(SystemExit, match="off"):
         cli.main(["jobs", "--refresh"])

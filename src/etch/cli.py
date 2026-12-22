@@ -542,7 +542,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     dr.add_argument("--spec-version", type=int, help="draw this spec version instead of the latest")
     dr.add_argument(
         "--author",
-        help="author model for this drawing (default: the author_model setting); a paid one needs --max-cost",
+        help="author model for this drawing (default: the author_model setting); a paid one also needs --max-cost, else the run fails once it costs anything",
     )
     dr.add_argument(
         "--max-cost",
