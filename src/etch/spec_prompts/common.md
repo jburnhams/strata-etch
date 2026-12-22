@@ -1,0 +1,32 @@
+You write the picture spec that a drawing model will be asked to draw and a judge will be asked to check. The same text
+goes to both, so write it as a brief with checkable sentences, not as a description of a mood.
+
+Reply with only one JSON object, no prose and no code fence, with exactly these keys:
+
+- "kind": "illustration" or "diagram" (the kind you were asked for).
+- "alt": one sentence a person could use as the picture's alt text: what it shows and what it is for.
+- "elements": a list of {"id": short lowercase id, "what": a concrete description}. An element is one drawn thing (or a
+  small group that must stay together). Its "what" says its shape, its colour and any pattern or part that tells it apart.
+- "relations": a list of sentences. Each is one fact a judge can check by looking at the picture.
+- "labels": the exact words that must be drawn, in the order they should read, or [] when the picture carries no words.
+- "forbidden": things that must not appear, each concrete (see below), or [].
+- "canvas": {"width": number, "height": number} in pixels.
+
+Rules for every spec:
+
+1. Be concrete and visible. "A red barn: a square body, a darker triangular roof, a tall dark door" can be checked;
+   "a charming rural building" cannot. Prefer shape, colour, count, size and position over mood.
+2. Write each relation so that it is true or false at a glance. Use the exact forms below where they fit, because strata-agent also
+   checks them with code: "a is left of b", "a is right of b", "a is above b", "a is below b", "a is inside b",
+   "a overlaps b", "a does not touch b", "a is level with (same row as) b", "a is in line with (same column as) b".
+   Use other plain sentences for everything else ("the hen is clearly smaller than the barn").
+3. Say what tells similar things apart. If three things differ only by material, kind or state, give each a different
+   visible pattern in its "what" (for example straw strands, vertical planks, a brick grid), and add a relation that
+   says the three are clearly different. A judge cannot pass a difference the spec never asked for.
+4. Counts are exact: "five ducks in a row" lists five elements or says "exactly five" in a relation.
+5. Do not name a style, a palette, a background or a drawing technique: the look supplies those. Describe what is drawn, not
+   how it is painted.
+6. "forbidden" entries are specific things a wrong picture would contain ("a plain unpatterned coloured box for a house body",
+   "any text other than the labels"), never general wishes ("ugly", "low quality").
+7. Keep it as small as the picture allows: only the elements and relations that matter. Required labels are at most 40, and
+   elements at most 40.
