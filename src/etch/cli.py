@@ -44,6 +44,7 @@ from etch import (
     picmatch,
     settings,
     specs,
+    specwriter,
     taxonomy,
 )
 from etch import requests as asks
@@ -341,6 +342,24 @@ def cmd_describe(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_spec_prompt(args: argparse.Namespace) -> int:
+    print(specwriter.prompt(args.kind))
+    return 0
+
+
+def cmd_spec_write(args: argparse.Namespace) -> int:
+    with db.session() as s:
+        try:
+            rec = specwriter.write(s, args.name, kind=args.kind, note=args.note or "")
+        except specwriter.SpecWriteError as e:
+            sys.exit(str(e))
+        except models.Unavailable as e:
+            sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
+        out = {"name": args.name, "version": rec.version, "prompt_version": rec.prompt_version}
+    _say(args, out, f"spec v{out['version']} written for {args.name!r} ({out['prompt_version']})")
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from sqlalchemy import select
 
@@ -546,6 +565,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     ds.add_argument("--limit", type=int, help="at most this many concepts now")
     ds.add_argument("--json", action="store_true")
     ds.set_defaults(fn=cmd_describe)
+    sp = sub.add_parser(
+        "spec-prompt", help="print the spec-writing prompt for a kind, for a person or subagent to follow"
+    )
+    sp.add_argument("kind", choices=specwriter.KINDS)
+    sp.set_defaults(fn=cmd_spec_prompt)
+    sw = sub.add_parser(
+        "spec-write", help="have the free group write a spec for a concept by that prompt (next version)"
+    )
+    sw.add_argument("name")
+    sw.add_argument("--kind", choices=specwriter.KINDS, help="prompt kind (default: from the name)")
+    sw.add_argument("--note", help="anything the writer should know: what it is for, what must be told apart")
+    sw.add_argument("--json", action="store_true")
+    sw.set_defaults(fn=cmd_spec_write)
     em = sub.add_parser("embed", help="embed the concepts' text with strata-models, so names can be matched by meaning")
     em.add_argument("--all", action="store_true", help="embed every concept again (adopting a new model)")
     em.add_argument("--model", help="the text-embed model to pin (default: the service's)")
