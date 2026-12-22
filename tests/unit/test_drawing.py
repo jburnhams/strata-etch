@@ -322,3 +322,17 @@ def test_look_for_chooses_by_complexity() -> None:
     assert drawing.look_for({}) == "child-vivid"
     assert drawing.look_for({"elements": [{}] * 6}) == "educational"
     assert drawing.look_for({"elements": [{}], "labels": ["a", "b", "c"]}) == "educational"
+
+
+def test_submit_uses_the_complexity_look_the_explicit_look_and_the_default_when_unregistered(ready: Session):
+    from sqlalchemy import delete
+
+    from etch.models import Look
+
+    big = SPEC.model_copy(update={"elements": [{"id": str(i)} for i in range(6)]})
+    specs.save_spec(ready, "big", big)
+    assert drawing.submit(ready, "big", transport=Agent()).look == "educational"
+    assert drawing.submit(ready, "cat", look="lucide", transport=Agent()).look == "lucide"
+    ready.execute(delete(Look).where(Look.name == "child-vivid"))
+    ready.commit()
+    assert drawing.submit(ready, "cat", transport=Agent()).look == "noto"

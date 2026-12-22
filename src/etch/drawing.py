@@ -144,6 +144,9 @@ def submit(
         raise DrawingError(f"{concept.name!r} has no spec to draw from; save one first.")
     look_name = look or look_for(spec.body)
     look_row = db.scalar(select(Look).where(Look.name == look_name))
+    if look_row is None and not look:  # the chosen look is not registered here yet: use the default look
+        look_name = settings.default_look()
+        look_row = db.scalar(select(Look).where(Look.name == look_name))
     if look_row is None:
         raise DrawingError(f"There is no look called {look_name!r}.")
     same = [DrawingJob.spec_id == spec.id, DrawingJob.look_id == look_row.id]

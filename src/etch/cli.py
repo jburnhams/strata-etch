@@ -507,7 +507,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     rq.set_defaults(fn=cmd_request)
     dr = sub.add_parser("draw", help="ask strata-agent to draw a concept from its latest spec (a free-model candidate)")
     dr.add_argument("name")
-    dr.add_argument("--look", help="the look to record it in (default: the default_look setting)")
+    dr.add_argument(
+        "--look", help="the look to draw and record it in (default: child-vivid for a simple spec, else educational)"
+    )
     dr.add_argument("--spec-version", type=int, help="draw this spec version instead of the latest")
     dr.add_argument("--json", action="store_true")
     dr.set_defaults(fn=cmd_draw)
