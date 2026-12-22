@@ -9,7 +9,7 @@ relations, at least one relation) is left out and named, never trimmed."""
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -46,17 +46,33 @@ def _text(value: Any) -> str:
     return " ".join(str(value or "").split())
 
 
+def _dicts(value: Any) -> list[dict[str, Any]]:
+    return (
+        [cast("dict[str, Any]", x) for x in cast("list[Any]", value) if isinstance(x, dict)]
+        if isinstance(value, list)
+        else []
+    )
+
+
+def _dict(value: Any) -> dict[str, Any]:
+    return cast("dict[str, Any]", value) if isinstance(value, dict) else {}
+
+
+def _strings(value: Any) -> list[str]:
+    return [_text(x) for x in cast("list[Any]", value) if _text(x)] if isinstance(value, list) else []
+
+
 def to_spec(brief: dict[str, Any]) -> PictureSpec:
     """The spec of one brief. ValueError saying why when it does not fit."""
-    elements = [{"id": _text(e.get("id")), "what": _text(e.get("what"))} for e in brief.get("elements") or []]
+    elements = [{"id": _text(e.get("id")), "what": _text(e.get("what"))} for e in _dicts(brief.get("elements"))]
     relations: list[str] = []
-    for r in brief.get("relations") or []:
+    for r in _dicts(brief.get("relations")):
         phrase = PHRASES.get(str(r.get("relation")))
         if phrase is None:
             raise ValueError(f"it has an unknown relation {r.get('relation')!r}")
         relations.append(f"{_text(r.get('a'))} {phrase} {_text(r.get('b'))}")
-    relations += [_text(q) for q in brief.get("requirements") or [] if _text(q)]
-    labels = [_text(label) for label in brief.get("labels") or [] if _text(label)]
+    relations += _strings(brief.get("requirements"))
+    labels = _strings(brief.get("labels"))
     if not elements:
         raise ValueError("it has no elements")
     if not relations:
@@ -65,7 +81,7 @@ def to_spec(brief: dict[str, Any]) -> PictureSpec:
         raise ValueError(
             f"it is too big for Etch ({len(elements)} elements, {len(labels)} labels, {len(relations)} relations)"
         )
-    intent = _text((brief.get("spec") or {}).get("intent")) or _text(brief.get("title"))
+    intent = _text(_dict(brief.get("spec")).get("intent")) or _text(brief.get("title"))
     return PictureSpec(
         kind="diagram",
         elements=elements,
@@ -85,11 +101,12 @@ def import_briefs(db: Session, source: Path) -> BriefsResult:
     result = BriefsResult(saved=[], already_there=[], skipped=[])
     for f in files:
         try:
-            brief = json.loads(f.read_text(encoding="utf-8"))
+            raw: Any = json.loads(f.read_text(encoding="utf-8"))
         except ValueError as e:
             result.skipped.append(f"{f.name}: not JSON ({e})")
             continue
-        if not isinstance(brief, dict) or "elements" not in brief:  # the corpus's index.json is a list
+        brief = _dict(raw)
+        if "elements" not in brief:  # the corpus's index.json is a list
             continue
         title = _text(brief.get("title")).lower()
         if not title:
