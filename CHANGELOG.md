@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22 (diagram briefs)
+
+**`etch import briefs` turns strata-agent's diagram corpus into diagram concepts with specs, ready to draw**
+- `src/etch/briefs.py`, `etch import briefs SOURCE`: each `DiagramBrief` JSON (a file, or a folder such as strata-agent's `docs/diagram-briefs/corpus`) becomes a `diagram:<title>` concept and its first `PictureSpec`. Elements, labels and canvas carry over; relations and requirements become sentences; the judge's intent is the alt text; the look supplies the palette. A brief outside strata-agent's bounds (40 elements, 40 labels, 80 relations, at least one relation) is named and left out, never trimmed. Running it again changes nothing.
+- `tests/unit/test_briefs.py`.
+
 ## 2026-12-22 (picture matching)
 
 **New candidates are matched against the library with the eval's picture model and threshold**
