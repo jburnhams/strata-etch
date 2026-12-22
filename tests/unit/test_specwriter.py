@@ -84,3 +84,13 @@ def test_the_commands(library: Session, fake_models: FakeModels, capsys: pytest.
     fake_models.results["chat"] = _chat("nothing")
     with pytest.raises(SystemExit, match="no JSON"):
         cli.main(["spec-write", "umbrella"])
+
+
+def test_a_new_map_concept_keeps_its_own_kind(library: Session, fake_models: FakeModels):
+    from sqlalchemy import select
+
+    from etch.models import Concept
+
+    fake_models.results["chat"] = _chat(json.dumps({**GOOD, "kind": "diagram"}))
+    specwriter.write(library, "map:the old town")
+    assert library.scalars(select(Concept).where(Concept.name == "map:the old town")).one().kind == "map"

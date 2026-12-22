@@ -88,4 +88,7 @@ def write(db: Session, name: str, *, kind: str | None = None, note: str = "") ->
         )
     )
     spec = parse(answer.text, use)
+    if concept is None:  # made here so a `map:` name keeps its own kind, not the prompt's
+        db.add(Concept(name=label, kind=infer_kind(label)))
+        db.flush()
     return save_spec(db, label, spec, author_model=GROUP, prompt_version=prompt_version(use))
