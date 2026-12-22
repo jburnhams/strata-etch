@@ -12,6 +12,7 @@ rendered them (256 px on white) and embedded by strata-models' `image-embed` rol
 `verdict` is `matches` (its own concept scores best, at or above the accept score), `looks-like-other` (another concept
 scores best and at or above it) or `unclear`. It is advice for the review; a person still approves or rejects."""
 
+import datetime
 import math
 import tempfile
 from pathlib import Path
@@ -124,7 +125,7 @@ def check(db: Session, picture_id: int) -> PictureCheck:
         raise KeyError(f"There is no picture {picture_id}.")
     own = db.scalar(select(PictureEmbedding).where(PictureEmbedding.picture_id == pic.id))
     if own is None or own.svg_sha256 != pic.svg_sha256:
-        raise ValueError(f"Picture {pic.id} has not been embedded: run `etch check` or `etch check --build`.")
+        raise ValueError(f"Picture {pic.id} has not been embedded: run `etch check` first.")
     text = db.scalar(select(ConceptClipText).where(ConceptClipText.concept_id == pic.concept_id))
     approved = {p.id: p for p in db.scalars(select(Picture).where(Picture.status == "approved", Picture.id != pic.id))}
     by_concept: dict[int, list[tuple[int, list[float]]]] = {}
@@ -154,6 +155,7 @@ def check(db: Session, picture_id: int) -> PictureCheck:
         row = PictureCheck(picture_id=pic.id, model=MODEL, verdict=verdict)
         db.add(row)
     row.model, row.verdict = MODEL, verdict
+    row.checked = datetime.datetime.now(datetime.UTC)
     row.best_concept_id = best
     row.best_score = round(scores[best], 4) if best is not None else None
     row.own_score = round(own_score, 4) if own_score is not None else None

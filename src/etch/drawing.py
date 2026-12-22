@@ -12,6 +12,7 @@ import datetime
 import hashlib
 import json
 import os
+import logging
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -19,7 +20,6 @@ from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from strata_python.clients import models
 from strata_python.contracts import ApiModel
 
 from etch import picmatch, settings
@@ -239,7 +239,8 @@ def _check(db: Session, picture_id: int) -> None:
     try:
         picmatch.build(db)
         picmatch.check(db, picture_id)
-    except (models.Unavailable, ValueError, KeyError):
+    except Exception:  # noqa: BLE001 - advice only: whatever goes wrong here must not stop the receipt reaching strata-agent
+        logging.getLogger(__name__).warning("could not check picture %s against the library", picture_id, exc_info=True)
         db.rollback()
 
 
