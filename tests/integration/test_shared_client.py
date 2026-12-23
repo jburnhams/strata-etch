@@ -40,6 +40,7 @@ def test_merged_client_answers_metadata_bytes_manifest_and_requests(
             "noto",
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0h100v100H0z"/></svg>',
             status="approved",
+            origin="imported",  # the noto look takes nothing else
             spec_version=1,
             regions=[specs.PictureRegion(id="wales", label="Wales", shape="rect", x0=0.1, y0=0.2, x1=0.4, y1=0.7)],
         )

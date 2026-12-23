@@ -385,6 +385,11 @@ def test_missing_word_concepts_geometric_svgs_and_icon_import(db_session: Sessio
         png = render_svg_to_png(svg_text, width=32)
         assert png[:4] == b"\x89PNG"
 
+    with pytest.raises(ValueError, match="only imported pictures"):  # no look named: the default is noto
+        importer.import_icons(db_session, MISSING_SEED)
+    assert db_session.scalar(select(Picture.id)) is None
+    db_session.rollback()
+
     # Without --noto, all 11 geometric shapes import cleanly and the 6 icon refs are listed in skipped.
     res = importer.import_icons(db_session, MISSING_SEED, look=_own(db_session))
     assert (res.concepts, res.pictures, res.already_there, len(res.skipped)) == (11, 11, 0, 6)
