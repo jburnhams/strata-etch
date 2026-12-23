@@ -30,7 +30,8 @@ Populate a rehearsal with generic source placeholders:
 uv run etch import flashtap /home/ada/flashtap/src/flashtap/pictures/catalogue.json --noto /home/ada/iconify/noto --lucide /home/ada/iconify/lucide
 uv run etch taxonomy load /home/ada/taxonomies/domains/pictures/concepts.csv
 # Optional seed missing from the catalogue; run twice to prove idempotency.
-uv run etch import icons /home/ada/etch/src/etch/seeds/missing-word-concepts.json --noto /home/ada/iconify/noto
+uv run etch look add etch --title "Etch drawings"
+uv run etch import icons /home/ada/etch/src/etch/seeds/missing-word-concepts.json --noto /home/ada/iconify/noto --look etch
 ```
 
 Keep licence/attribution records and approved imports. Aliases, kinds, specs, regions and request specs must not invent canonical names. Accept a rollout only after its own checks:

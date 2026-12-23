@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-23 (own pictures stay out of imported looks)
+
+**Only the icon-set imports may file pictures in the `noto` and `lucide` looks**
+- 22 of Etch's own drawings (made before `etch look add`, when the default look `noto` was the only choice) were recorded as Noto, Apache-2.0, Google. The data was corrected by hand (moved to `child-vivid` / `educational` by `drawing.look_for`, with their 27 drawing jobs).
+- It could still happen: `etch draw --look noto`, a fallback to the default look when the chosen look was not registered, and `etch import maps` / seed SVGs in `import icons`, which used the default look. All now refuse (`src/etch/iconsets.py`); maps and seed SVGs need `--look`.
+
 ## 2026-12-22 (drawing budget, raised)
 
 **A drawing may use 50 turns and 500 000 tokens in**

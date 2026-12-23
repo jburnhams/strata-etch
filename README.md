@@ -14,8 +14,9 @@ uv run etch doctor                   # check the environment
 # Flashtap's catalogue (src/flashtap/pictures/catalogue.json) and the two iconify sets (each the icons.json, or the folder
 # holding it, of the npm packages @iconify-json/noto and @iconify-json/lucide, e.g. under web/node_modules/@iconify-json/):
 uv run etch import flashtap path/to/catalogue.json --noto path/to/noto --lucide path/to/lucide
-uv run etch import icons src/etch/seeds/missing-word-concepts.json --noto path/to/noto   # 11 bundled geometric shapes + 6 Noto icons
-uv run etch import maps                                                                  # bundled map:uk + map:world with polygons & aliases
+uv run etch look add etch --title "Etch drawings"
+uv run etch import icons src/etch/seeds/missing-word-concepts.json --noto path/to/noto --look etch   # 11 bundled shapes + 6 Noto icons; add --look NAME (your own look) for the shapes
+uv run etch import maps --look etch                                                       # bundled map:uk + map:world with polygons & aliases
 uv run etch export maps -o maps.json --svg-dir maps-svg                                  # round-trippable export of approved maps
 uv run etch search pet               # find pictures; --status candidate lists those waiting for approval
 uv run etch approve 12               # or unapprove 12; `etch reject 12 [--note ...]`; `etch decisions 12` shows audit history

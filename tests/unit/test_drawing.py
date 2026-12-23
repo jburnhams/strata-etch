@@ -107,7 +107,7 @@ def test_a_new_drawing_is_checked_against_the_library_once_that_is_embedded(
     job = drawing.submit(ready, "cat", transport=Agent())
     drawing.refresh(ready, job.id, transport=_finished())  # the library is not embedded: no check
     assert checked == []
-    other = drawing.submit(ready, "cat", spec_version=1, transport=Agent(), look="lucide")
+    other = drawing.submit(ready, "cat", spec_version=1, transport=Agent(), look="educational")
     monkeypatch.setattr(picmatch, "built", lambda db: True)
     done = drawing.refresh(ready, other.id, transport=_finished())
     assert checked == [done.picture_id]
@@ -337,10 +337,16 @@ def test_submit_uses_the_complexity_look_the_explicit_look_and_the_default_when_
     big = SPEC.model_copy(update={"elements": [{"id": str(i)} for i in range(6)]})
     specs.save_spec(ready, "big", big)
     assert drawing.submit(ready, "big", transport=Agent()).look == "educational"
-    assert drawing.submit(ready, "cat", look="lucide", transport=Agent()).look == "lucide"
+    agent = Agent()
+    for imported in ("lucide", "noto"):  # their looks credit the set's authors, so a drawing may not go there
+        with pytest.raises(drawing.DrawingError, match="only imported pictures"):
+            drawing.submit(ready, "cat", look=imported, transport=agent)
+    assert agent.calls == []
     ready.execute(delete(Look).where(Look.name == "child-vivid"))
     ready.commit()
-    assert drawing.submit(ready, "cat", transport=Agent()).look == "noto"
+    with pytest.raises(drawing.DrawingError, match="only imported pictures"):  # the default look is noto
+        drawing.submit(ready, "cat", transport=agent)
+    assert agent.calls == []
 
 
 def test_the_agent_run_page_is_kept_and_shown_on_the_picture(ready: Session, monkeypatch: pytest.MonkeyPatch):

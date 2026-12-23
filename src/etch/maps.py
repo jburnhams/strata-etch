@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
 from etch import importer, settings
+from etch.iconsets import refuse_icon_set
 from etch.library import digest
 from etch.models import Concept, ConceptAlias, Look, Picture, PictureSpecRecord
 from etch.specs import PictureRegion, PictureSpec, parse_regions, regions_hash
@@ -112,6 +113,7 @@ def import_maps(db: Session, path: Path | None = None, *, look: str | None = Non
     loaded = [(seed, _load_svg(seed, seed_path.parent, idx)) for idx, seed in enumerate(seed_file.maps, start=1)]
 
     look_name = (look or settings.default_look()).strip()
+    refuse_icon_set(look_name)
     target_look = importer.ensure_look(db, look_name)
 
     made_concepts = made_specs = made_pictures = made_aliases = existing = 0

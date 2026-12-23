@@ -63,12 +63,13 @@ def test_the_command_line_runs_as_a_real_process(cli_subprocess: Cli, sample: Sa
 
 
 def test_maps_import_manifest_and_export_round_trip(cli_subprocess: Cli, tmp_path: Path):
-    imported = json.loads(cli_subprocess("import", "maps", "--json").stdout)
+    cli_subprocess("look", "add", "own", "--title", "Own")
+    imported = json.loads(cli_subprocess("import", "maps", "--look", "own", "--json").stdout)
     assert (imported["concepts"], imported["pictures"], imported["aliases"]) == (2, 2, 2)
-    man = json.loads(cli_subprocess("manifest", "--json").stdout)
+    man = json.loads(cli_subprocess("manifest", "--look", "own", "--json").stdout)
     assert {item["name"] for item in man["items"]} == {"map:uk", "map:world"}
     assert all(len(item["regions_hash"]) == 16 for item in man["items"])
     out_file = tmp_path / "maps-out.json"
-    cli_subprocess("export", "maps", "-o", str(out_file), "--svg-dir", str(tmp_path / "svgs"))
+    cli_subprocess("export", "maps", "--look", "own", "-o", str(out_file), "--svg-dir", str(tmp_path / "svgs"))
     exported = json.loads(out_file.read_text(encoding="utf-8"))
     assert [m["name"] for m in exported["maps"]] == ["map:uk", "map:world"]

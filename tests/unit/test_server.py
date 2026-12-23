@@ -30,6 +30,7 @@ def test_review_decision_routes_reject_promote_and_read_history(client: TestClie
             "noto",
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>',
             spec_version=spec_record.version,
+            origin="imported",
         )
         pic_id = pic.id
     # No generated art is approved merely through creation; an unknown ID has no history.

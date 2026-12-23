@@ -13,6 +13,7 @@ from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
+from etch.iconsets import refuse_icon_set
 from etch.models import Concept, ConceptAlias, Look, Picture, PictureSpecRecord
 
 CONCEPT_KINDS = ("illustration", "diagram", "map")
@@ -237,6 +238,8 @@ def put_picture(
         raise ValueError("Say what the picture should show.")
     if status not in STATUSES:
         raise ValueError(f"The status must be one of {', '.join(STATUSES)}; not {status!r}.")
+    if origin != "imported":
+        refuse_icon_set(look_name)
     look = db.scalar(select(Look).where(Look.name == look_name))
     if look is None:
         raise KeyError(f"There is no look called {look_name!r}.")

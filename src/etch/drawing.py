@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
 from etch import picmatch, settings
+from etch.iconsets import refuse_icon_set
 from etch.models import Concept, DrawingJob, Look, Picture, PictureSpecRecord
 from etch.specs import put_picture, resolve_concept
 
@@ -161,6 +162,10 @@ def submit(
         look_row = db.scalar(select(Look).where(Look.name == look_name))
     if look_row is None:
         raise DrawingError(f"There is no look called {look_name!r}.")
+    try:
+        refuse_icon_set(look_row.name)  # before asking: a drawing filed there would be credited to the set's authors
+    except ValueError as e:
+        raise DrawingError(str(e)) from e
     same = [DrawingJob.spec_id == spec.id, DrawingJob.look_id == look_row.id]
     if db.scalar(select(DrawingJob.id).where(*same, DrawingJob.status.in_(ACTIVE)).limit(1)):
         raise DrawingError(

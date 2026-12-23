@@ -311,6 +311,7 @@ def test_v1_routes_and_cli_commands(
             status="approved",
             spec_version=spec_rec.version,
             regions=[specs.PictureRegion(id="wales", label="Wales", shape="rect", x0=0.1, y0=0.2, x1=0.4, y1=0.7)],
+            origin="imported",
         )
 
     meta = client.get("/api/v1/pictures/map:uk-countries/meta")
