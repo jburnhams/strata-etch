@@ -42,6 +42,7 @@ def test_candidate_rejection_replacement_and_immutable_history(library: Session)
         "noto",
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10 80L50 20l40 60Z"/></svg>',
         source_ref="generated:test-replacement",
+        origin="imported",
     )
     # Rejecting a later candidate never changes the previous live picture.
     with pytest.raises(ValueError, match="500 characters"):
@@ -95,14 +96,24 @@ def test_candidate_rejection_replacement_and_immutable_history(library: Session)
 def test_approval_replaces_old_art_only_after_acceptance_of_each_candidate(library: Session):
     original = lib.detail(library, 1)
     first = specs.put_picture(
-        library, "cat", "noto", "<svg xmlns='urn:x'><rect width='1' height='1'/></svg>", source_ref="generated:r1"
+        library,
+        "cat",
+        "noto",
+        "<svg xmlns='urn:x'><rect width='1' height='1'/></svg>",
+        source_ref="generated:r1",
+        origin="imported",
     )
     lib.reject_picture(library, first.id, "Was not readable")
     assert lib.meta_by_name(library, "cat").picture_id == original.id
     assert lib.detail(library, first.id).status == "rejected"
 
     second = specs.put_picture(
-        library, "cat", "noto", "<svg xmlns='urn:x'><circle cx='1' cy='1' r='1'/></svg>", source_ref="generated:r2"
+        library,
+        "cat",
+        "noto",
+        "<svg xmlns='urn:x'><circle cx='1' cy='1' r='1'/></svg>",
+        source_ref="generated:r2",
+        origin="imported",
     )
     lib.set_status(library, second.id, "approved")
     assert lib.meta_by_name(library, "cat").picture_id == second.id

@@ -20,14 +20,9 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
 from etch import settings
+from etch.iconsets import SETS, refuse_icon_set
 from etch.library import digest
 from etch.models import Concept, ConceptAlias, Look, Picture
-
-SETS: dict[str, tuple[str, str, str]] = {
-    # set -> (title, licence, attribution)
-    "noto": ("Noto colour emoji", "Apache-2.0", "Noto Color Emoji, Google, via @iconify-json/noto"),
-    "lucide": ("Lucide line icons", "ISC", "Lucide contributors, via @iconify-json/lucide"),
-}
 
 
 class ImportResult(ApiModel):
@@ -161,6 +156,7 @@ def _import_entries(
             svg = read_safe_svg(base_dir, svg_rel, idx)
             svg_sha = digest(svg)
             look_name = (default_look or settings.default_look()).strip()
+            refuse_icon_set(look_name)
             look = looks.setdefault(look_name, ensure_look(db, look_name))
             name = (_opt_str(entry, "name", idx) or icon).strip().lower()
             slug = re.sub(r"[^a-z0-9]+", "-", name).strip("-") or "asset"
