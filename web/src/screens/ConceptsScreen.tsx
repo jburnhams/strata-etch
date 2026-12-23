@@ -1,5 +1,5 @@
 // The one question: "Which things do we have pictures of, and where is there a choice to make?" Concepts by
-// name, narrowed (in the URL) to those with several pictures or with one waiting; each opens its own page.
+// name, narrowed (in the URL) to those with several pictures, one waiting or a variant missing; each opens its own page.
 import { Link, useSearchParams } from 'react-router'
 import { apiPage, chosenFilters, EmptyState, FilterBar, format, InfiniteList, PageHeader, Skeleton, useInfiniteLoad } from 'strata-react'
 import { api, type ConceptSummary, keys, pictureUrl } from '../api'
@@ -14,10 +14,11 @@ const fields = [
     options: [
       { value: 'several', label: 'With several pictures' },
       { value: 'waiting', label: 'With a picture to approve' },
+      { value: 'gaps', label: 'Missing a variant' },
     ],
   },
 ]
-const search = { param: 'q', label: 'Search', placeholder: 'a name, or another word for it' }
+const search = { param: 'q', label: 'Search', placeholder: 'such as aeroplane' }
 
 /** What a concept holds, in a line: its pictures, and how many wait. */
 export function describeConcept(c: Pick<ConceptSummary, 'pictures' | 'waiting'>): string {
@@ -56,7 +57,7 @@ function TilesSkeleton() {
 export function ConceptsScreen() {
   const [params] = useSearchParams() // read only: the FilterBar writes these
   const chosen = chosenFilters(params, fields, [], search)
-  const show = chosen.show === 'several' || chosen.show === 'waiting' ? chosen.show : null
+  const show = (['several', 'waiting', 'gaps'] as const).find(s => s === chosen.show) ?? null
   const q = chosen.q ?? ''
   const list = useInfiniteLoad({
     queryKey: [...keys.concepts, 'list', q, show],

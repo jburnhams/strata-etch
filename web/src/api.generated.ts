@@ -497,6 +497,8 @@ export interface components {
             plural: string;
             /** Subject Group */
             subject_group: string;
+            /** Variants */
+            variants: components["schemas"]["ConceptVariant"][];
         };
         /** ConceptPicture */
         ConceptPicture: {
@@ -536,6 +538,18 @@ export interface components {
             subject_group: string;
             /** Waiting */
             waiting: number;
+        };
+        /**
+         * ConceptVariant
+         * @description One variant the taxonomy lists for a concept; `picture_id` is null while no approved picture has its tag.
+         */
+        ConceptVariant: {
+            /** Facet */
+            facet: string;
+            /** Picture Id */
+            picture_id: number | null;
+            /** Value */
+            value: string;
         };
         /** Count */
         Count: {
@@ -1073,7 +1087,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
-                show?: ("several" | "waiting") | null;
+                show?: ("several" | "waiting" | "gaps") | null;
                 after?: string | null;
                 limit?: number;
             };

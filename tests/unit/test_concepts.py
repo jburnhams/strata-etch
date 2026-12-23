@@ -132,7 +132,7 @@ def test_the_list_finds_narrows_and_pages(planes: Session):
     concepts.merge(planes, "aeroplane", "airplane")
     assert [c.name for c in concepts.page(planes, show="several").items] == ["aeroplane"]
     assert [c.name for c in concepts.page(planes, "airpl").items] == ["aeroplane"]
-    with pytest.raises(ValueError, match="several or waiting"):
+    with pytest.raises(ValueError, match="several, waiting or gaps"):
         concepts.page(planes, show="all")
     with pytest.raises(KeyError, match="no concept 99"):
         concepts.detail(planes, 99)

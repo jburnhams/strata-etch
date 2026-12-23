@@ -21,6 +21,7 @@ export type ConceptSummary = Schema<'ConceptSummary'>
 export type ConceptPage = Schema<'Page_ConceptSummary_'>
 export type ConceptDetail = Schema<'ConceptDetail'>
 export type ConceptPicture = Schema<'ConceptPicture'>
+export type ConceptVariant = Schema<'ConceptVariant'>
 export type Facets = Schema<'Facets'>
 /** One prior candidate acceptance can be inspected later. Footprints are supplied by the server. */
 export type DecisionOut = Schema<'DecisionOut'>

@@ -14,7 +14,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     POST   /api/pictures/{id}/approve | /unapprove | /reject        approve/reopen candidates or reject pending ones {note?, reason?}
     GET    /api/pictures/{id}/check                                  what matching it against the library found (`etch check`)
     GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (needs `etch embed`)
-    GET    /api/concepts?q=&show=several|waiting&after=&limit=       concepts by name, with how many pictures each has
+    GET    /api/concepts?q=&show=several|waiting|gaps&after=&limit=       concepts by name, with how many pictures each has
     GET    /api/concepts/{id}                                        one concept with every picture it has
     POST   /api/pictures/{id}/prefer                                 make it the concept's preferred picture
     PUT    /api/pictures/{id}/tags {tags}                            what sets it apart from the concept's others
@@ -171,7 +171,7 @@ def create_app() -> FastAPI:
     def get_concepts(
         s: DbSession,
         q: str = "",
-        show: Literal["several", "waiting"] | None = None,
+        show: Literal["several", "waiting", "gaps"] | None = None,
         after: str | None = None,
         limit: Annotated[int, Query(ge=1, le=200)] = 40,
     ) -> Page[concepts.ConceptSummary]:

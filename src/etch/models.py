@@ -83,6 +83,9 @@ class Concept(Base):
     # One plain sentence on what a picture of it shows, written by a model (`etch describe`); empty until then. It is
     # part of the text that is embedded for matching names (strata-models' picture-match eval matched on it).
     description: Mapped[str] = mapped_column(String(400), default="", server_default="")
+    # The variants its pictures should cover, from the taxonomy: "cut: whole sliced" (`specs.parse_variants`). The first
+    # value is what a plain request means; a value is matched by a picture with that tag, and may have none.
+    variants: Mapped[str] = mapped_column(String(400), default="", server_default="")
 
 
 class ConceptAlias(Base):

@@ -1,7 +1,7 @@
 """drawing verdicts
 
 Revision ID: 3506868b0deb
-Revises: e5a1c7f09d42
+Revises: a4c8e2d71b60
 Create Date: 2026-12-23 08:26:36.634028
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "3506868b0deb"
-down_revision: str | Sequence[str] | None = "e5a1c7f09d42"
+down_revision: str | Sequence[str] | None = "a4c8e2d71b60"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

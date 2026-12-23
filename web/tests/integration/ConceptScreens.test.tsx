@@ -22,8 +22,10 @@ describe('Concepts', () => {
 
   it.each([
     ['several', ['cat, 3 pictures, 1 to approve']],
+    ['gaps', ['cat, 3 pictures, 1 to approve']],
     ['waiting', ['banana, 1 picture, 1 to approve', 'cat, 3 pictures, 1 to approve']],
   ])('narrows to %s from the URL', async (show, names) => {
+    mock.variants[1] = ['cut', ['whole', 'sliced']]
     openApp(`/concepts?show=${show}`)
     const grid = await screen.findByRole('list', { name: 'Concepts' })
     expect(
@@ -72,6 +74,18 @@ describe('Concept', () => {
     expect(within(screen.getByRole('list', { name: 'Pictures' })).getAllByRole('listitem')).toHaveLength(3)
     expect(within(await card(/^#1,/)).getByText('Approved · Used by default')).toBeInTheDocument()
     expect(within(await card(/^#102,/)).getByText('Not approved')).toBeInTheDocument()
+  })
+
+  it('shows each variant with its picture, the one waiting, or that there is none', async () => {
+    mock.variants[1] = ['view', ['side-view', 'front-view', 'back-view']]
+    mock.pictures = mock.pictures.map(p => (p.id === 102 ? { ...p, picture_tags: ['front-view'] } : p))
+    openApp('/concepts/1')
+    const list = await screen.findByRole('list', { name: 'Variants' })
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map(li => li.textContent),
+    ).toEqual(['viewside view#101', 'viewfront view#102 to approve', 'viewback viewNo picture yet'])
   })
 
   it('makes a picture the preferred one', async () => {
