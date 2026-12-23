@@ -16,7 +16,7 @@ import {
   useAsyncAction,
   useLoad,
 } from 'strata-react'
-import { api, type ConceptDetail, type ConceptPicture, keys, pictureUrl, statusWord } from '../api'
+import { api, type ConceptDetail, type ConceptPicture, type ConceptVariant, keys, pictureUrl, statusWord } from '../api'
 
 export function describeChoice(c: ConceptDetail): string {
   if (c.pictures.length === 0) return 'No pictures yet.'
@@ -43,6 +43,7 @@ export function ConceptScreen() {
             finding={{ text: describeChoice(c) }}
           />
           {c.description && <p className="type-body">{c.description}</p>}
+          <Variants c={c} />
           <ul aria-label="Pictures" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {c.pictures.map(p => (
               <PictureCard key={p.id} p={p} name={c.name} answers={p.id === c.answer_id} />
@@ -54,6 +55,33 @@ export function ConceptScreen() {
         </div>
       )}
     </DataView>
+  )
+}
+
+/** "with-face" as a person reads it. */
+const words = (tag: string) => tag.replaceAll('-', ' ')
+
+/** What stands in for a variant: its approved picture, one waiting, or nothing yet, which is a gap and not an error. */
+export function describeVariant(v: ConceptVariant, pictures: ConceptPicture[]): string {
+  if (v.picture_id !== null) return `#${v.picture_id}`
+  const waiting = pictures.find(p => p.status === 'candidate' && p.picture_tags.includes(v.value))
+  return waiting ? `#${waiting.id} to approve` : 'No picture yet'
+}
+
+function Variants({ c }: { c: ConceptDetail }) {
+  if (c.variants.length === 0) return null
+  return (
+    <ul aria-label="Variants" className="flex flex-wrap gap-3">
+      {c.variants.map(v => (
+        <li key={`${v.facet} ${v.value}`} className="grid gap-1 rounded-surface border border-border px-3 py-2">
+          <span className="type-caption text-muted-foreground">{words(v.facet)}</span>
+          <span className="type-label">{words(v.value)}</span>
+          <span className={v.picture_id === null ? 'type-caption text-warning' : 'type-caption text-muted-foreground'}>
+            {describeVariant(v, c.pictures)}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 

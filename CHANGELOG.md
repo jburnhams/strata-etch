@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-23 (variants from the taxonomy)
+
+**A concept knows which variants its pictures should cover, and shows the ones it lacks**
+- Jonathan: two views of a thing are one concept, the taxonomy says how they differ (orientation, whole or sliced), and Etch may have a picture for each. `taxonomy load` reads the new `facets` column into `Concept.variants` (migration `a4c8e2d71b60`), and reports names that belong to another concept (`variant_of`) apart from the `same_as_ids` pairs a person must judge.
+- `etch taxonomy merge FILE` joins those names with the row's `variant` as the tag, and tags a concept's imported pictures with its own variant. Etch's own drawings are left for a person to tag. One refused merge does not stop the rest; running it again is safe.
+- A plain request gets the first variant listed, before the default look: "paw print" stays one print though the default look has only a pair. The look asked for and the preferred picture still come first.
+- `taxonomy load` follows a renamed concept by its old name.
+- Concept page: each variant with its picture, the one waiting, or "No picture yet". Concepts: `?show=gaps`. The search box's example is short enough to be read.
+- `tests/unit/test_variants.py`.
+
 ## 2026-12-23 (concepts: one per thing, with a choice of pictures)
 
 **Two concepts that are one thing can be merged, and a concept's pictures are seen, preferred and tagged together**

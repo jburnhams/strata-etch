@@ -11,7 +11,7 @@ from strata_python.contracts import ApiModel, Page
 
 from etch import settings
 from etch.models import Concept, Look, Picture, PictureRequest
-from etch.specs import PictureSpec, name_tags, resolve_concept
+from etch.specs import PictureSpec, name_tags, parse_variants, resolve_concept
 
 MAX_NAME = 120
 MAX_NOTE = 300
@@ -40,7 +40,8 @@ def best_picture_id(
 ) -> tuple[bool, int | None]:
     """`(has_pictures, id)`: whether the concept has any picture, and the approved one a request is answered with. Only
     pictures with every tag asked for (`parse_tags` form) are considered; of those, the look asked for, else the
-    preferred picture, else the default look, else one with no tags, else the oldest. Shared with `embeddings.match`, so
+    preferred picture, else one that is not a lesser variant (`Concept.variants`: a sliced ham, where whole comes first),
+    else the default look, else one with no other tags, else the oldest. Shared with `embeddings.match`, so
     both say the same picture."""
     rows = db.execute(
         select(Picture, Look.name)
@@ -53,10 +54,14 @@ def best_picture_id(
     if not approved:
         return bool(rows), None
     default = settings.default_look()
-    best = min(
-        approved,
-        key=lambda pl: (pl[1] != audience, not pl[0].preferred, pl[1] != default, bool(pl[0].tags), pl[0].id),
-    )
+    facets = parse_variants(db.scalar(select(Concept.variants).where(Concept.id == concept_id)) or "").values()
+    first, lesser = {v[0] for v in facets}, {value for v in facets for value in v[1:]}
+
+    def rank(p: Picture, look: str) -> tuple[bool, bool, bool, bool, bool, int]:
+        tags = set(p.tags.split())
+        return (look != audience, not p.preferred, bool(tags & lesser), look != default, bool(tags - first), p.id)
+
+    best = min(approved, key=lambda pl: rank(*pl))
     return True, best[0].id
 
 

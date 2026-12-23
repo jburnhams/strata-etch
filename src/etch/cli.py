@@ -21,7 +21,8 @@
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
     etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
-    etch taxonomy load FILE [--version TEXT]                                   take headings and subject groups from the taxonomy"""
+    etch taxonomy load FILE [--version TEXT]                                   take headings, subject groups and variants from the taxonomy
+    etch taxonomy merge FILE                                                   join the names it gives to another concept"""
 
 import argparse
 import json
@@ -460,6 +461,23 @@ def cmd_concept(args: argparse.Namespace) -> int:
     return _say_concept(args, out)
 
 
+def cmd_taxonomy_merge(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            r = taxonomy.merge(s, Path(args.file))
+    except ValueError as e:
+        sys.exit(str(e))
+    lines = [f"{len(r.merged)} names joined, {r.already} were already; {len(r.tagged)} pictures tagged."]
+    lines += [f"  {m}" for m in r.merged]
+    lines += [f"  not done: {x}" for x in r.refused]
+    if r.unknown:
+        lines.append(f"  no such concept: {', '.join(r.unknown)}")
+    if r.merged:
+        lines.append("Run `etch embed` so matching sees the names.")
+    _say(args, r.model_dump(mode="json"), "\n".join(lines))
+    return 1 if r.refused else 0
+
+
 def cmd_taxonomy_load(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
@@ -471,6 +489,11 @@ def cmd_taxonomy_load(args: argparse.Namespace) -> int:
         args,
         r.model_dump(mode="json"),
         f"taxonomy {r.version}: {r.updated} concepts updated, {r.unchanged} unchanged, {r.untouched} not in the file{unknown}."
+        + (
+            f"\n{len(r.variants)} names belong to another concept; `etch taxonomy merge FILE` joins them."
+            if r.variants
+            else ""
+        )
         + (
             f"\nThe taxonomy calls these the same; `etch concepts merge KEEP OTHER` joins two: {'; '.join(r.same)}."
             if r.same
@@ -681,6 +704,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     tl.add_argument("--version", default="", help="label for this load (default: a hash of the file)")
     tl.add_argument("--json", action="store_true")
     tl.set_defaults(fn=cmd_taxonomy_load)
+    tm = tx_sub.add_parser("merge", help="join the names the CSV gives to another concept, their pictures tagged")
+    tm.add_argument("file")
+    tm.add_argument("--json", action="store_true")
+    tm.set_defaults(fn=cmd_taxonomy_merge)
 
     shared.add_set(sub, settings.SETTINGS)
     shared.add_serve(sub, run_server, default_port=8376)
