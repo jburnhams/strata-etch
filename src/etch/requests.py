@@ -11,7 +11,7 @@ from strata_python.contracts import ApiModel, Page
 
 from etch import settings
 from etch.models import Concept, Look, Picture, PictureRequest
-from etch.specs import PictureSpec, resolve_concept
+from etch.specs import PictureSpec, name_tags, resolve_concept
 
 MAX_NAME = 120
 MAX_NOTE = 300
@@ -60,6 +60,19 @@ def best_picture_id(
     return True, best[0].id
 
 
+def named_picture_id(
+    db: Session, concept: Concept, name: str, audience: str | None = None, tags: str = ""
+) -> tuple[bool, int | None]:
+    """`best_picture_id` for a concept found by `name`: a merged name ("cat face") first tries the pictures it meant, and
+    gets the concept's own answer when none of them is approved."""
+    meant = name_tags(db, concept, name)
+    if meant:
+        has_any, picture_id = best_picture_id(db, concept.id, audience, f"{tags} {meant}")
+        if picture_id is not None:
+            return has_any, picture_id
+    return best_picture_id(db, concept.id, audience, tags)
+
+
 def _answer(db: Session, r: PictureRequest, concept_cache: dict[str, Concept | None] | None = None) -> RequestOut:
     key = " ".join((r.name or "").split()).lower()
     if concept_cache is not None and key in concept_cache:
@@ -70,7 +83,7 @@ def _answer(db: Session, r: PictureRequest, concept_cache: dict[str, Concept | N
             concept_cache[key] = concept
     state, picture_id = "open", None
     if concept is not None:
-        has_any, picture_id = best_picture_id(db, concept.id, r.audience)
+        has_any, picture_id = named_picture_id(db, concept, r.name, r.audience)
         state = "answered" if picture_id else "unapproved" if has_any else "open"
     spec = PictureSpec.model_validate(r.spec) if r.spec is not None else None
     return RequestOut(

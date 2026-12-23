@@ -96,6 +96,8 @@ class ConceptAlias(Base):
     text: Mapped[str] = mapped_column(String(120), index=True)
     source: Mapped[str] = mapped_column(String(20))
     request_ref: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    # On a `merged` name: the tags of the pictures it meant ("cat face" is cat, tagged face), so it still finds them.
+    tags: Mapped[str] = mapped_column(String(400), default="", server_default="")
 
 
 class PictureSpecRecord(Base):

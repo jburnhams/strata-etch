@@ -194,6 +194,40 @@ def set_tags(db: Session, picture_id: int, tags: list[str]) -> ConceptDetail:
     return detail(db, c.id)
 
 
+def _leave_name(db: Session, already: dict[str, ConceptAlias], concept_id: int, text: str, tags: str) -> None:
+    if text not in already:
+        already[text] = ConceptAlias(concept_id=concept_id, text=text, source=MERGED)
+        db.add(already[text])
+    already[text].source, already[text].tags = MERGED, tags
+
+
+def rename(db: Session, name: str, new: str, tag: str = "") -> ConceptDetail:
+    """Give a concept a new name and heading; the old ones stay as aliases. `tag` says which pictures the old name
+    meant, for a concept that has grown ("vertical traffic light" becomes "traffic light"; the old name: vertical)."""
+    tags = parse_tags([tag] if tag.strip() else [])
+    old, clean = (" ".join(n.split()).lower() for n in (name, new))
+    c = named_concept(db, old)
+    if c is None:
+        raise KeyError(f"There is no concept called {name!r}.")
+    if not clean or len(clean) > 120:
+        raise ValueError("Give the concept a name of 1 to 120 characters.")
+    taken = named_concept(db, clean) or db.scalar(select(Concept).where(func.lower(Concept.heading) == clean))
+    if taken is not None and taken.id != c.id:  # going back to one of its own old names is fine
+        raise ValueError(f"{clean!r} is already a name of {taken.name!r}.")
+    concept_id = c.id
+    db.rollback()
+    c = lock_row(db, Concept, concept_id)
+    already = {a.text.lower(): a for a in db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == c.id))}
+    for text in sorted({c.name.lower(), c.heading.lower()} - {"", clean}):
+        _leave_name(db, already, c.id, text, tags)
+    if clean in already:
+        db.delete(already[clean])
+    c.name = c.heading = clean
+    c.plural = ""
+    db.commit()
+    return detail(db, c.id)
+
+
 def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
     """Move everything `other` has to `keep`, leave its names as aliases and remove it, in one commit. `tag` is added to
     the moved pictures, for a merge of two views of one thing (cat and cat face). Without it, where both have an
@@ -237,19 +271,14 @@ def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
     have = {kept.name.lower(), kept.heading.lower(), ""}
     already = {a.text.lower(): a for a in db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == kept.id))}
     for text in sorted(names - have):
-        if text in already:
-            already[text].source = MERGED
-        else:
-            already[text] = ConceptAlias(concept_id=kept.id, text=text, source=MERGED)
-            db.add(already[text])
+        _leave_name(db, already, kept.id, text, extra)
     for a in list(db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == gone.id))):
         text = a.text.lower()
-        if a.source == MERGED and text in already:
-            already[text].source = MERGED
+        if a.source == MERGED and text not in have:
+            _leave_name(db, already, kept.id, text, parse_tags([*a.tags.split(), *extra.split()]))
         elif text not in already and text not in have:
             # A search word of the concept that went. Kept apart from `taxonomy`, which a taxonomy load replaces.
-            source = MERGED if a.source == MERGED else MERGED_WORD
-            already[text] = ConceptAlias(concept_id=kept.id, text=a.text, source=source)
+            already[text] = ConceptAlias(concept_id=kept.id, text=a.text, source=MERGED_WORD)
             db.add(already[text])
     kept.tags = " ".join(dict.fromkeys([*kept.tags.split(), *gone.tags.split()]))
     db.flush()

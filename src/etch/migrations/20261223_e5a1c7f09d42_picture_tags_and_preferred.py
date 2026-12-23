@@ -20,6 +20,8 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     """Upgrade schema."""
+    with op.batch_alter_table("aliases", schema=None) as batch_op:
+        batch_op.add_column(sa.Column("tags", sa.String(length=400), server_default="", nullable=False))
     with op.batch_alter_table("pictures", schema=None) as batch_op:
         batch_op.add_column(sa.Column("tags", sa.String(length=400), server_default="", nullable=False))
         batch_op.add_column(sa.Column("preferred", sa.Boolean(), server_default=sa.false(), nullable=False))
@@ -29,4 +31,6 @@ def downgrade() -> None:
     """Downgrade schema."""
     with op.batch_alter_table("pictures", schema=None) as batch_op:
         batch_op.drop_column("preferred")
+        batch_op.drop_column("tags")
+    with op.batch_alter_table("aliases", schema=None) as batch_op:
         batch_op.drop_column("tags")

@@ -189,6 +189,19 @@ def named_concept(db: Session, clean: str) -> Concept | None:
     )
 
 
+def name_tags(db: Session, concept: Concept, name: str) -> str:
+    """The tags a merged name stands for ("cat face": `face`), or "" for any other name of the concept."""
+    key = " ".join((name or "").split()).lower()
+    if key in (concept.name.lower(), concept.heading.lower()):
+        return ""
+    found = db.scalar(
+        select(ConceptAlias.tags).where(
+            ConceptAlias.concept_id == concept.id, ConceptAlias.source == MERGED, func.lower(ConceptAlias.text) == key
+        )
+    )
+    return found or ""
+
+
 def resolve_concept(db: Session, name: str) -> Concept | None:
     """Resolve a descriptive name case-insensitively in one query: heading -> name -> plural -> alias (lowest id wins)."""
     key = " ".join((name or "").split()).lower()
@@ -229,6 +242,9 @@ def save_spec(
     if not clean:
         raise ValueError("Say which concept the spec belongs to.")
     concept = named_concept(db, clean)
+    if concept is not None and (tags := name_tags(db, concept, clean)):
+        # Its spec would become the concept's latest, and the next plain drawing of the concept would follow it.
+        raise ValueError(f"{clean!r} is {concept.name!r} tagged {tags}; save the spec for {concept.name!r}.")
     if concept is None:
         # Let a `map:`/`diagram:` prefix win over PictureSpec.kind's `"diagram"` default unless the caller set `kind`.
         explicit_kind = spec.kind if "kind" in spec.model_fields_set else None
@@ -309,6 +325,7 @@ def put_picture(
         status=status,
         spec_id=spec_id,
         regions=regions_json,
+        tags=name_tags(db, concept, clean),
     )
     db.add(pic)
     db.commit()

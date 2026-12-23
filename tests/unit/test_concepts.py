@@ -158,7 +158,7 @@ def test_importing_again_does_not_undo_a_merge(library: Session, sample: Sample)
     r = importer.import_flashtap(library, sample.catalogue, sets)
     assert (r.concepts, r.pictures) == (0, 0)
     assert len(list(library.scalars(select(Picture.id)))) == before
-    assert requests.create(library, "dog").picture_id == 1
+    assert requests.create(library, "dog").picture_id == 2
 
 
 def test_the_commands(db_env: str, sample: Sample, capsys: pytest.CaptureFixture[str]):
@@ -166,6 +166,8 @@ def test_the_commands(db_env: str, sample: Sample, capsys: pytest.CaptureFixture
     capsys.readouterr()
     assert cli.main(["concepts", "merge", "cat", "dog", "--tag", "dog"]) == 0
     assert "cat (also dog)" in capsys.readouterr().out
+    assert cli.main(["concepts", "rename", "cat", "pet"]) == 0
+    assert "pet (also cat, dog)" in capsys.readouterr().out
     assert cli.main(["prefer", "2"]) == 0
     assert "[dog] preferred" in capsys.readouterr().out
     assert cli.main(["tag", "2", "puppy"]) == 0
@@ -173,3 +175,52 @@ def test_the_commands(db_env: str, sample: Sample, capsys: pytest.CaptureFixture
     assert "[puppy]" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="no concept called"):
         cli.main(["concepts", "show", "zeppelin"])
+
+
+def test_a_merged_view_still_answers_by_its_old_name(db_session: Session):
+    db = db_session
+    importer.add_look(db, "own", "Own")
+    cat, face = _put(db, "cat", 1), _put(db, "cat face", 2)
+    before = {i.name: i.svg_sha256 for i in library.manifest(db, "own").items}
+    concepts.merge(db, "cat", "cat face", tag="face")
+    assert (library.meta_by_name(db, "cat").picture_id, library.meta_by_name(db, "Cat  Face").picture_id) == (cat, face)
+    assert requests.create(db, "cat face").picture_id == face
+    # an app that pinned either name sees no change
+    assert {i.name: i.svg_sha256 for i in library.manifest(db, "own").items} == before
+    # a new picture under the old name is tagged like the ones it meant, and a spec is refused
+    new = _put(db, "cat face", 3, status="candidate")
+    library.set_status(db, new, "approved")
+    assert (library.meta_by_name(db, "cat").picture_id, library.meta_by_name(db, "cat face").picture_id) == (cat, new)
+    with pytest.raises(ValueError, match="'cat face' is 'cat' tagged face"):
+        specs.save_spec(db, "cat face", specs.PictureSpec(kind="illustration"))
+    # with none of them approved, the name gets the concept's own answer
+    library.set_status(db, new, "candidate")
+    assert library.meta_by_name(db, "cat face").picture_id == cat
+    assert {i.name: i.svg_sha256 for i in library.manifest(db, "own").items}["cat face"] == before["cat"]
+
+
+def test_two_kinds_become_one_concept_under_a_plain_name(db_session: Session):
+    db = db_session
+    importer.add_look(db, "own", "Own")
+    tall, wide = _put(db, "vertical traffic light", 1), _put(db, "horizontal traffic light", 2)
+    concepts.merge(db, "vertical traffic light", "horizontal traffic light", tag="horizontal")
+    concepts.set_tags(db, tall, ["vertical"])
+    out = concepts.rename(db, "vertical traffic light", "Traffic light", tag="vertical")
+    assert (out.name, out.also) == ("traffic light", ["horizontal traffic light", "vertical traffic light"])
+    concepts.prefer(db, tall)
+    got = {n: library.meta_by_name(db, n).picture_id for n in ("traffic light", *out.also)}
+    assert got == {"traffic light": tall, "horizontal traffic light": wide, "vertical traffic light": tall}
+    concepts.prefer(db, wide)
+    assert library.meta_by_name(db, "vertical traffic light").picture_id == tall
+    # back to an old name: it is the concept's own again
+    assert concepts.rename(db, "traffic light", "vertical traffic light").also == [
+        "horizontal traffic light",
+        "traffic light",
+    ]
+    _put(db, "lantern", 3)
+    with pytest.raises(ValueError, match="already a name"):
+        concepts.rename(db, "traffic light", "lantern")
+    with pytest.raises(ValueError, match="1 to 120"):
+        concepts.rename(db, "traffic light", " ")
+    with pytest.raises(KeyError, match="no concept"):
+        concepts.rename(db, "lamp", "light")

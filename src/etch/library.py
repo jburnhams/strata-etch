@@ -21,8 +21,9 @@ from strata_python.db.writes import lock_row
 from strata_python.svg.render import render_svg_to_png
 
 from etch import settings
-from etch.models import Concept, DrawingJob, Look, Picture, PictureDecision, PictureSpecRecord
+from etch.models import Concept, ConceptAlias, DrawingJob, Look, Picture, PictureDecision, PictureSpecRecord
 from etch.specs import (
+    MERGED,
     Manifest,
     ManifestItem,
     PictureMeta,
@@ -428,7 +429,7 @@ def resolve_picture(
     db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()
 ) -> tuple[Picture, Concept, Look]:
     """Resolve a descriptive name (heading, name, plural or alias) to its best approved picture with all of `tags`."""
-    from etch.requests import best_picture_id
+    from etch.requests import named_picture_id
 
     wanted_tags = parse_tags(tags)
     wanted_look = (look or "").strip() or None
@@ -437,7 +438,7 @@ def resolve_picture(
     concept = resolve_concept(db, name)
     if concept is None:
         raise KeyError(f"There is no approved picture for {name!r}.")
-    _, picture_id = best_picture_id(db, concept.id, wanted_look, wanted_tags)
+    _, picture_id = named_picture_id(db, concept, name, wanted_look, wanted_tags)
     if picture_id is None:
         tagged = f" tagged {wanted_tags}" if wanted_tags else ""
         raise KeyError(f"There is no approved picture for {name!r}{tagged}.")
@@ -481,7 +482,7 @@ def png_by_name(
 
 
 def manifest(db: Session, look: str | None = None) -> Manifest:
-    """Content-addressed snapshot of one approved picture per concept in `look` (default: `default_look` setting)."""
+    """Content-addressed snapshot of one approved picture per name (concepts, and names merged into them) in `look` (default: `default_look` setting)."""
     target = (look or settings.default_look()).strip()
     if db.scalar(select(Look.id).where(Look.name == target)) is None:
         raise KeyError(f"There is no look called {target!r}.")
@@ -490,21 +491,23 @@ def manifest(db: Session, look: str | None = None) -> Manifest:
         .where(Look.name == target, Picture.status == "approved")
         .order_by(Concept.name, Picture.preferred.desc(), Picture.tags != "", Picture.id)
     ).all()
-    seen_concepts: set[int] = set()
-    items: list[ManifestItem] = []
+    by_concept: dict[int, list[tuple[Picture, Concept]]] = {}
     for p, c, _ in rows:
-        if c.id in seen_concepts:
-            continue
-        seen_concepts.add(c.id)
-        items.append(
-            ManifestItem(
-                name=c.name,
-                heading=c.heading,
-                kind=c.kind,
-                svg_sha256=p.svg_sha256,
-                regions_hash=regions_hash(p.regions),
-            )
+        by_concept.setdefault(c.id, []).append((p, c))
+
+    def item(name: str, heading: str, p: Picture, c: Concept) -> ManifestItem:
+        return ManifestItem(
+            name=name, heading=heading, kind=c.kind, svg_sha256=p.svg_sha256, regions_hash=regions_hash(p.regions)
         )
+
+    items = [item(c.name, c.heading, p, c) for p, c in (held[0] for held in by_concept.values())]
+    # A merged name keeps its own line, with the picture it meant, so a consumer that knew it by that name still finds it.
+    for a in db.scalars(select(ConceptAlias).where(ConceptAlias.source == MERGED).order_by(ConceptAlias.text)):
+        held = by_concept.get(a.concept_id, [])
+        meant = [pc for pc in held if set(a.tags.split()) <= set(pc[0].tags.split())]
+        if held:
+            items.append(item(a.text, a.text, *(meant or held)[0]))
+    items.sort(key=lambda i: i.name)
     payload = {"look": target, "items": [i.model_dump(mode="json") for i in items]}
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     digest_hex = hashlib.sha256(canonical).hexdigest()[:16]

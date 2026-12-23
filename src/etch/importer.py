@@ -23,7 +23,7 @@ from etch import settings
 from etch.iconsets import SETS, refuse_icon_set
 from etch.library import digest
 from etch.models import Concept, ConceptAlias, Look, Picture
-from etch.specs import named_concept
+from etch.specs import name_tags, named_concept
 
 
 class ImportResult(ApiModel):
@@ -231,6 +231,7 @@ def _import_entries(
                 origin=origin,
                 source_ref=source_ref,
                 status="approved",
+                tags=name_tags(db, concept, name),
             )
         )
         made_pictures += 1

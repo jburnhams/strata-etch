@@ -19,7 +19,7 @@
     etch describe [--all] [--limit N]                                          write a one-line description of each concept (strata-models free group)
     etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
-    etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG]       a concept with its pictures; join two that are one thing
+    etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
     etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
     etch taxonomy load FILE [--version TEXT]                                   take headings and subject groups from the taxonomy"""
 
@@ -444,6 +444,8 @@ def cmd_concept(args: argparse.Namespace) -> int:
         with db.session() as s:
             if args.change == "merge":
                 out = concepts.merge(s, args.keep, args.other, args.tag)
+            elif args.change == "rename":
+                out = concepts.rename(s, args.name, args.new, args.tag)
             elif args.change == "prefer":
                 out = concepts.prefer(s, args.id)
             elif args.change == "tag":
@@ -656,6 +658,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     cm.add_argument("other")
     cm.add_argument("--tag", default="", help="tag the moved pictures (two views of one thing: cat, cat face)")
     cm.set_defaults(change="merge")
+    cr = cc_sub.add_parser("rename", help="give a concept a new name; the old one keeps working")
+    cr.add_argument("name")
+    cr.add_argument("new")
+    cr.add_argument("--tag", default="", help="the tag of the pictures the old name meant")
+    cr.set_defaults(change="rename")
     pf = sub.add_parser("prefer", help="make an approved picture its concept's preferred one")
     pf.add_argument("id", type=int)
     pf.set_defaults(change="prefer")
@@ -663,7 +670,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     tg.add_argument("id", type=int)
     tg.add_argument("tags", nargs="*")
     tg.set_defaults(change="tag")
-    for changer in (cs, cm, pf, tg):
+    for changer in (cs, cm, cr, pf, tg):
         changer.add_argument("--json", action="store_true")
         changer.set_defaults(fn=cmd_concept)
 
