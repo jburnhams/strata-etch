@@ -31,7 +31,23 @@ PASSING = frozenset({0, 401, 403, 408, 429})  # not reached, not signed in yet, 
 
 
 def note(db: Session, p: Picture, decision: PictureDecision) -> None:
-    """Keep what to tell strata-agent about `decision`, in the caller's transaction, when the picture is its drawing."""
+    """Keep what to tell strata-agent about `decision`, in the caller's transaction, when the picture is its drawing.
+
+    What the person decided about this picture before, and nobody has sent yet, is no longer what they think, so it is
+    replaced: strata-agent keeps the last verdict it was given. Being superseded is not that: it follows from approving
+    another picture, and this one was still good enough to use."""
+    if decision.status == "superseded":
+        return
+    db.flush()  # its id is the row's key
+    db.execute(
+        update(DrawingVerdict)
+        .where(
+            DrawingVerdict.state == "waiting",
+            DrawingVerdict.decision_id.in_(select(PictureDecision.id).where(PictureDecision.picture_id == p.id)),
+        )
+        .values(state="replaced", answer="", updated=datetime.datetime.now(datetime.UTC))
+        .execution_options(synchronize_session=False)
+    )
     if decision.status not in ("approved", "rejected"):
         return
     job = db.scalars(
@@ -40,11 +56,9 @@ def note(db: Session, p: Picture, decision: PictureDecision) -> None:
         .order_by(DrawingJob.id.desc())
         .limit(1)
     ).first()
-    if job is None:
-        return
-    db.flush([decision])  # its id is the row's key
-    # The request id is made here, once per decision: however often it is sent, strata-agent knows it for the same one.
-    db.add(DrawingVerdict(decision_id=decision.id, job_id=job.id, request_id=uuid.uuid4().hex))
+    if job is not None:
+        # The request id is made here, once per decision: however often it is sent, strata-agent knows it for the same.
+        db.add(DrawingVerdict(decision_id=decision.id, job_id=job.id, request_id=uuid.uuid4().hex))
 
 
 def _again(e: drawing.DrawingError) -> bool:
@@ -52,27 +66,21 @@ def _again(e: drawing.DrawingError) -> bool:
     return e.status in PASSING or e.status >= 500 or (e.status == 404 and '"Not Found"' in str(e))
 
 
-def deliver(db: Session, *, transport: drawing.Transport | None = None) -> str:
-    """Send every verdict that is waiting; why some still wait, or "" when none does or drawing is not set up.
-
-    strata-agent keeps the last verdict it was given, so of several waiting on one drawing only the newest is sent: an
-    earlier one arriving late would overrule what the person decided since."""
-    if transport is None and not drawing.is_configured():
+def deliver(db: Session, *, timeout_s: float = drawing.TIMEOUT_S) -> str:
+    """Send every verdict that is waiting, oldest first; why some still wait, or "" when none does or drawing is not set
+    up."""
+    if not drawing.is_configured():
         return ""
-    transport = transport or drawing.http_transport
     rows = db.execute(
         select(DrawingVerdict, PictureDecision, DrawingJob.remote_id, Picture.svg_sha256)
         .join(PictureDecision, PictureDecision.id == DrawingVerdict.decision_id)
         .join(DrawingJob, DrawingJob.id == DrawingVerdict.job_id)
         .join(Picture, Picture.id == PictureDecision.picture_id)
         .where(DrawingVerdict.state == "waiting")
-        .order_by(DrawingVerdict.id.desc())
+        .order_by(DrawingVerdict.id)
     ).all()
-    newest: dict[str, tuple[int, dict[str, Any]]] = {}
+    todo: list[tuple[int, str, dict[str, Any]]] = []
     for v, d, remote_id, sha in rows:
-        if remote_id in newest:
-            _settle(db, v.id, "replaced")
-            continue
         body = {
             "verdict": d.status,
             "reason": (d.reason or "other") if d.status == "rejected" else "",  # a rejection has to give one
@@ -80,12 +88,17 @@ def deliver(db: Session, *, transport: drawing.Transport | None = None) -> str:
             "request_id": v.request_id,
             "svg_sha256": sha,
         }
-        newest[remote_id] = (v.id, body)
-    db.commit()  # nothing is held open while strata-agent is asked
+        todo.append((v.id, remote_id, body))
     waiting = ""
-    for remote_id, (verdict_id, body) in reversed(newest.items()):  # oldest first
+    for verdict_id, remote_id, body in todo:
+        # Asked again just before sending: while the ones before it went out, the person may have decided otherwise, or
+        # another sender (the server, a command) may have sent it.
+        state = db.scalar(select(DrawingVerdict.state).where(DrawingVerdict.id == verdict_id))
+        db.commit()  # nothing is held open while strata-agent is asked
+        if state != "waiting":
+            continue
         try:
-            transport("POST", f"/api/etch/drawings/{remote_id}/verdict", body)
+            drawing.http_transport("POST", f"/api/etch/drawings/{remote_id}/verdict", body, timeout_s=timeout_s)
         except drawing.DrawingError as e:
             if _again(e):
                 waiting = str(e)

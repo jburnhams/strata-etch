@@ -370,7 +370,7 @@ function CheckSection({ id }: { id: number }) {
 /** Whether the agent that drew the picture knows of a decision, for a person who wonders why it keeps drawing it so. */
 function toldWord(told: NonNullable<DecisionOut['told']>, answer: string): string {
   if (told === 'sent') return 'Told'
-  if (told === 'replaced') return 'Told of a later decision instead'
+  if (told === 'replaced') return 'Not told: replaced by a later decision'
   if (told === 'refused') return `Refused it. ${answer}`
   return answer ? `Not told yet, trying again. ${answer}` : 'Not told yet'
 }

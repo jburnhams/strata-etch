@@ -172,7 +172,7 @@ describe('Picture', () => {
     ]
     openApp('/pictures/5')
     expect(await screen.findByText('Told')).toBeInTheDocument()
-    expect(screen.getByText('Told of a later decision instead')).toBeInTheDocument()
+    expect(screen.getByText('Not told: replaced by a later decision')).toBeInTheDocument()
     expect(screen.getByText('Refused it. Unknown drawing.')).toBeInTheDocument()
     expect(screen.getByText('Not told yet')).toBeInTheDocument()
     expect(screen.getByText('Not told yet, trying again. Cannot reach strata-agent.')).toBeInTheDocument()

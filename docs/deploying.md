@@ -8,7 +8,7 @@ The app is one process: `uv run etch serve` (FastAPI plus the built React app). 
 4. Start `uv run --locked --no-dev etch serve --host 127.0.0.1 --port <port>`. In a service, give uv's full path: systemd does not search `~/.local/bin`.
 5. Put a reverse proxy in front if you want TLS or a shared hostname. The app works under a path prefix (`/<prefix>/`) with no configuration: see "Reverse-proxy support" in [AGENTS.md](../AGENTS.md). Forward the prefix-stripped path to the app.
 6. Check `GET /api/health`: it returns `{"ok": true, "version": ..., "commit": ...}` (`commit` is the checkout's, or null for an installed wheel).
-7. To have strata-agent draw pictures, `uv run etch set agent_url https://<strata-agent>` and give the service `ETCH_AGENT_TOKEN` (strata-agent's Etch token) from the same environment file. With both set, approving or rejecting a picture strata-agent drew is also sent back to it; what could not be sent waits and is tried again every 15 minutes.
+7. To have strata-agent draw pictures, `uv run etch set agent_url https://<strata-agent>` and give the service `ETCH_AGENT_TOKEN` (strata-agent's Etch token) from the same environment file, then restart it. Choose who draws and judges with `etch set author_model ID` and `etch set judge_model ID`, exact ids of models that strata-agent allows. Approving or rejecting a picture strata-agent drew is sent back to it: while it cannot be reached or is busy, the verdict waits and is tried again every 15 minutes; one it refuses is kept with its answer (`etch decisions ID`) and not sent again.
 
 ## Keep the service and the repo in step
 

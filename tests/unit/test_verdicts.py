@@ -6,11 +6,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 from strata_python.http_server import ScriptedServer
 
-from etch import cli, db, importer, library, specs, verdicts
+from etch import cli, db, drawing, importer, library, specs, verdicts
 from etch.models import DrawingJob, DrawingVerdict, Look
 from etch.server import app as server_app
 
@@ -97,6 +97,51 @@ def test_a_picture_strata_agent_did_not_draw_or_one_replaced_by_another_says_not
     assert len(agent.requests) == 1
     assert told(db_session, p) == [("approved", "sent"), ("superseded", None)]
     assert told(db_session, other.id) == [("approved", None)]
+
+
+def test_reopening_a_picture_takes_back_what_nobody_was_told_but_being_replaced_does_not(
+    db_session: Session, agent: ScriptedServer
+):
+    agent.route("POST", PATH, {"id": 1})
+    p = draw(db_session)
+    library.set_status(db_session, p, "approved")
+    library.set_status(db_session, p, "candidate")
+    assert verdicts.deliver(db_session) == ""
+    assert agent.requests == []
+    assert told(db_session, p) == [("approved", "replaced"), ("candidate", None)]
+    library.set_status(db_session, p, "approved")
+    library.set_status(db_session, specs.put_picture(db_session, "kite", "etch", SVG).id, "approved")
+    verdicts.deliver(db_session)
+    assert sent(agent) == [(PATH, "approved", "", "")]  # it was good enough to use, whatever came after it
+
+
+def test_a_verdict_replaced_while_the_ones_before_it_went_out_is_not_sent(
+    db_session: Session, agent: ScriptedServer, monkeypatch: pytest.MonkeyPatch
+):
+    agent.route("POST", PATH, {"id": 1})
+    first, second = draw(db_session), draw(db_session, "run-2")
+    library.reject_picture(db_session, first)
+    library.set_status(db_session, second, "approved")
+    real = drawing.http_transport
+
+    def reopen_the_other(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        library.set_status(db_session, second, "candidate")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(drawing, "http_transport", reopen_the_other)
+    assert verdicts.deliver(db_session) == ""
+    assert sent(agent) == [(PATH, "rejected", "other", "")]
+
+
+def test_an_answer_that_is_not_json_holds_back_only_its_own_verdict(db_session: Session, agent: ScriptedServer):
+    agent.route("POST", PATH, b"<html>")
+    agent.route("POST", "/api/etch/drawings/run-2/verdict", {"id": 1})
+    first, second = draw(db_session), draw(db_session, "run-2")
+    library.reject_picture(db_session, first)
+    library.reject_picture(db_session, second)
+    assert "not JSON" in verdicts.deliver(db_session)
+    assert told(db_session, first) == [("rejected", "waiting")]
+    assert told(db_session, second) == [("rejected", "sent")]
 
 
 @pytest.mark.parametrize("status", [404, 401, 429, 503])
@@ -202,3 +247,16 @@ def test_the_commands_tell_strata_agent_or_say_it_will_be_told_later(
     assert capsys.readouterr().err == ""
     assert cli.main(["decisions", p]) == 0
     assert "(strata-agent: sent)" in capsys.readouterr().out
+
+
+def test_a_drawing_that_cannot_be_read_does_not_hold_back_the_verdicts(db_env: str, agent: ScriptedServer):
+    agent.route("GET", "/api/etch/drawings/run-2", {"detail": "broken"}, status=500)
+    agent.route("POST", PATH, {"id": 1})
+    with db.session() as s:
+        library.reject_picture(s, draw(s))
+        draw(s, "run-2")
+        s.execute(update(DrawingJob).where(DrawingJob.remote_id == "run-2").values(status="running", picture_id=None))
+        s.commit()
+    with pytest.raises(SystemExit, match="broken"):
+        cli.main(["jobs", "--refresh"])
+    assert [r.path for r in agent.requests if r.method == "POST"] == [PATH]

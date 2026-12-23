@@ -198,10 +198,13 @@ def cmd_search(args: argparse.Namespace) -> int:
     return 0
 
 
+TELL_S = 5.0  # a person is waiting for their prompt back; the server's own sender has longer
+
+
 def _tell_agent(s: "Session") -> None:
     """Send strata-agent what is waiting to be said of its drawings. The decision is already kept, so a failure is only
     mentioned (on stderr: `--json` output stays JSON)."""
-    if waiting := verdicts.deliver(s):
+    if waiting := verdicts.deliver(s, timeout_s=TELL_S):
         print(f"strata-agent has not been told yet and will be later: {waiting}", file=sys.stderr)
 
 
@@ -209,10 +212,10 @@ def _set_status(args: argparse.Namespace, status: str) -> int:
     try:
         with db.session() as s:
             d = library.set_status(s, args.id, status)
+            _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
             _tell_agent(s)
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
-    _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
     return 0
 
 
@@ -220,10 +223,10 @@ def cmd_reject(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
             d = library.reject_picture(s, args.id, args.note, args.reason)
+            _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
             _tell_agent(s)
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
-    _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
     return 0
 
 
@@ -308,10 +311,12 @@ def cmd_jobs(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
             if args.refresh:
-                for j in drawing.jobs(s):
-                    if j.status in drawing.ACTIVE:
-                        drawing.refresh(s, j.id)
-                _tell_agent(s)
+                try:
+                    for j in drawing.jobs(s):
+                        if j.status in drawing.ACTIVE:
+                            drawing.refresh(s, j.id)
+                finally:
+                    _tell_agent(s)  # a drawing that cannot be read is no reason to hold back what waits on others
             rows = drawing.jobs(s)
     except drawing.DrawingError as e:
         sys.exit(str(e))
