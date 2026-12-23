@@ -2,7 +2,7 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
-## 2026-12-23
+## 2026-12-23 (macOS CI runs apart)
 
 **macOS CI runs in its own workflow, so nothing waits for it**
 Asked: still see real macOS failures, without waiting for runners that are slow to start.
