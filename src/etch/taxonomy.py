@@ -142,7 +142,7 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
     label = version or hashlib.sha256(raw).hexdigest()[:12]
     by_name = {c.name: c for c in db.scalars(select(Concept))}
     # A row follows a concept that was renamed ("vertical traffic light", now "traffic light"), but the row of a name that
-    # was merged into another concept is passed over: that concept has its own row.
+    # was merged into another concept is passed over: its heading is not that concept's word.
     old_names = dict(
         db.execute(
             select(ConceptAlias.text, Concept.name)
@@ -160,7 +160,8 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
         now = old_names.get(name.lower())
         if name in by_name or now is None:
             continue
-        if now in in_file or _cell(r, "variant_of"):
+        same = r["heading"].strip().lower() in (now.lower(), by_name[now].heading.lower())
+        if now in in_file or _cell(r, "variant_of") or not same:
             merged += 1
         else:
             by_name[name] = by_name[now]

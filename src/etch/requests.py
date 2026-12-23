@@ -40,7 +40,7 @@ def best_picture_id(
 ) -> tuple[bool, int | None]:
     """`(has_pictures, id)`: whether the concept has any picture, and the approved one a request is answered with. Only
     pictures with every tag asked for (`parse_tags` form) are considered; of those, the look asked for, else the
-    preferred picture, else one that is not a lesser variant (`Concept.variants`: a sliced ham, where whole comes first),
+    preferred picture, else the first variant (`Concept.variants`: a whole ham), then one not tagged as any, then the others,
     else the default look, else one with no other tags, else the oldest. Shared with `embeddings.match`, so
     both say the same picture."""
     rows = db.execute(
@@ -57,9 +57,17 @@ def best_picture_id(
     facets = parse_variants(db.scalar(select(Concept.variants).where(Concept.id == concept_id)) or "").values()
     first, lesser = {v[0] for v in facets}, {value for v in facets for value in v[1:]}
 
-    def rank(p: Picture, look: str) -> tuple[bool, bool, bool, bool, bool, int]:
+    def rank(p: Picture, look: str) -> tuple[bool, bool, bool, bool, bool, bool, int]:
         tags = set(p.tags.split())
-        return (look != audience, not p.preferred, bool(tags & lesser), look != default, bool(tags - first), p.id)
+        return (
+            look != audience,
+            not p.preferred,
+            bool(tags & lesser),
+            not tags & first,
+            look != default,
+            bool(tags - first),
+            p.id,
+        )
 
     best = min(approved, key=lambda pl: rank(*pl))
     return True, best[0].id

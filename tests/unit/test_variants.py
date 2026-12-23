@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from etch import cli, concepts, importer, library, specs, taxonomy
+from etch import cli, concepts, importer, library, settings, specs, taxonomy
 from etch.models import Concept, Picture
 
 HEAD = "id,name,heading,plural,subject_group,same_as_ids,variant_of,variant,facets\n"
@@ -80,6 +80,25 @@ def test_the_first_variant_wins_over_the_default_look_but_not_over_a_choice(lib:
     assert library.meta_by_name(lib, "ham", "other").picture_id == sliced
     concepts.prefer(lib, sliced)
     assert library.meta_by_name(lib, "ham").picture_id == sliced
+
+
+def test_the_first_variant_wins_over_an_untagged_picture_in_the_default_look(
+    lib: Session, file: Path, monkeypatch: pytest.MonkeyPatch
+):
+    taxonomy.load(lib, file)
+    taxonomy.merge(lib, file)
+    monkeypatch.setattr(settings, "default_look", lambda: "other")
+    _put(lib, "ham", "other", origin="generated")
+    assert library.meta_by_name(lib, "ham").picture_id == 3
+
+
+def test_a_row_of_a_name_merged_by_hand_does_not_rename_its_concept(lib: Session, tmp_path: Path):
+    concepts.merge(lib, "aeroplane", "airplane")
+    path = tmp_path / "one.csv"
+    path.write_text(f"{HEAD}5,airplane,airplane,airplanes,vehicle,,,,\n", encoding="utf-8")
+    out = taxonomy.load(lib, path)
+    assert (out.merged, out.updated) == (1, 0)
+    assert lib.scalars(select(Concept.heading).where(Concept.name == "aeroplane")).one() != "airplane"
 
 
 def test_only_imported_pictures_are_tagged_by_the_file(lib: Session, file: Path):
