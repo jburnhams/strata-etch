@@ -165,6 +165,7 @@ class PictureDecision(Base):
     status: Mapped[str] = mapped_column(String(20))
     note: Mapped[str] = mapped_column(String(500), default="", server_default="")
     actor: Mapped[str] = mapped_column(String(80), default="operator", server_default="operator")
+    reason: Mapped[str] = mapped_column(String(20), default="", server_default="")  # the quick one, `verdicts.Reason`
     created: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
     )
@@ -285,6 +286,24 @@ class DrawingJob(Base):
     created: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
     )
+    updated: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
+    )
+
+
+class DrawingVerdict(Base):
+    """What strata-agent is to be told of a decision on its drawing. The decision itself stays as it was made; this row
+    is the delivery. `state` is `waiting`, `sent`, `refused` (`answer` says why) or `replaced` (a newer decision on the
+    same drawing went instead)."""
+
+    __tablename__ = "drawing_verdicts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    decision_id: Mapped[int] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"), unique=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("drawing_jobs.id", ondelete="CASCADE"), index=True)
+    request_id: Mapped[str] = mapped_column(String(64))
+    state: Mapped[str] = mapped_column(String(20), default="waiting", server_default="waiting", index=True)
+    answer: Mapped[str] = mapped_column(String(400), default="", server_default="")
     updated: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
     )

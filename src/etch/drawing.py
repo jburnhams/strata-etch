@@ -34,7 +34,12 @@ TIMEOUT_S = 30
 
 
 class DrawingError(ValueError):
-    """Something a person can fix: drawing is off, the spec is missing, or strata-agent refused the request."""
+    """Something a person can fix: drawing is off, the spec is missing, or strata-agent refused the request. `status` is
+    strata-agent's HTTP status when it answered (502 for an answer that is not its own JSON), else 0."""
+
+    def __init__(self, message: str, status: int = 0) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 class JobOut(ApiModel):
@@ -54,7 +59,13 @@ def _now() -> datetime.datetime:
     return datetime.datetime.now(datetime.UTC)
 
 
-def http_transport(method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
+def is_configured() -> bool:
+    return bool(settings.SETTINGS.get("agent_url") and os.environ.get("ETCH_AGENT_TOKEN"))
+
+
+def http_transport(
+    method: str, path: str, body: dict[str, Any] | None, *, timeout_s: float = TIMEOUT_S
+) -> dict[str, Any]:
     """The real call: JSON in and out, the bearer token from ETCH_AGENT_TOKEN. DrawingError on any failure."""
     base = settings.SETTINGS.get("agent_url")
     token = os.environ.get("ETCH_AGENT_TOKEN", "")
@@ -72,13 +83,13 @@ def http_transport(method: str, path: str, body: dict[str, Any] | None) -> dict[
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp:  # noqa: S310
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:300]
-        raise DrawingError(f"strata-agent refused the request ({e.code}): {detail}") from e
+        raise DrawingError(f"strata-agent refused the request ({e.code}): {detail}", e.code) from e
     except json.JSONDecodeError as e:
-        raise DrawingError(f"strata-agent answered something that is not JSON: {e}") from e
+        raise DrawingError(f"strata-agent answered something that is not JSON: {e}", 502) from e
     except (urllib.error.URLError, OSError) as e:
         raise DrawingError(f"Cannot reach strata-agent: {e}") from e
 

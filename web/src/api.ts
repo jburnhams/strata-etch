@@ -58,6 +58,23 @@ const statusWords: Record<string, string> = {
 /** A picture's status in the app's words; a status this app does not know is shown as the server sent it. */
 export const statusWord = (status: string) => statusWords[status] ?? status
 
+export type Reason = NonNullable<DecisionOut['reason']>
+// strata-agent's own words for these, so a reason reads the same wherever it was picked.
+const reasonWords: Record<Reason, string> = {
+  '': 'No reason given',
+  incorrect: 'Something is wrong',
+  unclear: 'Unclear or confusing',
+  too_hard: 'Too hard',
+  too_easy: 'Too easy',
+  looks_wrong: 'Looks wrong',
+  off_brief: 'Not what was asked for',
+  not_needed: 'Not needed',
+  other: 'Something else',
+}
+/** The quick reasons for a rejection, in the order they are offered. */
+export const reasons = Object.keys(reasonWords) as Reason[]
+export const reasonWord = (reason: Reason) => reasonWords[reason]
+
 const stateWords: Record<string, string> = {
   answered: 'Answered',
   unapproved: 'A picture exists, not approved yet',

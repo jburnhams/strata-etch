@@ -193,7 +193,7 @@ const unavailable = () => new HttpResponse(null, { status: 503, statusText: 'Ser
 const find = (id: unknown) => mock.pictures.find(p => p.id === Number(id))
 const notFound = (id: unknown) => refused(`There is no picture ${String(id)}.`, 404)
 
-function decide(id: unknown, status: 'approved' | 'candidate' | 'rejected', note = '') {
+function decide(id: unknown, status: 'approved' | 'candidate' | 'rejected', note = '', reason: DecisionOut['reason'] = '') {
   const found = find(id)
   if (!found) return notFound(id)
   if (status === 'rejected' && found.status !== 'candidate') return refused('Only a candidate can be rejected.')
@@ -213,6 +213,9 @@ function decide(id: unknown, status: 'approved' | 'candidate' | 'rejected', note
         note: `Superseded by picture ${numericId}.`,
         actor: 'operator',
         created: '2026-12-20T12:00:00Z',
+        reason: '',
+        told: null,
+        answer: '',
       })
     }
   }
@@ -223,6 +226,9 @@ function decide(id: unknown, status: 'approved' | 'candidate' | 'rejected', note
     note,
     actor: 'operator',
     created: '2026-12-20T12:00:00Z',
+    reason,
+    told: mock.drawings[numericId] && status !== 'candidate' ? 'sent' : null,
+    answer: '',
   })
   return HttpResponse.json({ ...pictureDetail(found), decided: '2026-12-20T12:00:00Z' })
 }
@@ -283,11 +289,11 @@ export const handlers = [
   http.post(at(paths.approve), ({ params }) => decide(params.id, 'approved')),
   http.post(at(paths.unapprove), ({ params }) => decide(params.id, 'candidate')),
   http.post(at(paths.reject), async ({ params, request }) => {
-    const body = (await request.json()) as { note?: unknown }
+    const body = (await request.json()) as { note?: unknown; reason?: DecisionOut['reason'] }
     if (typeof body.note !== 'string') return refused('Review note must be text.', 422)
     if (body.note.length > 500) return refused('Keep review notes to 500 characters or fewer.', 422)
     if (body.note.includes('\0')) return refused('Review notes must not contain a NUL character.')
-    return decide(params.id, 'rejected', body.note)
+    return decide(params.id, 'rejected', body.note, body.reason)
   }),
   http.get(at(paths.decisions), ({ params }) => {
     if (!find(params.id)) return notFound(params.id)

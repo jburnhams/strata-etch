@@ -2,6 +2,20 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-23 (strata-agent hears what a person decided)
+
+**Approving or rejecting a picture strata-agent drew tells strata-agent, with a quick reason**
+- Jonathan: strata-agent learns what goes wrong with its drawings from a person's verdict, and its route for one had no caller. The reason is a quick pick with free text beside it, his choice.
+- **new** `src/etch/verdicts.py`: `note` keeps a verdict to send in the decision's own transaction (approved or rejected only, and only for a picture a drawing job made), `deliver` sends it. strata-agent being off never blocks or undoes a decision: the verdict waits and is tried again every 15 minutes while the server runs, and by `etch jobs --refresh`. A later decision on the same picture, reopening it included, marks one still waiting `replaced`, so it is never sent. An answer that will not change is kept as `refused` with its sentence.
+- `drawing.py`: the call takes a timeout (a command waits 5 seconds, not 30), and an answer that is not JSON no longer reads as strata-agent being away.
+- `models.py` and migration `3506868b0deb`: `decisions.reason`, and **new** table `drawing_verdicts`. Decisions made before this are not sent: they have no row.
+- `library.py`, `server/app.py`: reject takes `reason`; a decision says its `reason`, whether strata-agent was `told` and its `answer`.
+- `cli.py`: `etch reject ID [--reason unclear] [--note ...]`; `etch decisions` shows both.
+- `PictureScreen.tsx`: the reject form asks for a reason and, optionally, your own words; the history shows the reason and whether strata-agent knows. `api.ts`, the mocks, the generated types and the two `picture--rejected` baselines (light and dark: two more lines in the history) follow.
+- **new** `tests/unit/test_verdicts.py`; `test_server.py`, `PictureScreen.test.tsx` and `picture.stories.tsx` extended.
+- `README.md`, `docs/design.md`, `docs/overview.md`, `tests/unit/README.md`: say the same; `docs/deploying.md` step 7 (**new**) sets drawing up.
+- Correction: `AGENTS.md` and `docs/implementation-plan.md` said drawing through strata-agent was not built; `drawing.py` has done it since the drawing jobs landed.
+
 ## 2026-12-23 (variants from the taxonomy)
 
 **A concept knows which variants its pictures should cover, and shows the ones it lacks**

@@ -152,11 +152,30 @@ describe('Picture', () => {
   it('rejects a pending candidate with a bounded note', async () => {
     const { user } = openApp('/pictures/5')
     await user.click(await screen.findByRole('button', { name: 'Reject' }))
-    await user.type(screen.getByLabelText(/Reason for rejection/), 'Label overlap')
+    await user.selectOptions(screen.getByLabelText('Reason'), 'Unclear or confusing')
+    await user.type(screen.getByLabelText(/In your own words/), 'Label overlap')
     await user.click(screen.getByRole('button', { name: 'Reject' }))
     expect(await screen.findByText('Label overlap')).toBeInTheDocument()
     expect(mock.pictures[4].status).toBe('rejected')
-    expect(mock.decisions[5]?.at(-1)).toMatchObject({ actor: 'operator', note: 'Label overlap' })
+    expect(mock.decisions[5]?.at(-1)).toMatchObject({ actor: 'operator', note: 'Label overlap', reason: 'unclear' })
+    expect(screen.getByText('Unclear or confusing')).toBeInTheDocument()
+  })
+
+  it('says of each decision on a drawing whether strata-agent knows of it', async () => {
+    const event = { picture_id: 5, status: 'rejected', note: '', actor: 'operator', created: '2026-12-21T12:00:00Z', reason: '' as const }
+    mock.decisions[5] = [
+      { ...event, told: 'sent', answer: '' },
+      { ...event, told: 'replaced', answer: '' },
+      { ...event, told: 'refused', answer: 'Unknown drawing.' },
+      { ...event, told: 'waiting', answer: '' },
+      { ...event, told: 'waiting', answer: 'Cannot reach strata-agent.' },
+    ]
+    openApp('/pictures/5')
+    expect(await screen.findByText('Told')).toBeInTheDocument()
+    expect(screen.getByText('Not told: replaced by a later decision')).toBeInTheDocument()
+    expect(screen.getByText('Refused it. Unknown drawing.')).toBeInTheDocument()
+    expect(screen.getByText('Not told yet')).toBeInTheDocument()
+    expect(screen.getByText('Not told yet, trying again. Cannot reach strata-agent.')).toBeInTheDocument()
   })
 
   it('does not lose a candidate when rejection fails', async () => {
@@ -186,9 +205,9 @@ describe('Picture', () => {
   it('cancels rejection without changing the candidate or history', async () => {
     const { user } = openApp('/pictures/5')
     await user.click(await screen.findByRole('button', { name: 'Reject' }))
-    await user.type(screen.getByLabelText(/Reason for rejection/), 'Do not reject yet')
+    await user.type(screen.getByLabelText(/In your own words/), 'Do not reject yet')
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(screen.queryByLabelText(/Reason for rejection/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/In your own words/)).not.toBeInTheDocument()
     expect(mock.pictures[4].status).toBe('candidate')
     expect(mock.decisions[5] ?? []).toHaveLength(0)
   })
@@ -234,16 +253,27 @@ describe('Picture', () => {
         await answer
         const picture = { ...mock.pictures[4], status: 'rejected' as const, decided: '2026-12-21T12:00:00Z' }
         mock.pictures[4] = picture
-        mock.decisions[5] = [{ picture_id: 5, status: 'rejected', note: 'Needs adjustment', actor: 'operator', created: picture.decided }]
+        mock.decisions[5] = [
+          {
+            picture_id: 5,
+            status: 'rejected',
+            note: 'Needs adjustment',
+            actor: 'operator',
+            created: picture.decided,
+            reason: '',
+            told: null,
+            answer: '',
+          },
+        ]
         return HttpResponse.json({ ...detailOf(picture), decided: picture.decided })
       }),
     )
     const { user } = openApp('/pictures/5')
     await user.click(await screen.findByRole('button', { name: 'Reject' }))
-    const note = screen.getByRole<HTMLInputElement>('textbox', { name: /Reason for rejection/ })
+    const note = screen.getByRole<HTMLInputElement>('textbox', { name: /In your own words/ })
     await user.type(note, 'Needs adjustment')
     await user.click(screen.getByRole('button', { name: 'Reject' }))
-    expect(await screen.findByRole('textbox', { name: /Reason for rejection/ })).toBeDisabled()
+    expect(await screen.findByRole('textbox', { name: /In your own words/ })).toBeDisabled()
     expect(note).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Rejecting…' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
@@ -270,9 +300,9 @@ describe('Picture', () => {
       await screen.findByText('No recorded decisions')
       const beforeCancel = requests
       await user.click(screen.getByRole('button', { name: 'Reject' }))
-      await user.type(screen.getByRole('textbox', { name: /Reason for rejection/ }), 'Changed my mind')
+      await user.type(screen.getByRole('textbox', { name: /In your own words/ }), 'Changed my mind')
       await user.click(screen.getByRole('button', { name: 'Cancel' }))
-      expect(screen.queryByRole('textbox', { name: /Reason for rejection/ })).not.toBeInTheDocument()
+      expect(screen.queryByRole('textbox', { name: /In your own words/ })).not.toBeInTheDocument()
       expect(requests).toBe(beforeCancel)
       expect(mock.pictures[4].status).toBe('candidate')
     } finally {
@@ -298,7 +328,18 @@ describe('Picture', () => {
         writes += 1
         const note = ((await request.json()) as { note: string }).note
         mock.pictures[4].status = 'rejected'
-        mock.decisions[5] = [{ picture_id: 5, status: 'rejected', note, actor: 'operator', created: '2026-12-21T12:00:00Z' }]
+        mock.decisions[5] = [
+          {
+            picture_id: 5,
+            status: 'rejected',
+            note,
+            actor: 'operator',
+            created: '2026-12-21T12:00:00Z',
+            reason: '',
+            told: null,
+            answer: '',
+          },
+        ]
         stale = true
         return HttpResponse.json({ ...detailOf(mock.pictures[4]), decided: '2026-12-21T12:00:00Z' })
       }),
@@ -347,13 +388,13 @@ describe('Picture', () => {
     )
     const { user } = openApp('/pictures/5')
     await user.click(await screen.findByRole('button', { name: 'Reject' }))
-    const note = screen.getByRole('textbox', { name: /Reason for rejection/ })
+    const note = screen.getByRole('textbox', { name: /In your own words/ })
     await user.type(note, 'Not submitted')
     await user.click(screen.getByRole('button', { name: 'Approve' }))
     const pendingApprove = await screen.findByRole('button', { name: 'Approving…' })
     expect(pendingApprove).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled()
-    expect(screen.getByRole('textbox', { name: /Reason for rejection/ })).toBeDisabled()
+    expect(screen.getByRole('textbox', { name: /In your own words/ })).toBeDisabled()
     expect(note).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
     await user.keyboard('{Enter}')
@@ -411,7 +452,16 @@ describe('Picture', () => {
 
   it('shows saved decision evidence and a separate history error', async () => {
     mock.decisions[1] = [
-      { picture_id: 1, status: 'approved', note: 'Checked the original drawing', actor: 'reviewer', created: '2026-12-20T12:00:00Z' },
+      {
+        picture_id: 1,
+        status: 'approved',
+        note: 'Checked the original drawing',
+        actor: 'reviewer',
+        created: '2026-12-20T12:00:00Z',
+        reason: '',
+        told: null,
+        answer: '',
+      },
     ]
     openApp('/pictures/1')
     expect(await screen.findByText('Checked the original drawing')).toBeInTheDocument()

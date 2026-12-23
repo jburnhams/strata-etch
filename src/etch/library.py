@@ -12,6 +12,7 @@ import datetime
 import hashlib
 import json
 from collections.abc import Sequence
+from typing import Literal, cast
 
 from pydantic import Field
 from sqlalchemy import Select, func, or_, select
@@ -20,8 +21,17 @@ from strata_python.contracts import ApiModel, Page
 from strata_python.db.writes import lock_row
 from strata_python.svg.render import render_svg_to_png
 
-from etch import settings
-from etch.models import Concept, ConceptAlias, DrawingJob, Look, Picture, PictureDecision, PictureSpecRecord
+from etch import settings, verdicts
+from etch.models import (
+    Concept,
+    ConceptAlias,
+    DrawingJob,
+    DrawingVerdict,
+    Look,
+    Picture,
+    PictureDecision,
+    PictureSpecRecord,
+)
 from etch.specs import (
     MERGED,
     Manifest,
@@ -102,6 +112,9 @@ class DecisionOut(ApiModel):
     note: str
     actor: str
     created: datetime.datetime
+    reason: verdicts.Reason = ""
+    told: Literal["waiting", "sent", "refused", "replaced"] | None = None  # strata-agent, when it is about its drawing
+    answer: str = ""  # why it refused, or has not been told yet
 
 
 class Count(ApiModel):
@@ -354,7 +367,7 @@ def _unapprove(db: Session, picture_id: int) -> PictureDetail:
     return _detail(db, p, c, look)
 
 
-def record_decision(db: Session, p: Picture, status: str, note: str, actor: str) -> None:
+def record_decision(db: Session, p: Picture, status: str, note: str, actor: str, reason: verdicts.Reason = "") -> None:
     """Write a status transition and its audit row together in the caller's review transaction."""
     if status not in STATUSES:
         raise ValueError(f"Invalid review status {status!r}.")
@@ -369,7 +382,11 @@ def record_decision(db: Session, p: Picture, status: str, note: str, actor: str)
     if status != "approved":
         p.preferred = False
     p.decided = now
-    db.add(PictureDecision(picture_id=p.id, status=status, note=note.strip(), actor=actor.strip(), created=now))
+    decision = PictureDecision(
+        picture_id=p.id, status=status, note=note.strip(), actor=actor.strip(), reason=reason, created=now
+    )
+    db.add(decision)
+    verdicts.note(db, p, decision)
 
 
 def _approve(db: Session, picture_id: int) -> PictureDetail:
@@ -396,13 +413,13 @@ def _approve(db: Session, picture_id: int) -> PictureDetail:
     return _detail(db, p, c, look)
 
 
-def reject_picture(db: Session, picture_id: int, note: str = "") -> PictureDetail:
+def reject_picture(db: Session, picture_id: int, note: str = "", reason: verdicts.Reason = "") -> PictureDetail:
     """Reject a candidate without disturbing the currently approved picture for its concept and look."""
     p, c, look = review_row(db, picture_id)
     with db.begin_nested():
         if p.status != "candidate":
             raise ValueError(f"Only a candidate can be rejected; this picture is {p.status}.")
-        record_decision(db, p, "rejected", note, "operator")
+        record_decision(db, p, "rejected", note, "operator", reason)
     db.commit()
     return _detail(db, p, c, look)
 
@@ -410,18 +427,26 @@ def reject_picture(db: Session, picture_id: int, note: str = "") -> PictureDetai
 def decisions(db: Session, picture_id: int) -> list[DecisionOut]:
     """All decisions on a picture, oldest first; images, spec bodies and regions are not rewritten."""
     _row(db, picture_id)
-    rows = db.scalars(
-        select(PictureDecision).where(PictureDecision.picture_id == picture_id).order_by(PictureDecision.id)
+    rows = db.execute(
+        select(PictureDecision, DrawingVerdict)
+        .outerjoin(DrawingVerdict, DrawingVerdict.decision_id == PictureDecision.id)
+        .where(PictureDecision.picture_id == picture_id)
+        .order_by(PictureDecision.id)
     ).all()
     return [
-        DecisionOut(
-            picture_id=row.picture_id,
-            status=row.status,
-            note=row.note,
-            actor=row.actor,
-            created=_utc(row.created) or row.created,
+        DecisionOut.model_validate(
+            {
+                "picture_id": row.picture_id,
+                "status": row.status,
+                "note": row.note,
+                "actor": row.actor,
+                "created": _utc(row.created) or row.created,
+                "reason": row.reason,
+                "told": None if told is None else told.state,
+                "answer": "" if told is None else told.answer,
+            }
         )
-        for row in rows
+        for row, told in cast("Sequence[tuple[PictureDecision, DrawingVerdict | None]]", rows)
     ]
 
 

@@ -8,7 +8,7 @@
     etch import maps [FILE] [--look NAME]                        add declarative region-backed maps to the library
     etch export maps [-o FILE] [--look NAME] [--svg-dir DIR]     export approved region-backed maps as JSON
     etch search [WORDS...] [--status candidate|approved|rejected|superseded] [--look NAME]        find pictures
-    etch approve ID / etch unapprove ID / etch reject ID [--note TEXT]                                        set a picture's status
+    etch approve ID / etch unapprove ID / etch reject ID [--reason WHY] [--note TEXT]                                        set a picture's status
     etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
     etch decisions ID [--json]                                               show the picture's review audit history
     etch requests                                                              list requests and their answers
@@ -29,7 +29,7 @@ import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, get_args
 
 from strata_python import cli as shared
 from strata_python.clients import models
@@ -50,12 +50,14 @@ from etch import (
     specs,
     specwriter,
     taxonomy,
+    verdicts,
 )
 from etch import requests as asks
 from etch.models import Picture
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
+    from sqlalchemy.orm import Session
 
 
 def run_server(host: str, port: int) -> None:
@@ -197,24 +199,41 @@ def cmd_search(args: argparse.Namespace) -> int:
     return 0
 
 
+TELL_S = 5.0  # a person is waiting for their prompt back; the server's own sender has longer
+
+
+def _tell_agent(s: "Session") -> None:
+    """Send strata-agent what is waiting to be said of its drawings. The decision is already kept, so a failure is only
+    mentioned (on stderr: `--json` output stays JSON)."""
+    if waiting := verdicts.deliver(s, timeout_s=TELL_S):
+        print(f"strata-agent has not been told yet and will be later: {waiting}", file=sys.stderr)
+
+
 def _set_status(args: argparse.Namespace, status: str) -> int:
     try:
         with db.session() as s:
             d = library.set_status(s, args.id, status)
+            _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
+            _tell_agent(s)
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
-    _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
     return 0
 
 
 def cmd_reject(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
-            d = library.reject_picture(s, args.id, args.note)
+            d = library.reject_picture(s, args.id, args.note, args.reason)
+            _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
+            _tell_agent(s)
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
-    _say(args, d.model_dump(mode="json"), f"#{d.id} {d.name} ({d.look}) is now {d.status}")
     return 0
+
+
+def _why(event: library.DecisionOut) -> str:
+    words = " ".join(filter(None, (event.reason and f"[{event.reason}]", event.note))) or "(no note)"
+    return words if event.told is None else f"{words} (strata-agent: {event.told})"
 
 
 def cmd_decisions(args: argparse.Namespace) -> int:
@@ -229,7 +248,7 @@ def cmd_decisions(args: argparse.Namespace) -> int:
     if not events:
         print("  (no recorded decisions)")
     for event in events:
-        print(f"  {event.created.isoformat()} {event.status:<10} {event.actor}: {event.note or '(no note)'}")
+        print(f"  {event.created.isoformat()} {event.status:<10} {event.actor}: {_why(event)}")
     return 0
 
 
@@ -293,9 +312,12 @@ def cmd_jobs(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
             if args.refresh:
-                for j in drawing.jobs(s):
-                    if j.status in drawing.ACTIVE:
-                        drawing.refresh(s, j.id)
+                try:
+                    for j in drawing.jobs(s):
+                        if j.status in drawing.ACTIVE:
+                            drawing.refresh(s, j.id)
+                finally:
+                    _tell_agent(s)  # a drawing that cannot be read is no reason to hold back what waits on others
             rows = drawing.jobs(s)
     except drawing.DrawingError as e:
         sys.exit(str(e))
@@ -580,7 +602,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     rp = sub.add_parser("reject", help="reject a candidate, preserving any currently approved picture")
     rp.add_argument("id", type=int)
-    rp.add_argument("--note", default="", help="optional reason for rejection (up to 500 characters)")
+    rp.add_argument(
+        "--reason", choices=[r for r in get_args(verdicts.Reason) if r], default="", help="quick reason for rejection"
+    )
+    rp.add_argument("--note", default="", help="the same in your own words (up to 500 characters)")
     rp.add_argument("--json", action="store_true")
     rp.set_defaults(fn=cmd_reject)
 

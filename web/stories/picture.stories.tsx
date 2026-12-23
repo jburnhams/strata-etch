@@ -53,7 +53,18 @@ export const Rejected: Story = {
   render: () => <AppAt route="/pictures/5" />,
   beforeEach: () => {
     mock.pictures[4].status = 'rejected'
-    mock.decisions[5] = [{ picture_id: 5, status: 'rejected', note: 'Labels overlap', actor: 'operator', created: '2026-12-20T12:00:00Z' }]
+    mock.decisions[5] = [
+      {
+        picture_id: 5,
+        status: 'rejected',
+        note: 'Labels overlap',
+        actor: 'operator',
+        created: '2026-12-20T12:00:00Z',
+        reason: 'unclear',
+        told: 'sent',
+        answer: '',
+      },
+    ]
   },
 }
 
@@ -68,6 +79,9 @@ export const Superseded: Story = {
         note: 'Superseded by a later approved picture.',
         actor: 'operator',
         created: '2026-12-20T12:00:00Z',
+        reason: '',
+        told: null,
+        answer: '',
       },
     ]
   },
