@@ -1,0 +1,260 @@
+"""Concepts and the pictures each one has: list them, choose the preferred picture, tag pictures apart, and merge two
+concepts that are one thing.
+
+A concept may hold several approved pictures: one per look, and within a look one per set of tags ("side-view",
+"flying"). A request that names tags is answered only by a picture that has them all; one that names none gets the
+preferred picture (`requests.best_picture_id`).
+
+Merging keeps both names working. The concept that goes leaves its name and heading behind as `source="merged"` aliases,
+which imports, specs and drawings follow too (`specs.named_concept`), so nothing makes the second concept again."""
+
+from sqlalchemy import Select, delete, func, or_, select, update
+from sqlalchemy.orm import Session
+from strata_python.contracts import ApiModel, Page
+from strata_python.db.writes import lock_row
+
+from etch import library
+from etch.models import (
+    Concept,
+    ConceptAlias,
+    ConceptClipText,
+    ConceptEmbedding,
+    DrawingJob,
+    Look,
+    Picture,
+    PictureCheck,
+    PictureSpecRecord,
+)
+from etch.requests import best_picture_id
+from etch.specs import MERGED, MERGED_WORD, named_concept, parse_tags
+
+
+class ConceptSummary(ApiModel):
+    """A concept as the list shows it. `picture_id` is the picture a plain request gets, else its newest candidate."""
+
+    id: int
+    name: str
+    heading: str
+    subject_group: str
+    pictures: int
+    approved: int
+    waiting: int
+    picture_id: int | None
+
+
+class ConceptPicture(ApiModel):
+    id: int
+    look: str
+    look_title: str
+    status: str
+    origin: str
+    picture_tags: list[str]
+    preferred: bool
+
+
+class ConceptDetail(ApiModel):
+    """A concept with every picture it has. `answer_id` is the picture a request with no look or tags gets."""
+
+    id: int
+    name: str
+    heading: str
+    plural: str
+    subject_group: str
+    description: str
+    kind: str
+    also: list[str]
+    answer_id: int | None
+    pictures: list[ConceptPicture]
+
+
+def _summary(db: Session, c: Concept) -> ConceptSummary:
+    rows = db.execute(select(Picture.id, Picture.status).where(Picture.concept_id == c.id).order_by(Picture.id)).all()
+    waiting = [i for i, status in rows if status == "candidate"]
+    _, answer = best_picture_id(db, c.id)
+    return ConceptSummary(
+        id=c.id,
+        name=c.name,
+        heading=c.heading,
+        subject_group=c.subject_group,
+        pictures=len(rows),
+        approved=sum(status == "approved" for _, status in rows),
+        waiting=len(waiting),
+        picture_id=answer or (waiting[-1] if waiting else None),
+    )
+
+
+def _found(stmt: Select[Concept], q: str) -> Select[Concept]:
+    for word in q.lower().split():
+        like = library.escape_like(word)
+        aliased = select(ConceptAlias.concept_id).where(
+            ConceptAlias.source == MERGED, func.lower(ConceptAlias.text).like(f"{like}%", escape="\\")
+        )
+        stmt = stmt.where(
+            or_(
+                *(
+                    func.lower(col).like(pattern, escape="\\")
+                    for col in (Concept.name, Concept.heading, Concept.plural)
+                    for pattern in (f"{like}%", f"% {like}%")
+                ),
+                Concept.id.in_(aliased),
+            )
+        )
+    return stmt
+
+
+def page(
+    db: Session, q: str = "", show: str | None = None, after: str | None = None, limit: int = 40
+) -> Page[ConceptSummary]:
+    """Concepts by name. `show` is `several` (more than one picture) or `waiting` (a candidate to decide on)."""
+    if show not in (None, "several", "waiting"):
+        raise ValueError(f"show must be several or waiting; not {show!r}.")
+    stmt = _found(select(Concept).order_by(Concept.name).limit(limit + 1), q)
+    if show == "several":
+        stmt = stmt.where(
+            Concept.id.in_(select(Picture.concept_id).group_by(Picture.concept_id).having(func.count() > 1))
+        )
+    elif show == "waiting":
+        stmt = stmt.where(Concept.id.in_(select(Picture.concept_id).where(Picture.status == "candidate")))
+    if after is not None:
+        stmt = stmt.where(Concept.name > after)
+    rows = list(db.scalars(stmt))
+    items = [_summary(db, c) for c in rows[:limit]]
+    return Page[ConceptSummary](items=items, next=items[-1].name if len(rows) > limit else None)
+
+
+def detail(db: Session, concept_id: int) -> ConceptDetail:
+    c = db.get(Concept, concept_id)
+    if c is None:
+        raise KeyError(f"There is no concept {concept_id}.")
+    rows = db.execute(
+        select(Picture, Look).join(Look, Look.id == Picture.look_id).where(Picture.concept_id == c.id)
+    ).all()
+    rank = {"approved": 0, "candidate": 1, "superseded": 2, "rejected": 3}
+    _, answer = best_picture_id(db, c.id)
+    return ConceptDetail(
+        id=c.id,
+        name=c.name,
+        heading=c.heading,
+        plural=c.plural,
+        subject_group=c.subject_group,
+        description=c.description,
+        kind=c.kind,
+        also=list(
+            db.scalars(
+                select(ConceptAlias.text)
+                .where(ConceptAlias.concept_id == c.id, ConceptAlias.source == MERGED)
+                .order_by(ConceptAlias.text)
+            )
+        ),
+        answer_id=answer,
+        pictures=[
+            ConceptPicture(
+                id=p.id,
+                look=look.name,
+                look_title=look.title,
+                status=p.status,
+                origin=p.origin,
+                picture_tags=p.tags.split(),
+                preferred=p.preferred,
+            )
+            for p, look in sorted(rows, key=lambda r: (rank[r[0].status], not r[0].preferred, r[0].id))
+        ],
+    )
+
+
+def prefer(db: Session, picture_id: int) -> ConceptDetail:
+    """Make an approved picture its concept's preferred one, in place of any other."""
+    p, c, _ = library.review_row(db, picture_id)
+    if p.status != "approved":
+        raise ValueError(f"Only an approved picture can be preferred; this picture is {p.status}.")
+    db.execute(update(Picture).where(Picture.concept_id == c.id, Picture.id != p.id).values(preferred=False))
+    p.preferred = True
+    db.commit()
+    return detail(db, c.id)
+
+
+def set_tags(db: Session, picture_id: int, tags: list[str]) -> ConceptDetail:
+    """Replace a picture's tags. Two approved pictures in one look need different tags, so a clash is refused."""
+    clean = parse_tags(tags)
+    p, c, look = library.review_row(db, picture_id)
+    if p.status == "approved":
+        clash = db.scalar(
+            select(Picture.id).where(
+                Picture.concept_id == c.id,
+                Picture.look_id == look.id,
+                Picture.status == "approved",
+                Picture.tags == clean,
+                Picture.id != p.id,
+            )
+        )
+        if clash is not None:
+            raise ValueError(f"Picture {clash} is already the approved {look.name} picture with those tags.")
+    p.tags = clean
+    db.commit()
+    return detail(db, c.id)
+
+
+def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
+    """Move everything `other` has to `keep`, leave its names as aliases and remove it, in one commit. `tag` is added to
+    the moved pictures, for a merge of two views of one thing (cat and cat face). Without it, where both have an
+    approved picture in the same look and tags, `keep`'s stays approved and the moved one is superseded."""
+    extra = parse_tags([tag] if tag.strip() else [])
+    found: list[Concept] = []
+    for name in (keep, other):
+        c = named_concept(db, " ".join(name.split()).lower())
+        if c is None:
+            raise KeyError(f"There is no concept called {name!r}.")
+        found.append(c)
+    ids = (found[0].id, found[1].id)
+    if ids[0] == ids[1]:
+        raise ValueError(f"{keep!r} and {other!r} are already one concept.")
+    db.rollback()  # the lookups above are not the snapshot to write from: lock first, always lowest id first
+    locked = {i: lock_row(db, Concept, i) for i in sorted(ids)}
+    kept, gone = locked[ids[0]], locked[ids[1]]
+    if kept.kind != gone.kind:
+        raise ValueError(f"{kept.name!r} is a {kept.kind} and {gone.name!r} is a {gone.kind}; they cannot be merged.")
+    with_specs = set(
+        db.scalars(select(PictureSpecRecord.concept_id).where(PictureSpecRecord.concept_id.in_(ids)).distinct())
+    )
+    if len(with_specs) == 2:
+        raise ValueError(f"{kept.name!r} and {gone.name!r} both have specs; their versions would clash.")
+
+    mine = list(db.scalars(select(Picture).where(Picture.concept_id == kept.id)))
+    slots = {(p.look_id, p.tags) for p in mine if p.status == "approved"}
+    has_preferred = any(p.preferred for p in mine)
+    for p in db.scalars(select(Picture).where(Picture.concept_id == gone.id).order_by(Picture.id)):
+        p.concept_id = kept.id
+        p.tags = parse_tags([*p.tags.split(), *extra.split()])
+        if has_preferred:
+            p.preferred = False
+        if p.status == "approved" and (p.look_id, p.tags) in slots:
+            library.record_decision(db, p, "superseded", f"{gone.name} was merged into {kept.name}.", "operator")
+    for model in (PictureSpecRecord, DrawingJob):
+        db.execute(update(model).where(model.concept_id == gone.id).values(concept_id=kept.id))
+    db.execute(update(PictureCheck).where(PictureCheck.best_concept_id == gone.id).values(best_concept_id=kept.id))
+
+    names = {gone.name.lower(), gone.heading.lower()}
+    have = {kept.name.lower(), kept.heading.lower(), ""}
+    already = {a.text.lower(): a for a in db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == kept.id))}
+    for text in sorted(names - have):
+        if text in already:
+            already[text].source = MERGED
+        else:
+            already[text] = ConceptAlias(concept_id=kept.id, text=text, source=MERGED)
+            db.add(already[text])
+    for a in list(db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == gone.id))):
+        text = a.text.lower()
+        if a.source == MERGED and text in already:
+            already[text].source = MERGED
+        elif text not in already and text not in have:
+            # A search word of the concept that went. Kept apart from `taxonomy`, which a taxonomy load replaces.
+            source = MERGED if a.source == MERGED else MERGED_WORD
+            already[text] = ConceptAlias(concept_id=kept.id, text=a.text, source=source)
+            db.add(already[text])
+    kept.tags = " ".join(dict.fromkeys([*kept.tags.split(), *gone.tags.split()]))
+    db.flush()
+    for model in (ConceptAlias, ConceptEmbedding, ConceptClipText):
+        db.execute(delete(model).where(model.concept_id == gone.id))
+    db.execute(delete(Concept).where(Concept.id == gone.id))
+    db.commit()
+    return detail(db, kept.id)

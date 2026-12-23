@@ -41,6 +41,9 @@ export function makePictures(n: number): PictureSummary[] {
       look: lucide ? 'lucide' : 'noto',
       status: i % 5 === 4 ? 'candidate' : 'approved',
       origin: 'imported',
+      concept_id: (i % names.length) + 1 + names.length * Math.floor(i / names.length),
+      picture_tags: [],
+      preferred: false,
     }
   })
 }
@@ -70,6 +73,9 @@ export function detailOf(p: PictureSummary): PictureDetail {
     licence: lucide ? 'ISC' : 'Apache-2.0',
     attribution: lucide ? 'Lucide contributors' : 'Google',
     origin: p.origin,
+    concept_id: p.concept_id,
+    picture_tags: p.picture_tags,
+    preferred: p.preferred,
     svg_sha256: 'a'.repeat(64),
     source_ref: `${p.look}:${p.name.replace(' ', '-')}`,
     status: p.status,
@@ -112,6 +118,12 @@ export const initialRequests: RequestOut[] = [
     spec: null,
   },
   { id: 1, name: 'cat', audience: null, note: '', created: '2026-12-20T10:30:00Z', state: 'answered', picture_id: 1, spec: null },
+]
+
+/** The first concept with a choice to make: cat has two more pictures, one approved in another look and one waiting. */
+export const catPictures: PictureSummary[] = [
+  { ...initialPictures[0], id: 101, look: 'child-vivid', origin: 'generated', picture_tags: ['side-view'] },
+  { ...initialPictures[0], id: 102, look: 'child-vivid', origin: 'generated', status: 'candidate' },
 ]
 
 export const GB = 1e9

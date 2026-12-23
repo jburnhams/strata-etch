@@ -85,7 +85,11 @@ function usePictureReview(id: number, onAccepted: (picture: PictureDetail) => vo
     // The picture collection key already includes its detail and history children. Invalidating only the two roots
     // avoids starting a second refetch of the same history query before the first finishes. Read failures remain
     // ordinary stale-load errors, not a rejected mutation; the accepted version above stays authoritative meanwhile.
-    void Promise.all([queryClient.invalidateQueries({ queryKey: keys.pictures }), queryClient.invalidateQueries({ queryKey: keys.system })])
+    void Promise.all([
+      queryClient.invalidateQueries({ queryKey: keys.pictures }),
+      queryClient.invalidateQueries({ queryKey: keys.concepts }),
+      queryClient.invalidateQueries({ queryKey: keys.system }),
+    ])
   })
   return {
     ...action,
@@ -178,6 +182,7 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
           { term: 'Category', value: orMissing(p.category) },
           { term: 'Also called', value: orMissing(p.plural) },
           { term: 'Goes with', value: orMissing(p.tags.join(', ')) },
+          { term: 'Tags', value: orMissing(p.picture_tags.join(', ')) },
           { term: 'Added', value: format.dateTime(p.created) },
           { term: 'SVG SHA-256', value: p.svg_sha256 },
         ]}
@@ -260,9 +265,14 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
         )}
       </section>
       <History id={p.id} />
-      <ButtonLink to="/" variant="outline">
-        Back to the library
-      </ButtonLink>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink to={`/concepts/${p.concept_id}`} variant="outline">
+          All pictures of {p.name}
+        </ButtonLink>
+        <ButtonLink to="/" variant="outline">
+          Back to the library
+        </ButtonLink>
+      </div>
     </>
   )
 }

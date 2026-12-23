@@ -6,6 +6,8 @@
 // page path with the app (src/etch/server/app.py), so a reload or a shared link opens that screen,
 // and anything a person would link to (sort, tab, page) lives in the URL's search.
 import type { RouteObject } from 'react-router'
+import { ConceptScreen } from './screens/ConceptScreen'
+import { ConceptsScreen } from './screens/ConceptsScreen'
 import { Layout } from './screens/Layout'
 import { LibraryScreen } from './screens/LibraryScreen'
 import { NotFoundScreen } from './screens/NotFoundScreen'
@@ -20,6 +22,8 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <LibraryScreen /> },
       { path: 'pictures/:id', element: <PictureScreen /> },
+      { path: 'concepts', element: <ConceptsScreen /> },
+      { path: 'concepts/:id', element: <ConceptScreen /> },
       { path: 'requests', element: <RequestsScreen /> },
       { path: 'system', element: <SystemScreen /> },
       { path: 'settings', element: <SettingsScreen /> },

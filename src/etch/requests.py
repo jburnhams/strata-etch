@@ -35,20 +35,28 @@ def _utc(t: datetime.datetime) -> datetime.datetime:
     return t.replace(tzinfo=datetime.UTC) if t.tzinfo is None else t.astimezone(datetime.UTC)
 
 
-def best_picture_id(db: Session, concept_id: int, audience: str | None = None) -> tuple[bool, int | None]:
-    """`(has_pictures, id)`: whether the concept has any picture, and the approved one a request is answered with: the look
-    asked for, else the default look, else the oldest. Shared with `embeddings.match`, so both say the same picture."""
+def best_picture_id(
+    db: Session, concept_id: int, audience: str | None = None, tags: str = ""
+) -> tuple[bool, int | None]:
+    """`(has_pictures, id)`: whether the concept has any picture, and the approved one a request is answered with. Only
+    pictures with every tag asked for (`parse_tags` form) are considered; of those, the look asked for, else the
+    preferred picture, else the default look, else one with no tags, else the oldest. Shared with `embeddings.match`, so
+    both say the same picture."""
     rows = db.execute(
         select(Picture, Look.name)
         .join(Look, Look.id == Picture.look_id)
         .where(Picture.concept_id == concept_id)
         .order_by(Picture.id)
     ).all()
-    approved = [(p, look) for p, look in rows if p.status == "approved"]
+    wanted = set(tags.split())
+    approved = [(p, look) for p, look in rows if p.status == "approved" and wanted <= set(p.tags.split())]
     if not approved:
         return bool(rows), None
-    wanted = [audience, settings.default_look()]
-    best = min(approved, key=lambda pl: wanted.index(pl[1]) if pl[1] in wanted else len(wanted))
+    default = settings.default_look()
+    best = min(
+        approved,
+        key=lambda pl: (pl[1] != audience, not pl[0].preferred, pl[1] != default, bool(pl[0].tags), pl[0].id),
+    )
     return True, best[0].id
 
 

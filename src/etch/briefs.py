@@ -15,8 +15,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
-from etch.models import Concept, PictureSpecRecord
-from etch.specs import PictureSpec, save_spec
+from etch.models import PictureSpecRecord
+from etch.specs import PictureSpec, named_concept, save_spec
 
 MAX_ELEMENTS = 40
 MAX_LABELS = 40
@@ -123,7 +123,7 @@ def import_briefs(db: Session, source: Path) -> BriefsResult:
         except ValueError as e:
             result.skipped.append(f"{f.name}: {e}")
             continue
-        concept = db.scalar(select(Concept).where(Concept.name == name))
+        concept = named_concept(db, name)
         if concept is not None and db.scalar(
             select(PictureSpecRecord.id).where(PictureSpecRecord.concept_id == concept.id)
         ):

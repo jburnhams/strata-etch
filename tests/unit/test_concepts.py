@@ -1,0 +1,175 @@
+from pathlib import Path
+
+import pytest
+from sample import Sample
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from etch import cli, concepts, importer, library, requests, specs, taxonomy
+from etch.models import Concept, ConceptAlias, Picture
+
+
+def _svg(n: int) -> str:
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n} {n}"/>'
+
+
+def _put(db: Session, name: str, n: int, look: str = "own", status: str = "approved") -> int:
+    return specs.put_picture(db, name, look, _svg(n), status=status).id
+
+
+@pytest.fixture
+def planes(db_session: Session) -> Session:
+    """aeroplane and airplane, one approved picture each in the same look, as two concepts."""
+    importer.add_look(db_session, "own", "Own")
+    importer.add_look(db_session, "other", "Other")
+    _put(db_session, "aeroplane", 1)
+    _put(db_session, "airplane", 2)
+    gone = db_session.scalars(select(Concept).where(Concept.name == "airplane")).one()
+    db_session.add(ConceptAlias(concept_id=gone.id, text="jet", source="taxonomy"))
+    db_session.commit()
+    return db_session
+
+
+def _status(db: Session) -> dict[int, str]:
+    return {p.id: p.status for p in db.scalars(select(Picture).order_by(Picture.id))}
+
+
+def test_merging_keeps_both_names_and_every_picture(planes: Session):
+    out = concepts.merge(planes, "aeroplane", "airplane")
+    assert (out.name, out.also, len(out.pictures)) == ("aeroplane", ["airplane"], 2)
+    # one approved picture per look: the kept concept's own
+    assert _status(planes) == {1: "approved", 2: "superseded"}
+    assert library.decisions(planes, 2)[-1].note == "airplane was merged into aeroplane."
+    assert library.meta_by_name(planes, "airplane").picture_id == 1
+    assert library.meta_by_name(planes, "jet").name == "aeroplane"
+    assert planes.scalar(select(Concept).where(Concept.name == "airplane")) is None
+    # nothing makes the second concept again
+    spec = specs.save_spec(planes, "airplane", specs.PictureSpec(kind="illustration", alt="A plane"))
+    assert spec.concept_id == out.id
+    _put(planes, "airplane", 3, status="candidate")
+    # a loose search word is not a name: it still makes its own concept
+    assert specs.save_spec(planes, "jet", specs.PictureSpec(kind="illustration")).concept_id != out.id
+
+
+def test_a_merge_can_tag_the_moved_pictures_so_both_stay_approved(planes: Session):
+    out = concepts.merge(planes, "aeroplane", "airplane", tag="flying")
+    assert _status(planes) == {1: "approved", 2: "approved"}
+    assert out.answer_id == 1  # the untagged one answers a plain request
+    assert library.meta_by_name(planes, "aeroplane", tags=["flying"]).picture_id == 2
+    with pytest.raises(KeyError, match="tagged parked"):
+        library.meta_by_name(planes, "aeroplane", tags=["parked"])
+
+
+def test_a_merge_that_would_lose_something_is_refused(planes: Session):
+    with pytest.raises(KeyError, match="no concept"):
+        concepts.merge(planes, "aeroplane", "zeppelin")
+    with pytest.raises(ValueError, match="already one concept"):
+        concepts.merge(planes, "aeroplane", "aeroplane")
+    for name in ("aeroplane", "airplane"):
+        specs.save_spec(planes, name, specs.PictureSpec(kind="illustration"))
+    with pytest.raises(ValueError, match="both have specs"):
+        concepts.merge(planes, "aeroplane", "airplane")
+    _put(planes, "map:x", 9)
+    with pytest.raises(ValueError, match="cannot be merged"):
+        concepts.merge(planes, "aeroplane", "map:x")
+    planes.rollback()
+    assert planes.scalar(select(Concept.id).where(Concept.name == "airplane")) is not None
+
+
+def test_merging_twice_carries_the_first_merge_along(planes: Session):
+    _put(planes, "plane", 5)
+    concepts.merge(planes, "airplane", "plane")
+    out = concepts.merge(planes, "aeroplane", "airplane")
+    assert out.also == ["airplane", "plane"]
+    assert library.meta_by_name(planes, "plane").name == "aeroplane"
+
+
+def test_the_preferred_picture_answers_unless_a_look_is_asked_for(planes: Session):
+    other = _put(planes, "aeroplane", 4, look="other")
+    assert library.meta_by_name(planes, "aeroplane").picture_id == 1
+    out = concepts.prefer(planes, other)
+    assert (out.answer_id, [p.id for p in out.pictures if p.preferred]) == (other, [other])
+    assert library.meta_by_name(planes, "aeroplane").picture_id == other
+    assert library.meta_by_name(planes, "aeroplane", "own").picture_id == 1
+    assert [p.id for p in concepts.prefer(planes, 1).pictures if p.preferred] == [1]
+    waiting = _put(planes, "aeroplane", 6, status="candidate")
+    with pytest.raises(ValueError, match="Only an approved picture"):
+        concepts.prefer(planes, waiting)
+    # its replacement takes its place; taking approval away takes the preference away
+    library.set_status(planes, waiting, "approved")
+    assert [p.id for p in concepts.detail(planes, 1).pictures if p.preferred] == [waiting]
+    library.set_status(planes, waiting, "candidate")
+    assert not any(p.preferred for p in concepts.detail(planes, 1).pictures)
+
+
+def test_tags_keep_two_approved_pictures_apart_in_one_look(planes: Session):
+    side = _put(planes, "aeroplane", 4, status="candidate")
+    out = concepts.set_tags(planes, side, ["Side view", "flying", "flying", " "])
+    assert next(p for p in out.pictures if p.id == side).picture_tags == ["flying", "side-view"]
+    library.set_status(planes, side, "approved")
+    assert _status(planes)[1] == "approved"
+    assert library.meta_by_name(planes, "aeroplane", tags=["side view"]).tags == ["flying", "side-view"]
+    # the manifest keeps one picture a concept: the untagged one, until another is preferred
+    sha = {i.name: i.svg_sha256 for i in library.manifest(planes, "own").items}
+    assert sha["aeroplane"] == library.digest(_svg(1))
+    with pytest.raises(ValueError, match="already the approved own picture"):
+        concepts.set_tags(planes, side, [])
+    with pytest.raises(ValueError, match="letters, digits and hyphens"):
+        concepts.set_tags(planes, side, ["no/slash"])
+    with pytest.raises(ValueError, match="at most 12"):
+        concepts.set_tags(planes, side, [f"t{n}" for n in range(13)])
+
+
+def test_the_list_finds_narrows_and_pages(planes: Session):
+    _put(planes, "bird", 7, status="candidate")
+    assert [c.name for c in concepts.page(planes).items] == ["aeroplane", "airplane", "bird"]
+    first = concepts.page(planes, limit=2)
+    assert first.next == "airplane"
+    assert [c.name for c in concepts.page(planes, after=first.next).items] == ["bird"]
+    waiting = concepts.page(planes, show="waiting").items
+    assert [(c.name, c.waiting, c.picture_id) for c in waiting] == [("bird", 1, 3)]
+    assert concepts.page(planes, show="several").items == []
+    concepts.merge(planes, "aeroplane", "airplane")
+    assert [c.name for c in concepts.page(planes, show="several").items] == ["aeroplane"]
+    assert [c.name for c in concepts.page(planes, "airpl").items] == ["aeroplane"]
+    with pytest.raises(ValueError, match="several or waiting"):
+        concepts.page(planes, show="all")
+    with pytest.raises(KeyError, match="no concept 99"):
+        concepts.detail(planes, 99)
+
+
+def test_a_taxonomy_load_names_the_pairs_still_apart_and_passes_over_merged_names(planes: Session, tmp_path: Path):
+    f = tmp_path / "concepts.csv"
+    f.write_text(
+        "id,name,heading,plural,subject_group,aliases,same_as_ids\n"
+        "1,aeroplane,aeroplane,aeroplanes,vehicle,,2\n2,airplane,airplane,airplanes,vehicle,jet,1\n"
+    )
+    assert taxonomy.load(planes, f).same == ["aeroplane = airplane"]
+    concepts.merge(planes, "aeroplane", "airplane")
+    r = taxonomy.load(planes, f)
+    assert (r.same, r.merged, r.unknown) == ([], 1, [])
+    assert library.meta_by_name(planes, "jet").name == "aeroplane"
+
+
+def test_importing_again_does_not_undo_a_merge(library: Session, sample: Sample):
+    sets = {"noto": sample.noto, "lucide": sample.lucide}
+    concepts.merge(library, "cat", "dog", tag="dog")
+    before = len(list(library.scalars(select(Picture.id))))
+    r = importer.import_flashtap(library, sample.catalogue, sets)
+    assert (r.concepts, r.pictures) == (0, 0)
+    assert len(list(library.scalars(select(Picture.id)))) == before
+    assert requests.create(library, "dog").picture_id == 1
+
+
+def test_the_commands(db_env: str, sample: Sample, capsys: pytest.CaptureFixture[str]):
+    cli.main(["import", "flashtap", str(sample.catalogue), "--noto", str(sample.noto), "--lucide", str(sample.lucide)])
+    capsys.readouterr()
+    assert cli.main(["concepts", "merge", "cat", "dog", "--tag", "dog"]) == 0
+    assert "cat (also dog)" in capsys.readouterr().out
+    assert cli.main(["prefer", "2"]) == 0
+    assert "[dog] preferred" in capsys.readouterr().out
+    assert cli.main(["tag", "2", "puppy"]) == 0
+    assert cli.main(["concepts", "show", "dog"]) == 0
+    assert "[puppy]" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="no concept called"):
+        cli.main(["concepts", "show", "zeppelin"])

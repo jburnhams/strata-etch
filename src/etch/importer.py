@@ -23,6 +23,7 @@ from etch import settings
 from etch.iconsets import SETS, refuse_icon_set
 from etch.library import digest
 from etch.models import Concept, ConceptAlias, Look, Picture
+from etch.specs import named_concept
 
 
 class ImportResult(ApiModel):
@@ -172,7 +173,7 @@ def _import_entries(
             origin, source_ref = "imported", ref
         heading = _opt_str(entry, "heading", idx).strip()
         subject_group = _opt_str(entry, "subject_group", idx).strip()
-        concept = db.scalar(select(Concept).where(Concept.name == name))
+        concept = named_concept(db, name)
         if concept is None:
             concept = Concept(
                 name=name,

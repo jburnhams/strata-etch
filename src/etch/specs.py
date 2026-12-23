@@ -5,7 +5,8 @@ prefix (`"map:uk-countries"`, `"diagram:plant-parts"`). Calling apps store those
 
 import hashlib
 import json
-from collections.abc import Sequence
+import re
+from collections.abc import Iterable, Sequence
 from typing import Any, Literal
 
 from pydantic import Field, model_validator
@@ -106,6 +107,7 @@ class PictureMeta(ApiModel):
     alt: str
     licence: str
     attribution: str
+    tags: list[str]
 
 
 class ManifestItem(ApiModel):
@@ -156,6 +158,37 @@ def regions_hash(raw: list[dict[str, Any]] | None) -> str:
     return hashlib.sha256(canonical).hexdigest()[:16]
 
 
+# Alias sources a concept merge leaves behind: the merged concept's own names, and its loose search words.
+MERGED, MERGED_WORD = "merged", "merged-word"
+TAG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+
+
+def parse_tags(tags: Iterable[str]) -> str:
+    """Picture tags as they are stored: lower case, sorted, no repeats, spaces between. ValueError for a bad one."""
+    clean = sorted({"-".join(t.lower().split()) for t in tags if t.strip()})
+    for t in clean:
+        if len(t) > 30 or not TAG.fullmatch(t):
+            raise ValueError(f"A tag is letters, digits and hyphens, at most 30 characters; not {t!r}.")
+    if len(clean) > 12:
+        raise ValueError(f"Use at most 12 tags; this is {len(clean)}.")
+    return " ".join(clean)
+
+
+def named_concept(db: Session, clean: str) -> Concept | None:
+    """The concept with exactly this name, or the one a concept of this name was merged into. Writers use it, so a
+    merged name never makes a second concept again."""
+    concept = db.scalar(select(Concept).where(Concept.name == clean))
+    if concept is not None:
+        return concept
+    return db.scalar(
+        select(Concept)
+        .join(ConceptAlias, ConceptAlias.concept_id == Concept.id)
+        .where(ConceptAlias.source == MERGED, ConceptAlias.text == clean)
+        .order_by(Concept.id)
+        .limit(1)
+    )
+
+
 def resolve_concept(db: Session, name: str) -> Concept | None:
     """Resolve a descriptive name case-insensitively in one query: heading -> name -> plural -> alias (lowest id wins)."""
     key = " ".join((name or "").split()).lower()
@@ -195,7 +228,7 @@ def save_spec(
     clean = " ".join((name or "").split()).lower()
     if not clean:
         raise ValueError("Say which concept the spec belongs to.")
-    concept = db.scalar(select(Concept).where(Concept.name == clean))
+    concept = named_concept(db, clean)
     if concept is None:
         # Let a `map:`/`diagram:` prefix win over PictureSpec.kind's `"diagram"` default unless the caller set `kind`.
         explicit_kind = spec.kind if "kind" in spec.model_fields_set else None
@@ -243,7 +276,7 @@ def put_picture(
     look = db.scalar(select(Look).where(Look.name == look_name))
     if look is None:
         raise KeyError(f"There is no look called {look_name!r}.")
-    concept = db.scalar(select(Concept).where(Concept.name == clean))
+    concept = named_concept(db, clean)
     resolved_kind = infer_kind(clean, kind) if (concept is None or kind is not None) else None
     spec_id: int | None = None
     if spec_version is not None:

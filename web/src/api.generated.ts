@@ -3,6 +3,23 @@
 // regenerate with `strata-api-types <schema> -o <this file>`; CI runs it with --check.
 
 export interface paths {
+    "/api/concepts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Concepts */
+        get: operations["get_concepts_api_concepts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/concepts/match": {
         parameters: {
             query?: never;
@@ -12,6 +29,23 @@ export interface paths {
         };
         /** Get Concept Matches */
         get: operations["get_concept_matches_api_concepts_match_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/concepts/{concept_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Concept */
+        get: operations["get_concept_api_concepts__concept_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -156,6 +190,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pictures/{picture_id}/prefer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prefer Picture */
+        post: operations["prefer_picture_api_pictures__picture_id__prefer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pictures/{picture_id}/reject": {
         parameters: {
             query?: never;
@@ -183,6 +234,23 @@ export interface paths {
         /** Get Picture Svg */
         get: operations["get_picture_svg_api_pictures__picture_id__svg_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pictures/{picture_id}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Picture Tags */
+        put: operations["put_picture_tags_api_pictures__picture_id__tags_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -404,6 +472,71 @@ export interface components {
             /** Verdict */
             verdict: string;
         };
+        /**
+         * ConceptDetail
+         * @description A concept with every picture it has. `answer_id` is the picture a request with no look or tags gets.
+         */
+        ConceptDetail: {
+            /** Also */
+            also: string[];
+            /** Answer Id */
+            answer_id: number | null;
+            /** Description */
+            description: string;
+            /** Heading */
+            heading: string;
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Pictures */
+            pictures: components["schemas"]["ConceptPicture"][];
+            /** Plural */
+            plural: string;
+            /** Subject Group */
+            subject_group: string;
+        };
+        /** ConceptPicture */
+        ConceptPicture: {
+            /** Id */
+            id: number;
+            /** Look */
+            look: string;
+            /** Look Title */
+            look_title: string;
+            /** Origin */
+            origin: string;
+            /** Picture Tags */
+            picture_tags: string[];
+            /** Preferred */
+            preferred: boolean;
+            /** Status */
+            status: string;
+        };
+        /**
+         * ConceptSummary
+         * @description A concept as the list shows it. `picture_id` is the picture a plain request gets, else its newest candidate.
+         */
+        ConceptSummary: {
+            /** Approved */
+            approved: number;
+            /** Heading */
+            heading: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Picture Id */
+            picture_id: number | null;
+            /** Pictures */
+            pictures: number;
+            /** Subject Group */
+            subject_group: string;
+            /** Waiting */
+            waiting: number;
+        };
         /** Count */
         Count: {
             /** Count */
@@ -585,6 +718,15 @@ export interface components {
             /** Look */
             look: string;
         };
+        /** Page[ConceptSummary] */
+        Page_ConceptSummary_: {
+            /** Items */
+            items: components["schemas"]["ConceptSummary"][];
+            /** Next */
+            next: string | null;
+            /** Total */
+            total: number | null;
+        };
         /** Page[PictureSummary] */
         Page_PictureSummary_: {
             /** Items */
@@ -612,6 +754,8 @@ export interface components {
             attribution: string;
             /** Category */
             category: string;
+            /** Concept Id */
+            concept_id: number;
             /**
              * Created
              * Format: date-time
@@ -638,8 +782,12 @@ export interface components {
             origin: string;
             /** Others */
             others: components["schemas"]["OtherPicture"][];
+            /** Picture Tags */
+            picture_tags: string[];
             /** Plural */
             plural: string;
+            /** Preferred */
+            preferred: boolean;
             /** Regions */
             regions: components["schemas"]["PictureRegion"][] | null;
             /** Source Ref */
@@ -683,6 +831,8 @@ export interface components {
             spec_version: number | null;
             /** Svg Sha256 */
             svg_sha256: string;
+            /** Tags */
+            tags: string[];
         };
         /**
          * PictureRegion
@@ -787,6 +937,8 @@ export interface components {
         PictureSummary: {
             /** Category */
             category: string;
+            /** Concept Id */
+            concept_id: number;
             /** Heading */
             heading: string;
             /** Id */
@@ -797,6 +949,10 @@ export interface components {
             name: string;
             /** Origin */
             origin: string;
+            /** Picture Tags */
+            picture_tags: string[];
+            /** Preferred */
+            preferred: boolean;
             /** Status */
             status: string;
             /** Subject Group */
@@ -867,6 +1023,11 @@ export interface components {
             /** Version */
             version: string | null;
         };
+        /** TagsIn */
+        TagsIn: {
+            /** Tags */
+            tags: string[];
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -889,6 +1050,40 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_concepts_api_concepts_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                show?: ("several" | "waiting") | null;
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ConceptSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_concept_matches_api_concepts_match_get: {
         parameters: {
             query: {
@@ -908,6 +1103,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Match"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_concept_api_concepts__concept_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConceptDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1156,6 +1382,37 @@ export interface operations {
             };
         };
     };
+    prefer_picture_api_pictures__picture_id__prefer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConceptDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reject_picture_api_pictures__picture_id__reject_post: {
         parameters: {
             query?: never;
@@ -1209,6 +1466,41 @@ export interface operations {
                 };
                 content: {
                     "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_picture_tags_api_pictures__picture_id__tags_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConceptDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1462,6 +1754,7 @@ export interface operations {
                 look?: string | null;
                 format?: "svg" | "png";
                 size?: number;
+                tag?: string[];
             };
             header?: never;
             path?: never;
@@ -1495,6 +1788,7 @@ export interface operations {
             query: {
                 name: string;
                 look?: string | null;
+                tag?: string[];
             };
             header?: never;
             path?: never;
@@ -1528,6 +1822,7 @@ export interface operations {
                 look?: string | null;
                 format?: "svg" | "png";
                 size?: number;
+                tag?: string[];
             };
             header?: never;
             path: {
@@ -1562,6 +1857,7 @@ export interface operations {
         parameters: {
             query?: {
                 look?: string | null;
+                tag?: string[];
             };
             header?: never;
             path: {
