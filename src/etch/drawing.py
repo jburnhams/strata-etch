@@ -34,7 +34,12 @@ TIMEOUT_S = 30
 
 
 class DrawingError(ValueError):
-    """Something a person can fix: drawing is off, the spec is missing, or strata-agent refused the request."""
+    """Something a person can fix: drawing is off, the spec is missing, or strata-agent refused the request. `status` is
+    strata-agent's HTTP status when it answered, else 0."""
+
+    def __init__(self, message: str, status: int = 0) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 class JobOut(ApiModel):
@@ -52,6 +57,10 @@ class JobOut(ApiModel):
 
 def _now() -> datetime.datetime:
     return datetime.datetime.now(datetime.UTC)
+
+
+def is_configured() -> bool:
+    return bool(settings.SETTINGS.get("agent_url") and os.environ.get("ETCH_AGENT_TOKEN"))
 
 
 def http_transport(method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
@@ -76,7 +85,7 @@ def http_transport(method: str, path: str, body: dict[str, Any] | None) -> dict[
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:300]
-        raise DrawingError(f"strata-agent refused the request ({e.code}): {detail}") from e
+        raise DrawingError(f"strata-agent refused the request ({e.code}): {detail}", e.code) from e
     except json.JSONDecodeError as e:
         raise DrawingError(f"strata-agent answered something that is not JSON: {e}") from e
     except (urllib.error.URLError, OSError) as e:

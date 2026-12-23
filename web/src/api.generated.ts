@@ -552,6 +552,11 @@ export interface components {
             /** Actor */
             actor: string;
             /**
+             * Answer
+             * @default
+             */
+            answer: string;
+            /**
              * Created
              * Format: date-time
              */
@@ -560,8 +565,16 @@ export interface components {
             note: string;
             /** Picture Id */
             picture_id: number;
+            /**
+             * Reason
+             * @default
+             * @enum {string}
+             */
+            reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
             /** Status */
             status: string;
+            /** Told */
+            told: ("waiting" | "sent" | "refused" | "replaced") | null;
         };
         /**
          * DrawingInfo
@@ -1006,6 +1019,12 @@ export interface components {
              * @default
              */
             note: string;
+            /**
+             * Reason
+             * @default
+             * @enum {string}
+             */
+            reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
         };
         /**
          * ServiceStatus

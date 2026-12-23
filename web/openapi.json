@@ -295,6 +295,11 @@
       "title": "Actor",
       "type": "string"
      },
+     "answer": {
+      "default": "",
+      "title": "Answer",
+      "type": "string"
+     },
      "created": {
       "format": "date-time",
       "title": "Created",
@@ -308,9 +313,42 @@
       "title": "Picture Id",
       "type": "integer"
      },
+     "reason": {
+      "default": "",
+      "enum": [
+       "",
+       "incorrect",
+       "unclear",
+       "too_hard",
+       "too_easy",
+       "looks_wrong",
+       "off_brief",
+       "not_needed",
+       "other"
+      ],
+      "title": "Reason",
+      "type": "string"
+     },
      "status": {
       "title": "Status",
       "type": "string"
+     },
+     "told": {
+      "anyOf": [
+       {
+        "enum": [
+         "waiting",
+         "sent",
+         "refused",
+         "replaced"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Told"
      }
     },
     "required": [
@@ -318,7 +356,10 @@
      "status",
      "note",
      "actor",
-     "created"
+     "created",
+     "reason",
+     "told",
+     "answer"
     ],
     "title": "DecisionOut",
     "type": "object"
@@ -1549,6 +1590,22 @@
       "default": "",
       "maxLength": 500,
       "title": "Note",
+      "type": "string"
+     },
+     "reason": {
+      "default": "",
+      "enum": [
+       "",
+       "incorrect",
+       "unclear",
+       "too_hard",
+       "too_easy",
+       "looks_wrong",
+       "off_brief",
+       "not_needed",
+       "other"
+      ],
+      "title": "Reason",
       "type": "string"
      }
     },

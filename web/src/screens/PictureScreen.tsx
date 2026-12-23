@@ -13,6 +13,7 @@ import {
   Field,
   format,
   Input,
+  NativeSelect,
   PageHeader,
   type Phase,
   PropertyList,
@@ -20,7 +21,19 @@ import {
   useAsyncAction,
   useLoad,
 } from 'strata-react'
-import { api, keys, orMissing, pictureUrl, type CheckOut, type DecisionOut, type PictureDetail, statusWord } from '../api'
+import {
+  api,
+  keys,
+  orMissing,
+  pictureUrl,
+  type CheckOut,
+  type DecisionOut,
+  type PictureDetail,
+  type Reason,
+  reasonWord,
+  reasons,
+  statusWord,
+} from '../api'
 
 export function describePicture(p: PictureDetail): string {
   if (p.decided) return `${statusWord(p.status)} on ${format.dateTime(p.decided)}.`
@@ -60,7 +73,7 @@ function PictureSkeleton() {
   )
 }
 
-type ReviewRequest = { action: 'approve' | 'unapprove' | 'reopen'; note?: never } | { action: 'reject'; note: string }
+type ReviewRequest = { action: 'approve' | 'unapprove' | 'reopen'; note?: never } | { action: 'reject'; note: string; reason: Reason }
 type ReviewAction = ReviewRequest['action']
 
 function usePictureReview(id: number, onAccepted: (picture: PictureDetail) => void) {
@@ -73,7 +86,7 @@ function usePictureReview(id: number, onAccepted: (picture: PictureDetail) => vo
       pendingRequest.action === 'reject'
         ? await api.post('/api/pictures/{picture_id}/reject', {
             path: { picture_id: id },
-            json: { note: pendingRequest.note },
+            json: { note: pendingRequest.note, reason: pendingRequest.reason },
           })
         : pendingRequest.action === 'approve'
           ? await api.post('/api/pictures/{picture_id}/approve', { path: { picture_id: id } })
@@ -217,9 +230,9 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
           review={review}
           phase={operation === 'reject' ? review.phase : 'idle'}
           disabled={pending}
-          onReject={note => {
+          onReject={(note, reason) => {
             setActive({ id: p.id, action: 'reject' })
-            review.start({ action: 'reject', note })
+            review.start({ action: 'reject', note, reason })
           }}
           onCancel={() => setShowReject(false)}
         />
@@ -354,6 +367,14 @@ function CheckSection({ id }: { id: number }) {
   )
 }
 
+/** Whether the agent that drew the picture knows of a decision, for a person who wonders why it keeps drawing it so. */
+function toldWord(told: NonNullable<DecisionOut['told']>, answer: string): string {
+  if (told === 'sent') return 'Told'
+  if (told === 'replaced') return 'Told of a later decision instead'
+  if (told === 'refused') return `Refused it. ${answer}`
+  return answer ? `Not told yet, trying again. ${answer}` : 'Not told yet'
+}
+
 function History({ id }: { id: number }) {
   const load = useLoad({
     queryKey: keys.decisions(id),
@@ -385,7 +406,9 @@ function History({ id }: { id: number }) {
                   label={`${statusWord(event.status)} on ${format.dateTime(event.created)}`}
                   items={[
                     { term: 'By', value: event.actor },
+                    ...(event.reason ? [{ term: 'Reason', value: reasonWord(event.reason) }] : []),
                     { term: 'Note', value: event.note || 'No note was recorded.' },
+                    ...(event.told ? [{ term: 'strata-agent', value: toldWord(event.told, event.answer) }] : []),
                   ]}
                 />
               </li>
@@ -401,23 +424,33 @@ type RejectFormProps = {
   review: AsyncAction<[]>
   phase: Phase
   disabled: boolean
-  onReject: (note: string) => void
+  onReject: (note: string, reason: Reason) => void
   onCancel: () => void
 }
 
 function RejectForm({ review, phase, disabled, onReject, onCancel }: RejectFormProps) {
   // Every field is disabled while its request is in flight; the Cancel button can only dismiss an unsent form.
   const [note, setNote] = useState('')
+  const [reason, setReason] = useState<Reason>('')
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
     // AsyncButton is disabled while pending; also guard a form submission from another control or an Enter key.
-    if (!disabled) onReject(note.trim())
+    if (!disabled) onReject(note.trim(), reason)
   }
   return (
     <form onSubmit={onSubmit} className="grid gap-3">
+      <Field label="Reason">
+        <NativeSelect value={reason} disabled={disabled} onChange={event => setReason(event.target.value as Reason)}>
+          {reasons.map(r => (
+            <option key={r} value={r}>
+              {reasonWord(r)}
+            </option>
+          ))}
+        </NativeSelect>
+      </Field>
       <Field
-        label="Reason for rejection (optional)"
-        hint="Keep an auditable reason, up to 500 characters. Approval or rejection does not change the SVG."
+        label="In your own words (optional)"
+        hint="Kept with the decision, up to 500 characters. If strata-agent drew the picture, it is told both."
         error={review.fieldErrors.note}
       >
         <Input

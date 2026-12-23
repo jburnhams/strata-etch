@@ -11,7 +11,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/pictures/{id}/svg                                    its SVG (image/svg+xml)
     GET    /api/pictures/{id}/png?size=                              the same as a PNG, 16 to 1024 px wide (image/png)
     GET    /api/pictures/{id}/decisions                            immutable review audit history
-    POST   /api/pictures/{id}/approve | /unapprove | /reject        approve/reopen candidates or reject pending ones
+    POST   /api/pictures/{id}/approve | /unapprove | /reject        approve/reopen candidates or reject pending ones {note?, reason?}
     GET    /api/pictures/{id}/check                                  what matching it against the library found (`etch check`)
     GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (needs `etch embed`)
     GET    /api/concepts?q=&show=several|waiting&after=&limit=       concepts by name, with how many pictures each has
@@ -34,8 +34,9 @@ else the plain stand-in `landing.html`), so a reload or a shared link opens that
 models from `library` and `requests`), so `./etch openapi` writes `web/openapi.json` and the web app's types come from it."""
 
 import os
-from collections.abc import Sequence
-from typing import Annotated, Literal
+from collections.abc import AsyncGenerator, Sequence
+from contextlib import asynccontextmanager
+from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, Query, Response
 from pydantic import BaseModel, Field
@@ -43,8 +44,9 @@ from sqlalchemy.orm import Session
 from strata_python import web
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession, add_database
+from strata_python.tasks.ticker import Ticker
 
-from etch import __version__, concepts, db, embeddings, library, picmatch, settings, specs, system
+from etch import __version__, concepts, db, embeddings, library, picmatch, settings, specs, system, verdicts
 from etch import requests as asks
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -60,6 +62,7 @@ class ReviewDecisionIn(BaseModel):
     """An explicit rejection, optionally explained. The caller's HTTP identity is not a model/user claim."""
 
     note: str = Field(default="", max_length=500)
+    reason: verdicts.Reason = ""
 
 
 class TagsIn(BaseModel):
@@ -79,6 +82,14 @@ def create_app() -> FastAPI:
     web.add_error_handlers(app)
     # Opened and migrated on the first request that needs it, so a server nobody uses makes no database.
     records = add_database(app, db.PROJECT, default=db.default_url)
+
+    # Runs only while `main` serves (`run_deliveries`), so an app made in a test or by `openapi` calls nobody.
+    deliveries = app.state.deliveries = Ticker(
+        verdicts.EVERY_S, verdicts.sender(lambda: Session(records.engine())), name="verdicts", immediately=True
+    )
+
+    def tell_agent() -> None:
+        deliveries.poke()  # on its own thread: the review never waits on strata-agent
 
     # Annotated with its model, so the schema's EtchSystemInfo lists these fields and the web types have them.
     def numbers() -> system.AppNumbers:
@@ -127,7 +138,9 @@ def create_app() -> FastAPI:
 
     @app.post("/api/pictures/{picture_id}/approve")
     def approve_picture(picture_id: int, s: DbSession) -> library.PictureDetail:
-        return library.set_status(s, picture_id, "approved")
+        done = library.set_status(s, picture_id, "approved")
+        tell_agent()
+        return done
 
     @app.post("/api/pictures/{picture_id}/unapprove")
     def unapprove_picture(picture_id: int, s: DbSession) -> library.PictureDetail:
@@ -139,7 +152,9 @@ def create_app() -> FastAPI:
 
     @app.post("/api/pictures/{picture_id}/reject")
     def reject_picture(picture_id: int, b: ReviewDecisionIn, s: DbSession) -> library.PictureDetail:
-        return library.reject_picture(s, picture_id, b.note)
+        done = library.reject_picture(s, picture_id, b.note, b.reason)
+        tell_agent()
+        return done
 
     @app.get("/api/pictures/{picture_id}/check")
     def get_picture_check(picture_id: int, s: DbSession) -> picmatch.CheckOut:
@@ -258,5 +273,26 @@ def create_app() -> FastAPI:
     return app
 
 
+def run_deliveries(app: FastAPI) -> FastAPI:
+    """Send waiting verdicts to strata-agent while `app` serves (`verdicts.py`): at start, after each decision and every
+    quarter of an hour."""
+    inner = app.router.lifespan_context
+    deliveries: Ticker = app.state.deliveries
+
+    @asynccontextmanager
+    async def lifespan(a: Any) -> AsyncGenerator[Any]:
+        async with inner(a) as state:
+            with deliveries:
+                yield state
+
+    app.router.lifespan_context = lifespan
+    return app
+
+
 def main(argv: Sequence[str] | None = None) -> None:
-    web.serve(create_app(), argv, default_port=8376, banner=f"settings and records: {settings.SETTINGS.home()}")
+    web.serve(
+        run_deliveries(create_app()),
+        argv,
+        default_port=8376,
+        banner=f"settings and records: {settings.SETTINGS.home()}",
+    )

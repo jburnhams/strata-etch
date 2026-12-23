@@ -2,6 +2,18 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-23 (strata-agent hears what a person decided)
+
+**Approving or rejecting a picture strata-agent drew tells strata-agent, with a quick reason**
+- Jonathan: strata-agent learns what goes wrong with its drawings from a person's verdict, and its route for one had no caller. The reason is a quick pick with free text beside it, his choice.
+- **new** `src/etch/verdicts.py`: `note` keeps a verdict to send in the decision's own transaction (approved or rejected only, and only for a picture a drawing job made), `deliver` sends it. strata-agent being off never blocks or undoes a decision: the verdict waits and is tried again every 15 minutes while the server runs, and by `etch jobs --refresh`. Only the newest decision on a drawing is sent; an older one still waiting is marked `replaced`. An answer that will not change is kept as `refused` with its sentence.
+- `models.py` and migration `3506868b0deb`: `decisions.reason`, and **new** table `drawing_verdicts`. Decisions made before this are not sent: they have no row.
+- `library.py`, `server/app.py`, `drawing.py`: reject takes `reason`; a decision says its `reason`, whether strata-agent was `told` and its `answer`.
+- `cli.py`: `etch reject ID [--reason unclear] [--note ...]`; `etch decisions` shows both.
+- `PictureScreen.tsx`: the reject form asks for a reason and, optionally, your own words; the history shows the reason and whether strata-agent knows. `api.ts`, the mocks, the generated types and the two `picture--rejected` baselines (light and dark: two more lines in the history) follow.
+- **new** `tests/unit/test_verdicts.py`; `test_server.py`, `PictureScreen.test.tsx` extended.
+- Correction: `AGENTS.md` and `docs/implementation-plan.md` said drawing through strata-agent was not built; `drawing.py` has done it since the drawing jobs landed.
+
 ## 2026-12-23 (concepts: one per thing, with a choice of pictures)
 
 **Two concepts that are one thing can be merged, and a concept's pictures are seen, preferred and tagged together**

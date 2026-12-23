@@ -11,6 +11,7 @@ Fast and isolated: synthetic data, a migrated SQLite copy per test for the recor
 | `settings.py` | `test_settings.py` | 100% | done | the default look, environment override, save/reset |
 | `importer.py` | `test_importer.py` | 100% | done | the sample catalogue and icon sets (`tests/utils/sample.py`) imported: concepts, looks, approved pictures, running twice, entries with no icon skipped, unreadable inputs |
 | `library.py` | `test_library.py` | 93% | done | search, facets, immutable identity and audit history; deterministic two-connection SQLite races whose first SQL is a write, plus explicit `--pg` same-group/different-picture approval/replacement and rejection races proving Concept-only lock then Picture lock, resolved selection, unchanged masters/specs/regions/source and failed-rejection rollback |
+| `verdicts.py` | `test_verdicts.py` | 98% | done | the outbox against a transport double for strata-agent: one row per decision in its transaction, newest wins, retry, refusal, nothing for other pictures |
 | `requests.py` | `test_requests.py` | 100% | done | asking and its limits, the answer read live (answered, unapproved, open; the look asked for, then the default), paging, removing |
 | `models.py`, `migrations/` | `test_database.py` | 100% | done | strata-python's standard tests: migrations up and down, schema matches the models |
 | `system.py` | `test_system.py` | 100% | done | folder sizes (files that vanish mid-walk) |

@@ -54,6 +54,9 @@ def test_review_decision_routes_reject_promote_and_read_history(client: TestClie
         "note": "Labels overlap",
         "actor": "operator",
         "created": history.json()[0]["created"],
+        "reason": "",
+        "told": None,
+        "answer": "",
     }
     assert client.get("/api/pictures/1/decisions").json() == []
     long_note = client.post(f"/api/pictures/{pic_id}/reject", json={"note": "x" * 501})
