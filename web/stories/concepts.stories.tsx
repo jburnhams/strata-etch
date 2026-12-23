@@ -20,6 +20,7 @@ export const Preferred: Story = {
   beforeEach: () => {
     mock.pictures.find(p => p.id === 101)!.preferred = true
     mock.also[1] = ['kitty']
+    mock.variants[1] = ['view', ['side-view', 'front-view']]
   },
 }
 export const Phone: Story = { tags: ['visual-phone'] }

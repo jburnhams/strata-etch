@@ -174,6 +174,20 @@ def parse_tags(tags: Iterable[str]) -> str:
     return " ".join(clean)
 
 
+def parse_variants(text: str) -> dict[str, list[str]]:
+    """A concept's variants by facet, from `cut: whole sliced; view: side-view front-view`. The first value of a facet is
+    the one a plain request means. ValueError for anything else."""
+    out: dict[str, list[str]] = {}
+    for part in filter(None, (p.strip() for p in text.split(";"))):
+        facet, _, listed = part.partition(":")
+        values = listed.split()
+        if not TAG.fullmatch(facet) or len(values) < 2 or len(set(values)) < len(values) or facet in out:
+            raise ValueError(f"Variants are a facet and two or more values, as in 'cut: whole sliced'; not {part!r}.")
+        parse_tags(values)
+        out[facet] = values
+    return out
+
+
 def named_concept(db: Session, clean: str) -> Concept | None:
     """The concept with exactly this name, or the one a concept of this name was merged into. Writers use it, so a
     merged name never makes a second concept again."""

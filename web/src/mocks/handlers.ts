@@ -38,6 +38,7 @@ export const mock = {
   requests: [...initialRequests] as RequestOut[],
   /** Names merged into a concept, by its id. */
   also: {} as Record<number, string[]>,
+  variants: {} as Record<number, [facet: string, values: string[]]>,
   specs: {} as Record<number, ReturnType<typeof detailOf>['spec']>,
   regions: {} as Record<number, ReturnType<typeof detailOf>['regions']>,
   decisions: {} as Record<number, DecisionOut[]>,
@@ -52,6 +53,7 @@ export function resetMock() {
   mock.settings = { ...defaultSettings }
   mock.pictures = initialPictures.map(picture => ({ ...picture }))
   mock.also = {}
+  mock.variants = {}
   mock.requests = [...initialRequests]
   mock.specs = {}
   mock.drawings = {}
@@ -122,6 +124,15 @@ const answerOf = (list: PictureSummary[]) => {
   return (approved.find(p => p.preferred) ?? approved[0])?.id ?? null
 }
 
+const variantsOf = (id: number, list: PictureSummary[]) => {
+  const [facet, values] = mock.variants[id] ?? ['', []]
+  return values.map(value => ({
+    facet,
+    value,
+    picture_id: list.find(p => p.status === 'approved' && p.picture_tags.includes(value))?.id ?? null,
+  }))
+}
+
 function conceptDetail(id: number): ConceptDetail | undefined {
   const list = mock.pictures.filter(p => p.concept_id === id)
   if (list.length === 0) return undefined
@@ -135,6 +146,7 @@ function conceptDetail(id: number): ConceptDetail | undefined {
     kind: 'illustration',
     also: mock.also[id] ?? [],
     answer_id: answerOf(list),
+    variants: variantsOf(id, list),
     pictures: list.map(p => ({
       id: p.id,
       look: p.look,
@@ -168,6 +180,7 @@ export function conceptPage(url: string, pictures: PictureSummary[]) {
         c.name > (params.get('after') ?? '') &&
         (params.get('show') !== 'several' || c.pictures > 1) &&
         (params.get('show') !== 'waiting' || c.waiting > 0) &&
+        (params.get('show') !== 'gaps' || variantsOf(c.id, groups.get(c.id) ?? []).some(v => v.picture_id === null)) &&
         c.name.startsWith(params.get('q') ?? ''),
     )
   const limit = Number(params.get('limit'))

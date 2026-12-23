@@ -26,7 +26,7 @@ from etch.models import (
     PictureSpecRecord,
 )
 from etch.requests import best_picture_id
-from etch.specs import MERGED, MERGED_WORD, named_concept, parse_tags
+from etch.specs import MERGED, MERGED_WORD, named_concept, parse_tags, parse_variants
 
 SOURCE_REF_LIMIT = 160  # Picture.source_ref
 
@@ -54,6 +54,14 @@ class ConceptPicture(ApiModel):
     preferred: bool
 
 
+class ConceptVariant(ApiModel):
+    """One variant the taxonomy lists for a concept; `picture_id` is null while no approved picture has its tag."""
+
+    facet: str
+    value: str
+    picture_id: int | None
+
+
 class ConceptDetail(ApiModel):
     """A concept with every picture it has. `answer_id` is the picture a request with no look or tags gets."""
 
@@ -66,6 +74,7 @@ class ConceptDetail(ApiModel):
     kind: str
     also: list[str]
     answer_id: int | None
+    variants: list[ConceptVariant]
     pictures: list[ConceptPicture]
 
 
@@ -83,6 +92,19 @@ def _summary(db: Session, c: Concept) -> ConceptSummary:
         waiting=len(waiting),
         picture_id=answer or (waiting[-1] if waiting else None),
     )
+
+
+def _variants(db: Session, c: Concept) -> list[ConceptVariant]:
+    return [
+        ConceptVariant(facet=facet, value=value, picture_id=best_picture_id(db, c.id, tags=value)[1])
+        for facet, values in parse_variants(c.variants).items()
+        for value in values
+    ]
+
+
+def _with_gaps(db: Session) -> list[int]:
+    listed = db.scalars(select(Concept).where(Concept.variants != "")).all()  # a few dozen
+    return [c.id for c in listed if any(v.picture_id is None for v in _variants(db, c))]
 
 
 def _found(stmt: Select[Concept], q: str) -> Select[Concept]:
@@ -107,9 +129,10 @@ def _found(stmt: Select[Concept], q: str) -> Select[Concept]:
 def page(
     db: Session, q: str = "", show: str | None = None, after: str | None = None, limit: int = 40
 ) -> Page[ConceptSummary]:
-    """Concepts by name. `show` is `several` (more than one picture) or `waiting` (a candidate to decide on)."""
-    if show not in (None, "several", "waiting"):
-        raise ValueError(f"show must be several or waiting; not {show!r}.")
+    """Concepts by name. `show` is `several` (more than one picture), `waiting` (a candidate to decide on) or `gaps`
+    (a variant with no approved picture)."""
+    if show not in (None, "several", "waiting", "gaps"):
+        raise ValueError(f"show must be several, waiting or gaps; not {show!r}.")
     stmt = _found(select(Concept).order_by(Concept.name).limit(limit + 1), q)
     if show == "several":
         stmt = stmt.where(
@@ -117,6 +140,8 @@ def page(
         )
     elif show == "waiting":
         stmt = stmt.where(Concept.id.in_(select(Picture.concept_id).where(Picture.status == "candidate")))
+    elif show == "gaps":
+        stmt = stmt.where(Concept.id.in_(_with_gaps(db)))
     if after is not None:
         stmt = stmt.where(Concept.name > after)
     rows = list(db.scalars(stmt))
@@ -149,6 +174,7 @@ def detail(db: Session, concept_id: int) -> ConceptDetail:
             )
         ),
         answer_id=answer,
+        variants=_variants(db, c),
         pictures=[
             ConceptPicture(
                 id=p.id,
@@ -287,6 +313,7 @@ def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
             # A search word of the concept that went. Kept apart from `taxonomy`, which a taxonomy load replaces.
             already[text] = ConceptAlias(concept_id=kept.id, text=a.text, source=MERGED_WORD)
             db.add(already[text])
+    kept.variants = kept.variants or gone.variants
     kept.tags = " ".join(dict.fromkeys([*kept.tags.split(), *gone.tags.split()]))
     db.flush()
     for model in (ConceptAlias, ConceptEmbedding, ConceptClipText):

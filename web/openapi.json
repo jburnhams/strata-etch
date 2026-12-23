@@ -151,6 +151,13 @@
      "subject_group": {
       "title": "Subject Group",
       "type": "string"
+     },
+     "variants": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptVariant"
+      },
+      "title": "Variants",
+      "type": "array"
      }
     },
     "required": [
@@ -163,6 +170,7 @@
      "kind",
      "also",
      "answer_id",
+     "variants",
      "pictures"
     ],
     "title": "ConceptDetail",
@@ -268,6 +276,37 @@
      "picture_id"
     ],
     "title": "ConceptSummary",
+    "type": "object"
+   },
+   "ConceptVariant": {
+    "description": "One variant the taxonomy lists for a concept; `picture_id` is null while no approved picture has its tag.",
+    "properties": {
+     "facet": {
+      "title": "Facet",
+      "type": "string"
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "facet",
+     "value",
+     "picture_id"
+    ],
+    "title": "ConceptVariant",
     "type": "object"
    },
    "Count": {
@@ -1690,7 +1729,8 @@
         {
          "enum": [
           "several",
-          "waiting"
+          "waiting",
+          "gaps"
          ],
          "type": "string"
         },
