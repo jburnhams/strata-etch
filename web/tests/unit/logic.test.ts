@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { colorSchemeScript, format } from 'strata-react'
 import { describe, expect, it } from 'vite-plus/test'
+import type { ConceptDetail } from '../../src/api'
+import { describeChoice } from '../../src/screens/ConceptScreen'
 import { orMissing, requestProblem, stateWord, statusWord } from '../../src/api'
 import { detailOf, facetsOf, initialPictures, initialRequests, systemNearlyFull, systemStatus } from '../../src/mocks/fixtures'
 import { picturePage, requestPage } from '../../src/mocks/handlers'
@@ -111,5 +113,11 @@ describe('index.html', () => {
   it('inlines the colour-scheme script ThemeProvider expects, so a dark page does not flash light', () => {
     const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
     expect(html).toContain(`<script>${colorSchemeScript()}</script>`)
+  })
+})
+
+describe('describeChoice', () => {
+  it('says when a concept has no pictures', () => {
+    expect(describeChoice({ pictures: [] } as unknown as ConceptDetail)).toBe('No pictures yet.')
   })
 })

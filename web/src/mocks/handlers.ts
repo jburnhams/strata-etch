@@ -7,7 +7,18 @@
 // state: `server.use(picturesError)` in a test, `msw.use(picturesError)` in a story's beforeEach,
 // `states: { error: [picturesError] }` in the visual config.
 import { delay, HttpResponse, http } from 'msw'
-import type { CheckOut, DecisionOut, PictureDetail, PicturePage, PictureSummary, RequestOut, RequestPage, Settings } from '../api'
+import type {
+  CheckOut,
+  ConceptDetail,
+  ConceptSummary,
+  DecisionOut,
+  PictureDetail,
+  PicturePage,
+  PictureSummary,
+  RequestOut,
+  RequestPage,
+  Settings,
+} from '../api'
 import {
   defaultSettings,
   detailOf,
@@ -25,6 +36,8 @@ export const mock = {
   settings: { ...defaultSettings } as Settings,
   pictures: [...initialPictures] as PictureSummary[],
   requests: [...initialRequests] as RequestOut[],
+  /** Names merged into a concept, by its id. */
+  also: {} as Record<number, string[]>,
   specs: {} as Record<number, ReturnType<typeof detailOf>['spec']>,
   regions: {} as Record<number, ReturnType<typeof detailOf>['regions']>,
   decisions: {} as Record<number, DecisionOut[]>,
@@ -38,6 +51,7 @@ export const mock = {
 export function resetMock() {
   mock.settings = { ...defaultSettings }
   mock.pictures = initialPictures.map(picture => ({ ...picture }))
+  mock.also = {}
   mock.requests = [...initialRequests]
   mock.specs = {}
   mock.drawings = {}
@@ -65,6 +79,10 @@ export const paths = {
   decisions: '/api/pictures/:id/decisions',
   check: '/api/pictures/:id/check',
   unapprove: '/api/pictures/:id/unapprove',
+  prefer: '/api/pictures/:id/prefer',
+  tags: '/api/pictures/:id/tags',
+  concepts: '/api/concepts',
+  concept: '/api/concepts/:id',
   requests: '/api/requests',
   request: '/api/requests/:id',
 } as const
@@ -97,6 +115,64 @@ export function requestPage(url: string, list: RequestOut[]): RequestPage {
   const rest = after === null ? list : list.filter(r => r.id < Number(after))
   const items = rest.slice(0, limit)
   return { items, next: rest.length > limit ? String(items[items.length - 1].id) : null, total: null }
+}
+
+const answerOf = (list: PictureSummary[]) => {
+  const approved = list.filter(p => p.status === 'approved')
+  return (approved.find(p => p.preferred) ?? approved[0])?.id ?? null
+}
+
+function conceptDetail(id: number): ConceptDetail | undefined {
+  const list = mock.pictures.filter(p => p.concept_id === id)
+  if (list.length === 0) return undefined
+  return {
+    id,
+    name: list[0].name,
+    heading: list[0].heading,
+    plural: `${list[0].name}s`,
+    subject_group: list[0].subject_group,
+    description: id === 1 ? 'A small domestic animal with whiskers and a tail.' : '',
+    kind: 'illustration',
+    also: mock.also[id] ?? [],
+    answer_id: answerOf(list),
+    pictures: list.map(p => ({
+      id: p.id,
+      look: p.look,
+      look_title: detailOf(p).look_title,
+      status: p.status,
+      origin: p.origin,
+      picture_tags: p.picture_tags,
+      preferred: p.preferred,
+    })),
+  }
+}
+
+/** Serves `GET /api/concepts?q&show&after&limit`, by name, as concepts.page does. */
+export function conceptPage(url: string, pictures: PictureSummary[]) {
+  const params = new URL(url).searchParams
+  const groups = Map.groupBy(pictures, p => p.concept_id)
+  const all: ConceptSummary[] = [...groups].map(([id, list]) => ({
+    id,
+    name: list[0].name,
+    heading: list[0].heading,
+    subject_group: list[0].subject_group,
+    pictures: list.length,
+    approved: list.filter(p => p.status === 'approved').length,
+    waiting: list.filter(p => p.status === 'candidate').length,
+    picture_id: answerOf(list) ?? list[0].id,
+  }))
+  const rest = all
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
+    .filter(
+      c =>
+        c.name > (params.get('after') ?? '') &&
+        (params.get('show') !== 'several' || c.pictures > 1) &&
+        (params.get('show') !== 'waiting' || c.waiting > 0) &&
+        c.name.startsWith(params.get('q') ?? ''),
+    )
+  const limit = Number(params.get('limit'))
+  const items = rest.slice(0, limit)
+  return { items, next: rest.length > limit ? items[items.length - 1].name : null, total: null }
 }
 
 const refused = (detail: string, status = 400) => HttpResponse.json({ detail }, { status })
@@ -210,6 +286,41 @@ export const handlers = [
     const kept = mock.checks[found.id] ?? unclearCheck(found.id)
     return mock.checks[found.id] === null ? refused('This picture has no check yet.', 404) : HttpResponse.json(kept)
   }),
+  http.post(at(paths.prefer), ({ params }) => {
+    const found = find(params.id)
+    if (!found) return notFound(params.id)
+    if (found.status !== 'approved') return refused(`Only an approved picture can be preferred; this picture is ${found.status}.`)
+    for (const p of mock.pictures) if (p.concept_id === found.concept_id) p.preferred = p === found
+    return HttpResponse.json(conceptDetail(found.concept_id))
+  }),
+  http.put(at(paths.tags), async ({ params, request }) => {
+    const found = find(params.id)
+    if (!found) return notFound(params.id)
+    const { tags } = (await request.json()) as { tags: string[] }
+    const clean = tags
+      .map(t => t.trim().toLowerCase().replaceAll(' ', '-'))
+      .filter(Boolean)
+      .sort()
+    const bad = clean.find(t => !/^[a-z0-9-]+$/.test(t))
+    if (bad) return refused(`A tag is letters, digits and hyphens, at most 30 characters; not '${bad}'.`)
+    const clash = mock.pictures.find(
+      p =>
+        p !== found &&
+        p.concept_id === found.concept_id &&
+        p.look === found.look &&
+        p.status === 'approved' &&
+        found.status === 'approved' &&
+        p.picture_tags.join(' ') === clean.join(' '),
+    )
+    if (clash) return refused(`Picture ${clash.id} is already the approved ${found.look} picture with those tags.`)
+    found.picture_tags = clean
+    return HttpResponse.json(conceptDetail(found.concept_id))
+  }),
+  http.get(at(paths.concepts), ({ request }) => HttpResponse.json(conceptPage(request.url, mock.pictures))),
+  http.get(at(paths.concept), ({ params }) => {
+    const found = conceptDetail(Number(params.id))
+    return found ? HttpResponse.json(found) : refused(`There is no concept ${String(params.id)}.`, 404)
+  }),
   http.get(at(paths.picture), ({ params }) => {
     const found = find(params.id)
     return found ? HttpResponse.json(pictureDetail(found)) : notFound(params.id)
@@ -262,6 +373,11 @@ export const picturesLong = [
 export const picturesLaterPageError = http.get(at(paths.pictures), ({ request }) =>
   new URL(request.url).searchParams.has('after') ? unavailable() : HttpResponse.json(picturePage(request.url, longLibrary)),
 )
+export const conceptsEmpty = http.get(at(paths.concepts), () => HttpResponse.json({ items: [], next: null, total: null }))
+export const conceptsError = http.get(at(paths.concepts), unavailable)
+export const conceptsLong = http.get(at(paths.concepts), ({ request }) => HttpResponse.json(conceptPage(request.url, longLibrary)))
+export const conceptError = http.get(at(paths.concept), unavailable)
+export const preferFails = http.post(at(paths.prefer), unavailable)
 export const facetsError = http.get(at(paths.facets), unavailable)
 export const pictureLoading = http.get(at(paths.picture), () => delay('infinite'))
 export const pictureError = http.get(at(paths.picture), unavailable)

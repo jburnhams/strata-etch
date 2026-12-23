@@ -3,7 +3,8 @@
 Etch owns its concepts (docs/design.md §6), so the taxonomy reaches it as a file it reads, never a call at request time.
 The file is a CSV from the `pictures` domain of the taxonomies repo (`domains/pictures/concepts.csv`) with these columns:
 `name` (the concept's current name, which finds the row), `heading` (the taxonomy's word, qualified where a name has two
-senses), `plural` and `subject_group`; other columns are ignored. A row whose name matches no concept is listed, not
+senses), `plural` and `subject_group`; `same_as_ids` links rows that are one thing, which is reported so a person can merge
+them (`etch concepts merge`); other columns are ignored. A row whose name matches no concept is listed, not
 created: concepts come from imports and requests, the taxonomy only names them. A concept the file does not mention keeps
 what it has. `plural` is replaced only when the file gives one. A heading may not be held by two concepts, in the file or
 against a concept the file does not name; a row with no name, heading or subject group is refused with its line."""
@@ -18,7 +19,7 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
 from etch.models import Concept, ConceptAlias
-from etch.specs import infer_kind
+from etch.specs import MERGED, infer_kind
 
 REQUIRED = ("name", "heading", "subject_group")
 ALIAS_TEXT_LIMIT = 120  # ConceptAlias.text; validate before writing because PostgreSQL enforces VARCHAR(120).
@@ -30,6 +31,8 @@ class LoadResult(ApiModel):
     unchanged: int
     unknown: list[str]  # names in the file that match no concept
     untouched: int  # concepts the file does not mention
+    merged: int  # names in the file that were merged into another concept (`etch concepts merge`)
+    same: list[str]  # pairs the file says are one thing (`same_as_ids`) that are still two concepts
 
 
 def _parse_aliases(raw: str, exclude: set[str]) -> list[str]:
@@ -51,6 +54,19 @@ def _parse_aliases(raw: str, exclude: set[str]) -> list[str]:
         seen.add(clean)
         out.append(clean)
     return out
+
+
+def _same(rows: list[dict[str, str]], held: set[str]) -> list[str]:
+    """The pairs `same_as_ids` links where both names are still concepts here. They are reported, not merged: the
+    taxonomy links two views of a thing (cat, cat face) as well as true synonyms, and a person tells them apart."""
+    by_id = {(r.get("id") or "").strip(): r["name"].strip() for r in rows}
+    pairs: set[tuple[str, str]] = set()
+    for r in rows:
+        for other in (by_id.get(i) for i in (r.get("same_as_ids") or "").split()):
+            name = r["name"].strip()
+            if other and other != name and {name, other} <= held:
+                pairs.add((min(name, other), max(name, other)))
+    return [f"{a} = {b}" for a, b in sorted(pairs)]
 
 
 def load(db: Session, path: Path, version: str = "") -> LoadResult:
@@ -115,9 +131,14 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
     updated = unchanged = 0
     unknown: list[str] = []
     seen: set[str] = set()
+    merged_names = set(db.scalars(select(ConceptAlias.text).where(ConceptAlias.source == MERGED)))
+    merged = 0
     for r, new_aliases in zip(rows, parsed_aliases, strict=True):
         name = r["name"].strip()
         c = by_name.get(name)
+        if c is None and name.lower() in merged_names:
+            merged += 1
+            continue
         if c is None:
             unknown.append(name)
             continue
@@ -143,5 +164,11 @@ def load(db: Session, path: Path, version: str = "") -> LoadResult:
         updated += 1
     db.commit()
     return LoadResult(
-        version=label, updated=updated, unchanged=unchanged, unknown=unknown, untouched=len(by_name) - len(seen)
+        version=label,
+        updated=updated,
+        unchanged=unchanged,
+        unknown=unknown,
+        untouched=len(by_name) - len(seen),
+        merged=merged,
+        same=_same(rows, set(by_name)),
     )

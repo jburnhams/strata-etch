@@ -96,6 +96,180 @@
     "title": "CheckOut",
     "type": "object"
    },
+   "ConceptDetail": {
+    "description": "A concept with every picture it has. `answer_id` is the picture a request with no look or tags gets.",
+    "properties": {
+     "also": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Also",
+      "type": "array"
+     },
+     "answer_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answer Id"
+     },
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "heading": {
+      "title": "Heading",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "pictures": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptPicture"
+      },
+      "title": "Pictures",
+      "type": "array"
+     },
+     "plural": {
+      "title": "Plural",
+      "type": "string"
+     },
+     "subject_group": {
+      "title": "Subject Group",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "heading",
+     "plural",
+     "subject_group",
+     "description",
+     "kind",
+     "also",
+     "answer_id",
+     "pictures"
+    ],
+    "title": "ConceptDetail",
+    "type": "object"
+   },
+   "ConceptPicture": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "look": {
+      "title": "Look",
+      "type": "string"
+     },
+     "look_title": {
+      "title": "Look Title",
+      "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "picture_tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Picture Tags",
+      "type": "array"
+     },
+     "preferred": {
+      "title": "Preferred",
+      "type": "boolean"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "look",
+     "look_title",
+     "status",
+     "origin",
+     "picture_tags",
+     "preferred"
+    ],
+    "title": "ConceptPicture",
+    "type": "object"
+   },
+   "ConceptSummary": {
+    "description": "A concept as the list shows it. `picture_id` is the picture a plain request gets, else its newest candidate.",
+    "properties": {
+     "approved": {
+      "title": "Approved",
+      "type": "integer"
+     },
+     "heading": {
+      "title": "Heading",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     },
+     "pictures": {
+      "title": "Pictures",
+      "type": "integer"
+     },
+     "subject_group": {
+      "title": "Subject Group",
+      "type": "string"
+     },
+     "waiting": {
+      "title": "Waiting",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "heading",
+     "subject_group",
+     "pictures",
+     "approved",
+     "waiting",
+     "picture_id"
+    ],
+    "title": "ConceptSummary",
+    "type": "object"
+   },
    "Count": {
     "properties": {
      "count": {
@@ -536,6 +710,46 @@
     "title": "OtherPicture",
     "type": "object"
    },
+   "Page_ConceptSummary_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptSummary"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "required": [
+     "items",
+     "next",
+     "total"
+    ],
+    "title": "Page[ConceptSummary]",
+    "type": "object"
+   },
    "Page_PictureSummary_": {
     "properties": {
      "items": {
@@ -627,6 +841,10 @@
       "title": "Category",
       "type": "string"
      },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
      "created": {
       "format": "date-time",
       "title": "Created",
@@ -693,9 +911,20 @@
       "title": "Others",
       "type": "array"
      },
+     "picture_tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Picture Tags",
+      "type": "array"
+     },
      "plural": {
       "title": "Plural",
       "type": "string"
+     },
+     "preferred": {
+      "title": "Preferred",
+      "type": "boolean"
      },
      "regions": {
       "anyOf": [
@@ -765,6 +994,9 @@
      "look",
      "status",
      "origin",
+     "concept_id",
+     "picture_tags",
+     "preferred",
      "plural",
      "tags",
      "kind",
@@ -847,6 +1079,13 @@
      "svg_sha256": {
       "title": "Svg Sha256",
       "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
      }
     },
     "required": [
@@ -860,7 +1099,8 @@
      "regions",
      "alt",
      "licence",
-     "attribution"
+     "attribution",
+     "tags"
     ],
     "title": "PictureMeta",
     "type": "object"
@@ -1133,6 +1373,10 @@
       "title": "Category",
       "type": "string"
      },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
      "heading": {
       "title": "Heading",
       "type": "string"
@@ -1153,6 +1397,17 @@
       "title": "Origin",
       "type": "string"
      },
+     "picture_tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Picture Tags",
+      "type": "array"
+     },
+     "preferred": {
+      "title": "Preferred",
+      "type": "boolean"
+     },
      "status": {
       "title": "Status",
       "type": "string"
@@ -1170,7 +1425,10 @@
      "subject_group",
      "look",
      "status",
-     "origin"
+     "origin",
+     "concept_id",
+     "picture_tags",
+     "preferred"
     ],
     "title": "PictureSummary",
     "type": "object"
@@ -1345,6 +1603,22 @@
     "title": "ServiceStatus",
     "type": "object"
    },
+   "TagsIn": {
+    "properties": {
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tags"
+    ],
+    "title": "TagsIn",
+    "type": "object"
+   },
    "ValidationError": {
     "properties": {
      "ctx": {
@@ -1393,6 +1667,94 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/concepts": {
+   "get": {
+    "operationId": "get_concepts_api_concepts_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "show",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "several",
+          "waiting"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Show"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 40,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_ConceptSummary_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Concepts"
+   }
+  },
   "/api/concepts/match": {
    "get": {
     "operationId": "get_concept_matches_api_concepts_match_get",
@@ -1446,6 +1808,45 @@
      }
     },
     "summary": "Get Concept Matches"
+   }
+  },
+  "/api/concepts/{concept_id}": {
+   "get": {
+    "operationId": "get_concept_api_concepts__concept_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "concept_id",
+      "required": true,
+      "schema": {
+       "title": "Concept Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConceptDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Concept"
    }
   },
   "/api/health": {
@@ -1807,6 +2208,45 @@
     "summary": "Get Picture Png"
    }
   },
+  "/api/pictures/{picture_id}/prefer": {
+   "post": {
+    "operationId": "prefer_picture_api_pictures__picture_id__prefer_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConceptDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Prefer Picture"
+   }
+  },
   "/api/pictures/{picture_id}/reject": {
    "post": {
     "operationId": "reject_picture_api_pictures__picture_id__reject_post",
@@ -1889,6 +2329,55 @@
      }
     },
     "summary": "Get Picture Svg"
+   }
+  },
+  "/api/pictures/{picture_id}/tags": {
+   "put": {
+    "operationId": "put_picture_tags_api_pictures__picture_id__tags_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TagsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConceptDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Picture Tags"
    }
   },
   "/api/pictures/{picture_id}/unapprove": {
@@ -2257,6 +2746,19 @@
        "title": "Size",
        "type": "integer"
       }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
+      }
      }
     ],
     "responses": {
@@ -2309,6 +2811,19 @@
         }
        ],
        "title": "Look"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
       }
      }
     ],
@@ -2389,6 +2904,19 @@
        "title": "Size",
        "type": "integer"
       }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
+      }
      }
     ],
     "responses": {
@@ -2440,6 +2968,19 @@
         }
        ],
        "title": "Look"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
       }
      }
     ],

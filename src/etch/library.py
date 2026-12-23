@@ -11,6 +11,7 @@ is `candidate` until a person approves it; only approved pictures answer a reque
 import datetime
 import hashlib
 import json
+from collections.abc import Sequence
 
 from pydantic import Field
 from sqlalchemy import Select, func, or_, select
@@ -20,14 +21,16 @@ from strata_python.db.writes import lock_row
 from strata_python.svg.render import render_svg_to_png
 
 from etch import settings
-from etch.models import Concept, DrawingJob, Look, Picture, PictureDecision, PictureSpecRecord
+from etch.models import Concept, ConceptAlias, DrawingJob, Look, Picture, PictureDecision, PictureSpecRecord
 from etch.specs import (
+    MERGED,
     Manifest,
     ManifestItem,
     PictureMeta,
     PictureRegion,
     PictureSpec,
     parse_regions,
+    parse_tags,
     regions_hash,
     resolve_concept,
 )
@@ -48,6 +51,9 @@ class PictureSummary(ApiModel):
     look: str
     status: str
     origin: str
+    concept_id: int
+    picture_tags: list[str]
+    preferred: bool
 
 
 class DrawingInfo(ApiModel):
@@ -130,6 +136,9 @@ def _summary(p: Picture, c: Concept, look: Look) -> PictureSummary:
         look=look.name,
         status=p.status,
         origin=p.origin,
+        concept_id=c.id,
+        picture_tags=p.tags.split(),
+        preferred=p.preferred,
     )
 
 
@@ -198,7 +207,7 @@ def _joined() -> Select[Picture, Concept, Look]:
     )
 
 
-def _escape_like(word: str) -> str:
+def escape_like(word: str) -> str:
     return word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
@@ -222,7 +231,7 @@ def search(
         # Word starts only: "cat" finds "cat face" and category "cats-..." but not "education" (a substring match
         # filled a search for "cat" with unrelated pictures). Hyphens count as spaces, so "nature" starts a word in
         # "animals-nature".
-        escaped = _escape_like(word)
+        escaped = escape_like(word)
         stmt = stmt.where(
             or_(
                 *(
@@ -296,7 +305,7 @@ def set_status(db: Session, picture_id: int, status: str) -> PictureDetail:
     return _approve(db, picture_id) if status == "approved" else _unapprove(db, picture_id)
 
 
-def _review_row(db: Session, picture_id: int) -> tuple[Picture, Concept, Look]:
+def review_row(db: Session, picture_id: int) -> tuple[Picture, Concept, Look]:
     """Admit a picture with one total lock order per database, and only then read its review state.
 
     PostgreSQL's concept is located by joining to the immutable picture FK while locking only `Concept`. The joined
@@ -336,16 +345,16 @@ def _review_row(db: Session, picture_id: int) -> tuple[Picture, Concept, Look]:
 
 
 def _unapprove(db: Session, picture_id: int) -> PictureDetail:
-    p, c, look = _review_row(db, picture_id)
+    p, c, look = review_row(db, picture_id)
     with db.begin_nested():
         if p.status != "candidate":
-            _decision(db, p, "candidate", "", "operator")
+            record_decision(db, p, "candidate", "", "operator")
         # Reopening an already-waiting picture invents neither another timestamp nor another decision.
     db.commit()
     return _detail(db, p, c, look)
 
 
-def _decision(db: Session, p: Picture, status: str, note: str, actor: str) -> None:
+def record_decision(db: Session, p: Picture, status: str, note: str, actor: str) -> None:
     """Write a status transition and its audit row together in the caller's review transaction."""
     if status not in STATUSES:
         raise ValueError(f"Invalid review status {status!r}.")
@@ -357,12 +366,14 @@ def _decision(db: Session, p: Picture, status: str, note: str, actor: str) -> No
         raise ValueError("An operator label must be 1 to 80 characters.")
     now = datetime.datetime.now(datetime.UTC)
     p.status = status
+    if status != "approved":
+        p.preferred = False
     p.decided = now
     db.add(PictureDecision(picture_id=p.id, status=status, note=note.strip(), actor=actor.strip(), created=now))
 
 
 def _approve(db: Session, picture_id: int) -> PictureDetail:
-    p, c, look = _review_row(db, picture_id)
+    p, c, look = review_row(db, picture_id)
     with db.begin_nested():
         if p.status not in ("candidate", "approved", "superseded"):
             raise ValueError(f"Only a candidate or superseded picture can be approved; this picture is {p.status}.")
@@ -370,14 +381,16 @@ def _approve(db: Session, picture_id: int) -> PictureDetail:
             select(Picture).where(
                 Picture.concept_id == c.id,
                 Picture.look_id == look.id,
+                Picture.tags == p.tags,
                 Picture.status == "approved",
                 Picture.id != picture_id,
             )
         ).all()
         for old in previous:
-            _decision(db, old, "superseded", f"Superseded by picture {p.id}.", "operator")
+            p.preferred = p.preferred or old.preferred  # its replacement takes its place
+            record_decision(db, old, "superseded", f"Superseded by picture {p.id}.", "operator")
         if p.status != "approved":
-            _decision(db, p, "approved", "", "operator")
+            record_decision(db, p, "approved", "", "operator")
         # If the existing winner persists, no new approval event or decided timestamp is invented.
     db.commit()
     return _detail(db, p, c, look)
@@ -385,11 +398,11 @@ def _approve(db: Session, picture_id: int) -> PictureDetail:
 
 def reject_picture(db: Session, picture_id: int, note: str = "") -> PictureDetail:
     """Reject a candidate without disturbing the currently approved picture for its concept and look."""
-    p, c, look = _review_row(db, picture_id)
+    p, c, look = review_row(db, picture_id)
     with db.begin_nested():
         if p.status != "candidate":
             raise ValueError(f"Only a candidate can be rejected; this picture is {p.status}.")
-        _decision(db, p, "rejected", note, "operator")
+        record_decision(db, p, "rejected", note, "operator")
     db.commit()
     return _detail(db, p, c, look)
 
@@ -412,25 +425,29 @@ def decisions(db: Session, picture_id: int) -> list[DecisionOut]:
     ]
 
 
-def resolve_picture(db: Session, name: str, look: str | None = None) -> tuple[Picture, Concept, Look]:
-    """Resolve a descriptive name (heading, name, plural or alias) to its best approved picture."""
-    from etch.requests import best_picture_id
+def resolve_picture(
+    db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()
+) -> tuple[Picture, Concept, Look]:
+    """Resolve a descriptive name (heading, name, plural or alias) to its best approved picture with all of `tags`."""
+    from etch.requests import named_picture_id
 
+    wanted_tags = parse_tags(tags)
     wanted_look = (look or "").strip() or None
     if wanted_look is not None and db.scalar(select(Look.id).where(Look.name == wanted_look)) is None:
         raise KeyError(f"There is no look called {wanted_look!r}.")
     concept = resolve_concept(db, name)
     if concept is None:
         raise KeyError(f"There is no approved picture for {name!r}.")
-    _, picture_id = best_picture_id(db, concept.id, wanted_look)
+    _, picture_id = named_picture_id(db, concept, name, wanted_look, wanted_tags)
     if picture_id is None:
-        raise KeyError(f"There is no approved picture for {name!r}.")
+        tagged = f" tagged {wanted_tags}" if wanted_tags else ""
+        raise KeyError(f"There is no approved picture for {name!r}{tagged}.")
     return _row(db, picture_id)
 
 
-def meta_by_name(db: Session, name: str, look: str | None = None) -> PictureMeta:
+def meta_by_name(db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()) -> PictureMeta:
     """Metadata for an approved picture resolved by descriptive name."""
-    p, c, lk = resolve_picture(db, name, look)
+    p, c, lk = resolve_picture(db, name, look, tags)
     spec_version, spec = _spec_info(db, p.spec_id)
     return PictureMeta(
         picture_id=p.id,
@@ -444,46 +461,53 @@ def meta_by_name(db: Session, name: str, look: str | None = None) -> PictureMeta
         alt=spec.alt if spec is not None else "",
         licence=lk.licence,
         attribution=lk.attribution,
+        tags=p.tags.split(),
     )
 
 
-def svg_by_name(db: Session, name: str, look: str | None = None) -> tuple[str, str]:
+def svg_by_name(db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()) -> tuple[str, str]:
     """`(svg, svg_sha256)` for an approved picture resolved by descriptive name."""
-    p, _, _ = resolve_picture(db, name, look)
+    p, _, _ = resolve_picture(db, name, look, tags)
     return p.svg, p.svg_sha256
 
 
-def png_by_name(db: Session, name: str, look: str | None = None, size: int = 256) -> tuple[bytes, str]:
+def png_by_name(
+    db: Session, name: str, look: str | None = None, size: int = 256, tags: Sequence[str] = ()
+) -> tuple[bytes, str]:
     """`(png_bytes, svg_sha256)` for an approved picture resolved by descriptive name."""
     if not MIN_SIZE <= size <= MAX_SIZE:
         raise ValueError(f"The size must be between {MIN_SIZE} and {MAX_SIZE} pixels; not {size}.")
-    svg_text, sha = svg_by_name(db, name, look)
+    svg_text, sha = svg_by_name(db, name, look, tags)
     return render_svg_to_png(svg_text, width=size), sha
 
 
 def manifest(db: Session, look: str | None = None) -> Manifest:
-    """Content-addressed snapshot of one approved picture per concept in `look` (default: `default_look` setting)."""
+    """Content-addressed snapshot of one approved picture per name (concepts, and names merged into them) in `look` (default: `default_look` setting)."""
     target = (look or settings.default_look()).strip()
     if db.scalar(select(Look.id).where(Look.name == target)) is None:
         raise KeyError(f"There is no look called {target!r}.")
     rows = db.execute(
-        _joined().where(Look.name == target, Picture.status == "approved").order_by(Concept.name, Picture.id)
+        _joined()
+        .where(Look.name == target, Picture.status == "approved")
+        .order_by(Concept.name, Picture.preferred.desc(), Picture.tags != "", Picture.id)
     ).all()
-    seen_concepts: set[int] = set()
-    items: list[ManifestItem] = []
+    by_concept: dict[int, list[tuple[Picture, Concept]]] = {}
     for p, c, _ in rows:
-        if c.id in seen_concepts:
-            continue
-        seen_concepts.add(c.id)
-        items.append(
-            ManifestItem(
-                name=c.name,
-                heading=c.heading,
-                kind=c.kind,
-                svg_sha256=p.svg_sha256,
-                regions_hash=regions_hash(p.regions),
-            )
+        by_concept.setdefault(c.id, []).append((p, c))
+
+    def item(name: str, heading: str, p: Picture, c: Concept) -> ManifestItem:
+        return ManifestItem(
+            name=name, heading=heading, kind=c.kind, svg_sha256=p.svg_sha256, regions_hash=regions_hash(p.regions)
         )
+
+    items = [item(c.name, c.heading, p, c) for p, c in (held[0] for held in by_concept.values())]
+    # A merged name keeps its own line, with the picture it meant, so a consumer that knew it by that name still finds it.
+    for a in db.scalars(select(ConceptAlias).where(ConceptAlias.source == MERGED).order_by(ConceptAlias.text)):
+        held = by_concept.get(a.concept_id, [])
+        meant = [pc for pc in held if set(a.tags.split()) <= set(pc[0].tags.split())]
+        if held:
+            items.append(item(a.text, a.text, *(meant or held)[0]))
+    items.sort(key=lambda i: i.name)
     payload = {"look": target, "items": [i.model_dump(mode="json") for i in items]}
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     digest_hex = hashlib.sha256(canonical).hexdigest()[:16]

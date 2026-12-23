@@ -14,12 +14,16 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     POST   /api/pictures/{id}/approve | /unapprove | /reject        approve/reopen candidates or reject pending ones
     GET    /api/pictures/{id}/check                                  what matching it against the library found (`etch check`)
     GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (needs `etch embed`)
+    GET    /api/concepts?q=&show=several|waiting&after=&limit=       concepts by name, with how many pictures each has
+    GET    /api/concepts/{id}                                        one concept with every picture it has
+    POST   /api/pictures/{id}/prefer                                 make it the concept's preferred picture
+    PUT    /api/pictures/{id}/tags {tags}                            what sets it apart from the concept's others
     GET    /api/requests?after=&limit=                               requests, newest first, with their answers
     POST   /api/requests {name, audience?, note?, spec?}             ask for a picture
     DELETE /api/requests/{id}                                        remove a request
     GET    /api/v1/manifest?look=                                    content-addressed approved manifest
-    GET    /api/v1/pictures/{name}/meta?look=                        metadata and regions resolved by name
-    GET    /api/v1/pictures/{name}?look=&format=svg|png&size=        SVG or PNG resolved by descriptive name
+    GET    /api/v1/pictures/{name}/meta?look=&tag=                     metadata and regions resolved by name
+    GET    /api/v1/pictures/{name}?look=&tag=&format=svg|png&size=     SVG or PNG resolved by descriptive name
     POST   /api/v1/requests {name, audience?, note?, spec?}          ask for an illustration, diagram or map
 
 The two image routes answer bytes, not an `ApiModel`, so they are not in the generated types: the web app puts their
@@ -40,7 +44,7 @@ from strata_python import web
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession, add_database
 
-from etch import __version__, db, embeddings, library, picmatch, settings, specs, system
+from etch import __version__, concepts, db, embeddings, library, picmatch, settings, specs, system
 from etch import requests as asks
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +52,7 @@ STATIC = os.path.join(HERE, "static")
 LANDING = os.path.join(HERE, "landing.html")
 COMMIT = web.source_commit(__file__)  # None when installed from a wheel
 FOREVER = {"Cache-Control": "public, max-age=31536000, immutable"}  # a picture's drawn content never changes
+Tags = Annotated[Sequence[str], Query()]  # ?tag=flying&tag=side-view: the picture must have them all
 BY_NAME_CACHE = "public, max-age=3600"  # a concept name may gain a newer approved picture
 
 
@@ -55,6 +60,10 @@ class ReviewDecisionIn(BaseModel):
     """An explicit rejection, optionally explained. The caller's HTTP identity is not a model/user claim."""
 
     note: str = Field(default="", max_length=500)
+
+
+class TagsIn(BaseModel):
+    tags: list[str]
 
 
 class RequestIn(BaseModel):
@@ -142,6 +151,29 @@ def create_app() -> FastAPI:
     ) -> list[embeddings.Match]:
         return embeddings.match(s, name, limit)
 
+    # After /match: the literal path must be tried first.
+    @app.get("/api/concepts")
+    def get_concepts(
+        s: DbSession,
+        q: str = "",
+        show: Literal["several", "waiting"] | None = None,
+        after: str | None = None,
+        limit: Annotated[int, Query(ge=1, le=200)] = 40,
+    ) -> Page[concepts.ConceptSummary]:
+        return concepts.page(s, q, show, after, limit)
+
+    @app.get("/api/concepts/{concept_id}")
+    def get_concept(concept_id: int, s: DbSession) -> concepts.ConceptDetail:
+        return concepts.detail(s, concept_id)
+
+    @app.post("/api/pictures/{picture_id}/prefer")
+    def prefer_picture(picture_id: int, s: DbSession) -> concepts.ConceptDetail:
+        return concepts.prefer(s, picture_id)
+
+    @app.put("/api/pictures/{picture_id}/tags")
+    def put_picture_tags(picture_id: int, b: TagsIn, s: DbSession) -> concepts.ConceptDetail:
+        return concepts.set_tags(s, picture_id, b.tags)
+
     @app.get("/api/requests")
     def get_requests(
         s: DbSession, after: int | None = None, limit: Annotated[int, Query(ge=1, le=200)] = 20
@@ -160,12 +192,14 @@ def create_app() -> FastAPI:
     def get_manifest(s: DbSession, look: str | None = None) -> specs.Manifest:
         return library.manifest(s, look)
 
-    def picture_response(name: str, s: Session, look: str | None, format: Literal["svg", "png"], size: int) -> Response:
+    def picture_response(
+        name: str, s: Session, look: str | None, format: Literal["svg", "png"], size: int, tags: Sequence[str]
+    ) -> Response:
         if format == "png":
-            data, sha = library.png_by_name(s, name, look, size)
+            data, sha = library.png_by_name(s, name, look, size, tags)
             media = "image/png"
         else:
-            svg_text, sha = library.svg_by_name(s, name, look)
+            svg_text, sha = library.svg_by_name(s, name, look, tags)
             data = svg_text
             media = "image/svg+xml"
         # The hash identifies the immutable SVG master, not a particular PNG encoding.
@@ -178,9 +212,9 @@ def create_app() -> FastAPI:
     # Query forms avoid the ambiguity between a slash-bearing name ending `/meta` and the metadata suffix.
     @app.get("/api/v1/picture/meta")
     def get_picture_meta_by_query(
-        name: Annotated[str, Query(min_length=1)], s: DbSession, look: str | None = None
+        name: Annotated[str, Query(min_length=1)], s: DbSession, look: str | None = None, tag: Tags = ()
     ) -> specs.PictureMeta:
-        return library.meta_by_name(s, name, look)
+        return library.meta_by_name(s, name, look, tag)
 
     @app.get(
         "/api/v1/picture",
@@ -193,12 +227,13 @@ def create_app() -> FastAPI:
         look: str | None = None,
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
+        tag: Tags = (),
     ) -> Response:
-        return picture_response(name, s, look, format, size)
+        return picture_response(name, s, look, format, size, tag)
 
     @app.get("/api/v1/pictures/{name:path}/meta")
-    def get_picture_meta_by_name(name: str, s: DbSession, look: str | None = None) -> specs.PictureMeta:
-        return library.meta_by_name(s, name, look)
+    def get_picture_meta_by_name(name: str, s: DbSession, look: str | None = None, tag: Tags = ()) -> specs.PictureMeta:
+        return library.meta_by_name(s, name, look, tag)
 
     @app.get(
         "/api/v1/pictures/{name:path}",
@@ -211,8 +246,9 @@ def create_app() -> FastAPI:
         look: str | None = None,
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
+        tag: Tags = (),
     ) -> Response:
-        return picture_response(name, s, look, format, size)
+        return picture_response(name, s, look, format, size, tag)
 
     @app.post("/api/v1/requests")
     def post_v1_request(b: RequestIn, s: DbSession) -> asks.RequestOut:

@@ -33,6 +33,7 @@ export default defineVisualConfig({
       },
       { name: 'picture', path: '/pictures/1' },
       { name: 'picture-waiting', path: '/pictures/5' },
+      { name: 'concepts', path: '/concepts' },
       {
         name: 'requests',
         path: '/requests',

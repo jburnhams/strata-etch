@@ -103,6 +103,9 @@ def test_the_library_is_searched_paged_and_filtered(loaded: TestClient):
         "look": "noto",
         "status": "approved",
         "origin": "imported",
+        "concept_id": 1,
+        "picture_tags": [],
+        "preferred": False,
     }
     rest = loaded.get("/api/pictures", params={"q": "pet", "after": page["next"]}).json()
     assert [p["name"] for p in rest["items"]] == ["dog"]
@@ -183,3 +186,17 @@ def test_server_main_runs_uvicorn_on_the_apps_port(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(uvicorn, "run", lambda app, host, port, log_level: runs.append((host, port, log_level)))
     server_app.main([])
     assert runs == [("127.0.0.1", 8376, "warning")]
+
+
+def test_concept_routes_list_show_prefer_tag_and_answer_by_tag(loaded: TestClient):
+    page = loaded.get("/api/concepts", params={"q": "cat"}).json()
+    concept = loaded.get(f"/api/concepts/{page['items'][0]['id']}").json()
+    assert (concept["name"], [p["id"] for p in concept["pictures"]]) == ("cat", [concept["answer_id"]])
+    picture = concept["answer_id"]
+    assert loaded.post(f"/api/pictures/{picture}/prefer").json()["pictures"][0]["preferred"] is True
+    tagged = loaded.put(f"/api/pictures/{picture}/tags", json={"tags": ["sitting"]}).json()
+    assert tagged["pictures"][0]["picture_tags"] == ["sitting"]
+    assert loaded.get("/api/v1/pictures/cat/meta", params={"tag": "sitting"}).json()["tags"] == ["sitting"]
+    assert loaded.get("/api/v1/pictures/cat", params={"tag": ["sitting", "asleep"]}).status_code == 404
+    assert loaded.get("/api/v1/picture", params={"name": "cat", "tag": "sitting"}).status_code == 200
+    assert loaded.get("/api/concepts/9999").status_code == 404

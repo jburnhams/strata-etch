@@ -21,7 +21,19 @@ the shared Postgres; see strata-python's README, "Database"."""
 import datetime
 from typing import Any, ClassVar
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, MetaData, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    MetaData,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, MappedAsDataclass, mapped_column
 from strata_python.db import NAMING_CONVENTION
 from strata_python.db.vectors import Vector
@@ -84,6 +96,8 @@ class ConceptAlias(Base):
     text: Mapped[str] = mapped_column(String(120), index=True)
     source: Mapped[str] = mapped_column(String(20))
     request_ref: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    # On a `merged` name: the tags of the pictures it meant ("cat face" is cat, tagged face), so it still finds them.
+    tags: Mapped[str] = mapped_column(String(400), default="", server_default="")
 
 
 class PictureSpecRecord(Base):
@@ -131,6 +145,11 @@ class Picture(Base):
     decided: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     spec_id: Mapped[int | None] = mapped_column(ForeignKey("specs.id", ondelete="SET NULL"), default=None, index=True)
     regions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
+    # What sets this picture apart from the concept's others ("flying side-view"): sorted, spaces between. One approved
+    # picture per concept, look and set of tags.
+    tags: Mapped[str] = mapped_column(String(400), default="", server_default="")
+    # The concept's picture when a request names no look; at most one per concept, always an approved one.
+    preferred: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class PictureDecision(Base):

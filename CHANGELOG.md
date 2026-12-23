@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-23 (concepts: one per thing, with a choice of pictures)
+
+**Two concepts that are one thing can be merged, and a concept's pictures are seen, preferred and tagged together**
+- Jonathan: aeroplane and airplane were two entries although the taxonomy links them. `taxonomy load` ignored `same_as_ids`; it now lists the linked pairs still apart. It does not merge them itself: the taxonomy also links two views of a thing (cat, cat face).
+- `etch concepts merge KEEP OTHER [--tag TAG]` (`concepts.py`) moves pictures, specs, drawings and words, and leaves the old name as a `merged` alias that imports, specs and drawings follow (`specs.named_concept`), so nothing makes it again. Two approved pictures in one look and tags: the kept concept's stays, the other is superseded, unless `--tag` tells them apart. Refused when both have specs.
+- A merged name keeps the tags of the pictures it meant: "cat face" merged into cat with `--tag face` still answers with the face, and keeps its own line in the manifest, so an app that knew the name sees no change. A spec for such a name is refused (it would become the concept's latest). `etch concepts rename NAME NEW [--tag TAG]` gives a concept a plainer name ("traffic light") once it holds several kinds.
+- Pictures have `tags` and `preferred` (migration `e5a1c7f09d42`). One approved picture per concept, look and set of tags. `/api/v1` name routes take `tag=` (repeatable, all must match, 404 if none does); without tags the order is look asked for, preferred, default look, untagged, oldest.
+- Screens: Concepts (`/concepts`, `?show=several|waiting`) and a concept with all its pictures. Commands: `etch concepts show`, `prefer`, `tag`.
+- `tests/unit/test_concepts.py`, `web/tests/integration/ConceptScreens.test.tsx`.
+
 ## 2026-12-23 (own pictures stay out of imported looks)
 
 **Only the icon-set imports may file pictures in the `noto` and `lucide` looks**

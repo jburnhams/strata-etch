@@ -17,6 +17,10 @@ export type Folder = Schema<'Folder'>
 export type PictureSummary = Schema<'PictureSummary'>
 export type PictureDetail = Schema<'PictureDetail'>
 export type PicturePage = Schema<'Page_PictureSummary_'>
+export type ConceptSummary = Schema<'ConceptSummary'>
+export type ConceptPage = Schema<'Page_ConceptSummary_'>
+export type ConceptDetail = Schema<'ConceptDetail'>
+export type ConceptPicture = Schema<'ConceptPicture'>
 export type Facets = Schema<'Facets'>
 /** One prior candidate acceptance can be inspected later. Footprints are supplied by the server. */
 export type DecisionOut = Schema<'DecisionOut'>
@@ -39,6 +43,8 @@ export const keys = {
   picture: (id: number) => ['pictures', 'one', id],
   check: (id: number) => ['pictures', 'one', id, 'check'],
   decisions: (id: number) => ['pictures', 'one', id, 'decisions'],
+  concepts: ['concepts'],
+  concept: (id: number) => ['concepts', 'one', id],
   requests: ['requests'],
 } as const
 

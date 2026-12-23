@@ -19,6 +19,8 @@
     etch describe [--all] [--limit N]                                          write a one-line description of each concept (strata-models free group)
     etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
+    etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
+    etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
     etch taxonomy load FILE [--version TEXT]                                   take headings and subject groups from the taxonomy"""
 
 import argparse
@@ -34,6 +36,7 @@ from strata_python.clients import models
 from etch import (
     __version__,
     briefs,
+    concepts,
     db,
     describe,
     drawing,
@@ -426,6 +429,37 @@ def cmd_match(args: argparse.Namespace) -> int:
     return 0
 
 
+def _say_concept(args: argparse.Namespace, c: concepts.ConceptDetail) -> int:
+    lines = [f"{c.name}" + (f" (also {', '.join(c.also)})" if c.also else "")]
+    for p in c.pictures:
+        marks = " ".join([*(f"[{t}]" for t in p.picture_tags), *(["preferred"] if p.preferred else [])])
+        lines.append(f"  #{p.id} {p.look} {p.status} {marks}".rstrip())
+    _say(args, c.model_dump(mode="json"), "\n".join(lines))
+    return 0
+
+
+def cmd_concept(args: argparse.Namespace) -> int:
+    """`concepts show`, `concepts merge`, `prefer` and `tag`: each answers with the concept as it now is."""
+    try:
+        with db.session() as s:
+            if args.change == "merge":
+                out = concepts.merge(s, args.keep, args.other, args.tag)
+            elif args.change == "rename":
+                out = concepts.rename(s, args.name, args.new, args.tag)
+            elif args.change == "prefer":
+                out = concepts.prefer(s, args.id)
+            elif args.change == "tag":
+                out = concepts.set_tags(s, args.id, args.tags)
+            else:
+                c = specs.resolve_concept(s, args.name)
+                if c is None:
+                    raise KeyError(f"There is no concept called {args.name!r}.")
+                out = concepts.detail(s, c.id)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    return _say_concept(args, out)
+
+
 def cmd_taxonomy_load(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
@@ -437,6 +471,11 @@ def cmd_taxonomy_load(args: argparse.Namespace) -> int:
         args,
         r.model_dump(mode="json"),
         f"taxonomy {r.version}: {r.updated} concepts updated, {r.unchanged} unchanged, {r.untouched} not in the file{unknown}."
+        + (
+            f"\nThe taxonomy calls these the same; `etch concepts merge KEEP OTHER` joins two: {'; '.join(r.same)}."
+            if r.same
+            else ""
+        )
         + ("\nRun `etch embed` so matching sees the new names." if r.updated else ""),
     )
     return 0
@@ -608,6 +647,32 @@ def main(argv: Sequence[str] | None = None) -> int:
     mt.add_argument("--limit", type=int, default=5)
     mt.add_argument("--json", action="store_true")
     mt.set_defaults(fn=cmd_match)
+
+    cc = sub.add_parser("concepts", help="a concept with its pictures, and joining two that are one thing")
+    cc_sub = cc.add_subparsers(dest="action", required=True)
+    cs = cc_sub.add_parser("show", help="a concept with every picture it has")
+    cs.add_argument("name")
+    cs.set_defaults(change="show")
+    cm = cc_sub.add_parser("merge", help="move OTHER's pictures, specs and names to KEEP, and remove OTHER")
+    cm.add_argument("keep")
+    cm.add_argument("other")
+    cm.add_argument("--tag", default="", help="tag the moved pictures (two views of one thing: cat, cat face)")
+    cm.set_defaults(change="merge")
+    cr = cc_sub.add_parser("rename", help="give a concept a new name; the old one keeps working")
+    cr.add_argument("name")
+    cr.add_argument("new")
+    cr.add_argument("--tag", default="", help="the tag of the pictures the old name meant")
+    cr.set_defaults(change="rename")
+    pf = sub.add_parser("prefer", help="make an approved picture its concept's preferred one")
+    pf.add_argument("id", type=int)
+    pf.set_defaults(change="prefer")
+    tg = sub.add_parser("tag", help="set the tags that tell a picture from its concept's others (none clears them)")
+    tg.add_argument("id", type=int)
+    tg.add_argument("tags", nargs="*")
+    tg.set_defaults(change="tag")
+    for changer in (cs, cm, cr, pf, tg):
+        changer.add_argument("--json", action="store_true")
+        changer.set_defaults(fn=cmd_concept)
 
     tx = sub.add_parser("taxonomy", help="names and subject groups from the taxonomy")
     tx_sub = tx.add_subparsers(dest="action", required=True)
