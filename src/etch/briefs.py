@@ -129,6 +129,10 @@ def import_briefs(db: Session, source: Path) -> BriefsResult:
         ):
             result.already_there.append(name)
             continue
-        save_spec(db, name, spec)
+        try:
+            save_spec(db, name, spec)
+        except ValueError as e:  # a name merged into another concept as one view of it
+            result.skipped.append(f"{f.name}: {e}")
+            continue
         result.saved.append(name)
     return result

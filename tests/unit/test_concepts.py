@@ -224,3 +224,21 @@ def test_two_kinds_become_one_concept_under_a_plain_name(db_session: Session):
         concepts.rename(db, "traffic light", " ")
     with pytest.raises(KeyError, match="no concept"):
         concepts.rename(db, "lamp", "light")
+
+
+def test_a_merge_never_leaves_two_approved_pictures_alike(planes: Session):
+    concepts.set_tags(planes, 2, ["flying"])
+    _put(planes, "airplane", 3)
+    concepts.merge(planes, "aeroplane", "airplane", tag="flying")
+    assert _status(planes) == {1: "approved", 2: "approved", 3: "superseded"}  # 3 had no tag
+
+
+def test_two_names_given_the_same_icon_can_be_merged(planes: Session):
+    for p in planes.scalars(select(Picture)):
+        p.source_ref = "noto:airplane"
+    planes.commit()
+    concepts.merge(planes, "aeroplane", "airplane")
+    assert [p.source_ref for p in planes.scalars(select(Picture).order_by(Picture.id))] == [
+        "noto:airplane",
+        "noto:airplane (airplane)",
+    ]

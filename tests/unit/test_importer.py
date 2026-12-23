@@ -90,3 +90,14 @@ def test_the_look_command_makes_a_look_and_refuses_a_taken_name(client: object, 
     assert json.loads(capsys.readouterr().out) == {"name": "etch", "title": "Etch flat colour"}
     with pytest.raises(SystemExit, match="already"):
         cli.main(["look", "add", "etch", "--title", "Again"])
+
+
+def test_a_second_icon_for_a_concept_waits_for_a_person_to_choose(db_session: Session, sample: Sample, tmp_path: Path):
+    sets = {"noto": sample.noto, "lucide": sample.lucide}
+    import_flashtap(db_session, sample.catalogue, sets)
+    entries = [{"name": "cat", "id": "noto:dog"}]
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps({"pictures": entries}), encoding="utf-8")
+    assert import_flashtap(db_session, other, sets).pictures == 1
+    cat = select(Picture.status).join(Concept).where(Concept.name == "cat").order_by(Picture.id)
+    assert list(db_session.scalars(cat)) == ["approved", "candidate"]

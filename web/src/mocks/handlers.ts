@@ -289,6 +289,7 @@ export const handlers = [
   http.post(at(paths.prefer), ({ params }) => {
     const found = find(params.id)
     if (!found) return notFound(params.id)
+    if (found.status !== 'approved') return refused(`Only an approved picture can be preferred; this picture is ${found.status}.`)
     for (const p of mock.pictures) if (p.concept_id === found.concept_id) p.preferred = p === found
     return HttpResponse.json(conceptDetail(found.concept_id))
   }),
@@ -302,6 +303,16 @@ export const handlers = [
       .sort()
     const bad = clean.find(t => !/^[a-z0-9-]+$/.test(t))
     if (bad) return refused(`A tag is letters, digits and hyphens, at most 30 characters; not '${bad}'.`)
+    const clash = mock.pictures.find(
+      p =>
+        p !== found &&
+        p.concept_id === found.concept_id &&
+        p.look === found.look &&
+        p.status === 'approved' &&
+        found.status === 'approved' &&
+        p.picture_tags.join(' ') === clean.join(' '),
+    )
+    if (clash) return refused(`Picture ${clash.id} is already the approved ${found.look} picture with those tags.`)
     found.picture_tags = clean
     return HttpResponse.json(conceptDetail(found.concept_id))
   }),

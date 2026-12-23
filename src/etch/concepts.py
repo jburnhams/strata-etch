@@ -28,6 +28,8 @@ from etch.models import (
 from etch.requests import best_picture_id
 from etch.specs import MERGED, MERGED_WORD, named_concept, parse_tags
 
+SOURCE_REF_LIMIT = 160  # Picture.source_ref
+
 
 class ConceptSummary(ApiModel):
     """A concept as the list shows it. `picture_id` is the picture a plain request gets, else its newest candidate."""
@@ -255,14 +257,19 @@ def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
 
     mine = list(db.scalars(select(Picture).where(Picture.concept_id == kept.id)))
     slots = {(p.look_id, p.tags) for p in mine if p.status == "approved"}
+    refs = {(p.look_id, p.source_ref) for p in mine}
     has_preferred = any(p.preferred for p in mine)
     for p in db.scalars(select(Picture).where(Picture.concept_id == gone.id).order_by(Picture.id)):
+        if (p.look_id, p.source_ref) in refs:  # both names were given the same icon; a picture's source is unique
+            p.source_ref = f"{p.source_ref} ({gone.name})"[:SOURCE_REF_LIMIT]
         p.concept_id = kept.id
         p.tags = parse_tags([*p.tags.split(), *extra.split()])
         if has_preferred:
             p.preferred = False
         if p.status == "approved" and (p.look_id, p.tags) in slots:
             library.record_decision(db, p, "superseded", f"{gone.name} was merged into {kept.name}.", "operator")
+        elif p.status == "approved":
+            slots.add((p.look_id, p.tags))  # the tag may have made two of the moved pictures alike
     for model in (PictureSpecRecord, DrawingJob):
         db.execute(update(model).where(model.concept_id == gone.id).values(concept_id=kept.id))
     db.execute(update(PictureCheck).where(PictureCheck.best_concept_id == gone.id).values(best_concept_id=kept.id))

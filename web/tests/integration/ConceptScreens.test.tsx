@@ -100,6 +100,14 @@ describe('Concept', () => {
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Tags for #1' })).toHaveValue('front-view, sitting'))
   })
 
+  it('says when another approved picture already has the tags', async () => {
+    const twin = { ...mock.pictures[0], id: 901, status: 'approved' as const, picture_tags: ['sitting'] }
+    mock.pictures = [...mock.pictures, twin]
+    const { user } = openApp('/concepts/1')
+    await user.type(await screen.findByRole('textbox', { name: 'Tags for #1' }), 'sitting{Enter}')
+    expect(await screen.findByText(/Picture 901 is already the approved/)).toBeInTheDocument()
+  })
+
   it('says when a choice was not saved', async () => {
     server.use(preferFails)
     const { user } = openApp('/concepts/1')

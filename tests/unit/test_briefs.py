@@ -5,9 +5,10 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from etch import briefs, cli
+from etch import briefs, cli, concepts, importer, specs
 from etch.models import Concept, PictureSpecRecord
 
+SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"/>'
 BRIEF = {
     "title": "Parts of a Plant Cell",
     "width": 800,
@@ -87,3 +88,16 @@ def test_a_missing_folder_is_a_plain_error_and_the_command_reports(
     assert "1 specs saved" in capsys.readouterr().out
     assert cli.main(["import", "briefs", str(tmp_path), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["already_there"] == ["diagram:parts of a plant cell"]
+
+
+def test_a_brief_for_a_name_merged_as_one_view_is_left_out_and_the_rest_are_saved(library: Session, tmp_path: Path):
+    importer.add_look(library, "own", "Own")
+    for name in ("diagram:cell", "diagram:cell close up"):
+        specs.put_picture(library, name, "own", SVG)
+    concepts.merge(library, "diagram:cell", "diagram:cell close up", tag="close-up")
+    (tmp_path / "a.json").write_text(json.dumps({**BRIEF, "title": "Cell close up"}), encoding="utf-8")
+    (tmp_path / "b.json").write_text(json.dumps(BRIEF), encoding="utf-8")
+    out = briefs.import_briefs(library, tmp_path)
+    assert out.saved == ["diagram:parts of a plant cell"]
+    assert len(out.skipped) == 1
+    assert "a.json" in out.skipped[0]

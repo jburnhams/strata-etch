@@ -209,6 +209,7 @@ def _import_entries(
         ):
             existing += 1
             continue
+        tags = name_tags(db, concept, name)
         if origin == "seeded":
             # Demote superseded seeded approvals so manifest/resolver (oldest approved wins) serve the edited SVG.
             now = datetime.datetime.now(datetime.UTC)
@@ -216,12 +217,23 @@ def _import_entries(
                 select(Picture).where(
                     Picture.concept_id == concept.id,
                     Picture.look_id == look.id,
+                    Picture.tags == tags,
                     Picture.origin == "seeded",
                     Picture.status == "approved",
                 )
             ):
                 prev.status = "candidate"
                 prev.decided = now
+            db.flush()
+        # One approved picture per concept, look and set of tags: a second one waits for a person to choose.
+        taken = db.scalar(
+            select(Picture.id).where(
+                Picture.concept_id == concept.id,
+                Picture.look_id == look.id,
+                Picture.tags == tags,
+                Picture.status == "approved",
+            )
+        )
         db.add(
             Picture(
                 concept_id=concept.id,
@@ -230,8 +242,8 @@ def _import_entries(
                 svg_sha256=svg_sha,
                 origin=origin,
                 source_ref=source_ref,
-                status="approved",
-                tags=name_tags(db, concept, name),
+                status="candidate" if taken else "approved",
+                tags=tags,
             )
         )
         made_pictures += 1
