@@ -11,6 +11,13 @@ Asked (Jonathan): strata-taxonomy should serve a list of key concepts for pictur
 - `tests/unit/test_taxonomy.py`; `README.md`, `AGENTS.md`: the command.
 - `pyproject.toml`, `uv.lock`: strata-python 1.1.1, for `clients.taxonomy.missing`.
 
+**43 Noto pictures of the body and people, for a person to approve** (branch `claude/project-thread-iesqfr`)
+Asked (Jonathan): bring in the ready-made Noto pictures for body parts and people, the largest gap among the commonest key concepts.
+
+- **new** `src/etch/seeds/body-and-people.json`: 42 words, each icon looked at first; `heart` has two to choose from. Left out because Noto's icon would not be recognised: family (a grey sign), hair, head, king, friend and nurse, among others.
+- `importer.py`, `cli.py`: `etch import icons ... --for-review` adds every new picture as a candidate and changes no approved one. Without it an import still approves a concept's first picture.
+- `tests/unit/test_specs.py`; `README.md`, `AGENTS.md`: the option.
+
 ## 2026-12-24: Python 3.13 or later
 
 - `requires-python`, `uv.lock` and the lint and type-check targets now say 3.13, the version CI and the deployments already run.

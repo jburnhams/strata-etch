@@ -16,6 +16,7 @@ uv run etch doctor                   # check the environment
 uv run etch import flashtap path/to/catalogue.json --noto path/to/noto --lucide path/to/lucide
 uv run etch look add etch --title "Etch drawings"
 uv run etch import icons src/etch/seeds/missing-word-concepts.json --noto path/to/noto --look etch   # 11 bundled shapes + 6 Noto icons; add --look NAME (your own look) for the shapes
+uv run etch import icons src/etch/seeds/body-and-people.json --noto path/to/noto --for-review   # 43 Noto pictures of the body and people, waiting for approval
 uv run etch import maps --look etch                                                       # bundled map:uk + map:world with polygons & aliases
 uv run etch export maps -o maps.json --svg-dir maps-svg                                  # round-trippable export of approved maps
 uv run etch search pet               # find pictures; --status candidate lists those waiting for approval

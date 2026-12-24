@@ -136,7 +136,7 @@ def cmd_import_icons(args: argparse.Namespace) -> int:
             )
     try:
         with db.session() as s:
-            result = importer.import_icons(s, manifest_path, given, look=args.look)
+            result = importer.import_icons(s, manifest_path, given, look=args.look, for_review=args.for_review)
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
     return _say_import(args, result)
@@ -675,6 +675,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ic.add_argument("--noto", help="@iconify-json/noto's icons.json, or its folder")
     ic.add_argument("--lucide", help="@iconify-json/lucide's icons.json, or its folder")
     ic.add_argument("--look", help="look for local seed SVGs (default: the default_look setting)")
+    ic.add_argument(
+        "--for-review", action="store_true", help="add every new picture as a candidate for a person to approve"
+    )
     ic.add_argument("--json", action="store_true")
     ic.set_defaults(fn=cmd_import_icons)
     bf = imp_sub.add_parser(
