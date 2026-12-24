@@ -1,13 +1,10 @@
-from pathlib import Path
-
 import pytest
-from sample import Sample
+from sample import Sample, thing
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from strata_python.assets.store import KEYWORD
 
-from etch import cli, concepts, importer, library, requests, specs, taxonomy
-from etch.models import Concept, ConceptAlias, Picture
+from etch import cli, concepts, importer, library, requests, specs
+from etch.models import Picture
 
 
 def _svg(n: int) -> str:
@@ -25,8 +22,8 @@ def planes(db_session: Session) -> Session:
     importer.add_look(db_session, "other", "Other")
     _put(db_session, "aeroplane", 1)
     _put(db_session, "airplane", 2)
-    gone = db_session.scalars(select(Concept).where(Concept.name == "airplane")).one()
-    db_session.add(ConceptAlias(concept_id=gone.id, text="jet", source="taxonomy"))
+    gone = thing(db_session, "airplane")
+    specs.add_words(gone, [("jet", "added")])
     db_session.commit()
     return db_session
 
@@ -43,7 +40,7 @@ def test_merging_keeps_both_names_and_every_picture(planes: Session):
     assert library.decisions(planes, 2)[-1].note == "airplane was merged into aeroplane."
     assert library.meta_by_name(planes, "airplane").picture_id == 1
     assert library.meta_by_name(planes, "jet").name == "aeroplane"
-    assert planes.scalar(select(Concept).where(Concept.name == "airplane")) is None
+    assert thing(planes, "airplane").name == "aeroplane"
     # nothing makes the second concept again
     spec = specs.save_spec(planes, "airplane", specs.PictureSpec(kind="illustration", alt="A plane"))
     assert spec.concept_id == out.id
@@ -73,7 +70,7 @@ def test_a_merge_that_would_lose_something_is_refused(planes: Session):
     with pytest.raises(ValueError, match="cannot be merged"):
         concepts.merge(planes, "aeroplane", "map:x")
     planes.rollback()
-    assert planes.scalar(select(Concept.id).where(Concept.name == "airplane")) is not None
+    assert thing(planes, "airplane").name == "airplane"
 
 
 def test_merging_twice_carries_the_first_merge_along(planes: Session):
@@ -136,31 +133,6 @@ def test_the_list_finds_narrows_and_pages(planes: Session):
         concepts.page(planes, show="all")
     with pytest.raises(KeyError, match="no concept 99"):
         concepts.detail(planes, 99)
-
-
-def test_a_taxonomy_load_names_the_pairs_still_apart_and_passes_over_merged_names(planes: Session, tmp_path: Path):
-    f = tmp_path / "concepts.csv"
-    f.write_text(
-        "id,name,heading,plural,subject_group,aliases,same_as_ids\n"
-        "1,aeroplane,aeroplane,aeroplanes,vehicle,,2\n2,airplane,airplane,airplanes,vehicle,jet|,1\n"
-    )
-    assert taxonomy.load(planes, f).same == ["aeroplane = airplane"]
-    concepts.merge(planes, "aeroplane", "airplane")
-    r = taxonomy.load(planes, f)
-    assert (r.same, r.merged, r.unknown) == ([], 1, [])
-    assert library.meta_by_name(planes, "jet").name == "aeroplane"
-
-
-def test_a_merged_concepts_search_words_do_not_become_names(planes: Session):
-    gone = planes.scalars(select(Concept).where(Concept.name == "airplane")).one()
-    planes.add(ConceptAlias(concept_id=gone.id, text="holiday", source=KEYWORD))
-    planes.commit()
-    out = concepts.merge(planes, "aeroplane", "airplane")
-    assert "holiday" not in out.also
-    with pytest.raises(KeyError, match="no picture of 'holiday'"):
-        library.meta_by_name(planes, "holiday")
-    # it still makes its own concept
-    assert specs.save_spec(planes, "holiday", specs.PictureSpec(kind="illustration")).concept_id != out.id
 
 
 def test_importing_again_does_not_undo_a_merge(library: Session, sample: Sample):

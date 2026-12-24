@@ -11,6 +11,21 @@ import pytest
 from fastapi.testclient import TestClient
 from sample import Sample, write_sample
 from sqlalchemy.orm import Session
+from strata_python.clients.taxonomy_memory import MemoryTaxonomy
+
+
+@pytest.fixture(autouse=True)
+def taxonomy(monkeypatch: pytest.MonkeyPatch) -> Iterator[MemoryTaxonomy]:
+    """An empty strata-taxonomy for each test, in this process and over HTTP for a command run as a subprocess."""
+    from etch.words import VOCABULARY
+
+    memory = MemoryTaxonomy()
+    before = VOCABULARY.client
+    VOCABULARY.use(memory)
+    with memory.serve() as url:
+        monkeypatch.setenv("STRATA_TAXONOMY_URL", url)
+        yield memory
+    VOCABULARY.use(before)
 
 
 @pytest.fixture

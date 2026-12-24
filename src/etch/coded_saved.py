@@ -4,9 +4,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import importer, library
+from etch.assets import concept_ids
 from etch.coded import ATTRIBUTION, Drawn, DrawnRequest, draw
 from etch.iconsets import refuse_icon_set
-from etch.models import Concept, Look, Picture
+from etch.models import Look, Picture
 from etch.specs import PictureSpec, put_picture, save_spec
 
 
@@ -18,9 +19,7 @@ def save(db: Session, req: DrawnRequest) -> Drawn:
         importer.add_look(db, out.look, out.look.replace("-", " ").capitalize(), "", ATTRIBUTION)
     digest = library.digest(out.svg)
     same = db.scalar(
-        select(Picture)
-        .join(Concept, Concept.id == Picture.concept_id)
-        .where(Concept.name == out.name, Picture.svg_sha256 == digest)
+        select(Picture).where(Picture.concept_id.in_(concept_ids(db, out.name)), Picture.svg_sha256 == digest)
     )
     if same is None:
         canvas = {"drawn": {"kind": req.kind, "params": req.params}}

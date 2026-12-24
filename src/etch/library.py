@@ -11,6 +11,7 @@ is `candidate` until a person approves it; only approved pictures answer a reque
 import datetime
 import hashlib
 import json
+from collections import Counter
 from collections.abc import Sequence
 from typing import Literal, cast
 
@@ -26,7 +27,6 @@ from etch.assets import PICTURES, by_look
 from etch.mapdraw import FONT
 from etch.models import (
     Concept,
-    ConceptAlias,
     DrawingJob,
     DrawingVerdict,
     Look,
@@ -35,7 +35,6 @@ from etch.models import (
     PictureSpecRecord,
 )
 from etch.specs import (
-    MERGED,
     Manifest,
     ManifestItem,
     PictureMeta,
@@ -224,13 +223,13 @@ def search(
     make one skip."""
     if status is not None and status not in STATUSES:
         raise ValueError(f"The status must be one of {', '.join(STATUSES)}; not {status!r}.")
-    stmt = PICTURES.matching(_joined(), q, Concept.subject_group)
+    stmt = PICTURES.matching(_joined(), q)
     if status is not None:
         stmt = stmt.where(Picture.status == status)
     if look:
         stmt = stmt.where(Look.name == look)
     if category:
-        stmt = stmt.where(Concept.category == category)
+        stmt = stmt.where(Concept.id.in_([c.id for c in db.scalars(select(Concept)) if c.category == category]))
     return PICTURES.page(db, stmt, make=lambda row: _summary(*row), after=after, limit=limit)
 
 
@@ -240,7 +239,7 @@ def facets(db: Session) -> Facets:
     return Facets(
         total=db.scalar(select(func.count(Picture.id))) or 0,
         looks=[Count(name=name, count=n) for name, n in db.execute(looks)],
-        categories=PICTURES.counts(db, Concept.category),
+        categories=_categories(db),
         statuses=PICTURES.counts(db, Picture.status),
     )
 
@@ -343,6 +342,16 @@ def png_by_name(
     return render_svg_to_png(svg_text, width=size, font_files=FONTS), sha
 
 
+def _categories(db: Session) -> list[Count]:
+    """How many pictures each category holds. A category is strata-taxonomy's to say, so the counting is done here."""
+    held = Counter[str]()
+    per_concept = select(Concept, func.count(Picture.id)).join(Picture, Picture.concept_id == Concept.id)
+    for c, n in db.execute(per_concept.group_by(Concept.id)):
+        if c.category:
+            held[c.category] += n
+    return [Count(name=name, count=n) for name, n in sorted(held.items())]
+
+
 def manifest(db: Session, look: str | None = None) -> Manifest:
     """Content-addressed snapshot of one approved picture per name (concepts, and names merged into them) in `look` (default: `default_look` setting)."""
     target = (look or settings.default_look()).strip()
@@ -351,23 +360,24 @@ def manifest(db: Session, look: str | None = None) -> Manifest:
     rows = db.execute(
         _joined()
         .where(Look.name == target, Picture.status == "approved")
-        .order_by(Concept.name, Picture.preferred.desc(), Picture.tags != "", Picture.id)
+        .order_by(Picture.preferred.desc(), Picture.tags != "", Picture.id)
     ).all()
-    by_concept: dict[int, list[tuple[Picture, Concept]]] = {}
+    by_thing: dict[int, list[tuple[Picture, Concept]]] = {}
     for p, c, _ in rows:
-        by_concept.setdefault(c.id, []).append((p, c))
+        by_thing.setdefault(c.said.id, []).append((p, c))
 
     def item(name: str, heading: str, p: Picture, c: Concept) -> ManifestItem:
         return ManifestItem(
             name=name, heading=heading, kind=c.kind, svg_sha256=p.svg_sha256, regions_hash=regions_hash(p.regions)
         )
 
-    items = [item(c.name, c.heading, p, c) for p, c in (held[0] for held in by_concept.values())]
+    items = [item(c.name, c.heading, p, c) for p, c in (held[0] for held in by_thing.values())]
     # A merged name keeps its own line, with the picture it meant, so a consumer that knew it by that name still finds it.
-    for a in db.scalars(select(ConceptAlias).where(ConceptAlias.source == MERGED).order_by(ConceptAlias.text)):
-        held = by_concept.get(a.concept_id, [])
-        meant = [pc for pc in held if set(a.tags.split()) <= set(pc[0].tags.split())]
-        if held:
+    for held in by_thing.values():
+        for a in held[0][1].said.names:
+            if a.source != "merged":
+                continue
+            meant = [pc for pc in held if set(a.tags.split()) <= set(pc[0].tags.split())]
             items.append(item(a.text, a.text, *(meant or held)[0]))
     items.sort(key=lambda i: i.name)
     payload = {"look": target, "items": [i.model_dump(mode="json") for i in items]}

@@ -8,17 +8,15 @@ preferred picture (`requests.best_picture_id`).
 Merging keeps both names working. The concept that goes leaves its name and heading behind as `source="merged"` aliases,
 which imports, specs and drawings follow too (`specs.named_concept`), so nothing makes the second concept again."""
 
-from sqlalchemy import Select, delete, func, or_, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 from strata_python.assets.names import parse_tags, parse_variants
-from strata_python.assets.store import NOT_NAMES
 from strata_python.contracts import ApiModel, Page
 from strata_python.db.writes import lock_row
 
 from etch.assets import PICTURES
 from etch.models import (
     Concept,
-    ConceptAlias,
     ConceptClipText,
     ConceptEmbedding,
     DrawingJob,
@@ -28,8 +26,10 @@ from etch.models import (
     PictureSpecRecord,
 )
 from etch.requests import best_picture_id
-from etch.specs import MERGED, MERGED_WORD, WORD, named_concept
+from etch.specs import add_words, named_concept
+from etch.words import VOCABULARY
 
+MERGED, WORD = "merged", "word"  # where strata-taxonomy says a name came from
 SOURCE_REF_LIMIT = 160  # Picture.source_ref
 
 
@@ -107,43 +107,47 @@ def _variants(db: Session, c: Concept) -> list[ConceptVariant]:
     ]
 
 
-def _with_gaps(db: Session) -> list[int]:
-    listed = db.scalars(select(Concept).where(Concept.variants != "")).all()  # a few dozen
-    return [c.id for c in listed if any(v.picture_id is None for v in _variants(db, c))]
+def _rows(db: Session) -> list[Concept]:
+    """One row for each thing, by name. Two that were since found to be one show as the first of them."""
+    seen: dict[int, Concept] = {}
+    for c in db.scalars(select(Concept).order_by(Concept.id)):
+        said = c.said
+        if said.id not in seen or c.ref == said.id:
+            seen[said.id] = c
+    return sorted(seen.values(), key=lambda c: c.name)
 
 
-def _found(stmt: Select[Concept], q: str) -> Select[Concept]:
-    for word in q.lower().split():
-        aliased = select(ConceptAlias.concept_id).where(
-            ConceptAlias.source == MERGED, func.lower(ConceptAlias.text).startswith(word, autoescape=True)
-        )
-        own = [func.lower(col) for col in (Concept.name, Concept.heading, Concept.plural)]
-        starts = [
-            c for x in own for c in (x.startswith(word, autoescape=True), x.contains(f" {word}", autoescape=True))
-        ]
-        stmt = stmt.where(or_(*starts, Concept.id.in_(aliased)))
-    return stmt
+def _matches(c: Concept, q: str) -> bool:
+    said = c.said
+    own = (said.name, said.heading, said.plural, *(n.text for n in said.names if n.source == MERGED))
+    return all(any(f" {word}" in f" {text.lower()}" for text in own) for word in q.lower().split())
+
+
+def _has_gap(db: Session, c: Concept) -> bool:
+    return any(v.picture_id is None for v in _variants(db, c))
 
 
 def page(
     db: Session, q: str = "", show: str | None = None, after: str | None = None, limit: int = 40
 ) -> Page[ConceptSummary]:
     """Concepts by name. `show` is `several` (more than one picture), `waiting` (a candidate to decide on) or `gaps`
-    (a variant with no approved picture)."""
+    (a variant with no approved picture). Their names are strata-taxonomy's, so they are filtered and ordered here."""
     if show not in (None, "several", "waiting", "gaps"):
         raise ValueError(f"show must be several, waiting or gaps; not {show!r}.")
-    stmt = _found(select(Concept).order_by(Concept.name).limit(limit + 1), q)
+    held = None
     if show == "several":
-        stmt = stmt.where(
-            Concept.id.in_(select(Picture.concept_id).group_by(Picture.concept_id).having(func.count() > 1))
-        )
+        held = set(db.scalars(select(Picture.concept_id).group_by(Picture.concept_id).having(func.count() > 1)))
     elif show == "waiting":
-        stmt = stmt.where(Concept.id.in_(select(Picture.concept_id).where(Picture.status == "candidate")))
-    elif show == "gaps":
-        stmt = stmt.where(Concept.id.in_(_with_gaps(db)))
-    if after is not None:
-        stmt = stmt.where(Concept.name > after)
-    rows = list(db.scalars(stmt))
+        held = set(db.scalars(select(Picture.concept_id).where(Picture.status == "candidate")))
+    rows: list[Concept] = []
+    for c in _rows(db):
+        if (after is not None and c.name <= after) or (held is not None and c.id not in held):
+            continue
+        if not _matches(c, q) or (show == "gaps" and not (c.variants and _has_gap(db, c))):
+            continue
+        rows.append(c)
+        if len(rows) > limit:
+            break
     items = [_summary(db, c) for c in rows[:limit]]
     return Page[ConceptSummary](items=items, next=items[-1].name if len(rows) > limit else None)
 
@@ -153,33 +157,24 @@ def detail(db: Session, concept_id: int) -> ConceptDetail:
     if c is None:
         raise KeyError(f"There is no concept {concept_id}.")
     rows = db.execute(
-        select(Picture, Look).join(Look, Look.id == Picture.look_id).where(Picture.concept_id == c.id)
+        select(Picture, Look).join(Look, Look.id == Picture.look_id).where(Picture.concept_id.in_(PICTURES.same(db, c)))
     ).all()
     rank = {"approved": 0, "candidate": 1, "superseded": 2, "rejected": 3}
     _, answer = best_picture_id(db, c)
+    said = c.said
     return ConceptDetail(
         id=c.id,
-        name=c.name,
-        heading=c.heading,
-        plural=c.plural,
-        subject_group=c.subject_group,
-        description=c.description,
-        kind=c.kind,
-        also=list(
-            db.scalars(
-                select(ConceptAlias.text)
-                .where(ConceptAlias.concept_id == c.id, ConceptAlias.source == MERGED)
-                .order_by(ConceptAlias.text)
-            )
+        name=said.name,
+        heading=said.heading,
+        plural=said.plural,
+        subject_group=said.subject_group,
+        description=said.description,
+        kind=said.kind,
+        also=sorted(
+            n.text for n in said.names if n.source == MERGED and n.text not in (said.name, said.heading.lower())
         ),
-        words=list(
-            db.scalars(
-                select(ConceptAlias.text)
-                .where(ConceptAlias.concept_id == c.id, ConceptAlias.source == WORD)
-                .order_by(ConceptAlias.text)
-            )
-        ),
-        meaning=c.meaning or None,
+        words=sorted(n.text for n in said.names if n.source == WORD),
+        meaning=said.meaning or None,
         answer_id=answer,
         variants=_variants(db, c),
         pictures=[
@@ -224,16 +219,10 @@ def set_tags(db: Session, picture_id: int, tags: list[str]) -> ConceptDetail:
     return detail(db, c.id)
 
 
-def _leave_name(db: Session, already: dict[str, ConceptAlias], concept_id: int, text: str, tags: str) -> None:
-    if text not in already:
-        already[text] = ConceptAlias(concept_id=concept_id, text=text, source=MERGED)
-        db.add(already[text])
-    already[text].source, already[text].tags = MERGED, tags
-
-
 def rename(db: Session, name: str, new: str, tag: str = "") -> ConceptDetail:
-    """Give a concept a new name and heading; the old ones stay as aliases. `tag` says which pictures the old name
-    meant, for a concept that has grown ("vertical traffic light" becomes "traffic light"; the old name: vertical)."""
+    """Give a thing a new name and heading in strata-taxonomy; the old ones stay as names of it. `tag` says which
+    pictures the old name meant, for a thing that has grown ("vertical traffic light" becomes "traffic light"; the old
+    name: vertical)."""
     tags = parse_tags([tag] if tag.strip() else [])
     old, clean = (" ".join(n.split()).lower() for n in (name, new))
     c = named_concept(db, old)
@@ -241,27 +230,19 @@ def rename(db: Session, name: str, new: str, tag: str = "") -> ConceptDetail:
         raise KeyError(f"There is no concept called {name!r}.")
     if not clean or len(clean) > 120:
         raise ValueError("Give the concept a name of 1 to 120 characters.")
-    taken = named_concept(db, clean) or db.scalar(select(Concept).where(func.lower(Concept.heading) == clean))
-    if taken is not None and taken.id != c.id:  # going back to one of its own old names is fine
-        raise ValueError(f"{clean!r} is already a name of {taken.name!r}.")
-    concept_id = c.id
-    db.rollback()
-    c = lock_row(db, Concept, concept_id)
-    already = {a.text.lower(): a for a in db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == c.id))}
-    for text in sorted({c.name.lower(), c.heading.lower()} - {"", clean}):
-        _leave_name(db, already, c.id, text, tags)
-    if clean in already:
-        db.delete(already[clean])
-    c.name = c.heading = clean
-    c.plural = ""
-    db.commit()
+    taken = VOCABULARY.named(clean)
+    if taken is not None and taken[0].id != c.said.id:  # going back to one of its own old names is fine
+        raise ValueError(f"{clean!r} is already a name of {taken[0].name!r}.")
+    before = sorted({c.name.lower(), c.heading.lower()} - {"", clean})
+    VOCABULARY.learn(VOCABULARY.client.change_concept(c.said.id, name=clean, heading=clean, plural=""))
+    add_words(c, [(text, MERGED) for text in before], tags)
     return detail(db, c.id)
 
 
 def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
-    """Move everything `other` has to `keep`, leave its names as aliases and remove it, in one commit. `tag` is added to
-    the moved pictures, for a merge of two views of one thing (cat and cat face). Without it, where both have an
-    approved picture in the same look and tags, `keep`'s stays approved and the moved one is superseded."""
+    """Make `other` the same thing as `keep`, in strata-taxonomy and here: its pictures move, its names stay. `tag` is
+    added to the moved pictures, for a merge of two views of one thing (cat and cat face). Without it, where both have
+    an approved picture in the same look and tags, `keep`'s stays approved and the moved one is superseded."""
     extra = parse_tags([tag] if tag.strip() else [])
     found: list[Concept] = []
     for name in (keep, other):
@@ -302,24 +283,13 @@ def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
         db.execute(update(model).where(model.concept_id == gone.id).values(concept_id=kept.id))
     db.execute(update(PictureCheck).where(PictureCheck.best_concept_id == gone.id).values(best_concept_id=kept.id))
 
-    names = {gone.name.lower(), gone.heading.lower()}
-    have = {kept.name.lower(), kept.heading.lower(), ""}
-    already = {a.text.lower(): a for a in db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == kept.id))}
-    for text in sorted(names - have):
-        _leave_name(db, already, kept.id, text, extra)
-    for a in list(db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == gone.id))):
-        text = a.text.lower()
-        if a.source not in NOT_NAMES and text not in have:
-            _leave_name(db, already, kept.id, text, parse_tags([*a.tags.split(), *extra.split()]))
-        elif text not in already and text not in have:
-            # A search word of the concept that went. Kept apart from `keyword`, which a taxonomy load replaces.
-            already[text] = ConceptAlias(concept_id=kept.id, text=a.text, source=MERGED_WORD)
-            db.add(already[text])
-    kept.variants = kept.variants or gone.variants
-    kept.tags = " ".join(dict.fromkeys([*kept.tags.split(), *gone.tags.split()]))
     db.flush()
-    for model in (ConceptAlias, ConceptEmbedding, ConceptClipText):
+    for model in (ConceptEmbedding, ConceptClipText):
         db.execute(delete(model).where(model.concept_id == gone.id))
+    refs_merged = kept.said.id, gone.said.id
     db.execute(delete(Concept).where(Concept.id == gone.id))
+    # Last, so that a refusal there leaves both as they were here too.
+    if refs_merged[0] != refs_merged[1]:
+        VOCABULARY.learn(VOCABULARY.client.merge_concepts(*refs_merged, extra.split()))
     db.commit()
     return detail(db, kept.id)

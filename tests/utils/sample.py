@@ -6,6 +6,7 @@ set's `width` and `height`."""
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 CATALOGUE = [
     {
@@ -34,6 +35,11 @@ CATALOGUE = [
     {"id": "noto:no-such-icon", "name": "ghost", "title_plural": "ghosts", "category": "objects", "tags": []},
 ]
 
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+    from etch.models import Concept
+
 
 @dataclass(frozen=True)
 class Sample:
@@ -55,3 +61,19 @@ def write_sample(folder: Path) -> Sample:
     lucide = folder / "lucide.json"
     lucide.write_text(json.dumps(_icons(["tree-pine"], 24, "lucide")), encoding="utf-8")
     return Sample(catalogue, noto, lucide)
+
+
+def thing(db: "Session", name: str) -> "Concept":
+    """Etch's row for a name there is certainly one of."""
+    from etch.assets import resolve_concept
+
+    found = resolve_concept(db, name)
+    assert found is not None, f"nothing is called {name!r}"
+    return found
+
+
+def say(db: "Session", of: str, **fields: str) -> None:
+    """Have strata-taxonomy say something else about a thing."""
+    from etch.words import VOCABULARY
+
+    VOCABULARY.learn(VOCABULARY.client.change_concept(thing(db, of).said.id, **fields))

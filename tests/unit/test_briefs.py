@@ -2,11 +2,12 @@ import json
 from pathlib import Path
 
 import pytest
+from sample import thing
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import briefs, cli, concepts, importer, specs
-from etch.models import Concept, PictureSpecRecord
+from etch.models import PictureSpecRecord
 
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"/>'
 BRIEF = {
@@ -69,7 +70,7 @@ def test_importing_a_folder_saves_one_spec_per_brief_and_changes_nothing_the_sec
     assert "no title" in reasons
     assert "too big" in reasons
     assert "already has the title" in reasons
-    concept = library.scalars(select(Concept).where(Concept.name == "diagram:parts of a plant cell")).one()
+    concept = thing(library, "diagram:parts of a plant cell")
     assert concept.kind == "diagram"
     assert (
         library.scalars(select(PictureSpecRecord).where(PictureSpecRecord.concept_id == concept.id)).one().version == 1

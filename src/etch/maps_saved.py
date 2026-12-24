@@ -6,10 +6,11 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
 from etch import importer, library, mapdraw
+from etch.assets import concept_ids
 from etch.geo import MapRequest
 from etch.iconsets import refuse_icon_set
-from etch.models import Concept, ConceptAlias, Look, Picture
-from etch.specs import MERGED, PictureSpec, put_picture, save_spec
+from etch.models import Concept, Look, Picture
+from etch.specs import PictureSpec, add_words, put_picture, save_spec
 
 DEFAULT_LOOK = "child-vivid"  # not the `default_look` setting: that may be an icon set's, where maps cannot be filed
 
@@ -53,9 +54,7 @@ def save(db: Session, req: MapRequest) -> SavedMap:
         raise ValueError("That is too many labels or highlights to file as one map; draw it without saving.")
     digest = library.digest(out.svg)
     same = db.scalar(
-        select(Picture)
-        .join(Concept, Concept.id == Picture.concept_id)
-        .where(Concept.name == concept_name, Picture.svg_sha256 == digest)
+        select(Picture).where(Picture.concept_id.in_(concept_ids(db, concept_name)), Picture.svg_sha256 == digest)
     )
     if same is not None:
         return SavedMap(name=name, picture_id=same.id, map=out)
@@ -78,10 +77,6 @@ def save(db: Session, req: MapRequest) -> SavedMap:
     )
     picture.tags = " ".join(sorted(tags))
     if tags:
-        have = db.scalar(
-            select(ConceptAlias).where(ConceptAlias.concept_id == picture.concept_id, ConceptAlias.text == name)
-        )
-        if have is None:
-            db.add(ConceptAlias(concept_id=picture.concept_id, text=name, source=MERGED, tags=picture.tags))
+        add_words(db.get_one(Concept, picture.concept_id), [(name, "merged")], picture.tags)
     db.commit()
     return SavedMap(name=name, picture_id=picture.id, map=out)

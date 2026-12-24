@@ -1,15 +1,16 @@
 import threading
 
 import pytest
-from sqlalchemy import event, select
+from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
+from strata_python.clients.taxonomy import Concept as Thing
 from strata_python.db.testing import scratch_engine
 
 from etch import library as lib
 from etch import specs
 from etch.db import PROJECT
-from etch.models import Concept, ConceptAlias
+from etch.words import VOCABULARY
 
 
 def names(
@@ -332,7 +333,8 @@ def _overlapping_reviews(tmp_path, *, reject: bool):
     engine = scratch_engine("sqlite+pysqlite:///" + str(Path(tmp_path) / "reviews.db"))
     PROJECT.upgrade(engine)
     with Session(engine) as db:
-        db.add_all([lib.Concept(name="race"), lib.Look(name="lucide", title="Lucide", licence="ISC")])
+        VOCABULARY.client.put(Thing(1, "race"))
+        db.add_all([lib.Concept(ref=1), lib.Look(name="lucide", title="Lucide", licence="ISC")])
         db.flush()
         db.add(
             lib.Picture(
@@ -469,10 +471,3 @@ def test_png_is_rendered_from_the_svg_at_the_size_asked(library: Session):
     for bad in (15, 1025):
         with pytest.raises(ValueError, match="between 16 and 1024"):
             lib.png(library, 1, bad)
-
-
-def test_search_finds_another_name_and_a_picture_s_own_tags(library: Session):
-    cat = library.scalars(select(Concept).where(Concept.name == "cat")).one()
-    library.add(ConceptAlias(concept_id=cat.id, text="moggy", source="merged"))
-    library.commit()
-    assert [p.name for p in lib.search(library, "moggy").items] == ["cat"]

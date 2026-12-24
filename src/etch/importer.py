@@ -22,8 +22,8 @@ from strata_python.contracts import ApiModel
 from etch import settings
 from etch.iconsets import SETS, refuse_icon_set
 from etch.library import digest
-from etch.models import Concept, ConceptAlias, Look, Picture
-from etch.specs import name_tags, named_concept
+from etch.models import Look, Picture
+from etch.specs import add_words, hold_concept, name_tags, named_concept
 
 
 class ImportResult(ApiModel):
@@ -173,35 +173,18 @@ def _import_entries(
             origin, source_ref = "imported", ref
         heading = _opt_str(entry, "heading", idx).strip()
         subject_group = _opt_str(entry, "subject_group", idx).strip()
-        concept = named_concept(db, name)
-        if concept is None:
-            concept = Concept(
-                name=name,
-                plural=_opt_str(entry, plural_key, idx).strip().lower(),
-                category=_opt_str(entry, "category", idx),
-                tags=_tags(entry, idx),
-                heading=heading,
-                subject_group=subject_group,
-            )
-            db.add(concept)
-            db.flush()
-            made_concepts += 1
-        else:
-            if not concept.heading and heading:
-                concept.heading = heading
-            if not concept.subject_group and subject_group:
-                concept.subject_group = subject_group
-        raw_aliases = _str_list(entry, "aliases", idx)
-        if raw_aliases:
-            have = {
-                a.text.lower() for a in db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == concept.id))
-            }
-            excluded = {concept.name.lower(), concept.heading.lower()}
-            for piece in raw_aliases:
-                clean_alias = " ".join(piece.split()).lower()
-                if clean_alias and clean_alias not in excluded and clean_alias not in have:
-                    db.add(ConceptAlias(concept_id=concept.id, text=clean_alias, source="taxonomy"))
-                    have.add(clean_alias)
+        made_concepts += named_concept(db, name) is None
+        concept = hold_concept(
+            db,
+            name,
+            plural=_opt_str(entry, plural_key, idx).strip().lower(),
+            category=_opt_str(entry, "category", idx),
+            heading=heading,
+            subject_group=subject_group,
+        )
+        words = [(t, "keyword") for t in _tags(entry, idx).split()]
+        words += [(t, "added") for t in _str_list(entry, "aliases", idx)]
+        add_words(concept, words)
         if db.scalar(
             select(Picture.id).where(
                 Picture.concept_id == concept.id, Picture.look_id == look.id, Picture.source_ref == source_ref
@@ -209,7 +192,7 @@ def _import_entries(
         ):
             existing += 1
             continue
-        tags = name_tags(db, concept, name)
+        tags = name_tags(name)
         if origin == "seeded":
             # Demote superseded seeded approvals so manifest/resolver (oldest approved wins) serve the edited SVG.
             now = datetime.datetime.now(datetime.UTC)

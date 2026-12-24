@@ -245,7 +245,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "strata-python", extras = ["db", "svg"], specifier = ">=1.0.36,<2" },
+    { name = "strata-python", extras = ["db", "svg"], git = "https://github.com/jburnhams/strata-python?rev=6ae815963498fc1563321ebc8ec05ffb23cff547" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
 
@@ -253,7 +253,7 @@ requires-dist = [
 dev = [
     { name = "diff-cover", specifier = ">=9" },
     { name = "hypothesis", specifier = ">=6.177.3" },
-    { name = "strata-python", extras = ["dev"], specifier = ">=1.0.36" },
+    { name = "strata-python", extras = ["dev"], git = "https://github.com/jburnhams/strata-python?rev=6ae815963498fc1563321ebc8ec05ffb23cff547" },
 ]
 
 [[package]]
@@ -1047,18 +1047,14 @@ wheels = [
 
 [[package]]
 name = "strata-python"
-version = "1.0.37"
-source = { registry = "https://pypi.org/simple" }
+version = "1.1.0"
+source = { git = "https://github.com/jburnhams/strata-python?rev=6ae815963498fc1563321ebc8ec05ffb23cff547#6ae815963498fc1563321ebc8ec05ffb23cff547" }
 dependencies = [
     { name = "fastapi" },
     { name = "pydantic" },
     { name = "pytest" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "uvicorn" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/e4/6e/02478407fa9ac21886ebf8645472366611a597d7e331eb6a883cc2020413/strata_python-1.0.37.tar.gz", hash = "sha256:11562d91a7a3e65597e6284afb00e29cb0071304c04eae40e0e26f8d02654a36", size = 1666923, upload-time = "2026-12-24T17:37:13.111Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/21/ef/7e7d198f1d77e5f4cdd6f9e33c54836482dd88e9fce87a0b83684f73816f/strata_python-1.0.37-py3-none-any.whl", hash = "sha256:98db76cd8fef48987986c3d5a0fb5d2ec3723c9d78cea97200a38faf0ed8c819", size = 1220317, upload-time = "2026-12-24T17:37:11.593Z" },
 ]
 
 [package.optional-dependencies]

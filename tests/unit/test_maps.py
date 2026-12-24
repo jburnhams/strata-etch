@@ -4,13 +4,14 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-from sample import Sample
+from sample import Sample, say
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.svg.render import render_svg_to_png
 
 from etch import cli, db, importer, library, maps, specs
-from etch.models import Concept, ConceptAlias, Look, Picture
+from etch.assets import resolve_concept
+from etch.models import Look, Picture
 
 SEEDS_DIR = Path(__file__).parents[2] / "src" / "etch" / "seeds"
 MAPS_SEED = SEEDS_DIR / "maps.json"
@@ -108,55 +109,6 @@ def test_import_maps_is_idempotent_and_serves_v1_routes_and_manifest(client: Tes
         assert by_name[name]["kind"] == "map"
         assert len(by_name[name]["regions_hash"]) == 16
         assert len(by_name[name]["svg_sha256"]) == 64
-
-
-def test_import_maps_fills_existing_blank_concept_and_handles_updates(db_session: Session, tmp_path: Path):
-    db_session.add(Concept(name="map:uk"))
-    db_session.commit()
-    r = maps.import_maps(db_session, look=_own(db_session))
-    assert (r.concepts, r.specs, r.pictures, r.aliases) == (1, 2, 2, 2)
-    uk = db_session.scalar(select(Concept).where(Concept.name == "map:uk"))
-    assert uk is not None
-    assert (uk.kind, uk.heading, uk.subject_group, uk.category) == ("map", "map:uk", "place", "maps")
-    assert "united kingdom" in uk.tags
-
-    # A second seed version with inline SVG and a changed alt creates spec v2 and a new approved picture.
-    updated_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#eef"/></svg>'
-    updated_seed = tmp_path / "updated.json"
-    updated_seed.write_text(
-        json.dumps(
-            {
-                "maps": [
-                    {
-                        "name": "map:uk",
-                        "aspect": 0.8,
-                        "aliases": ["map:uk-countries", "map:uk", "uk map"],
-                        "spec": {"kind": "map", "alt": "Revised UK map", "canvas": {"aspect": 0.8}},
-                        "regions": [
-                            {
-                                "id": "scotland",
-                                "label": "Scotland",
-                                "shape": "polygon",
-                                "points": [[0.2, 0.1], [0.8, 0.1], [0.5, 0.5]],
-                            }
-                        ],
-                        "svg": updated_svg,
-                    }
-                ]
-            }
-        ),
-        encoding="utf-8",
-    )
-    r2 = maps.import_maps(db_session, updated_seed, look=_own(db_session))
-    assert (r2.concepts, r2.specs, r2.pictures, r2.aliases, r2.already_there) == (0, 1, 1, 1, 0)
-    # The updated seeded map becomes the served one in both meta and manifest.
-    served_meta = library.meta_by_name(db_session, "map:uk", "own")
-    assert (served_meta.spec_version, served_meta.svg_sha256) == (2, library.digest(updated_svg))
-    man = library.manifest(db_session, "own")
-    assert {i.name: i.svg_sha256 for i in man.items}["map:uk"] == library.digest(updated_svg)
-    # Re-importing the same changed seed is idempotent.
-    r3 = maps.import_maps(db_session, updated_seed, look=_own(db_session))
-    assert (r3.specs, r3.pictures, r3.aliases, r3.already_there) == (0, 0, 0, 1)
 
 
 def test_export_maps_round_trips_inline_and_svg_dir(db_session: Session, tmp_path: Path):
@@ -312,7 +264,7 @@ def test_map_validation_and_error_paths(db_session: Session, tmp_path: Path):
     )
     with pytest.raises(ValueError, match="cannot read svg"):
         maps.import_maps(db_session, atomic_seed, look=_own(db_session))
-    assert db_session.scalar(select(Concept).where(Concept.name == "map:first")) is None
+    assert resolve_concept(db_session, "map:first") is None
 
     # Bad inline svg, escaping svg_file, unreadable svg_file, and non-svg file.
     for payload, pattern in (
@@ -393,7 +345,7 @@ def test_missing_word_concepts_geometric_svgs_and_icon_import(db_session: Sessio
     # Without --noto, all 11 geometric shapes import cleanly and the 6 icon refs are listed in skipped.
     res = importer.import_icons(db_session, MISSING_SEED, look=_own(db_session))
     assert (res.concepts, res.pictures, res.already_there, len(res.skipped)) == (11, 11, 0, 6)
-    red_circle = db_session.scalar(select(Concept).where(Concept.name == "red circle"))
+    red_circle = resolve_concept(db_session, "red circle")
     assert red_circle is not None
     assert (red_circle.heading, red_circle.subject_group) == ("red circle", "unsorted")
     pic = db_session.scalar(select(Picture).where(Picture.concept_id == red_circle.id))
@@ -424,15 +376,12 @@ def test_missing_word_concepts_geometric_svgs_and_icon_import(db_session: Sessio
     )
     new_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>'
     (tmp_path / "shape.svg").write_text(new_svg, encoding="utf-8")
-    red_circle.heading = ""
-    red_circle.subject_group = ""
+    say(db_session, "red circle", heading="", subject_group="")
     db_session.commit()
     updated = importer.import_icons(db_session, manifest, look=_own(db_session))
     assert (updated.pictures, updated.already_there) == (1, 0)
     assert (red_circle.heading, red_circle.subject_group) == ("red circle", "unsorted")
-    assert [
-        a.text for a in db_session.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == red_circle.id))
-    ] == ["crimson circle"]
+    assert [n.text for n in red_circle.said.names if n.source != "keyword"] == ["crimson circle"]
     # The edited seed SVG replaces the previous seeded approval in both manifest and resolver.
     new_sha = library.digest(new_svg)
     man = library.manifest(db_session, "own")
@@ -440,7 +389,7 @@ def test_missing_word_concepts_geometric_svgs_and_icon_import(db_session: Sessio
     assert library.meta_by_name(db_session, "red circle", "own").svg_sha256 == new_sha
     again = importer.import_icons(db_session, manifest, look=_own(db_session))
     assert (again.pictures, again.already_there) == (0, 1)
-    assert len(list(db_session.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == red_circle.id)))) == 1
+    assert [n.text for n in red_circle.said.names if n.source != "keyword"] == ["crimson circle"]
 
 
 def test_cli_import_export_maps_and_local_svg_icons(

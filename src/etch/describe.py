@@ -16,6 +16,7 @@ from strata_python.contracts import ApiModel
 
 from etch.embeddings import APP
 from etch.models import Concept
+from etch.words import VOCABULARY
 
 GROUP = "free"
 BATCH = 40
@@ -76,7 +77,7 @@ def build(db: Session, *, everything: bool = False, limit: int | None = None) ->
         for c in batch:
             text = got.get(_label(c), "")
             if text and len(text) <= MAX_DESCRIPTION:
-                c.description = text
+                VOCABULARY.learn(VOCABULARY.client.change_concept(c.said.id, description=text))
                 described += 1
             else:
                 skipped += 1

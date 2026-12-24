@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from strata_python.clients import models
 from strata_python.testing import FakeModels
 
-from etch import cli, embeddings
+from etch import cli, embeddings, specs
 from etch import library as library_lib
 from etch.models import Concept, ConceptEmbedding
 
@@ -41,11 +41,11 @@ def test_build_embeds_each_concept_once_and_again_only_when_its_text_changes(lib
 
     cat = library.get(Concept, 1)
     assert cat is not None
-    cat.tags += " whiskers"
+    specs.add_words(cat, [("zzwhisker", "keyword")])
     library.commit()
     assert embeddings.build(library).embedded == 1
     stored = library.scalars(select(ConceptEmbedding).where(ConceptEmbedding.concept_id == 1)).one()
-    assert "whiskers" in stored.text
+    assert "zzwhisker" in stored.text
     assert stored.vector == _vector(stored.text)
     assert embeddings.build(library, everything=True).embedded == n
 
@@ -55,7 +55,7 @@ def test_a_new_model_replaces_every_vector_so_spaces_are_never_mixed(library: Se
     embedder.models["text-embed"] = "newer"  # the service's default moves
     cat = library.get(Concept, 1)
     assert cat is not None
-    cat.tags += " purr"
+    specs.add_words(cat, [("zzpurr", "keyword")])
     library.commit()
     result = embeddings.build(library)  # one concept changed, but the new default must take every vector with it
     assert result.embedded == len(list(library.scalars(select(Concept))))

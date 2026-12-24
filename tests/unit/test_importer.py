@@ -2,19 +2,20 @@ import json
 from pathlib import Path
 
 import pytest
-from sample import Sample
+from sample import Sample, thing
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import cli, importer
+from etch.assets import resolve_concept
 from etch.importer import import_flashtap
-from etch.models import Concept, Look, Picture
+from etch.models import Look, Picture
 
 
 def test_imports_names_svg_and_licences_and_skips_what_has_no_icon(db_session: Session, sample: Sample):
     r = import_flashtap(db_session, sample.catalogue, {"noto": sample.noto, "lucide": sample.lucide})
     assert (r.concepts, r.pictures, r.already_there, r.skipped) == (5, 5, 0, ["noto:no-such-icon"])
-    cat = db_session.scalar(select(Concept).where(Concept.name == "cat"))
+    cat = resolve_concept(db_session, "cat")
     assert cat is not None
     assert (cat.plural, cat.category, cat.tags) == ("cats", "animals-nature", "pet whiskers")
     pic = db_session.scalar(select(Picture).where(Picture.concept_id == cat.id))
@@ -99,5 +100,5 @@ def test_a_second_icon_for_a_concept_waits_for_a_person_to_choose(db_session: Se
     other = tmp_path / "other.json"
     other.write_text(json.dumps({"pictures": entries}), encoding="utf-8")
     assert import_flashtap(db_session, other, sets).pictures == 1
-    cat = select(Picture.status).join(Concept).where(Concept.name == "cat").order_by(Picture.id)
+    cat = select(Picture.status).where(Picture.concept_id == thing(db_session, "cat").id).order_by(Picture.id)
     assert list(db_session.scalars(cat)) == ["approved", "candidate"]
