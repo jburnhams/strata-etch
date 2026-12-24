@@ -210,7 +210,7 @@ def test_taxonomy_load_ingests_aliases_and_kind_and_requests_resolve_them(
     csv_file.write_text(
         "name,heading,plural,subject_group,aliases,kind\n"
         "cat,cat (animal),cats,animal,kitty|feline|cat|kitty,illustration\n"
-        "dog,dog,dogs,animal,hound,diagram\n",
+        "dog,dog,dogs,animal,hound|,diagram\n",
         encoding="utf-8",
     )
     r = taxonomy.load(db_session, csv_file, "v2")
@@ -221,7 +221,7 @@ def test_taxonomy_load_ingests_aliases_and_kind_and_requests_resolve_them(
 
     # Replacing taxonomy aliases removes stale ones
     csv_file.write_text(
-        "name,heading,plural,subject_group,aliases,kind\ncat,cat (animal),cats,animal,moggy,illustration\n",
+        "name,heading,plural,subject_group,aliases,kind\ncat,cat (animal),cats,animal,moggy|,illustration\n",
         encoding="utf-8",
     )
     assert taxonomy.load(db_session, csv_file, "v3").updated == 1
