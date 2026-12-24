@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from etch import cli, coded, coded_saved, db, drawing, importer, library
+from etch import cli, coded, coded_saved, db, drawing, importer, library, specs
 from etch.specs import put_picture
 
 # Every kind, with parameters that draw it: a strata-react update that adds a class the renderer cannot colour fails here.
@@ -191,3 +191,24 @@ def test_switch_files_drawings_beside_emoji_only(db_session):
     assert detail.status == "candidate"
     assert detail.spec is not None
     assert detail.spec.alt == filed[0].alt
+
+
+def test_switch_and_approve_answers_in_place_of_the_emoji(client: TestClient):
+    with db.session() as s:
+        importer.add_look(s, "emoji", "Emoji", "", "")
+        emoji = put_picture(s, "cube", "emoji", SVG, origin="imported", status="approved").id
+        s.commit()
+    assert cli.main(["drawn", "--switch", "--approve"]) == 0
+    assert cli.main(["drawn", "--switch", "--approve"]) == 0  # safe to run again
+    with db.session() as s:
+        best, _, _ = library.resolve_picture(s, "cube", None)
+        assert best.id != emoji
+        assert best.preferred
+
+
+def test_a_described_shape_is_still_drawn_by_a_model(client: TestClient):
+    with db.session() as s:
+        specs.save_spec(s, "triangle", specs.PictureSpec(alt="A triangle", labels=["corner"]))
+        with pytest.raises(drawing.DrawingError) as e:
+            drawing.submit(s, "triangle")
+        assert "from code" not in str(e.value)

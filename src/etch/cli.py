@@ -270,11 +270,21 @@ def cmd_drawn(args: argparse.Namespace) -> int:
             sys.exit("Use --switch on its own: it draws every emoji concept and files each to approve.")
         with db.session() as s:
             filed, skipped = coded_saved.switch(s)
+            if args.approve:
+                for d in filed:
+                    if d.picture_id is not None:  # save always files one
+                        if library.detail(s, d.picture_id).status == "candidate":
+                            library.set_status(s, d.picture_id, "approved")
+                        # Preferred, so it answers a plain request instead of the emoji in its own look.
+                        concepts.prefer(s, d.picture_id)
+                _tell_agent(s)
         said = "".join(f"  #{d.picture_id:<5} {d.name}\n" for d in filed)
         said += "".join(f"  not drawn: {name}: {why}\n" for name, why in skipped.items())
         data = {"filed": [d.model_dump(mode="json", exclude={"svg"}) for d in filed], "skipped": skipped}
-        _say(args, data, f"{said}{len(filed)} drawn, to approve")
+        _say(args, data, f"{said}{len(filed)} drawn, {'approved and preferred' if args.approve else 'to approve'}")
         return 0
+    if args.approve:
+        sys.exit("--approve goes with --switch.")
     req = coded.detect(" ".join(args.words))
     if req is None:
         kinds = ", ".join(k.kind for k in coded.kinds())
@@ -735,6 +745,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     dr.add_argument("--look", choices=list(coded.LOOKS))
     dr.add_argument("--save", action="store_true", help="file it in the library as a candidate")
     dr.add_argument("--switch", action="store_true", help="draw every library concept whose name is a drawing")
+    dr.add_argument("--approve", action="store_true", help="with --switch: also approve each and make it preferred")
     dr.add_argument("-o", "--output", help="write the SVG here")
     dr.add_argument("--json", action="store_true")
     dr.set_defaults(fn=cmd_drawn)

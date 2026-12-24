@@ -12,9 +12,10 @@ from etch.specs import PictureSpec, put_picture, save_spec
 
 def switch(db: Session) -> tuple[list[Drawn], dict[str, str]]:
     """File the code drawing of every concept whose name is one ("one o'clock", "ruler", "cube") and whose approved
-    pictures are all imported ones (the emoji), as a candidate under that name, so approving it replaces the emoji. A
-    concept with any other approved picture is someone's choice and is left alone. Returns what was filed, and the names
-    that could not be drawn with why. Running it again files nothing twice."""
+    pictures are all imported ones (emoji or icons), as a candidate under that name. Approving one does not by itself
+    replace the emoji, which is in another look: `concepts.prefer` does that. A concept with any other approved picture is
+    someone's choice and is left alone. Returns what was filed, and the names that could not be drawn with why. Running it
+    again files nothing twice."""
     origins: dict[str, set[str]] = {}
     for name, origin in db.execute(
         select(Concept.name, Picture.origin)

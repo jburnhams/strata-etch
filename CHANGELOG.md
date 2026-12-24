@@ -10,7 +10,8 @@ Asked (Jonathan): draw what simple rules and maths can, with strata-react, and s
 - `web/package.json`: strata-react 3.5.2. `web/render/render.tsx`: kinds `ruler` (cm or inches), `flat_shape`, `solid`
   and `flag` (the plain national flags), and the primary ramp that shades solids.
 - `src/etch/coded.py`: reads the emoji names ("one o'clock", "twelve-thirty", "straight ruler") and unambiguous shape names.
-- `coded_saved.py`, `cli.py`: `etch drawn --switch` files the drawing of every such concept beside its emoji, to approve.
+- `coded_saved.py`, `cli.py`: `etch drawn --switch` files the drawing of every such concept beside its imported emoji or icon, to approve;
+  `--approve` also approves each and makes it preferred, so it answers in place of the emoji.
 - `tests/unit/test_coded.py`: the new kinds and names.
 
 ## 2026-12-24 (country flags)
