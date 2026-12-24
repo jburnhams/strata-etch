@@ -274,11 +274,10 @@ def test_postgres_candidate_and_winner_reviews_share_group_first_admission(
     assert errors == [None, None]
     assert competing_group_attempt.is_set()
     for locked in statements.values():
-        # The first OF clause excludes the joined picture, so this is a real observed lock order, not an assumption
-        # about the PostgreSQL planner or a preliminary plain read of Picture.
-        assert "JOIN pictures" in locked[0]
-        assert "FOR UPDATE OF concepts" in locked[0]
-        assert "FOR UPDATE OF pictures" not in locked[0]
+        # The concept first, then the picture: an observed lock order, not an assumption about the planner.
+        assert locked[0].startswith("SELECT concepts.")
+        assert "pictures" not in locked[0]
+        assert locked[0].rstrip().endswith("FOR UPDATE")
         assert locked[1].startswith("SELECT pictures.")
         assert locked[1].rstrip().endswith("FOR UPDATE")
 

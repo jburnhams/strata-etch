@@ -66,7 +66,10 @@ class Concept(ConceptRow, Base):
 
     __tablename__ = "concepts"
 
-    category: Mapped[str] = mapped_column(String(60), default="")  # as it was made: no index
+    # As the table was made: no database default for these, and no index.
+    plural: Mapped[str] = mapped_column(String(120), default="")
+    category: Mapped[str] = mapped_column(String(60), default="")
+    tags: Mapped[str] = mapped_column(Text, default="")
     # From the taxonomy (`etch taxonomy load`, taxonomy.py), as `heading` and `variants` are: empty until one is loaded.
     subject_group: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
     taxonomy_version: Mapped[str] = mapped_column(String(40), default="", server_default="")
@@ -123,6 +126,7 @@ class Picture(AssetRow, Base, kw_only=True):
     svg: Mapped[str] = mapped_column(Text)
     svg_sha256: Mapped[str] = mapped_column(String(64))
     origin: Mapped[str] = mapped_column(String(20))  # "imported", "seeded", "drawn" or "generated"
+    status: Mapped[str] = mapped_column(String(20), default="candidate", index=True)  # as made: no database default
     source_ref: Mapped[str] = mapped_column(String(160), default="")  # where an import came from: "noto:cat"
     spec_id: Mapped[int | None] = mapped_column(ForeignKey("specs.id", ondelete="SET NULL"), default=None, index=True)
     regions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
