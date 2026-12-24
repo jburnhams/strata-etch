@@ -98,6 +98,49 @@ def test_regions_can_be_clicked():
     assert out.svg.count('<g id="label-') == out.svg.count('pointer-events="none"')
 
 
+@pytest.mark.parametrize(
+    "options",
+    [{"area": "europe"}, {"area": "world"}, {"area": "world", "view": "globe"}, {"area": "uk"}],
+)
+def test_a_click_finds_the_place_it_was_drawn_at(options: dict[str, object]):
+    req = geo.MapRequest.model_validate({**options, "click_capitals": True})
+    drawn = mapdraw.draw(req, "educational")
+    dot = next(r for r in drawn.regions if r.id == "city_london")
+    assert dot.points is not None
+    x = sum(p[0] for p in dot.points) / len(dot.points)
+    y = sum(p[1] for p in dot.points) / len(dot.points)
+    found = mapdraw.locate(req, x, y, target="London", kind="capital")
+    assert found.country == "United Kingdom"
+    assert found.continent == "Europe"
+    assert found.target is not None
+    assert found.target.distance_km < 15
+    assert found.nearest[0].name == "London"
+
+
+def test_seas_are_clickable_and_measured():
+    req = geo.MapRequest(area="uk", click_seas=True, click_cities=3)
+    drawn = mapdraw.draw(req, "child-vivid")
+    ids = [r.id for r in drawn.regions]
+    assert "sea_irish_sea" in ids
+    assert ids.index("sea_irish_sea") < ids.index("england") < ids.index("city_london")
+    assert "<text" not in drawn.svg
+    assert geo.at(-4.8, 53.8)[2] == "Irish Sea"
+    paris = geo.find("Paris").at
+    assert 330 < geo.distance_km(geo.find("London").at, paris) < 360
+    inside = mapdraw.locate(req, 0.62, 0.75, target="England")
+    assert inside.target is not None
+    assert inside.target.distance_km == 0
+    with pytest.raises(ValueError, match="Earth"):
+        mapdraw.locate(geo.MapRequest(view="globe"), 0.01, 0.01)
+
+
+def test_locate_over_http(client: TestClient):
+    body = {"map": {"area": "europe"}, "x": 0.5, "y": 0.5, "target": "Paris"}
+    found = client.post("/api/v1/maps/locate", json=body).json()
+    assert found["target"]["distance_km"] > 0
+    assert len(found["nearest"]) == 3
+
+
 def test_globe_highlight_names_and_markers():
     req = geo.MapRequest(
         view="globe",

@@ -32,6 +32,15 @@ class DetectOut(ApiModel):
     request: MapRequest | None
 
 
+class LocateIn(ApiModel):
+    map: MapRequest  # the same request the map was drawn from
+    x: float = Field(ge=0, le=1)  # where on it, as shares of its width and height
+    y: float = Field(ge=0, le=1)
+    target: str = ""  # a place to measure to
+    nearest: Literal["city", "capital"] = "city"
+    limit: int = Field(default=3, ge=1, le=20)
+
+
 class PlaceOut(ApiModel):
     name: str
     kind: str
@@ -104,6 +113,9 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
         label_size: Annotated[int | None, Query(ge=8, le=64)] = None,
         label_spacing: Literal["tight", "normal", "roomy"] = "normal",
         max_labels: Annotated[int | None, Query(ge=1, le=300)] = None,
+        click_seas: bool = False,
+        click_capitals: bool = False,
+        click_cities: Annotated[int, Query(ge=0, le=geo.MAX_CITIES)] = 0,
         look: str | None = None,
         width: Annotated[int, Query(ge=200, le=2000)] = 800,
         format: Literal["svg", "png"] = "svg",
@@ -122,6 +134,9 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
             label_size=label_size,
             label_spacing=label_spacing,
             max_labels=max_labels,
+            click_seas=click_seas,
+            click_capitals=click_capitals,
+            click_cities=click_cities,
             look=look,
             width=width,
         )
@@ -133,6 +148,10 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
     @app.post("/api/v1/maps/detect")
     def detect_map(b: DetectIn) -> DetectOut:
         return DetectOut(request=geo.detect(b.text))
+
+    @app.post("/api/v1/maps/locate")
+    def locate_click(b: LocateIn) -> mapdraw.Located:
+        return mapdraw.locate(b.map, b.x, b.y, b.target, b.nearest, b.limit)
 
     @app.get("/api/v1/places")
     def get_places(q: str, limit: Annotated[int, Query(ge=1, le=50)] = 20) -> PlacesOut:
@@ -157,7 +176,17 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
             if found is None:
                 raise ValueError("No map or globe is asked for in that text; say which area and what to label.")
             # How it is drawn comes from the fields; what it shows comes from the words.
-            for field in ("look", "width", "label_order", "label_size", "label_spacing", "max_labels"):
+            for field in (
+                "look",
+                "width",
+                "label_order",
+                "label_size",
+                "label_spacing",
+                "max_labels",
+                "click_seas",
+                "click_capitals",
+                "click_cities",
+            ):
                 setattr(found, field, getattr(args, field))
             req = found
         else:

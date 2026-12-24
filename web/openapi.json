@@ -422,7 +422,7 @@
      "request": {
       "anyOf": [
        {
-        "$ref": "#/components/schemas/MapRequest"
+        "$ref": "#/components/schemas/MapRequest-Output"
        },
        {
         "type": "null"
@@ -805,6 +805,106 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "LocateIn": {
+    "properties": {
+     "limit": {
+      "default": 3,
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "map": {
+      "$ref": "#/components/schemas/MapRequest-Input"
+     },
+     "nearest": {
+      "default": "city",
+      "enum": [
+       "city",
+       "capital"
+      ],
+      "title": "Nearest",
+      "type": "string"
+     },
+     "target": {
+      "default": "",
+      "title": "Target",
+      "type": "string"
+     },
+     "x": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "map",
+     "x",
+     "y"
+    ],
+    "title": "LocateIn",
+    "type": "object"
+   },
+   "Located": {
+    "description": "What is at a clicked spot, how far it is from the target, and the nearest cities.",
+    "properties": {
+     "continent": {
+      "title": "Continent",
+      "type": "string"
+     },
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "nearest": {
+      "items": {
+       "$ref": "#/components/schemas/NearPlace"
+      },
+      "title": "Nearest",
+      "type": "array"
+     },
+     "sea": {
+      "title": "Sea",
+      "type": "string"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NearPlace"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "lat",
+     "lon",
+     "country",
+     "continent",
+     "sea",
+     "target",
+     "nearest"
+    ],
+    "title": "Located",
+    "type": "object"
+   },
    "Manifest": {
     "description": "Content-addressed snapshot of all approved pictures for a look (pinned by consumer apps and R2 exports).",
     "properties": {
@@ -915,6 +1015,23 @@
       "minimum": 0.0,
       "title": "Cities",
       "type": "integer"
+     },
+     "click_capitals": {
+      "default": false,
+      "title": "Click Capitals",
+      "type": "boolean"
+     },
+     "click_cities": {
+      "default": 0,
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Click Cities",
+      "type": "integer"
+     },
+     "click_seas": {
+      "default": false,
+      "title": "Click Seas",
+      "type": "boolean"
      },
      "countries": {
       "default": false,
@@ -1059,7 +1176,7 @@
     "title": "MapLabel",
     "type": "object"
    },
-   "MapRequest": {
+   "MapRequest-Input": {
     "description": "Which map to draw. Nothing is labelled unless asked for, because a map in a quiz must not give the answer away.",
     "properties": {
      "area": {
@@ -1109,6 +1226,201 @@
       "minimum": 0.0,
       "title": "Cities",
       "type": "integer"
+     },
+     "click_capitals": {
+      "default": false,
+      "title": "Click Capitals",
+      "type": "boolean"
+     },
+     "click_cities": {
+      "default": 0,
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Click Cities",
+      "type": "integer"
+     },
+     "click_seas": {
+      "default": false,
+      "title": "Click Seas",
+      "type": "boolean"
+     },
+     "countries": {
+      "default": false,
+      "title": "Countries",
+      "type": "boolean"
+     },
+     "highlight": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Highlight",
+      "type": "array"
+     },
+     "label_order": {
+      "default": "size",
+      "enum": [
+       "size",
+       "importance"
+      ],
+      "title": "Label Order",
+      "type": "string"
+     },
+     "label_size": {
+      "anyOf": [
+       {
+        "maximum": 64.0,
+        "minimum": 8.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label Size"
+     },
+     "label_spacing": {
+      "default": "normal",
+      "enum": [
+       "tight",
+       "normal",
+       "roomy"
+      ],
+      "title": "Label Spacing",
+      "type": "string"
+     },
+     "look": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Look"
+     },
+     "markers": {
+      "items": {
+       "$ref": "#/components/schemas/Marker-Input"
+      },
+      "maxItems": 40,
+      "title": "Markers",
+      "type": "array"
+     },
+     "max_labels": {
+      "anyOf": [
+       {
+        "maximum": 300.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Labels"
+     },
+     "names": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Names",
+      "type": "array"
+     },
+     "seas": {
+      "default": false,
+      "title": "Seas",
+      "type": "boolean"
+     },
+     "view": {
+      "default": "flat",
+      "enum": [
+       "flat",
+       "globe"
+      ],
+      "title": "View",
+      "type": "string"
+     },
+     "width": {
+      "default": 800,
+      "maximum": 2000.0,
+      "minimum": 200.0,
+      "title": "Width",
+      "type": "integer"
+     }
+    },
+    "title": "MapRequest",
+    "type": "object"
+   },
+   "MapRequest-Output": {
+    "description": "Which map to draw. Nothing is labelled unless asked for, because a map in a quiz must not give the answer away.",
+    "properties": {
+     "area": {
+      "default": "world",
+      "maxLength": 200,
+      "title": "Area",
+      "type": "string"
+     },
+     "by": {
+      "default": "countries",
+      "enum": [
+       "countries",
+       "continents"
+      ],
+      "title": "By",
+      "type": "string"
+     },
+     "capitals": {
+      "default": false,
+      "title": "Capitals",
+      "type": "boolean"
+     },
+     "centre": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centre"
+     },
+     "cities": {
+      "default": 0,
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Cities",
+      "type": "integer"
+     },
+     "click_capitals": {
+      "default": false,
+      "title": "Click Capitals",
+      "type": "boolean"
+     },
+     "click_cities": {
+      "default": 0,
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Click Cities",
+      "type": "integer"
+     },
+     "click_seas": {
+      "default": false,
+      "title": "Click Seas",
+      "type": "boolean"
      },
      "countries": {
       "default": false,
@@ -1233,6 +1545,9 @@
      "label_size",
      "label_spacing",
      "max_labels",
+     "click_seas",
+     "click_capitals",
+     "click_cities",
      "look",
      "width"
     ],
@@ -1498,6 +1813,63 @@
      "picture_id"
     ],
     "title": "Match",
+    "type": "object"
+   },
+   "NearPlace": {
+    "properties": {
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "x": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X"
+     },
+     "y": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y"
+     }
+    },
+    "required": [
+     "name",
+     "country",
+     "lat",
+     "lon",
+     "distance_km",
+     "x",
+     "y"
+    ],
+    "title": "NearPlace",
     "type": "object"
    },
    "OtherPicture": {
@@ -3841,6 +4213,38 @@
      },
      {
       "in": "query",
+      "name": "click_seas",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Click Seas",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "click_capitals",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Click Capitals",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "click_cities",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 60,
+       "minimum": 0,
+       "title": "Click Cities",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
       "name": "look",
       "required": false,
       "schema": {
@@ -3976,6 +4380,44 @@
      }
     },
     "summary": "Detect Map"
+   }
+  },
+  "/api/v1/maps/locate": {
+   "post": {
+    "operationId": "locate_click_api_v1_maps_locate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LocateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Located"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Locate Click"
    }
   },
   "/api/v1/picture": {

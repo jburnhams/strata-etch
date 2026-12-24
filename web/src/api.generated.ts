@@ -415,6 +415,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maps/locate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Locate Click */
+        post: operations["locate_click_api_v1_maps_locate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/picture": {
         parameters: {
             query?: never;
@@ -684,7 +701,7 @@ export interface components {
         };
         /** DetectOut */
         DetectOut: {
-            request: components["schemas"]["MapRequest"] | null;
+            request: components["schemas"]["MapRequest-Output"] | null;
         };
         /** DrawingIn */
         DrawingIn: {
@@ -824,6 +841,49 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** LocateIn */
+        LocateIn: {
+            /**
+             * Limit
+             * @default 3
+             */
+            limit: number;
+            map: components["schemas"]["MapRequest-Input"];
+            /**
+             * Nearest
+             * @default city
+             * @enum {string}
+             */
+            nearest: "city" | "capital";
+            /**
+             * Target
+             * @default
+             */
+            target: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * Located
+         * @description What is at a clicked spot, how far it is from the target, and the nearest cities.
+         */
+        Located: {
+            /** Continent */
+            continent: string;
+            /** Country */
+            country: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Nearest */
+            nearest: components["schemas"]["NearPlace"][];
+            /** Sea */
+            sea: string;
+            target: components["schemas"]["NearPlace"] | null;
+        };
         /**
          * Manifest
          * @description Content-addressed snapshot of all approved pictures for a look (pinned by consumer apps and R2 exports).
@@ -880,6 +940,21 @@ export interface components {
              * @default 0
              */
             cities: number;
+            /**
+             * Click Capitals
+             * @default false
+             */
+            click_capitals: boolean;
+            /**
+             * Click Cities
+             * @default 0
+             */
+            click_cities: number;
+            /**
+             * Click Seas
+             * @default false
+             */
+            click_seas: boolean;
             /**
              * Countries
              * @default false
@@ -946,7 +1021,99 @@ export interface components {
          * MapRequest
          * @description Which map to draw. Nothing is labelled unless asked for, because a map in a quiz must not give the answer away.
          */
-        MapRequest: {
+        "MapRequest-Input": {
+            /**
+             * Area
+             * @default world
+             */
+            area: string;
+            /**
+             * By
+             * @default countries
+             * @enum {string}
+             */
+            by: "countries" | "continents";
+            /**
+             * Capitals
+             * @default false
+             */
+            capitals: boolean;
+            /** Centre */
+            centre?: [
+                number,
+                number
+            ] | null;
+            /**
+             * Cities
+             * @default 0
+             */
+            cities: number;
+            /**
+             * Click Capitals
+             * @default false
+             */
+            click_capitals: boolean;
+            /**
+             * Click Cities
+             * @default 0
+             */
+            click_cities: number;
+            /**
+             * Click Seas
+             * @default false
+             */
+            click_seas: boolean;
+            /**
+             * Countries
+             * @default false
+             */
+            countries: boolean;
+            /** Highlight */
+            highlight?: string[];
+            /**
+             * Label Order
+             * @default size
+             * @enum {string}
+             */
+            label_order: "size" | "importance";
+            /** Label Size */
+            label_size?: number | null;
+            /**
+             * Label Spacing
+             * @default normal
+             * @enum {string}
+             */
+            label_spacing: "tight" | "normal" | "roomy";
+            /** Look */
+            look?: string | null;
+            /** Markers */
+            markers?: components["schemas"]["Marker-Input"][];
+            /** Max Labels */
+            max_labels?: number | null;
+            /** Names */
+            names?: string[];
+            /**
+             * Seas
+             * @default false
+             */
+            seas: boolean;
+            /**
+             * View
+             * @default flat
+             * @enum {string}
+             */
+            view: "flat" | "globe";
+            /**
+             * Width
+             * @default 800
+             */
+            width: number;
+        };
+        /**
+         * MapRequest
+         * @description Which map to draw. Nothing is labelled unless asked for, because a map in a quiz must not give the answer away.
+         */
+        "MapRequest-Output": {
             /**
              * Area
              * @default world
@@ -973,6 +1140,21 @@ export interface components {
              * @default 0
              */
             cities: number;
+            /**
+             * Click Capitals
+             * @default false
+             */
+            click_capitals: boolean;
+            /**
+             * Click Cities
+             * @default 0
+             */
+            click_cities: number;
+            /**
+             * Click Seas
+             * @default false
+             */
+            click_seas: boolean;
             /**
              * Countries
              * @default false
@@ -1129,6 +1311,23 @@ export interface components {
             name: string;
             /** Picture Id */
             picture_id: number | null;
+        };
+        /** NearPlace */
+        NearPlace: {
+            /** Country */
+            country: string;
+            /** Distance Km */
+            distance_km: number;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Name */
+            name: string;
+            /** X */
+            x: number | null;
+            /** Y */
+            y: number | null;
         };
         /**
          * OtherPicture
@@ -2271,6 +2470,9 @@ export interface operations {
                 label_size?: number | null;
                 label_spacing?: "tight" | "normal" | "roomy";
                 max_labels?: number | null;
+                click_seas?: boolean;
+                click_capitals?: boolean;
+                click_cities?: number;
                 look?: string | null;
                 width?: number;
                 format?: "svg" | "png";
@@ -2355,6 +2557,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DetectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    locate_click_api_v1_maps_locate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Located"];
                 };
             };
             /** @description Validation Error */

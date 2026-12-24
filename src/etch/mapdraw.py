@@ -94,6 +94,7 @@ class MapOut(ApiModel):
 Point = tuple[float, float]
 Projected = tuple[Point, bool]  # where, and whether it faces the viewer
 Projection = Callable[[float, float], Projected]
+Inverse = Callable[[float, float], Point | None]  # pixels back to (lon, lat); None off the Earth
 
 
 def _equal_earth(lon: float, lat: float) -> Point:
@@ -105,7 +106,7 @@ def _equal_earth(lon: float, lat: float) -> Point:
     return x, -th * (a1 + a2 * t2 + t6 * (a3 + a4 * t2))
 
 
-def _projection(a: geo.Area, req: MapRequest) -> tuple[Projection, int, int]:
+def _projection(a: geo.Area, req: MapRequest) -> tuple[Projection, int, int, Inverse]:
     width = req.width
     if req.view == "globe":
         lat0, lon0 = req.centre or geo.middle(a)
@@ -121,9 +122,19 @@ def _projection(a: geo.Area, req: MapRequest) -> tuple[Projection, int, int]:
                 x, y = x / n, y / n
             return (width / 2 + radius * x, width / 2 + radius * y), z > 0
 
-        return globe, width, width
+        def back_globe(px: float, py: float) -> Point | None:
+            x, up = (px - width / 2) / radius, -(py - width / 2) / radius
+            if x * x + up * up > 1:
+                return None
+            z = math.sqrt(1 - x * x - up * up)
+            lat = math.asin(max(-1.0, min(1.0, up * math.cos(c0) + z * math.sin(c0))))
+            lon = lon0 + math.degrees(math.atan2(x, z * math.cos(c0) - up * math.sin(c0)))
+            return (lon + 180) % 360 - 180, math.degrees(lat)
+
+        return globe, width, width, back_globe
 
     w, s, e, n = a.window
+    k = 1.0
     if a.key == "world" and req.by == "continents":
         s, n = -90, 86  # Antarctica is one of them
     if a.key == "world":
@@ -147,7 +158,20 @@ def _projection(a: geo.Area, req: MapRequest) -> tuple[Projection, int, int]:
         x, y = raw(lon, lat)
         return (ox + scale * (x - x0), oy + scale * (y - y0)), True
 
-    return flat, width, height
+    def back(px: float, py: float) -> Point | None:
+        x, y = (px - ox) / scale + x0, (py - oy) / scale + y0
+        if a.key != "world":
+            lon, lat = x / k, -y
+        else:  # Equal Earth: y grows with latitude, so halve the range onto it, then x is linear in longitude
+            low, high = -90.0, 90.0
+            for _ in range(50):
+                mid = (low + high) / 2
+                low, high = (mid, high) if _equal_earth(0, mid)[1] > y else (low, mid)
+            lat = low
+            lon = x / _equal_earth(1, lat)[0]
+        return (lon, lat) if -180 <= lon <= 180 and -90 <= lat <= 90 else None
+
+    return flat, width, height, back
 
 
 def _simplify(pts: list[Point], tol: float) -> list[Point]:
@@ -290,6 +314,13 @@ def _wanted(req: MapRequest, a: geo.Area) -> list[_Wanted]:
     return unique
 
 
+def _click_cities(req: MapRequest, a: geo.Area) -> list[_Wanted]:
+    if not req.click_capitals and not req.click_cities:
+        return []
+    ask = MapRequest(area=req.area, view=req.view, capitals=req.click_capitals, cities=req.click_cities)
+    return _wanted(ask, a)
+
+
 def _code(country: str) -> str:
     return next((c["code"] for c in geo.data()["countries"] if c["name"] == country), "")
 
@@ -391,7 +422,7 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
     """Draw the map. `picture_svg` answers a marker's picture by name (the library); without it such a marker is refused."""
     a = geo.area(req.area)
     style = style_for(look)
-    proj, width, height = _projection(a, req)
+    proj, width, height, _ = _projection(a, req)
     stroke = style.line * max(0.5, width / 800)
     d = geo.data()
     highlight = {geo.find(name).name for name in req.highlight}
@@ -424,13 +455,21 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
         parts.append(f'<circle id="sea" cx="{width / 2}" cy="{width / 2}" r="{width * 0.47:.1f}" fill="{style.sea}"/>')
     else:
         parts.append(f'<rect id="sea" width="{width}" height="{height}" fill="{style.sea}"/>')
+    regions: list[PictureRegion] = []
+    if req.click_seas:  # under the land, so the coast wins and a click on water finds its sea
+        for sea in d["seas"]:
+            shape = _shape(sea["rings"], proj, width, height, style)
+            if not shape:
+                continue
+            rid = f"sea_{slug(sea['name'])}"
+            parts.append(f'<path id="{rid}" d="{_path(shape)}" fill="{style.sea}" stroke="none"/>')
+            regions.append(_region(rid, sea["name"], shape, width, height))
     background = _shape(others, proj, width, height, style)
     if background:
         parts.append(
             f'<path id="other-land" d="{_path(background)}" fill="{style.other}" stroke="{style.ink}" '
             f'stroke-width="{stroke * 0.4:.2f}" stroke-linejoin="round"/>'
         )
-    regions: list[PictureRegion] = []
     # Neighbours are simplified apart, leaving slivers up to the tolerance wide: a merged fill is widened to cover them.
     seam = 2 * style.tolerance * width / 800
     shapes = [(name, _shape(rings, proj, width, height, style), fill) for name, rings, fill in units]
@@ -474,6 +513,21 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
         if m.label:
             markers.append(_Wanted(m.label, "marker", (at[0], at[1]), 0))
 
+    dot = max(5.0, style.text * 0.45 * width / 800)
+    for item in _click_cities(req, a):
+        (x, y), front = proj(*item.at)
+        if not front or not (0 <= x <= width and 0 <= y <= height):
+            continue
+        rid = f"city_{slug(item.name)}"
+        if any(r.id == rid for r in regions):
+            continue
+        parts.append(
+            f'<circle id="{rid}" cx="{x:.1f}" cy="{y:.1f}" r="{dot:.1f}" fill="{style.ink if item.capital else "#ffffff"}" '
+            f'stroke="{style.ink}" stroke-width="1.5"/>'
+        )
+        ring = [(x + dot * math.cos(i * math.pi / 4), y + dot * math.sin(i * math.pi / 4)) for i in range(8)]
+        regions.append(_region(rid, item.name, [ring], width, height))
+
     labels, placed, dropped = _place_labels(
         markers + _wanted(req, a), proj, width, height, style, req, {n: s[0] for n, s, _ in shapes if s}
     )
@@ -513,3 +567,63 @@ def _nested(svg: str, prefix: str, x: float, y: float, size: float) -> str:
         f'viewBox="{box.group(1)}">'
     )
     return f'<g id="{prefix}">{open_tag}{body[head.end() :]}</g>'
+
+
+class NearPlace(ApiModel):
+    name: str
+    country: str
+    lat: float
+    lon: float
+    distance_km: float
+    x: float | None = None  # 0..1 on this map, None when not on it
+    y: float | None = None
+
+
+class Located(ApiModel):
+    """What is at a clicked spot, how far it is from the target, and the nearest cities."""
+
+    lat: float
+    lon: float
+    country: str
+    continent: str
+    sea: str
+    target: NearPlace | None
+    nearest: list[NearPlace]
+
+
+def locate(req: MapRequest, x: float, y: float, target: str = "", kind: str = "city", limit: int = 3) -> Located:
+    """A click at (x, y), each 0..1 of the map `req` draws, as a place on Earth. ValueError off the Earth."""
+    a = geo.area(req.area)
+    proj, width, height, back = _projection(a, req)
+    point = back(x * width, y * height)
+    if point is None:
+        raise ValueError("That click is not on the Earth.")
+    lon, lat = point
+
+    def near(p: geo.Place, km: float) -> NearPlace:
+        (px, py), front = proj(*p.at)
+        on = front and 0 <= px <= width and 0 <= py <= height
+        return NearPlace(
+            name=p.name,
+            country=p.country,
+            lat=p.at[1],
+            lon=p.at[0],
+            distance_km=round(km, 1),
+            x=round(px / width, 4) if on else None,
+            y=round(py / height, 4) if on else None,
+        )
+
+    country, continent, sea = geo.at(lon, lat)
+    sought = geo.find(target) if target else None
+    return Located(
+        lat=round(lat, 4),
+        lon=round(lon, 4),
+        country=country,
+        continent=continent,
+        sea=sea,
+        # To a country or sea the distance is to its middle, and 0 once the click is inside it.
+        target=near(sought, 0.0 if geo.holds(sought, lon, lat) else geo.distance_km(point, sought.at))
+        if sought
+        else None,
+        nearest=[near(p, km) for p, km in geo.nearest(lon, lat, kind, limit)],
+    )

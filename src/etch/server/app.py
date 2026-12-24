@@ -30,6 +30,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
            width?, save?}                                            draw a map: SVG, tap regions, labels
     GET    /api/v1/maps?area=&countries=&capitals=...&format=svg|png  the same as an image
     POST   /api/v1/maps/detect {text}                                the map a sentence asks for, or null
+    POST   /api/v1/maps/locate {map, x, y, target?, nearest?}        the place clicked, distance to target, nearest cities
     GET    /api/v1/places?q=                                         countries, seas and cities by name
     GET    /api/v1/drawings                                          what can be drawn from code, with parameter names
     POST   /api/v1/drawings {kind, params, look?, save?}             a clock, fraction, coin, number line...: SVG and alt

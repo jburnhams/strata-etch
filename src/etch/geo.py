@@ -81,6 +81,10 @@ class MapRequest(ApiModel):
     )  # text height in pixels; default follows the look and width
     label_spacing: Literal["tight", "normal", "roomy"] = "normal"  # clear space kept round each label
     max_labels: int | None = Field(default=None, ge=1, le=300)
+    # Extra tap areas, unnamed on the picture: the seas, and dots for capitals or the biggest cities.
+    click_seas: bool = False
+    click_capitals: bool = False
+    click_cities: int = Field(default=0, ge=0, le=MAX_CITIES)
     look: str | None = None
     width: int = Field(default=800, ge=200, le=2000)
 
@@ -351,5 +355,42 @@ def detect(text: str) -> MapRequest | None:
     )
 
 
-def distance(a: tuple[float, float], b: tuple[float, float]) -> float:
-    return math.hypot(a[0] - b[0], a[1] - b[1])
+def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Great-circle distance between two (lon, lat) points."""
+    lon1, lat1, lon2, lat2 = map(math.radians, (*a, *b))
+    h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return 6371.0 * 2 * math.asin(math.sqrt(min(1.0, h)))
+
+
+def _inside(rings: list[Ring], lon: float, lat: float) -> bool:
+    """Even-odd over every ring, so a hole (an island in a sea, an enclave) counts as outside."""
+    inside = False
+    for ring in rings:
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1], strict=True):
+            if (y1 > lat) != (y2 > lat) and lon < x1 + (lat - y1) / (y2 - y1) * (x2 - x1):
+                inside = not inside
+    return inside
+
+
+def at(lon: float, lat: float) -> tuple[str, str, str]:
+    """(country, continent, sea) at a point, each "" when none. The exact outlines, not a drawing's simplified ones."""
+    d = data()
+    country = next((c["name"] for c in d["countries"] if _inside(c["rings"], lon, lat)), "")
+    continent = next((n for n, rings in continent_land().items() if _inside(rings, lon, lat)), "")
+    sea = "" if country else next((s["name"] for s in d["seas"] if _inside(s["rings"], lon, lat)), "")
+    return country, continent, sea
+
+
+def holds(place: Place, lon: float, lat: float) -> bool:
+    """Whether a point is inside a country, nation, continent or sea (never a city, which is a point)."""
+    d = data()
+    if place.kind == "continent":
+        return _inside(continent_land()[place.name], lon, lat)
+    shapes = {"country": d["countries"], "nation": d["nations"], "sea": d["seas"]}.get(place.kind, [])
+    return any(s["name"] == place.name and _inside(s["rings"], lon, lat) for s in shapes)
+
+
+def nearest(lon: float, lat: float, kind: str, limit: int) -> list[tuple[Place, float]]:
+    """The closest cities or capitals to a point, with their distance in km."""
+    pool = (p for p in places() if p.kind == "city" and (kind != "capital" or p.capital))
+    return sorted(((p, distance_km((lon, lat), p.at)) for p in pool), key=lambda x: x[1])[:limit]
