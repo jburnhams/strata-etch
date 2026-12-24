@@ -37,6 +37,12 @@ The API (see `/api/docs` on a running server): `GET /api/pictures` (search, page
 
 Release-backed client interoperability uses strata-python>=1.0.16 from PyPI: its shared client carries the v1 methods, unambiguous slash/query routing and the default port documented above. The earlier temporary `[tool.uv.sources]` pin was removed after [strata-python#283](https://github.com/jburnhams/strata-python/pull/283) was released; the lockfile records the released package rather than a second client implementation.
 
+## Flags
+
+`uv run etch import flags` fetches each UN member's official flag from Wikimedia Commons (`--observers`, `--all` or `--country NAME` for others) and files it for a person to approve, in the look `official`, with its source page, author and licence. It goes slowly, as Commons rate-limits, so allow about ten minutes for all of them; run it again to retry failures.
+
+Approved flags are asked for by name, another spelling or ISO code: `GET /api/v1/flags/Holland?format=png&width=400`, `GET /api/v1/flags/NLD/meta`, `uv run etch flag Holland -o nl.svg`, or `get_flag` on `/mcp`. The names come from [taxonomies](https://github.com/jburnhams/taxonomies) `data/places/` (copied by `tools/build_places_data.py`; fix a name there).
+
 ## Maps and globes
 
 Etch draws maps in code from [Natural Earth](https://www.naturalearthdata.com/) (public domain, bundled in `src/etch/geodata/`, rebuilt by `tools/build_geodata.py`), so no model ever draws a coast or a border. Borders are Natural Earth's de facto ones.

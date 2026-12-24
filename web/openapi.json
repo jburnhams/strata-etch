@@ -744,6 +744,79 @@
     "title": "Facets",
     "type": "object"
    },
+   "Flag": {
+    "properties": {
+     "author": {
+      "title": "Author",
+      "type": "string"
+     },
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "iso2": {
+      "title": "Iso2",
+      "type": "string"
+     },
+     "iso3": {
+      "title": "Iso3",
+      "type": "string"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "licence_url": {
+      "title": "Licence Url",
+      "type": "string"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "sha1": {
+      "title": "Sha1",
+      "type": "string"
+     },
+     "source_url": {
+      "title": "Source Url",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "svg": {
+      "title": "Svg",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "wikidata": {
+      "title": "Wikidata",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "source_url",
+     "licence",
+     "licence_url",
+     "author",
+     "sha1",
+     "wikidata",
+     "iso2",
+     "iso3",
+     "country",
+     "picture_id",
+     "status",
+     "svg"
+    ],
+    "title": "Flag",
+    "type": "object"
+   },
    "Folder": {
     "description": "A folder the app uses, and the disk it is on (None when the folder does not exist yet).",
     "properties": {
@@ -3988,6 +4061,107 @@
      }
     },
     "summary": "Post Drawing"
+   }
+  },
+  "/api/v1/flags/{country}": {
+   "get": {
+    "operationId": "get_flag_api_v1_flags__country__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "country",
+      "required": true,
+      "schema": {
+       "title": "Country",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "svg",
+       "enum": [
+        "svg",
+        "png"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "width",
+      "required": false,
+      "schema": {
+       "default": 600,
+       "maximum": 2000,
+       "minimum": 16,
+       "title": "Width",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {},
+       "image/svg+xml": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Flag"
+   }
+  },
+  "/api/v1/flags/{country}/meta": {
+   "get": {
+    "operationId": "get_flag_meta_api_v1_flags__country__meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "country",
+      "required": true,
+      "schema": {
+       "title": "Country",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Flag"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Flag Meta"
    }
   },
   "/api/v1/manifest": {

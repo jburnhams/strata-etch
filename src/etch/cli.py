@@ -6,6 +6,8 @@
     etch look add NAME --title TITLE [--licence L] [--attribution A]                make a look of Etch's own
     etch import briefs SOURCE                                    add diagram briefs as diagram concepts with their specs
     etch import maps [FILE] [--look NAME]                        add declarative region-backed maps to the library
+    etch import flags [--country NAME] [--observers] [--all]     fetch official flags from Wikimedia Commons to approve
+    etch flag COUNTRY [-o FILE] [--width N]                      a country's approved flag, its source and licence
     etch map [words | --area A --capitals ...] [-o FILE] [--save]  draw a map or globe from real geography
     etch drawn WORDS... [--save] [-o FILE]                       draw a clock, fraction, coin, number line... from code
     etch export maps [-o FILE] [--look NAME] [--svg-dir DIR]     export approved region-backed maps as JSON
@@ -35,6 +37,8 @@ from typing import TYPE_CHECKING, Any, cast, get_args
 
 from strata_python import cli as shared
 from strata_python.clients import models
+from strata_python.http import HttpError
+from strata_python.svg.render import render_svg_to_png
 
 from etch import (
     __version__,
@@ -46,6 +50,7 @@ from etch import (
     describe,
     drawing,
     embeddings,
+    flags,
     geo,
     importer,
     library,
@@ -168,6 +173,36 @@ def cmd_import_maps(args: argparse.Namespace) -> int:
         result.model_dump(mode="json"),
         f"{result.pictures} maps added ({result.concepts} new concepts, {result.specs} specs, {result.aliases} aliases), {result.already_there} already there",
     )
+    return 0
+
+
+def cmd_import_flags(args: argparse.Namespace) -> int:
+    try:
+        countries = flags.wanted(args.country, observers=args.observers, all_places=args.all)
+        with db.session() as s:
+            result = flags.import_flags(s, countries)
+    except (KeyError, ValueError, HttpError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    lines = [f"{len(result.added)} flags added to approve, {len(result.already_there)} already there"]
+    lines += [f"failed: {f}" for f in result.failed]
+    _say(args, result.model_dump(mode="json"), "\n".join(lines))
+    return 1 if result.failed else 0
+
+
+def cmd_flag(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            flag = flags.get(s, " ".join(args.country))
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    if args.output:
+        output = Path(args.output)
+        if output.suffix.lower() == ".png":
+            output.write_bytes(render_svg_to_png(flag.svg, width=args.width, font_files=library.FONTS))
+        else:
+            output.write_text(flag.svg, encoding="utf-8")
+    text = f"{flag.country} ({flag.iso2}): {flag.licence or 'licence on its page'}; {flag.source_url}"
+    _say(args, flag.model_dump(mode="json", exclude={"svg"}), text)
     return 0
 
 
@@ -645,6 +680,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     la.add_argument("--attribution", default="")
     la.add_argument("--json", action="store_true")
     la.set_defaults(fn=cmd_look_add)
+
+    fg = imp_sub.add_parser("flags", help="official country flags from Wikimedia Commons, filed to approve")
+    fg.add_argument(
+        "--country", action="append", default=[], help="only this country (repeatable); default: UN members"
+    )
+    fg.add_argument("--observers", action="store_true", help="the two UN observers too")
+    fg.add_argument("--all", action="store_true", help="every country and territory that has a flag")
+    fg.add_argument("--json", action="store_true")
+    fg.set_defaults(fn=cmd_import_flags)
+
+    fl_ = sub.add_parser("flag", help="a country's approved flag, by name or ISO code")
+    fl_.add_argument("country", nargs="+")
+    fl_.add_argument("-o", "--output", help="write it here (.svg, or .png)")
+    fl_.add_argument("--width", type=int, default=600, help="PNG width in pixels")
+    fl_.add_argument("--json", action="store_true")
+    fl_.set_defaults(fn=cmd_flag)
 
     ex = sub.add_parser("export", help="export assets from the library")
     ex_sub = ex.add_subparsers(dest="kind", required=True)

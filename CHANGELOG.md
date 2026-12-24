@@ -13,6 +13,17 @@ Asked (Jonathan): draw what simple rules and maths can, with strata-react, and s
 - `coded_saved.py`, `cli.py`: `etch drawn --switch` files the drawing of every such concept beside its emoji, to approve.
 - `tests/unit/test_coded.py`: the new kinds and names.
 
+## 2026-12-24 (country flags)
+
+**A country's official flag by name or ISO code, fetched from Wikimedia Commons**
+Asked (Jonathan): endpoints for flags like the ones for maps, returning a flag for a given country by name, ISO code and so on, with country data taken from taxonomies.
+
+- **new** `src/etch/flags.py` (import and lookup), `flags_api.py` (`GET /api/v1/flags/{country}` and `/meta`, `get_flag` on `/mcp`), `places.py` (which country a word means).
+- **new** `src/etch/geodata/places.json`, built by **new** `tools/build_places_data.py` from a pinned revision of taxonomies `data/places/`.
+- `cli.py`: `etch import flags` (UN members unless told otherwise) and `etch flag`. `maps_api.py`, `server/app.py`: the routes and tool. `web/openapi.json`, `api.generated.ts`: the new shape.
+- Which file is a country's flag is Wikidata's flag image (P41, preferred), so Etch keeps no list of file names. Flags are filed as candidates in the look `official`; only approved ones are served. Each keeps its own page, author and licence.
+- **new** `tests/unit/test_flags.py`. A trial import of the 193 UN members added all of them: 192 public domain, Oman's under the OGL-om 1.0.
+
 ## 2026-12-24 (pictures drawn from code)
 
 **Clocks, fractions, coins, number lines and the like are drawn by strata-react, not by a model**
