@@ -206,9 +206,34 @@ def test_switch_and_approve_answers_in_place_of_the_emoji(client: TestClient):
         assert best.preferred
 
 
+def test_switch_keeps_a_rejection_resumes_and_leaves_a_described_brief(client: TestClient):
+    with db.session() as s:
+        importer.add_look(s, "emoji", "Emoji", "", "")
+        for name in ("cube", "sphere", "triangle"):
+            put_picture(s, name, "emoji", SVG, origin="imported", status="approved")
+        specs.save_spec(s, "triangle", specs.PictureSpec(alt="A triangle", labels=["corner"]))
+        s.commit()
+        filed, skipped = coded_saved.switch(s)
+        assert list(skipped) == ["triangle"]
+        ids = {d.name: d.picture_id for d in filed}
+        cube, sphere = ids["cube"], ids["sphere"]
+        assert cube is not None
+        assert sphere is not None
+        library.reject_picture(s, cube, note="no")
+        library.set_status(s, sphere, "approved")  # a run that stopped before preferring it
+    assert cli.main(["drawn", "--switch", "--approve"]) == 0
+    with db.session() as s:
+        assert library.detail(s, cube).status == "rejected"
+        assert library.resolve_picture(s, "sphere", None)[0].id == sphere
+
+
 def test_a_described_shape_is_still_drawn_by_a_model(client: TestClient):
     with db.session() as s:
         specs.save_spec(s, "triangle", specs.PictureSpec(alt="A triangle", labels=["corner"]))
         with pytest.raises(drawing.DrawingError) as e:
             drawing.submit(s, "triangle")
+        assert "from code" not in str(e.value)
+        specs.save_spec(s, "triangle", specs.PictureSpec(alt="A plain triangle"))
+        with pytest.raises(drawing.DrawingError) as e:
+            drawing.submit(s, "triangle", spec_version=1)
         assert "from code" not in str(e.value)

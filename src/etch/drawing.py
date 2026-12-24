@@ -26,7 +26,7 @@ from strata_python.contracts import ApiModel
 from etch import coded, picmatch, settings
 from etch.iconsets import refuse_icon_set
 from etch.models import Concept, DrawingJob, Look, Picture, PictureSpecRecord
-from etch.specs import put_picture, resolve_concept
+from etch.specs import described, put_picture, resolve_concept
 
 Transport = Callable[[str, str, dict[str, Any] | None], dict[str, Any]]
 ACTIVE = ("submitted", "running")
@@ -147,19 +147,6 @@ def _is_drawn(db: Session, name: str) -> bool:
     return any("drawn" in spec.body.get("canvas", {}) for spec in db.scalars(stmt))
 
 
-def _described(db: Session, name: str) -> bool:
-    concept = resolve_concept(db, name)
-    if concept is None:
-        return False
-    body = db.scalar(
-        select(PictureSpecRecord.body)
-        .where(PictureSpecRecord.concept_id == concept.id)
-        .order_by(PictureSpecRecord.version.desc())
-        .limit(1)
-    )
-    return body is not None and any(body.get(key) for key in ("elements", "relations", "labels"))
-
-
 def submit(
     db: Session,
     name: str,
@@ -175,7 +162,7 @@ def submit(
     the same spec and look is still under way, or strata-agent refuses."""
     transport = transport or http_transport
     # A spec that describes more than the name ("triangle" with labelled corners) is still left for a model to draw.
-    if (coded.detect(name.removeprefix("diagram:")) and not _described(db, name)) or (
+    if (coded.detect(name.removeprefix("diagram:")) and not described(db, name, spec_version)) or (
         name.startswith("diagram:") and _is_drawn(db, name)
     ):
         raise DrawingError(f"Etch draws {name!r} from code (etch drawn), so no model is asked.")

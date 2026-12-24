@@ -7,28 +7,38 @@ from etch import importer, library
 from etch.coded import ATTRIBUTION, Drawn, DrawnRequest, detect, draw
 from etch.iconsets import refuse_icon_set
 from etch.models import Concept, Look, Picture
-from etch.specs import PictureSpec, put_picture, save_spec
+from etch.specs import PictureSpec, described, put_picture, save_spec
 
 
 def switch(db: Session) -> tuple[list[Drawn], dict[str, str]]:
     """File the code drawing of every concept whose name is one ("one o'clock", "ruler", "cube") and whose approved
     pictures are all imported ones (emoji or icons), as a candidate under that name. Approving one does not by itself
     replace the emoji, which is in another look: `concepts.prefer` does that. A concept with any other approved picture is
-    someone's choice and is left alone. Returns what was filed, and the names that could not be drawn with why. Running it
+    someone's choice and is left alone, and so is a brief that asks for more than the name (labels, elements), which a
+    code drawing would replace as the latest. A code drawing already approved but with nothing preferred is a run that
+    stopped half way, so it is taken up again. Returns what was filed, and the names that could not be drawn with why. Running it
     again files nothing twice."""
     origins: dict[str, set[str]] = {}
-    for name, origin in db.execute(
-        select(Concept.name, Picture.origin)
+    chosen: set[str] = set()
+    for name, origin, source_ref, preferred in db.execute(
+        select(Concept.name, Picture.origin, Picture.source_ref, Picture.preferred)
         .join(Picture, Picture.concept_id == Concept.id)
         .where(Picture.status == "approved")
         .order_by(Concept.name)
     ):
-        origins.setdefault(name, set()).add(origin)
+        drawn = (source_ref or "").startswith("drawn:")
+        origins.setdefault(name, set()).add("drawn" if drawn else origin)
+        if preferred:
+            chosen.add(name)
     out: list[Drawn] = []
     skipped: dict[str, str] = {}
     for name, seen in origins.items():
         # "diagram:" names are drawings already.
-        if seen != {"imported"} or name.startswith("diagram:") or not (req := detect(name)):
+        resumed = seen == {"imported", "drawn"} and name not in chosen
+        if not (seen == {"imported"} or resumed) or name.startswith("diagram:") or not (req := detect(name)):
+            continue
+        if described(db, name):
+            skipped[name] = "its brief asks for more than the name"
             continue
         try:
             out.append(save(db, req, name))

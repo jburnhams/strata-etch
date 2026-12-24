@@ -273,11 +273,16 @@ def cmd_drawn(args: argparse.Namespace) -> int:
             if args.approve:
                 for d in filed:
                     if d.picture_id is not None:  # save always files one
-                        if library.detail(s, d.picture_id).status == "candidate":
-                            library.set_status(s, d.picture_id, "approved")
+                        status = library.detail(s, d.picture_id).status
+                        if status == "candidate":
+                            status = library.set_status(s, d.picture_id, "approved").status
+                        if status != "approved":  # someone rejected this drawing: that stands
+                            skipped[d.name] = f"its drawing (#{d.picture_id}) was {status}"
+                            continue
                         # Preferred, so it answers a plain request instead of the emoji in its own look.
                         concepts.prefer(s, d.picture_id)
                 _tell_agent(s)
+        filed = [d for d in filed if d.name not in skipped]
         said = "".join(f"  #{d.picture_id:<5} {d.name}\n" for d in filed)
         said += "".join(f"  not drawn: {name}: {why}\n" for name, why in skipped.items())
         data = {"filed": [d.model_dump(mode="json", exclude={"svg"}) for d in filed], "skipped": skipped}

@@ -13,6 +13,7 @@ Asked (Jonathan): draw what simple rules and maths can, with strata-react, and s
 - `coded_saved.py`, `cli.py`: `etch drawn --switch` files the drawing of every such concept beside its imported emoji or icon, to approve;
   `--approve` also approves each and makes it preferred, so it answers in place of the emoji.
 - `tests/unit/test_coded.py`: the new kinds and names.
+- Review fixes: `cli.py` leaves a rejected drawing rejected and reports it; `coded_saved.py` skips a descriptive brief and takes up a run that stopped before preferring; `drawing.py` checks the spec version asked for (`described` moved to `specs.py`); `README.md`: plain flags are not found by name; tests in `test_coded.py`.
 
 ## 2026-12-24 (country flags)
 

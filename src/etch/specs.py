@@ -348,3 +348,15 @@ def put_picture(
     db.add(pic)
     db.commit()
     return pic
+
+
+def described(db: Session, name: str, version: int | None = None) -> bool:
+    """Whether the concept's brief (the latest, or that version) asks for more than its name."""
+    concept = resolve_concept(db, name)
+    if concept is None:
+        return False
+    stmt = select(PictureSpecRecord.body).where(PictureSpecRecord.concept_id == concept.id)
+    if version is not None:
+        stmt = stmt.where(PictureSpecRecord.version == version)
+    body = db.scalar(stmt.order_by(PictureSpecRecord.version.desc()).limit(1))
+    return body is not None and any(body.get(key) for key in ("elements", "relations", "labels"))
