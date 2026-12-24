@@ -18,6 +18,15 @@ Asked (Jonathan): where something can be drawn programmatically, do that instead
 
 
 
+## 2026-12-24 (dependency age)
+
+**Third-party releases wait 48 hours before we take them** (branch `claude/project-thread-h713dv`)
+Asked: drop the ask-first rule for version updates, and hold third-party releases for 48 hours, enforced in code.
+
+- `.github/dependabot.yml`, `AGENTS.md`, `pyproject.toml`, `uv.lock`, `web/.npmrc` (**new**): uv `exclude-newer`, npm `min-release-age` and Dependabot `cooldown` where the repo uses them, and the written rule updated to match.
+
+## 2026-12-24 (maps and globes from real geography)
+
 **Etch draws maps and globes with labels, on request, from words, and as an MCP tool**
 Asked (Jonathan): use factual data with our looks, label countries, seas and capitals or cities as required, give a structured endpoint, pick requests up from prose and specs, and offer an MCP tool to authoring jobs.
 
@@ -29,6 +38,11 @@ Asked (Jonathan): use factual data with our looks, label countries, seas and cap
 - Asked next: `click_seas`, `click_capitals`, `click_cities` add sea and city regions; **new** `POST /api/v1/maps/locate` gives the place clicked, the distance to a target and the nearest cities. The data now holds sea outlines.
 - Clicking: regions are painted and listed biggest first, so enclaves are reachable, and labels take no pointer events.
 - Label options, asked after the first look at a crowded Europe: `label_order` (by drawn size, the default, or atlas importance), `label_size`, `label_spacing`, `max_labels`. Widths are measured with the bundled font, and a city dot no longer lands on another label.
+
+**Spec prompt v6: specs leave the look to the look**
+Specs asked for outlines, thin poles and small subjects, which drawings then had to match.
+
+- `spec_prompts/common.md`, `illustration.md`: no outlines, seams or shading in a spec; natural colours; chunky parts, a face for animals, the best-known view, a subject filling the canvas, fewer position tests.
 
 ## 2026-12-23 (macOS CI runs apart)
 

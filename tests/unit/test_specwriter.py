@@ -31,7 +31,7 @@ def test_each_kind_has_a_prompt_with_the_shared_rules():
     for kind in specwriter.KINDS:
         text = specwriter.prompt(kind)
         assert "Be concrete and visible" in text
-        assert "merged shape" in text  # the realism rule
+        assert "grow out of one another" in text  # the realism rule
         assert "cropped" in text
         assert "Replacing a picture" in text
         assert "Recognition first" in text
@@ -45,18 +45,18 @@ def test_a_written_spec_is_saved_as_the_next_version_with_its_prompt_version(lib
     reply = _chat("Here you go:\n" + json.dumps(GOOD))
     fake_models.results["chat"] = reply
     rec = specwriter.write(library, "umbrella", note="for a weather game")
-    assert (rec.version, rec.prompt_version, rec.author_model) == (1, "illustration-v5", "free")
+    assert (rec.version, rec.prompt_version, rec.author_model) == (1, "illustration-v6", "free")
     assert "Kind: illustration." in reply.sent  # type: ignore[attr-defined]
     assert "for a weather game" in reply.sent  # type: ignore[attr-defined]
     again = specwriter.write(library, "diagram:a thing", kind="diagram")
-    assert (again.prompt_version, again.version) == ("diagram-v5", 1)
+    assert (again.prompt_version, again.version) == ("diagram-v6", 1)
     assert specwriter.write(library, "umbrella").version == 2
 
 
 def test_a_diagram_name_is_written_by_the_diagram_prompt(library: Session, fake_models: FakeModels):
     reply = _chat(json.dumps({**GOOD, "kind": "diagram"}))
     fake_models.results["chat"] = reply
-    assert specwriter.write(library, "diagram:two things").prompt_version == "diagram-v5"
+    assert specwriter.write(library, "diagram:two things").prompt_version == "diagram-v6"
     assert "Kind: diagram." in reply.sent  # type: ignore[attr-defined]
     with pytest.raises(ValueError, match="Kind must be"):
         specwriter.write(library, "x", kind="map")
