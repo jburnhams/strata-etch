@@ -89,7 +89,8 @@ class Concept(Base):
 
 
 class ConceptAlias(Base):
-    """An alternate name resolving to a concept, from the taxonomy CSV (`source="taxonomy"`) or proposed by callers."""
+    """Another word for a concept: a name that resolves to it, from the taxonomy CSV (`source="taxonomy"`), a merge
+    (`merged`) or a caller (`proposed`); or a search word that does not (`specs.NOT_NAMES`)."""
 
     __tablename__ = "aliases"
     __table_args__ = (UniqueConstraint("concept_id", "text", name="uq_aliases_concept_text"),)

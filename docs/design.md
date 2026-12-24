@@ -114,7 +114,7 @@ Costs and risks to watch: strata-agent's diagram task has run on real models but
 ## 9. Decisions confirmed on 2026-12-21
 
 - Build the v1 consumer contract, a pinned-manifest pilot, measured matching, governed drawing, then looks/review/lifecycle and consumer migration. The contract and pilot need no model calls.
-- **Taxonomy and compatibility:** the taxonomy now has `domains/pictures/concepts.csv`; Etch owns its concepts and loads that file. Exact resolution is heading → name → plural → alias. Places, spaces, parentheses and encoded slashes work through the shared client. Unknown names remain requests, never invented canonical vocabulary.
+- **Taxonomy and compatibility:** the taxonomy now has `domains/pictures/concepts.csv`; Etch owns its concepts and loads that file. Exact resolution is heading → name → plural → alias; a search word (`keyword`, the words a picture's emoji came with) is never a name. Places, spaces, parentheses and encoded slashes work through the shared client. Unknown names remain requests, never invented canonical vocabulary.
 - **Drawing boundary:** Etch adds a narrow asynchronous HTTP adapter in strata-agent over its existing diagram authoring kinds. Etch owns pictures/specs/jobs; strata-agent owns execution. No CLI subprocess path and no Etch-side second drawing engine.
 - **Budget:** the first bounded trial uses explicitly free models only, with provenance and cost recorded. Paid expansion needs a new explicit user cap. No request-triggered automatic spend, and no unreviewed drawing is approved.
 - **Approval and lifecycle:** every candidate is human-approved before it goes live. Previous approved art remains immutable until replacement approval; rejection/supersession and its review UI are remaining work.
