@@ -612,7 +612,8 @@ export interface components {
         };
         /**
          * ConceptDetail
-         * @description A concept with every picture it has. `answer_id` is the picture a request with no look or tags gets.
+         * @description A concept with every picture it has. `words` are everyday words that find it by what they mean, and `meaning` its
+         *     id in WordNet (strata-taxonomy says both). `answer_id` is the picture a request with no look or tags gets.
          */
         ConceptDetail: {
             /** Also */
@@ -627,6 +628,8 @@ export interface components {
             id: number;
             /** Kind */
             kind: string;
+            /** Meaning */
+            meaning: string | null;
             /** Name */
             name: string;
             /** Pictures */
@@ -637,6 +640,8 @@ export interface components {
             subject_group: string;
             /** Variants */
             variants: components["schemas"]["ConceptVariant"][];
+            /** Words */
+            words: string[];
         };
         /** ConceptPicture */
         ConceptPicture: {

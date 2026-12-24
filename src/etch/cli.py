@@ -25,8 +25,8 @@
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
     etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
-    etch taxonomy load FILE [--version TEXT]                                   take headings, subject groups and variants from the taxonomy
-    etch taxonomy merge FILE                                                   join the names it gives to another concept"""
+    etch taxonomy load [FILE] [--version TEXT]                                 take headings, subject groups and variants from the taxonomy
+    etch taxonomy merge [FILE]                                                 join the names it gives to another concept"""
 
 import argparse
 import json
@@ -36,7 +36,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_args
 
 from strata_python import cli as shared
+from strata_python.client import Rejected, Unavailable
 from strata_python.clients import models
+from strata_python.clients.taxonomy import TaxonomyClient
 from strata_python.http import HttpError
 from strata_python.svg.render import render_svg_to_png
 
@@ -585,11 +587,16 @@ def cmd_concept(args: argparse.Namespace) -> int:
     return _say_concept(args, out)
 
 
+def _catalogue(args: argparse.Namespace) -> Path | taxonomy.Catalogue:
+    """The file named, else what strata-taxonomy has now."""
+    return Path(args.file) if args.file else taxonomy.from_service(TaxonomyClient(app="strata-etch"))
+
+
 def cmd_taxonomy_merge(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
-            r = taxonomy.merge(s, Path(args.file))
-    except ValueError as e:
+            r = taxonomy.merge(s, _catalogue(args))
+    except (ValueError, Rejected, Unavailable) as e:
         sys.exit(str(e))
     lines = [f"{len(r.merged)} names joined, {r.already} were already; {len(r.tagged)} pictures tagged."]
     lines += [f"  {m}" for m in r.merged]
@@ -605,14 +612,15 @@ def cmd_taxonomy_merge(args: argparse.Namespace) -> int:
 def cmd_taxonomy_load(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
-            r = taxonomy.load(s, Path(args.file), args.version)
-    except ValueError as e:
+            r = taxonomy.load(s, _catalogue(args), args.version)
+    except (ValueError, Rejected, Unavailable) as e:
         sys.exit(str(e))
     unknown = f", {len(r.unknown)} names in the file match no concept ({', '.join(r.unknown[:5])})" if r.unknown else ""
     _say(
         args,
         r.model_dump(mode="json"),
         f"taxonomy {r.version}: {r.updated} concepts updated, {r.unchanged} unchanged, {r.untouched} not in the file{unknown}."
+        + (f"\n{r.words} everyday words find a picture by what they mean." if r.words else "")
         + (
             f"\n{len(r.variants)} names belong to another concept; `etch taxonomy merge FILE` joins them."
             if r.variants
@@ -871,13 +879,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     tx = sub.add_parser("taxonomy", help="names and subject groups from the taxonomy")
     tx_sub = tx.add_subparsers(dest="action", required=True)
-    tl = tx_sub.add_parser("load", help="read a concepts CSV (the taxonomies repo's domains/pictures/concepts.csv)")
-    tl.add_argument("file")
-    tl.add_argument("--version", default="", help="label for this load (default: a hash of the file)")
+    tl = tx_sub.add_parser("load", help="take names, meanings and everyday words from the taxonomy")
+    tl.add_argument("file", nargs="?", help="a concepts CSV instead of strata-taxonomy (STRATA_TAXONOMY_URL)")
+    tl.add_argument(
+        "--version", default="", help="label for this load (default: the service's version, or a hash of the file)"
+    )
     tl.add_argument("--json", action="store_true")
     tl.set_defaults(fn=cmd_taxonomy_load)
-    tm = tx_sub.add_parser("merge", help="join the names the CSV gives to another concept, their pictures tagged")
-    tm.add_argument("file")
+    tm = tx_sub.add_parser("merge", help="join the names the taxonomy gives to another concept, their pictures tagged")
+    tm.add_argument("file", nargs="?", help="a concepts CSV instead of strata-taxonomy (STRATA_TAXONOMY_URL)")
     tm.add_argument("--json", action="store_true")
     tm.set_defaults(fn=cmd_taxonomy_merge)
 

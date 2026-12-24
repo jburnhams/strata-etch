@@ -77,11 +77,15 @@ class Concept(ConceptRow, Base):
     # One plain sentence on what a picture of it shows, written by a model (`etch describe`); empty until then. It is
     # part of the text that is embedded for matching names (strata-models' picture-match eval matched on it).
     description: Mapped[str] = mapped_column(String(400), default="", server_default="")
+    # What it shows, as an id in Open English WordNet ("oewn-02141851-n"), when that fits exactly; from strata-taxonomy.
+    # Other apps' words and models of the same thing carry the same id.
+    meaning: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
 
 
 class ConceptAlias(AliasRow, Base):
-    """Another word for a concept: a name that resolves to it, from the taxonomy CSV (`source="taxonomy"`), a merge
-    (`merged`) or a caller (`proposed`); or a search word that does not (`strata_python.assets.store.NOT_NAMES`)."""
+    """Another word for a concept: a name that resolves to it, from the taxonomy (`source="taxonomy"`, or `"word"`, an
+    everyday word that means it), a merge (`merged`) or a caller (`proposed`); or a search word that does not
+    (`strata_python.assets.store.NOT_NAMES`)."""
 
     __tablename__ = "aliases"
     __table_args__ = (UniqueConstraint("concept_id", "text", name="uq_aliases_concept_text"),)

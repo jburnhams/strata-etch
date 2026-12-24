@@ -163,6 +163,7 @@ def regions_hash(raw: list[dict[str, Any]] | None) -> str:
 
 # Alias sources a concept merge leaves behind: the merged concept's own names, and its loose search words.
 MERGED, MERGED_WORD = "merged", "merged-word"
+WORD = "word"  # an everyday word that means the concept (taxonomy.words_for)
 
 
 def named_concept(db: Session, clean: str) -> Concept | None:

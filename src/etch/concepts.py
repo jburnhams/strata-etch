@@ -28,7 +28,7 @@ from etch.models import (
     PictureSpecRecord,
 )
 from etch.requests import best_picture_id
-from etch.specs import MERGED, MERGED_WORD, named_concept
+from etch.specs import MERGED, MERGED_WORD, WORD, named_concept
 
 SOURCE_REF_LIMIT = 160  # Picture.source_ref
 
@@ -65,7 +65,8 @@ class ConceptVariant(ApiModel):
 
 
 class ConceptDetail(ApiModel):
-    """A concept with every picture it has. `answer_id` is the picture a request with no look or tags gets."""
+    """A concept with every picture it has. `words` are everyday words that find it by what they mean, and `meaning` its
+    id in WordNet (strata-taxonomy says both). `answer_id` is the picture a request with no look or tags gets."""
 
     id: int
     name: str
@@ -75,6 +76,8 @@ class ConceptDetail(ApiModel):
     description: str
     kind: str
     also: list[str]
+    words: list[str]
+    meaning: str | None
     answer_id: int | None
     variants: list[ConceptVariant]
     pictures: list[ConceptPicture]
@@ -169,6 +172,14 @@ def detail(db: Session, concept_id: int) -> ConceptDetail:
                 .order_by(ConceptAlias.text)
             )
         ),
+        words=list(
+            db.scalars(
+                select(ConceptAlias.text)
+                .where(ConceptAlias.concept_id == c.id, ConceptAlias.source == WORD)
+                .order_by(ConceptAlias.text)
+            )
+        ),
+        meaning=c.meaning or None,
         answer_id=answer,
         variants=_variants(db, c),
         pictures=[
