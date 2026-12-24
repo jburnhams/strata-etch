@@ -206,7 +206,7 @@ def test_maps_over_mcp(client: TestClient):
         return client.post("/mcp", json=body).json()["result"]
 
     listed = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
-    assert {t["name"] for t in listed["result"]["tools"]} == {"find_places", "make_map"}
+    assert {t["name"] for t in listed["result"]["tools"]} == {"find_places", "make_map", "find_picture", "get_picture"}
     made = json.loads(call("make_map", {"text": "a globe showing the oceans"})["content"][0]["text"])
     assert "Atlantic Ocean" in made["labelled"]
     assert made["svg"].startswith("<svg")

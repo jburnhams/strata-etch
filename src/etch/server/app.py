@@ -34,7 +34,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/v1/places?q=                                         countries, seas and cities by name
     GET    /api/v1/drawings                                          what can be drawn from code, with parameter names
     POST   /api/v1/drawings {kind, params, look?, save?}             a clock, fraction, coin, number line...: SVG and alt
-    POST   /mcp                                                      MCP tools `find_places` and `make_map`
+    POST   /mcp                                                      MCP tools `find_picture`, `get_picture`, `find_places`, `make_map`
 
 The two image routes answer bytes, not an `ApiModel`, so they are not in the generated types: the web app puts their
 URL (`api.url`) in an `<img>`. A picture's drawn content never changes, so they are cached for a year per id and size.

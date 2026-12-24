@@ -13,6 +13,7 @@ Asked (Jonathan): where something can be drawn programmatically, do that instead
 - `web/package.json`: strata-react 2.7 to 3.4 (chosen by Jonathan; 2.7 has none of these components); `build` also builds the renderer.
 - `pyproject.toml`: the built files are now `artifacts` of every target. Correction: `uv build` had been leaving the web app out of the wheel, because it builds the wheel from the sdist.
 - `.github/workflows/`: the Python jobs build the renderer first.
+- **new** `picture_tools.py`, on `/mcp`: `find_picture` and `get_picture` give an authoring agent an approved library picture or one drawn from code, with the SVG only when asked for, to copy or edit. Nothing is filed and no model is started.
 
 
 

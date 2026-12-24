@@ -13,6 +13,7 @@ from strata_python.svg.render import render_svg_to_png
 
 from etch import geo, library, mapdraw, maps_saved
 from etch.geo import MapRequest
+from etch.picture_tools import add_picture_tools
 
 
 class MapIn(MapRequest):
@@ -206,4 +207,5 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
             }
         )
 
+    add_picture_tools(mcp, records)
     mcp.mount(app)
