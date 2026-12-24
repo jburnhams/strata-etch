@@ -403,6 +403,39 @@
     "title": "DecisionOut",
     "type": "object"
    },
+   "DetectIn": {
+    "properties": {
+     "text": {
+      "maxLength": 4000,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "DetectIn",
+    "type": "object"
+   },
+   "DetectOut": {
+    "properties": {
+     "request": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MapRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "title": "DetectOut",
+    "type": "object"
+   },
    "DrawingInfo": {
     "description": "How a drawn picture was made: the job, its models and strata-agent's run page (a link when `agent_runs_url` is set).",
     "properties": {
@@ -723,6 +756,500 @@
      "regions_hash"
     ],
     "title": "ManifestItem",
+    "type": "object"
+   },
+   "MapIn": {
+    "properties": {
+     "area": {
+      "default": "world",
+      "maxLength": 200,
+      "title": "Area",
+      "type": "string"
+     },
+     "by": {
+      "default": "countries",
+      "enum": [
+       "countries",
+       "continents"
+      ],
+      "title": "By",
+      "type": "string"
+     },
+     "capitals": {
+      "default": false,
+      "title": "Capitals",
+      "type": "boolean"
+     },
+     "centre": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centre"
+     },
+     "cities": {
+      "default": 0,
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Cities",
+      "type": "integer"
+     },
+     "countries": {
+      "default": false,
+      "title": "Countries",
+      "type": "boolean"
+     },
+     "highlight": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Highlight",
+      "type": "array"
+     },
+     "look": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Look"
+     },
+     "markers": {
+      "items": {
+       "$ref": "#/components/schemas/Marker-Input"
+      },
+      "maxItems": 40,
+      "title": "Markers",
+      "type": "array"
+     },
+     "names": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Names",
+      "type": "array"
+     },
+     "save": {
+      "default": false,
+      "title": "Save",
+      "type": "boolean"
+     },
+     "seas": {
+      "default": false,
+      "title": "Seas",
+      "type": "boolean"
+     },
+     "view": {
+      "default": "flat",
+      "enum": [
+       "flat",
+       "globe"
+      ],
+      "title": "View",
+      "type": "string"
+     },
+     "width": {
+      "default": 800,
+      "maximum": 2000.0,
+      "minimum": 200.0,
+      "title": "Width",
+      "type": "integer"
+     }
+    },
+    "title": "MapIn",
+    "type": "object"
+   },
+   "MapLabel": {
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "name",
+     "kind",
+     "x",
+     "y"
+    ],
+    "title": "MapLabel",
+    "type": "object"
+   },
+   "MapRequest": {
+    "description": "Which map to draw. Nothing is labelled unless asked for, because a map in a quiz must not give the answer away.",
+    "properties": {
+     "area": {
+      "default": "world",
+      "maxLength": 200,
+      "title": "Area",
+      "type": "string"
+     },
+     "by": {
+      "default": "countries",
+      "enum": [
+       "countries",
+       "continents"
+      ],
+      "title": "By",
+      "type": "string"
+     },
+     "capitals": {
+      "default": false,
+      "title": "Capitals",
+      "type": "boolean"
+     },
+     "centre": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centre"
+     },
+     "cities": {
+      "default": 0,
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Cities",
+      "type": "integer"
+     },
+     "countries": {
+      "default": false,
+      "title": "Countries",
+      "type": "boolean"
+     },
+     "highlight": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Highlight",
+      "type": "array"
+     },
+     "look": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Look"
+     },
+     "markers": {
+      "items": {
+       "$ref": "#/components/schemas/Marker-Output"
+      },
+      "maxItems": 40,
+      "title": "Markers",
+      "type": "array"
+     },
+     "names": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Names",
+      "type": "array"
+     },
+     "seas": {
+      "default": false,
+      "title": "Seas",
+      "type": "boolean"
+     },
+     "view": {
+      "default": "flat",
+      "enum": [
+       "flat",
+       "globe"
+      ],
+      "title": "View",
+      "type": "string"
+     },
+     "width": {
+      "default": 800,
+      "maximum": 2000.0,
+      "minimum": 200.0,
+      "title": "Width",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "area",
+     "view",
+     "by",
+     "centre",
+     "countries",
+     "seas",
+     "capitals",
+     "cities",
+     "names",
+     "highlight",
+     "markers",
+     "look",
+     "width"
+    ],
+    "title": "MapRequest",
+    "type": "object"
+   },
+   "MapResult": {
+    "properties": {
+     "alt": {
+      "title": "Alt",
+      "type": "string"
+     },
+     "area": {
+      "title": "Area",
+      "type": "string"
+     },
+     "attribution": {
+      "default": "Made with Natural Earth.",
+      "title": "Attribution",
+      "type": "string"
+     },
+     "dropped": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Dropped",
+      "type": "array"
+     },
+     "height": {
+      "title": "Height",
+      "type": "integer"
+     },
+     "labels": {
+      "items": {
+       "$ref": "#/components/schemas/MapLabel"
+      },
+      "title": "Labels",
+      "type": "array"
+     },
+     "look": {
+      "title": "Look",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     },
+     "regions": {
+      "items": {
+       "$ref": "#/components/schemas/PictureRegion"
+      },
+      "title": "Regions",
+      "type": "array"
+     },
+     "svg": {
+      "title": "Svg",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "width": {
+      "title": "Width",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "area",
+     "title",
+     "look",
+     "width",
+     "height",
+     "svg",
+     "alt",
+     "regions",
+     "labels",
+     "dropped",
+     "attribution",
+     "name",
+     "picture_id"
+    ],
+    "title": "MapResult",
+    "type": "object"
+   },
+   "Marker-Input": {
+    "description": "Something to put on a map at a place: an Etch picture (by name), a printed label, or both.",
+    "properties": {
+     "label": {
+      "default": "",
+      "title": "Label",
+      "type": "string"
+     },
+     "lat": {
+      "anyOf": [
+       {
+        "maximum": 90.0,
+        "minimum": -90.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lat"
+     },
+     "lon": {
+      "anyOf": [
+       {
+        "maximum": 180.0,
+        "minimum": -180.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lon"
+     },
+     "picture": {
+      "default": "",
+      "title": "Picture",
+      "type": "string"
+     },
+     "place": {
+      "default": "",
+      "title": "Place",
+      "type": "string"
+     },
+     "size": {
+      "default": 48,
+      "maximum": 256.0,
+      "minimum": 8.0,
+      "title": "Size",
+      "type": "integer"
+     }
+    },
+    "title": "Marker",
+    "type": "object"
+   },
+   "Marker-Output": {
+    "description": "Something to put on a map at a place: an Etch picture (by name), a printed label, or both.",
+    "properties": {
+     "label": {
+      "default": "",
+      "title": "Label",
+      "type": "string"
+     },
+     "lat": {
+      "anyOf": [
+       {
+        "maximum": 90.0,
+        "minimum": -90.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lat"
+     },
+     "lon": {
+      "anyOf": [
+       {
+        "maximum": 180.0,
+        "minimum": -180.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lon"
+     },
+     "picture": {
+      "default": "",
+      "title": "Picture",
+      "type": "string"
+     },
+     "place": {
+      "default": "",
+      "title": "Place",
+      "type": "string"
+     },
+     "size": {
+      "default": 48,
+      "maximum": 256.0,
+      "minimum": 8.0,
+      "title": "Size",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "place",
+     "lat",
+     "lon",
+     "picture",
+     "label",
+     "size"
+    ],
+    "title": "Marker",
     "type": "object"
    },
    "Match": {
@@ -1198,6 +1725,33 @@
       "title": "Label",
       "type": "string"
      },
+     "more": {
+      "anyOf": [
+       {
+        "items": {
+         "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+           {
+            "type": "number"
+           },
+           {
+            "type": "number"
+           }
+          ],
+          "type": "array"
+         },
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "More"
+     },
      "points": {
       "anyOf": [
        {
@@ -1320,7 +1874,8 @@
      "y1",
      "x",
      "y",
-     "r"
+     "r",
+     "more"
     ],
     "title": "PictureRegion",
     "type": "object"
@@ -1511,6 +2066,65 @@
      "preferred"
     ],
     "title": "PictureSummary",
+    "type": "object"
+   },
+   "PlaceOut": {
+    "properties": {
+     "capital": {
+      "title": "Capital",
+      "type": "boolean"
+     },
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "population": {
+      "title": "Population",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name",
+     "kind",
+     "country",
+     "capital",
+     "lat",
+     "lon",
+     "population"
+    ],
+    "title": "PlaceOut",
+    "type": "object"
+   },
+   "PlacesOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PlaceOut"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "PlacesOut",
     "type": "object"
    },
    "RequestIn": {
@@ -2790,6 +3404,255 @@
     "summary": "Get Manifest"
    }
   },
+  "/api/v1/maps": {
+   "get": {
+    "operationId": "get_map_api_v1_maps_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "area",
+      "required": false,
+      "schema": {
+       "default": "world",
+       "title": "Area",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "view",
+      "required": false,
+      "schema": {
+       "default": "flat",
+       "enum": [
+        "flat",
+        "globe"
+       ],
+       "title": "View",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "by",
+      "required": false,
+      "schema": {
+       "default": "countries",
+       "enum": [
+        "countries",
+        "continents"
+       ],
+       "title": "By",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "countries",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Countries",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "seas",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Seas",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "capitals",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Capitals",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cities",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 60,
+       "minimum": 0,
+       "title": "Cities",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Name",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "highlight",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Highlight",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Look"
+      }
+     },
+     {
+      "in": "query",
+      "name": "width",
+      "required": false,
+      "schema": {
+       "default": 800,
+       "maximum": 2000,
+       "minimum": 200,
+       "title": "Width",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "svg",
+       "enum": [
+        "svg",
+        "png"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {},
+       "image/svg+xml": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Map"
+   },
+   "post": {
+    "operationId": "post_map_api_v1_maps_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MapIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MapResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Map"
+   }
+  },
+  "/api/v1/maps/detect": {
+   "post": {
+    "operationId": "detect_map_api_v1_maps_detect_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DetectIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DetectOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Detect Map"
+   }
+  },
   "/api/v1/picture": {
    "get": {
     "operationId": "get_picture_by_query_api_v1_picture_get",
@@ -3106,6 +3969,57 @@
     "summary": "Get Picture Meta By Name"
    }
   },
+  "/api/v1/places": {
+   "get": {
+    "operationId": "get_places_api_v1_places_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": true,
+      "schema": {
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlacesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Places"
+   }
+  },
   "/api/v1/requests": {
    "post": {
     "operationId": "post_v1_request_api_v1_requests_post",
@@ -3142,6 +4056,22 @@
      }
     },
     "summary": "Post V1 Request"
+   }
+  },
+  "/mcp": {
+   "post": {
+    "operationId": "post_mcp_mcp_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Post Mcp"
    }
   }
  }

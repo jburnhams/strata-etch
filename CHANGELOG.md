@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24 (maps and globes from real geography)
+
+**Etch draws maps and globes with labels, on request, from words, and as an MCP tool**
+Asked (Jonathan): use factual data with our looks, label countries, seas and capitals or cities as required, give a structured endpoint, pick requests up from prose and specs, and offer an MCP tool to authoring jobs.
+
+- **new** `src/etch/geo.py` (data, areas, `MapRequest`, detection in words), `mapdraw.py` (projection, looks, labels, tap regions), `maps_saved.py` (filing as candidates), `maps_api.py` (routes and `/mcp`), `geodata/` (trimmed Natural Earth and the Instrument Sans font, OFL).
+- **new** `tools/build_geodata.py`, `tools/build_map_seeds.py`, `tests/unit/test_geo.py`.
+- `seeds/maps.json`, `seeds/svg/map-uk.svg`, `map-world.svg`: real outlines replace the hand-drawn blocks; names and region ids are unchanged.
+- `specs.py`: a polygon region may have `more` parts (islands). `requests.py`: a request for a map draws and files it. `library.py`: PNGs render with the bundled font, so labels show. `cli.py`: `etch map`. `server/app.py`, `web/openapi.json`, `api.generated.ts`, two web test files: the routes and the new field.
+- `pyproject.toml`: strata-python floor 1.0.30, for its MCP server.
+
 ## 2026-12-23 (macOS CI runs apart)
 
 **macOS CI runs in its own workflow, so nothing waits for it**

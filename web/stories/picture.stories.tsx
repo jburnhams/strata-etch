@@ -43,8 +43,34 @@ export const StructuredCandidate: Story = {
       canvas: { width: 256, height: 256 },
     }
     mock.regions[5] = [
-      { id: 'fruit', label: 'Fruit', shape: 'rect', points: null, x0: 0.2, y0: 0.3, x1: 0.7, y1: 0.8, x: null, y: null, r: null },
-      { id: 'stem', label: 'Stem', shape: 'circle', points: null, x0: null, y0: null, x1: null, y1: null, x: 0.68, y: 0.2, r: 0.08 },
+      {
+        id: 'fruit',
+        label: 'Fruit',
+        shape: 'rect',
+        more: null,
+        points: null,
+        x0: 0.2,
+        y0: 0.3,
+        x1: 0.7,
+        y1: 0.8,
+        x: null,
+        y: null,
+        r: null,
+      },
+      {
+        id: 'stem',
+        label: 'Stem',
+        shape: 'circle',
+        more: null,
+        points: null,
+        x0: null,
+        y0: null,
+        x1: null,
+        y1: null,
+        x: 0.68,
+        y: 0.2,
+        r: 0.08,
+      },
     ]
   },
 }

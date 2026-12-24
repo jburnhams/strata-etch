@@ -22,6 +22,7 @@ from strata_python.db.writes import lock_row
 from strata_python.svg.render import render_svg_to_png
 
 from etch import settings, verdicts
+from etch.mapdraw import FONT
 from etch.models import (
     Concept,
     ConceptAlias,
@@ -129,6 +130,9 @@ class Facets(ApiModel):
     looks: list[Count]
     categories: list[Count]
     statuses: list[Count]
+
+
+FONTS = [str(FONT)]  # the only font a picture's text is drawn in; none is taken from the machine
 
 
 def _utc(t: datetime.datetime | None) -> datetime.datetime | None:
@@ -503,7 +507,7 @@ def png_by_name(
     if not MIN_SIZE <= size <= MAX_SIZE:
         raise ValueError(f"The size must be between {MIN_SIZE} and {MAX_SIZE} pixels; not {size}.")
     svg_text, sha = svg_by_name(db, name, look, tags)
-    return render_svg_to_png(svg_text, width=size), sha
+    return render_svg_to_png(svg_text, width=size, font_files=FONTS), sha
 
 
 def manifest(db: Session, look: str | None = None) -> Manifest:
@@ -549,7 +553,7 @@ def png(db: Session, picture_id: int, size: int = 256) -> bytes:
     deterministic (resvg, no system fonts), so the HTTP cache in front of it, keyed by picture id and size, is safe."""
     if not MIN_SIZE <= size <= MAX_SIZE:
         raise ValueError(f"The size must be between {MIN_SIZE} and {MAX_SIZE} pixels; not {size}.")
-    return render_svg_to_png(svg(db, picture_id), width=size)
+    return render_svg_to_png(svg(db, picture_id), width=size, font_files=FONTS)
 
 
 def digest(svg_text: str) -> str:

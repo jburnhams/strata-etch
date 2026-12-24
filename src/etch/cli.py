@@ -6,6 +6,7 @@
     etch look add NAME --title TITLE [--licence L] [--attribution A]                make a look of Etch's own
     etch import briefs SOURCE                                    add diagram briefs as diagram concepts with their specs
     etch import maps [FILE] [--look NAME]                        add declarative region-backed maps to the library
+    etch map [words | --area A --capitals ...] [-o FILE] [--save]  draw a map or globe from real geography
     etch export maps [-o FILE] [--look NAME] [--svg-dir DIR]     export approved region-backed maps as JSON
     etch search [WORDS...] [--status candidate|approved|rejected|superseded] [--look NAME]        find pictures
     etch approve ID / etch unapprove ID / etch reject ID [--reason WHY] [--note TEXT]                                        set a picture's status
@@ -42,9 +43,11 @@ from etch import (
     describe,
     drawing,
     embeddings,
+    geo,
     importer,
     library,
     maps,
+    maps_saved,
     picmatch,
     settings,
     specs,
@@ -181,6 +184,43 @@ def cmd_export_maps(args: argparse.Namespace) -> int:
             {"output": str(output_path), "maps": len(bundle.maps)},
             f"exported {len(bundle.maps)} map(s) to {output_path}",
         )
+    return 0
+
+
+def cmd_map(args: argparse.Namespace) -> int:
+    if args.words:
+        req = geo.detect(" ".join(args.words))
+        if req is None:
+            sys.exit('No map is asked for there; say "map of ..." or "globe ...".')
+    else:
+        req = geo.MapRequest(
+            area=args.area,
+            view="globe" if args.globe else "flat",
+            by="continents" if args.continents else "countries",
+            countries=args.countries,
+            seas=args.seas,
+            capitals=args.capitals,
+            cities=args.cities,
+            highlight=args.highlight,
+        )
+    req.look = args.look
+    try:
+        with db.session() as s:
+            saved = maps_saved.save(s, req) if args.save else None
+            out = saved.map if saved else maps_saved.draw(s, req)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    if args.output:
+        Path(args.output).write_text(out.svg + "\n", encoding="utf-8")
+    made = {
+        "name": saved.name if saved else None,
+        "picture_id": saved.picture_id if saved else None,
+        "area": out.area,
+        "labelled": [x.name for x in out.labels],
+        "dropped": out.dropped,
+    }
+    filed = f", filed as {saved.name!r} (#{saved.picture_id}) to approve" if saved else ""
+    _say(args, made, f"map of {out.title}: {len(out.labels)} labels, {len(out.dropped)} did not fit{filed}")
     return 0
 
 
@@ -582,6 +622,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     em_ex.add_argument("--json", action="store_true")
     em_ex.set_defaults(fn=cmd_export_maps)
+
+    mp = sub.add_parser("map", help='draw a map or globe from real geography: words ("map of Europe"), or options')
+    mp.add_argument("words", nargs="*", help="the map in words; without them the options below say it")
+    mp.add_argument("--area", default="world", help="world, a continent, uk, or countries joined by commas")
+    mp.add_argument("--globe", action="store_true")
+    mp.add_argument("--continents", action="store_true", help="each region a continent")
+    mp.add_argument("--countries", action="store_true", help="label countries")
+    mp.add_argument("--seas", action="store_true", help="label seas and oceans")
+    mp.add_argument("--capitals", action="store_true", help="label capital cities")
+    mp.add_argument("--cities", type=int, default=0, help="label this many of the largest cities")
+    mp.add_argument("--highlight", action="append", default=[], help="colour this country (repeatable)")
+    mp.add_argument("--look", help="child-vivid (default) or educational")
+    mp.add_argument("--save", action="store_true", help="file it in the library as a candidate")
+    mp.add_argument("-o", "--output", help="write the SVG here")
+    mp.add_argument("--json", action="store_true")
+    mp.set_defaults(fn=cmd_map)
 
     se = sub.add_parser("search", help="find pictures by name, plural, category or tag")
     se.add_argument("words", nargs="*")
