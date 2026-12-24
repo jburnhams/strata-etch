@@ -14,6 +14,11 @@ Asked (Jonathan): share the browsing and searching code with strata-threedee. Th
 - Some refusals are worded differently ("Only a waiting picture can be rejected; this one is approved.").
 - `web/src/screens/LibraryScreen.tsx`: strata-react's `AssetLibrary`; its tiles are a little shorter. 22 baselines of the Library page changed, no others.
 
+## 2026-12-24: one CI job per PR
+
+- `.github/workflows/ci.yml`: one Linux job with parallel steps replaces the separate jobs a PR waited for.
+- `.github/workflows/extended.yml`: other platforms and older Pythons, which nothing waits for.
+
 ## 2026-12-24 (search words are not names)
 
 **Asking for "car" no longer answers with an aerial tramway**
