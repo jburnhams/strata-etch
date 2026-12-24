@@ -36,7 +36,7 @@ def _status(db: Session) -> dict[int, str]:
 
 def test_merging_keeps_both_names_and_every_picture(planes: Session):
     out = concepts.merge(planes, "aeroplane", "airplane")
-    assert (out.name, out.also, len(out.pictures)) == ("aeroplane", ["airplane"], 2)
+    assert (out.name, out.also, len(out.pictures)) == ("aeroplane", ["airplane", "jet"], 2)
     # one approved picture per look: the kept concept's own
     assert _status(planes) == {1: "approved", 2: "superseded"}
     assert library.decisions(planes, 2)[-1].note == "airplane was merged into aeroplane."
@@ -47,8 +47,7 @@ def test_merging_keeps_both_names_and_every_picture(planes: Session):
     spec = specs.save_spec(planes, "airplane", specs.PictureSpec(kind="illustration", alt="A plane"))
     assert spec.concept_id == out.id
     _put(planes, "airplane", 3, status="candidate")
-    # a loose search word is not a name: it still makes its own concept
-    assert specs.save_spec(planes, "jet", specs.PictureSpec(kind="illustration")).concept_id != out.id
+    assert specs.save_spec(planes, "jet", specs.PictureSpec(kind="illustration")).concept_id == out.id
 
 
 def test_a_merge_can_tag_the_moved_pictures_so_both_stay_approved(planes: Session):
@@ -80,7 +79,7 @@ def test_merging_twice_carries_the_first_merge_along(planes: Session):
     _put(planes, "plane", 5)
     concepts.merge(planes, "airplane", "plane")
     out = concepts.merge(planes, "aeroplane", "airplane")
-    assert out.also == ["airplane", "plane"]
+    assert out.also == ["airplane", "jet", "plane"]
     assert library.meta_by_name(planes, "plane").name == "aeroplane"
 
 
@@ -142,13 +141,25 @@ def test_a_taxonomy_load_names_the_pairs_still_apart_and_passes_over_merged_name
     f = tmp_path / "concepts.csv"
     f.write_text(
         "id,name,heading,plural,subject_group,aliases,same_as_ids\n"
-        "1,aeroplane,aeroplane,aeroplanes,vehicle,,2\n2,airplane,airplane,airplanes,vehicle,jet,1\n"
+        "1,aeroplane,aeroplane,aeroplanes,vehicle,,2\n2,airplane,airplane,airplanes,vehicle,jet|,1\n"
     )
     assert taxonomy.load(planes, f).same == ["aeroplane = airplane"]
     concepts.merge(planes, "aeroplane", "airplane")
     r = taxonomy.load(planes, f)
     assert (r.same, r.merged, r.unknown) == ([], 1, [])
     assert library.meta_by_name(planes, "jet").name == "aeroplane"
+
+
+def test_a_merged_concepts_search_words_do_not_become_names(planes: Session):
+    gone = planes.scalars(select(Concept).where(Concept.name == "airplane")).one()
+    planes.add(ConceptAlias(concept_id=gone.id, text="holiday", source=specs.KEYWORD))
+    planes.commit()
+    out = concepts.merge(planes, "aeroplane", "airplane")
+    assert "holiday" not in out.also
+    with pytest.raises(KeyError, match="no approved picture for 'holiday'"):
+        library.meta_by_name(planes, "holiday")
+    # it still makes its own concept
+    assert specs.save_spec(planes, "holiday", specs.PictureSpec(kind="illustration")).concept_id != out.id
 
 
 def test_importing_again_does_not_undo_a_merge(library: Session, sample: Sample):
