@@ -16,7 +16,11 @@ Asked (Jonathan): where something can be drawn programmatically, do that instead
 - **new** `picture_tools.py`, on `/mcp`: `find_picture` and `get_picture` give an authoring agent an approved library picture or one drawn from code, with the SVG only when asked for, to copy or edit. No model is started.
 - `save_variant` on `/mcp` files an agent's edit of an approved picture as a candidate variant (tags say what changed, `derived:<id>` where from). An edit of an icon-set picture goes to a `<set>-edited` look with the set's licence and credit.
 
+## 2026-12-24 (specs stick to the named thing)
 
+The bicycle spec asked for a wall because the concept's one-line description said it leaned against one. The spec writer
+is now given the name and notes only, illustration specs may hold only parts of the named thing
+with at most 3 forbidden entries, no water under boats, and new descriptions are asked for without scenery (spec prompt v8).
 
 ## 2026-12-24 (dependency age)
 
@@ -38,6 +42,16 @@ Asked (Jonathan): use factual data with our looks, label countries, seas and cap
 - Asked next: `click_seas`, `click_capitals`, `click_cities` add sea and city regions; **new** `POST /api/v1/maps/locate` gives the place clicked, the distance to a target and the nearest cities. The data now holds sea outlines.
 - Clicking: regions are painted and listed biggest first, so enclaves are reachable, and labels take no pointer events.
 - Label options, asked after the first look at a crowded Europe: `label_order` (by drawn size, the default, or atlas importance), `label_size`, `label_spacing`, `max_labels`. Widths are measured with the bundled font, and a city dot no longer lands on another label.
+
+**Spec prompt v7: one thing, no scenery, joined parts overlap**
+A bicycle spec demanded a wall to lean on; "head is left of body" pushed an elephant's head off its body.
+
+- `spec_prompts/illustration.md`.
+
+**Pictures are drawn child-vivid by default**
+Asked: make the better drawing process the default.
+
+- `drawing.py`: an illustration is drawn in child-vivid however many parts its spec has; diagrams keep the size rule.
 
 **Spec prompt v6: specs leave the look to the look**
 Specs asked for outlines, thin poles and small subjects, which drawings then had to match.
