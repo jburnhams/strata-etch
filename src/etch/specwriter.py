@@ -19,7 +19,7 @@ from etch.embeddings import APP
 from etch.models import Concept, PictureSpecRecord
 from etch.specs import PictureSpec, infer_kind, resolve_concept, save_spec
 
-VERSION = 6
+VERSION = 8
 GROUP = "free"
 KINDS = ("illustration", "diagram")
 
@@ -73,9 +73,9 @@ def write(db: Session, name: str, *, kind: str | None = None, note: str = "") ->
     concept: Concept | None = resolve_concept(db, name)
     label = concept.name if concept else " ".join(name.split()).lower()
     use = _kind_of(label, kind)
-    detail = f"Concept: {label}\n" + (
-        f"Description: {concept.description}\n" if concept and concept.description else ""
-    )
+    # The concept's stored description is left out on purpose: it is one generated sentence that often adds a setting
+    # (the bicycle's leans against a wall), and a spec writer draws whatever it is told.
+    detail = f"Concept: {label}\n"
     if note:
         detail += f"Notes: {note}\n"
     answer = models.ChatAnswer.from_json(
