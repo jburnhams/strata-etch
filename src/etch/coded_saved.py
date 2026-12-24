@@ -10,15 +10,31 @@ from etch.models import Concept, Look, Picture
 from etch.specs import PictureSpec, put_picture, save_spec
 
 
-def switch(db: Session) -> list[Drawn]:
-    """File the code drawing of every concept whose name is one ("one o'clock", "ruler", "cube"), as a candidate under
-    that name, so approving it replaces the imported emoji. Running it again files nothing twice."""
+def switch(db: Session) -> tuple[list[Drawn], dict[str, str]]:
+    """File the code drawing of every concept whose name is one ("one o'clock", "ruler", "cube") and whose approved
+    pictures are all imported ones (the emoji), as a candidate under that name, so approving it replaces the emoji. A
+    concept with any other approved picture is someone's choice and is left alone. Returns what was filed, and the names
+    that could not be drawn with why. Running it again files nothing twice."""
+    origins: dict[str, set[str]] = {}
+    for name, origin in db.execute(
+        select(Concept.name, Picture.origin)
+        .join(Picture, Picture.concept_id == Concept.id)
+        .where(Picture.status == "approved")
+        .order_by(Concept.name)
+    ):
+        origins.setdefault(name, set()).add(origin)
     out: list[Drawn] = []
-    for name in db.scalars(select(Concept.name).order_by(Concept.name)).all():
+    skipped: dict[str, str] = {}
+    for name, seen in origins.items():
         # "diagram:" names are drawings already.
-        if not name.startswith("diagram:") and (req := detect(name)):
+        if seen != {"imported"} or name.startswith("diagram:") or not (req := detect(name)):
+            continue
+        try:
             out.append(save(db, req, name))
-    return out
+        except ValueError as e:  # a size the renderer refuses ("40 cm ruler") must not stop the rest
+            db.rollback()
+            skipped[name] = str(e)
+    return out, skipped
 
 
 def save(db: Session, req: DrawnRequest, concept_name: str | None = None) -> Drawn:
@@ -39,11 +55,11 @@ def save(db: Session, req: DrawnRequest, concept_name: str | None = None) -> Dra
     if same is None:
         canvas = {"drawn": {"kind": req.kind, "params": req.params}}
         spec = PictureSpec(kind="diagram", canvas=canvas, alt=out.alt)
-        # An existing concept keeps its own spec: the drawing is one more picture of it.
-        version = None
-        if concept_name is None:
-            version = save_spec(db, out.name, spec, author_model="code", prompt_version="drawn").version
-        same = put_picture(db, out.name, out.look, out.svg, source_ref=f"drawn:{digest[:12]}", spec_version=version)
+        # The spec carries the drawing's alt text and says it is drawn by code, for an existing concept too.
+        record = save_spec(db, out.name, spec, author_model="code", prompt_version="drawn")
+        same = put_picture(
+            db, out.name, out.look, out.svg, source_ref=f"drawn:{digest[:12]}", spec_version=record.version
+        )
         db.commit()
     out.picture_id = same.id
     return out

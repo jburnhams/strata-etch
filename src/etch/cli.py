@@ -266,12 +266,14 @@ def cmd_map(args: argparse.Namespace) -> int:
 
 def cmd_drawn(args: argparse.Namespace) -> int:
     if args.switch:
+        if args.words or args.look or args.save or args.output:
+            sys.exit("Use --switch on its own: it draws every emoji concept and files each to approve.")
         with db.session() as s:
-            filed = coded_saved.switch(s)
-        said = "\n".join(f"  #{d.picture_id:<5} {d.name}" for d in filed)
-        _say(
-            args, [d.model_dump(mode="json", exclude={"svg"}) for d in filed], f"{said}\n{len(filed)} drawn, to approve"
-        )
+            filed, skipped = coded_saved.switch(s)
+        said = "".join(f"  #{d.picture_id:<5} {d.name}\n" for d in filed)
+        said += "".join(f"  not drawn: {name}: {why}\n" for name, why in skipped.items())
+        data = {"filed": [d.model_dump(mode="json", exclude={"svg"}) for d in filed], "skipped": skipped}
+        _say(args, data, f"{said}{len(filed)} drawn, to approve")
         return 0
     req = coded.detect(" ".join(args.words))
     if req is None:

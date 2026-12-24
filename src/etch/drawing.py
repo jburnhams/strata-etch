@@ -147,6 +147,19 @@ def _is_drawn(db: Session, name: str) -> bool:
     return any("drawn" in spec.body.get("canvas", {}) for spec in db.scalars(stmt))
 
 
+def _described(db: Session, name: str) -> bool:
+    concept = resolve_concept(db, name)
+    if concept is None:
+        return False
+    body = db.scalar(
+        select(PictureSpecRecord.body)
+        .where(PictureSpecRecord.concept_id == concept.id)
+        .order_by(PictureSpecRecord.version.desc())
+        .limit(1)
+    )
+    return body is not None and any(body.get(key) for key in ("elements", "relations", "labels"))
+
+
 def submit(
     db: Session,
     name: str,
@@ -161,7 +174,10 @@ def submit(
     DrawingError, with the sentence to show, when the models are not chosen, the concept or spec is missing, a drawing of
     the same spec and look is still under way, or strata-agent refuses."""
     transport = transport or http_transport
-    if coded.detect(name.removeprefix("diagram:")) or (name.startswith("diagram:") and _is_drawn(db, name)):
+    # A spec that describes more than the name ("triangle" with labelled corners) is still left for a model to draw.
+    if (coded.detect(name.removeprefix("diagram:")) and not _described(db, name)) or (
+        name.startswith("diagram:") and _is_drawn(db, name)
+    ):
         raise DrawingError(f"Etch draws {name!r} from code (etch drawn), so no model is asked.")
     author, judge = author or settings.SETTINGS.get("author_model"), settings.SETTINGS.get("judge_model")
     if not 0 <= max_cost <= MAX_COST_CEILING:

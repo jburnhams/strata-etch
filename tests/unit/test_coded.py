@@ -177,12 +177,17 @@ def test_new_kinds_refuse_bad_params(kind, params):
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="5"/></svg>'
 
 
-def test_switch_files_drawings_beside_emoji(db_session):
+def test_switch_files_drawings_beside_emoji_only(db_session):
     importer.add_look(db_session, "emoji", "Emoji", "", "")
-    for name in ("one o'clock", "fox"):
+    for name in ("one o'clock", "40 cm ruler", "cube", "fox"):
         put_picture(db_session, name, "emoji", SVG, origin="imported", status="approved")
+    put_picture(db_session, "cube", "emoji", SVG.replace("5", "6"), status="approved")  # someone's own drawing
     db_session.commit()
-    first = coded_saved.switch(db_session)
-    assert [d.name for d in first] == ["one o'clock"]
-    assert [d.picture_id for d in coded_saved.switch(db_session)] == [first[0].picture_id]
-    assert library.detail(db_session, first[0].picture_id).status == "candidate"
+    filed, skipped = coded_saved.switch(db_session)
+    assert [d.name for d in filed] == ["one o'clock"]
+    assert list(skipped) == ["40 cm ruler"]
+    assert [d.picture_id for d in coded_saved.switch(db_session)[0]] == [filed[0].picture_id]
+    detail = library.detail(db_session, filed[0].picture_id)
+    assert detail.status == "candidate"
+    assert detail.spec is not None
+    assert detail.spec.alt == filed[0].alt
