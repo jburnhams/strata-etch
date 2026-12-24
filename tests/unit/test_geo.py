@@ -209,6 +209,7 @@ def test_maps_over_mcp(client: TestClient):
     assert {t["name"] for t in listed["result"]["tools"]} == {
         "find_places",
         "make_map",
+        "get_flag",
         "find_picture",
         "get_picture",
         "save_variant",

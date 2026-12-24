@@ -32,9 +32,11 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     POST   /api/v1/maps/detect {text}                                the map a sentence asks for, or null
     POST   /api/v1/maps/locate {map, x, y, target?, nearest?}        the place clicked, distance to target, nearest cities
     GET    /api/v1/places?q=                                         countries, seas and cities by name
+    GET    /api/v1/flags/{country}?format=svg|png&width=             a country's official flag, by name or ISO code
+    GET    /api/v1/flags/{country}/meta                              its source page, licence, author and SVG
     GET    /api/v1/drawings                                          what can be drawn from code, with parameter names
     POST   /api/v1/drawings {kind, params, look?, save?}             a clock, fraction, coin, number line...: SVG and alt
-    POST   /mcp                                                      MCP tools `find_picture`, `get_picture`, `save_variant`, `find_places`, `make_map`
+    POST   /mcp                                                      MCP tools `find_picture`, `get_picture`, `save_variant`, `find_places`, `make_map`, `get_flag`
 
 The two image routes answer bytes, not an `ApiModel`, so they are not in the generated types: the web app puts their
 URL (`api.url`) in an `<img>`. A picture's drawn content never changes, so they are cached for a year per id and size.
@@ -71,6 +73,7 @@ from etch import (
     verdicts,
 )
 from etch import requests as asks
+from etch.flags_api import add_flags
 from etch.maps_api import add_maps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -298,6 +301,7 @@ def create_app() -> FastAPI:
         return asks.create(s, b.name, b.audience, b.note, spec=b.spec)
 
     add_maps(app, records, __version__)
+    add_flags(app)
 
     @app.get("/api/v1/drawings")
     def get_drawings() -> list[coded.DrawnKind]:
