@@ -38,7 +38,8 @@ def _label(c: Concept) -> str:
 def _prompt(concepts: list[Concept]) -> str:
     return (
         "For each picture name below, write one plain sentence describing what a picture of it shows, without using "
-        "the name itself. Reply with only JSON: an object keyed by the exact name, each value a string.\n\n"
+        "the name itself. Describe only the thing: its shape, parts and colours, with no scenery, setting, holder or "
+        "action the name does not include. Reply with only JSON: an object keyed by the exact name, each value a string.\n\n"
     ) + "\n".join(f"- {_label(c)}" for c in concepts)
 
 

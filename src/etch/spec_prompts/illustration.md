@@ -13,8 +13,11 @@ Detail to give:
 - 2 to 5 relations: how the subject sits on the canvas ("the umbrella is centred and fills about nine tenths of the height"),
   how the parts sit together, and what must be absent ("no ground line"). Do not demand exact positions or counts the
   subject does not need: each relation is a test the drawing must pass.
-- A picture of one thing shows only that thing: no wall, ground, stand, scenery or anything for it to lean on or sit on,
-  unless the name asks for it (a boat may have a little water).
+- The name is the whole brief. A picture of one thing shows only that thing: no wall, ground, stand, scenery, prop or
+  anything for it to lean on or sit on, unless the name itself asks for it (a boat may have a little water). Every element
+  is a part of the named thing.
+- "forbidden" has at most 3 entries, each a mistake a drawer would really make for this subject. Naming an unlikely
+  object puts it in the drawer's head.
 - Parts that join are related with "overlaps", never "left of", "right of", "above" or "below": those keep parts apart.
 - No labels unless the picture is meant to carry a word. Square canvas, 512 by 512, unless the subject is clearly wide or tall.
 - Alt text names the thing and its state ("A red open umbrella seen from the side").
