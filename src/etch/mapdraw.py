@@ -376,7 +376,7 @@ def _place_labels(
             name = escape(shown)
             # The halo is a copy underneath: paint-order is not honoured by every renderer.
             parts.append(
-                f'<g id="label-{item.kind}-{slug(item.name)}">{mark}<text {text} fill="none" stroke="#ffffff" '
+                f'<g id="label-{item.kind}-{slug(item.name)}" pointer-events="none">{mark}<text {text} fill="none" stroke="#ffffff" '
                 f'stroke-width="{size * 0.28:.1f}" stroke-linejoin="round" opacity="0.85">{name}</text>'
                 f'<text {text} fill="{colour}">{name}</text></g>'
             )
@@ -440,6 +440,9 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
             f'<path id="coast" d="{"".join(_path(s) for _, s, _ in shapes)}" fill="none" stroke="{style.ink}" '
             f'stroke-width="{seam + stroke * 1.6:.2f}" stroke-linejoin="round"/>'
         )
+    # Biggest first, so an enclave (Lesotho) is painted over the country round it, and in the data the last region
+    # holding a point is the one seen there.
+    shapes.sort(key=lambda x: -_area(x[1][0]) if x[1] else 0)
     lit_any = any(name in highlight for name, _, _ in shapes)
     for name, shape, fill in shapes:
         if not shape:

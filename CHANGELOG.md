@@ -12,6 +12,7 @@ Asked (Jonathan): use factual data with our looks, label countries, seas and cap
 - `seeds/maps.json`, `seeds/svg/map-uk.svg`, `map-world.svg`: real outlines replace the hand-drawn blocks; names and region ids are unchanged.
 - `specs.py`: a polygon region may have `more` parts (islands). `requests.py`: a request for a map draws and files it. `library.py`: PNGs render with the bundled font, so labels show. `cli.py`: `etch map`. `server/app.py`, `web/openapi.json`, `api.generated.ts`, two web test files: the routes and the new field.
 - `pyproject.toml`: strata-python floor 1.0.30, for its MCP server.
+- Clicking: regions are painted and listed biggest first, so enclaves are reachable, and labels take no pointer events.
 - Label options, asked after the first look at a crowded Europe: `label_order` (by drawn size, the default, or atlas importance), `label_size`, `label_spacing`, `max_labels`. Widths are measured with the bundled font, and a city dot no longer lands on another label.
 
 ## 2026-12-23 (macOS CI runs apart)

@@ -89,6 +89,15 @@ def test_crowded_labels_go_to_the_biggest_that_fit():
     assert ">UK</text>" in europe.svg
 
 
+def test_regions_can_be_clicked():
+    out = mapdraw.draw(geo.MapRequest(area="africa", countries=True), "educational")
+    ids = [r.id for r in out.regions]
+    assert len(ids) == len(set(ids))
+    assert all(f'<path id="{i}"' in out.svg for i in ids)
+    assert ids.index("south_africa") < ids.index("lesotho")  # the last match is the one on top
+    assert out.svg.count('<g id="label-') == out.svg.count('pointer-events="none"')
+
+
 def test_globe_highlight_names_and_markers():
     req = geo.MapRequest(
         view="globe",
