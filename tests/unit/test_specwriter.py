@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from strata_python.testing import FakeModels
 
 from etch import cli, specwriter
+from etch.models import Concept
 from etch.specs import PictureSpec
 
 GOOD = {
