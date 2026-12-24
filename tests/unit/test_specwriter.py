@@ -99,3 +99,12 @@ def test_a_new_map_concept_keeps_its_own_kind(library: Session, fake_models: Fak
     fake_models.results["chat"] = _chat(json.dumps({**GOOD, "kind": "diagram"}))
     specwriter.write(library, "map:the old town")
     assert library.scalars(select(Concept).where(Concept.name == "map:the old town")).one().kind == "map"
+
+
+def test_the_stored_description_is_not_part_of_the_brief(library: Session, fake_models: FakeModels):
+    library.add(Concept(name="bicycle", kind="illustration", description="A vehicle leans against a wall."))
+    library.flush()
+    reply = _chat(json.dumps(GOOD))
+    fake_models.results["chat"] = reply
+    specwriter.write(library, "bicycle")
+    assert "against a wall" not in reply.sent  # type: ignore[attr-defined]
