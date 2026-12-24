@@ -322,12 +322,11 @@ def test_spec_version_zero_is_a_missing_spec_not_the_latest(ready: Session):
         drawing.submit(ready, "cat", spec_version=0, transport=Agent())
 
 
-def test_look_for_chooses_by_complexity() -> None:
-    assert drawing.look_for({"elements": [{}] * 5, "labels": ["a", "b"]}) == "child-vivid"
-    assert drawing.look_for({}) == "child-vivid"
-    assert drawing.look_for({"elements": [{}] * 6}) == "educational"
-    assert drawing.look_for({"elements": [{}], "labels": ["a", "b", "c"]}) == "educational"
-
+def test_look_for_draws_pictures_vivid_and_sizes_up_diagrams() -> None:
+    assert drawing.look_for("illustration", {"elements": [{}] * 12, "labels": []}) == "child-vivid"
+    assert drawing.look_for("diagram", {"elements": [{}] * 5, "labels": ["a", "b"]}) == "child-vivid"
+    assert drawing.look_for("diagram", {"elements": [{}] * 6}) == "educational"
+    assert drawing.look_for("map", {"elements": [{}], "labels": ["a", "b", "c"]}) == "educational"
 
 def test_submit_uses_the_complexity_look_the_explicit_look_and_the_default_when_unregistered(ready: Session):
     from sqlalchemy import delete

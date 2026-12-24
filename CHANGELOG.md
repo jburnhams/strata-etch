@@ -11,6 +11,12 @@ Asked: drop the ask-first rule for version updates, and hold third-party release
 
 ## 2026-12-24
 
+**Pictures are drawn child-vivid by default**
+Asked: make the better drawing process the default.
+
+- `drawing.py`: an illustration is drawn in child-vivid however many parts its spec has; diagrams keep the size rule.
+
+
 **Spec prompt v6: specs leave the look to the look**
 Specs asked for outlines, thin poles and small subjects, which drawings then had to match.
 
