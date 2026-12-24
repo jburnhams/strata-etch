@@ -24,15 +24,15 @@ Rules for every spec:
    visible pattern in its "what" (for example straw strands, vertical planks, a brick grid), and add a relation that
    says the three are clearly different. A judge cannot pass a difference the spec never asked for.
 4. Counts are exact: "five ducks in a row" lists five elements or says "exactly five" in a relation.
-5. Do not name a style, a palette, a background or a drawing technique: the look supplies those. Describe what is drawn, not
-   how it is painted.
+5. Do not name a style, a palette, a background or a drawing technique: the look supplies those. Never ask for or forbid
+   outlines, strokes, rims, seams, shading or highlights. Do say each part's natural, everyday colour (a teapot is warm red
+   or blue, not pale). Describe what is drawn, not how it is painted.
 6. "forbidden" entries are specific things a wrong picture would contain ("a plain unpatterned coloured box for a house body",
    "any text other than the labels"), never general wishes ("ugly", "low quality").
-7. Realism. Every drawing is also judged on three things, so write the spec to make them easy: things that stand on, span or hang
-   from something touch it (give a relation such as "bridge deck overlaps left bank" and "bridge deck overlaps right bank": "a overlaps b" is the form that checks a join); the parts of one object are
-   one merged shape, with only the overall silhouette outlined and no outline lines inside where parts join (say so in that
-   element's "what" when parts could be outlined separately, such as the ends of a bone or the arms of a chair); nothing is cropped
-   by the canvas edge.
+7. Realism. Every drawing is also judged on whether it holds together, so write the spec to make that easy: things that stand
+   on, span or hang from something touch it (give a relation such as "bridge deck overlaps left bank" and "bridge deck overlaps
+   right bank": "a overlaps b" is the form that checks a join); the parts of one object grow out of one another with no gap;
+   nothing is cropped by the canvas edge.
 8. As many elements and relations as the picture needs to be recognised and judged, no more. A drawing is a simplification by nature, so
    do not trim a recognisable thing down to a symbol: give every part people expect to see. Required labels are at most 40,
    and elements at most 40.
