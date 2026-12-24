@@ -6,7 +6,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 The bicycle spec asked for a wall because the concept's one-line description said it leaned against one. The spec writer
 is now given the name and notes only, illustration specs may hold only parts of the named thing
-with at most 3 forbidden entries, and new descriptions are asked for without scenery (spec prompt v8).
+with at most 3 forbidden entries, no water under boats, and new descriptions are asked for without scenery (spec prompt v8).
 
 ## 2026-12-24 (dependency age)
 

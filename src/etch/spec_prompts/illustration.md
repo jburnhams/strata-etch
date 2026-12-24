@@ -1,4 +1,4 @@
-Kind: illustration. One recognisable thing or a simple scene, drawn so a child can name it at a glance (an umbrella, a
+Kind: illustration. One recognisable thing, on its own and not in a scene, drawn so a child can name it at a glance (an umbrella, a
 fallen flag, a chick walking away).
 
 Detail to give:
@@ -14,7 +14,7 @@ Detail to give:
   how the parts sit together, and what must be absent ("no ground line"). Do not demand exact positions or counts the
   subject does not need: each relation is a test the drawing must pass.
 - The name is the whole brief. A picture of one thing shows only that thing: no wall, ground, stand, scenery, prop or
-  anything for it to lean on or sit on, unless the name itself asks for it (a boat may have a little water). Every element
+  anything for it to lean on, sit on or float in (a sailboat has no water), unless the name itself asks for it. Every element
   is a part of the named thing.
 - "forbidden" has at most 3 entries, each a mistake a drawer would really make for this subject. Naming an unlikely
   object puts it in the drawer's head.
