@@ -2,6 +2,18 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24 (one library with strata-threedee)
+
+**Finding, searching and deciding are strata-python's now, and the Library page is strata-react's**
+Asked (Jonathan): share the browsing and searching code with strata-threedee. The API's shapes are the same, and on the whole catalogue (902 pictures, 3,493 names) every name gets the same picture as before in every look.
+
+- **new** `src/etch/assets.py`: `PICTURES`, Etch's `strata_python.assets.AssetLibrary` (one approved picture per concept, look and tags; each decision tells strata-agent), `by_look` and `resolve_concept` (from `specs.py`).
+- `models.py`: `Concept`, `ConceptAlias`, `Picture` and `PictureDecision` take the shared columns. The tables do not change, so there is no migration; in Python a decision's `picture_id` is `asset_id`.
+- `library.py`, `requests.py`, `concepts.py`, `specs.py`: lookup, ranking, search, counts, locking, approving, rejecting and preferring go to `PICTURES`; Etch's copies are gone.
+- Search also finds a picture by its concept's other names and its own tags ("airplane" finds 5, was 3), and a word with a hyphen (`animals-nature`).
+- Some refusals are worded differently ("Only a waiting picture can be rejected; this one is approved.").
+- `web/src/screens/LibraryScreen.tsx`: strata-react's `AssetLibrary`; its tiles are a little shorter. 22 baselines of the Library page changed, no others.
+
 ## 2026-12-24 (search words are not names)
 
 **Asking for "car" no longer answers with an aerial tramway**

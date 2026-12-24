@@ -23,7 +23,6 @@ from typing import Any, ClassVar
 
 from sqlalchemy import (
     JSON,
-    Boolean,
     DateTime,
     Float,
     ForeignKey,
@@ -32,9 +31,9 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
-    false,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, MappedAsDataclass, mapped_column
+from strata_python.assets.store import AliasRow, AssetRow, ConceptRow, DecisionRow
 from strata_python.db import NAMING_CONVENTION
 from strata_python.db.vectors import Vector
 
@@ -61,47 +60,30 @@ class Look(Base):
     attribution: Mapped[str] = mapped_column(String(300), default="")
 
 
-class Concept(Base):
+class Concept(ConceptRow, Base):
     """What a picture shows. `name` is what is asked for ("cat", or prefixed "map:uk-countries"); a concept's pictures
-    are its looks. `tags` is space-separated lower-case words, searched with `name`, `heading` and `plural` in
-    `library.search`; by-name lookups and requests resolve `heading`, `name`, `plural` and `ConceptAlias` rows."""
+    are its looks. The shared columns, and how a name finds a concept, are `strata_python.assets`'."""
 
     __tablename__ = "concepts"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
-    name: Mapped[str] = mapped_column(String(120), unique=True)
-    plural: Mapped[str] = mapped_column(String(120), default="")
-    category: Mapped[str] = mapped_column(String(60), default="")
-    tags: Mapped[str] = mapped_column(Text, default="")
-    # From the taxonomy (`etch taxonomy load`, taxonomy.py): empty until a file has been loaded. `heading` is the
-    # taxonomy's word for the concept, qualified where a name has two senses ("bat (animal)"); `name` stays what
-    # an import or a request used, so nothing that already resolves stops resolving.
-    heading: Mapped[str] = mapped_column(String(160), default="", server_default="")
+    category: Mapped[str] = mapped_column(String(60), default="")  # as it was made: no index
+    # From the taxonomy (`etch taxonomy load`, taxonomy.py), as `heading` and `variants` are: empty until one is loaded.
     subject_group: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
     taxonomy_version: Mapped[str] = mapped_column(String(40), default="", server_default="")
     kind: Mapped[str] = mapped_column(String(20), default="illustration", server_default="illustration", index=True)
     # One plain sentence on what a picture of it shows, written by a model (`etch describe`); empty until then. It is
     # part of the text that is embedded for matching names (strata-models' picture-match eval matched on it).
     description: Mapped[str] = mapped_column(String(400), default="", server_default="")
-    # The variants its pictures should cover, from the taxonomy: "cut: whole sliced" (`specs.parse_variants`). The first
-    # value is what a plain request means; a value is matched by a picture with that tag, and may have none.
-    variants: Mapped[str] = mapped_column(String(400), default="", server_default="")
 
 
-class ConceptAlias(Base):
+class ConceptAlias(AliasRow, Base):
     """Another word for a concept: a name that resolves to it, from the taxonomy CSV (`source="taxonomy"`), a merge
-    (`merged`) or a caller (`proposed`); or a search word that does not (`specs.NOT_NAMES`)."""
+    (`merged`) or a caller (`proposed`); or a search word that does not (`strata_python.assets.store.NOT_NAMES`)."""
 
     __tablename__ = "aliases"
     __table_args__ = (UniqueConstraint("concept_id", "text", name="uq_aliases_concept_text"),)
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
-    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), index=True)
-    text: Mapped[str] = mapped_column(String(120), index=True)
-    source: Mapped[str] = mapped_column(String(20))
     request_ref: Mapped[str] = mapped_column(String(120), default="", server_default="")
-    # On a `merged` name: the tags of the pictures it meant ("cat face" is cat, tagged face), so it still finds them.
-    tags: Mapped[str] = mapped_column(String(400), default="", server_default="")
 
 
 class PictureSpecRecord(Base):
@@ -124,10 +106,11 @@ class PictureSpecRecord(Base):
     )
 
 
-class Picture(Base):
+class Picture(AssetRow, Base, kw_only=True):
     """One SVG of a concept in a look. The drawn content (`svg`, `svg_sha256`) never changes; only `status` does
     (`candidate`, `approved`, `rejected` or `superseded`) and the time it last changed. Ids grow and are never reused,
-    so the library pages by `after=<id>`: hence AUTOINCREMENT on SQLite."""
+    so the library pages by `after=<id>`: hence AUTOINCREMENT on SQLite. `tags` are what sets it apart from the
+    concept's others ("flying side-view"): one is approved per concept, look and set of tags."""
 
     __tablename__ = "pictures"
     __table_args__ = (
@@ -135,41 +118,24 @@ class Picture(Base):
         {"sqlite_autoincrement": True},
     )
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
     concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), index=True)
     look_id: Mapped[int] = mapped_column(ForeignKey("looks.id"), index=True)
     svg: Mapped[str] = mapped_column(Text)
     svg_sha256: Mapped[str] = mapped_column(String(64))
-    origin: Mapped[str] = mapped_column(String(20))  # "imported" now; "generated" with the drawing step
+    origin: Mapped[str] = mapped_column(String(20))  # "imported", "seeded", "drawn" or "generated"
     source_ref: Mapped[str] = mapped_column(String(160), default="")  # where an import came from: "noto:cat"
-    status: Mapped[str] = mapped_column(String(20), default="candidate", index=True)
-    created: Mapped[datetime.datetime] = mapped_column(
-        DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
-    )
-    decided: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     spec_id: Mapped[int | None] = mapped_column(ForeignKey("specs.id", ondelete="SET NULL"), default=None, index=True)
     regions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
-    # What sets this picture apart from the concept's others ("flying side-view"): sorted, spaces between. One approved
-    # picture per concept, look and set of tags.
-    tags: Mapped[str] = mapped_column(String(400), default="", server_default="")
-    # The concept's picture when a request names no look; at most one per concept, always an approved one.
-    preferred: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
-class PictureDecision(Base):
+class PictureDecision(DecisionRow, Base):
     """An audit record of an actual review decision. Old approved imports have no invented human decision event."""
 
     __tablename__ = "decisions"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
-    picture_id: Mapped[int] = mapped_column(ForeignKey("pictures.id", ondelete="CASCADE"), index=True)
-    status: Mapped[str] = mapped_column(String(20))
-    note: Mapped[str] = mapped_column(String(500), default="", server_default="")
-    actor: Mapped[str] = mapped_column(String(80), default="operator", server_default="operator")
+    # The shared code calls it an asset; the column keeps its name.
+    asset_id: Mapped[int] = mapped_column("picture_id", ForeignKey("pictures.id", ondelete="CASCADE"), index=True)
     reason: Mapped[str] = mapped_column(String(20), default="", server_default="")  # the quick one, `verdicts.Reason`
-    created: Mapped[datetime.datetime] = mapped_column(
-        DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
-    )
 
 
 class PictureRequest(Base):

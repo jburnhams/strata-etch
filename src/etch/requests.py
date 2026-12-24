@@ -7,11 +7,13 @@ import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from strata_python.assets.store import as_utc
 from strata_python.contracts import ApiModel, Page
 
-from etch import coded, geo, mapdraw, settings
+from etch import coded, geo, mapdraw
+from etch.assets import PICTURES, by_look, resolve_concept
 from etch.models import Concept, Look, Picture, PictureRequest
-from etch.specs import PictureSpec, name_tags, parse_variants, resolve_concept
+from etch.specs import PictureSpec
 
 MAX_NAME = 120
 MAX_NOTE = 300
@@ -31,76 +33,32 @@ class RequestOut(ApiModel):
     spec: PictureSpec | None = None
 
 
-def _utc(t: datetime.datetime) -> datetime.datetime:
-    return t.replace(tzinfo=datetime.UTC) if t.tzinfo is None else t.astimezone(datetime.UTC)
-
-
 def best_picture_id(
-    db: Session, concept_id: int, audience: str | None = None, tags: str = ""
+    db: Session, concept: Concept, audience: str | None = None, tags: str = ""
 ) -> tuple[bool, int | None]:
-    """`(has_pictures, id)`: whether the concept has any picture, and the approved one a request is answered with. Only
-    pictures with every tag asked for (`parse_tags` form) are considered; of those, the look asked for, else the
-    preferred picture, else the first variant (`Concept.variants`: a whole ham), then one not tagged as any, then the others,
-    else the default look, else one with no other tags, else the oldest. Shared with `embeddings.match`, so
-    both say the same picture."""
-    rows = db.execute(
-        select(Picture, Look.name)
-        .join(Look, Look.id == Picture.look_id)
-        .where(Picture.concept_id == concept_id)
-        .order_by(Picture.id)
-    ).all()
-    wanted = set(tags.split())
-    approved = [(p, look) for p, look in rows if p.status == "approved" and wanted <= set(p.tags.split())]
-    if not approved:
-        return bool(rows), None
-    default = settings.default_look()
-    facets = parse_variants(db.scalar(select(Concept.variants).where(Concept.id == concept_id)) or "").values()
-    first, lesser = {v[0] for v in facets}, {value for v in facets for value in v[1:]}
-
-    def rank(p: Picture, look: str) -> tuple[bool, bool, bool, bool, bool, bool, int]:
-        tags = set(p.tags.split())
-        return (
-            look != audience,
-            not p.preferred,
-            bool(tags & lesser),
-            not tags & first,
-            look != default,
-            bool(tags - first),
-            p.id,
-        )
-
-    best = min(approved, key=lambda pl: rank(*pl))
-    return True, best[0].id
+    """`(has_pictures, id)`: whether the concept has any picture, and the approved one a request is answered with, by the
+    rules in `strata_python.assets` (`AssetLibrary.best`). Shared with `embeddings.match`, so both say the same picture."""
+    first, then = by_look(db, audience)
+    best = PICTURES.best(db, concept, tags, first=first, then=then)
+    if best is not None:
+        return True, best.id
+    return db.scalar(select(Picture.id).where(Picture.concept_id == concept.id).limit(1)) is not None, None
 
 
-def named_picture_id(
-    db: Session, concept: Concept, name: str, audience: str | None = None, tags: str = ""
-) -> tuple[bool, int | None]:
-    """`best_picture_id` for a concept found by `name`: a merged name ("cat face") first tries the pictures it meant, and
-    gets the concept's own answer when none of them is approved."""
-    meant = name_tags(db, concept, name)
-    if meant:
-        has_any, picture_id = best_picture_id(db, concept.id, audience, f"{tags} {meant}")
-        if picture_id is not None:
-            return has_any, picture_id
-    return best_picture_id(db, concept.id, audience, tags)
-
-
-def _answer(db: Session, r: PictureRequest, concept_cache: dict[str, Concept | None] | None = None) -> RequestOut:
+def _answer(db: Session, r: PictureRequest, cache: dict[str, tuple[Concept, str] | None] | None = None) -> RequestOut:
     key = " ".join((r.name or "").split()).lower()
-    if concept_cache is not None and key in concept_cache:
-        concept = concept_cache[key]
+    if cache is not None and key in cache:
+        found = cache[key]
     else:
-        concept = resolve_concept(db, r.name)
-        if concept_cache is not None:
-            concept_cache[key] = concept
+        found = PICTURES.named(db, r.name)
+        if cache is not None:
+            cache[key] = found
     state, picture_id = "open", None
-    if concept is not None:
-        meant = name_tags(db, concept, r.name) if concept.kind == "map" else ""
-        if meant:  # a labelled map is not answered by the blank one
-            has_any, picture_id = best_picture_id(db, concept.id, r.audience, meant)
-        else:
-            has_any, picture_id = named_picture_id(db, concept, r.name, r.audience)
+    if found is not None:
+        concept, meant = found
+        has_any, picture_id = best_picture_id(db, concept, r.audience, meant)
+        if meant and picture_id is None and concept.kind != "map":  # a labelled map is not answered by the blank one
+            has_any, picture_id = best_picture_id(db, concept, r.audience)
         state = "answered" if picture_id else "unapproved" if has_any else "open"
     spec = PictureSpec.model_validate(r.spec) if r.spec is not None else None
     return RequestOut(
@@ -108,7 +66,7 @@ def _answer(db: Session, r: PictureRequest, concept_cache: dict[str, Concept | N
         name=r.name,
         audience=r.audience,
         note=r.note,
-        created=_utc(r.created),
+        created=as_utc(r.created),
         state=state,
         picture_id=picture_id,
         spec=spec,
@@ -183,7 +141,7 @@ def page(db: Session, after: int | None = None, limit: int = 20) -> Page[Request
     if after is not None:
         stmt = stmt.where(PictureRequest.id < after)
     rows = list(db.scalars(stmt))
-    cache: dict[str, Concept | None] = {}
+    cache: dict[str, tuple[Concept, str] | None] = {}
     items = [_answer(db, r, cache) for r in rows[:limit]]
     return Page[RequestOut](items=items, next=str(items[-1].id) if len(rows) > limit else None)
 

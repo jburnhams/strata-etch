@@ -6,9 +6,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import library
+from etch.assets import resolve_concept
 from etch.importer import import_flashtap
 from etch.models import Concept, ConceptAlias
-from etch.specs import MERGED, MERGED_WORD, resolve_concept
+from etch.specs import MERGED, MERGED_WORD
 from etch.taxonomy import ALIAS_TEXT_LIMIT, load
 
 
