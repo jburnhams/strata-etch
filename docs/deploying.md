@@ -2,7 +2,7 @@
 
 The app is one process: `uv run etch serve` (FastAPI plus the built React app). Run it however you run long-lived services; [deploy/etch.service](../deploy/etch.service) is a systemd user-unit example.
 
-1. Build the web app once per checkout: `cd web && npm ci && npm run build` (writes into `src/etch/server/static/`).
+1. Build the web app once per checkout: `cd web && npm ci && npm run build` (writes into `src/etch/server/static/`, and the picture renderer into `src/etch/coded_render/`). The service also needs `node` on its `PATH` (or `ETCH_NODE`) to draw clocks, fractions and the like.
 2. `uv sync --locked --no-dev` installs the runtime dependencies only.
 3. Choose where the records go. With nothing set they go to a SQLite file in the app's home, `~/.etch/etch.db` (move it with `ETCH_HOME`), outside the checkout, so a fresh checkout keeps them. For the shared Postgres, give the service `ETCH_DATABASE_URL` (or `STRATA_DB_URL`) and `STRATA_DB_LIVE=1` from an environment file only the service user can read; strata-python's README ("Database") has the rest. The schema is migrated when the server first needs it.
 4. Start `uv run --locked --no-dev etch serve --host 127.0.0.1 --port <port>`. In a service, give uv's full path: systemd does not search `~/.local/bin`.

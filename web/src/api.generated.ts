@@ -345,6 +345,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drawings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Drawings */
+        get: operations["get_drawings_api_v1_drawings_get"];
+        put?: never;
+        /** Post Drawing */
+        post: operations["post_drawing_api_v1_drawings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manifest": {
         parameters: {
             query?: never;
@@ -668,6 +686,22 @@ export interface components {
         DetectOut: {
             request: components["schemas"]["MapRequest"] | null;
         };
+        /** DrawingIn */
+        DrawingIn: {
+            /** Kind */
+            kind: string;
+            /** Look */
+            look?: string | null;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Save
+             * @default false
+             */
+            save: boolean;
+        };
         /**
          * DrawingInfo
          * @description How a drawn picture was made: the job, its models and strata-agent's run page (a link when `agent_runs_url` is set).
@@ -685,6 +719,30 @@ export interface components {
             job_id: number;
             /** Judge Model */
             judge_model: string;
+        };
+        /** Drawn */
+        Drawn: {
+            /** Alt */
+            alt: string;
+            /** Kind */
+            kind: string;
+            /** Look */
+            look: string;
+            /** Name */
+            name: string;
+            /** Picture Id */
+            picture_id: number | null;
+            /** Svg */
+            svg: string;
+        };
+        /** DrawnKind */
+        DrawnKind: {
+            /** Kind */
+            kind: string;
+            /** Optional */
+            optional: string[];
+            /** Required */
+            required: string[];
         };
         /** EtchSettings */
         EtchSettings: {
@@ -2109,6 +2167,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EtchSystemInfo"];
+                };
+            };
+        };
+    };
+    get_drawings_api_v1_drawings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawnKind"][];
+                };
+            };
+        };
+    };
+    post_drawing_api_v1_drawings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drawn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

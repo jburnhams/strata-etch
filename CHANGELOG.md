@@ -2,7 +2,19 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
-## 2026-12-24 (maps and globes from real geography)
+## 2026-12-24 (pictures drawn from code)
+
+**Clocks, fractions, coins, number lines and the like are drawn by strata-react, not by a model**
+Asked (Jonathan): where something can be drawn programmatically, do that instead of a still or an agent drawing; the drawing code can stay in strata-react.
+
+- **new** `web/render/render.tsx`, `web/vite.render.config.ts`: renders one strata-react component to a standalone SVG, built into `src/etch/coded_render/`. The server now needs Node to draw these.
+- **new** `src/etch/coded.py` (asking the renderer, reading a name's words), `coded_saved.py` (filing as candidates), `tests/unit/test_coded.py`.
+- `requests.py`: a request whose whole name is one of these is drawn and filed. `drawing.py`: no model is asked for one. `server/app.py`: `GET`/`POST /api/v1/drawings`. `cli.py`: `etch drawn`.
+- `web/package.json`: strata-react 2.7 to 3.4 (chosen by Jonathan; 2.7 has none of these components); `build` also builds the renderer.
+- `pyproject.toml`: the built files are now `artifacts` of every target. Correction: `uv build` had been leaving the web app out of the wheel, because it builds the wheel from the sdist.
+- `.github/workflows/`: the Python jobs build the renderer first.
+
+
 
 **Etch draws maps and globes with labels, on request, from words, and as an MCP tool**
 Asked (Jonathan): use factual data with our looks, label countries, seas and capitals or cities as required, give a structured endpoint, pick requests up from prose and specs, and offer an MCP tool to authoring jobs.

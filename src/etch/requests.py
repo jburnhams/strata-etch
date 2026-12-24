@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel, Page
 
-from etch import geo, mapdraw, settings
+from etch import coded, geo, mapdraw, settings
 from etch.models import Concept, Look, Picture, PictureRequest
 from etch.specs import PictureSpec, name_tags, parse_variants, resolve_concept
 
@@ -127,6 +127,18 @@ def _map_asked(name: str, note: str, spec: PictureSpec | None) -> geo.MapRequest
     return geo.detect(f"{name}. {note}. {spec.alt if spec is not None else ''}")
 
 
+def _drawing_asked(name: str, spec: PictureSpec | None) -> coded.DrawnRequest | None:
+    """The code drawing a request asks for: its spec's `canvas.drawn` block, else what its name says. A spec that
+    describes more than the name does (elements, relations or labels) is left for drawing."""
+    if spec is not None:
+        block = spec.canvas.get("drawn")
+        if block is not None:
+            return coded.DrawnRequest.model_validate(block)
+        if spec.elements or spec.relations or spec.labels:
+            return None
+    return coded.detect(name)
+
+
 def create(
     db: Session, name: str, audience: str | None = None, note: str = "", spec: PictureSpec | None = None
 ) -> RequestOut:
@@ -152,6 +164,11 @@ def create(
             from etch import maps_saved  # late: the library it files into reaches back to this module
 
             clean = maps_saved.save(db, wanted).name
+        elif (drawn := _drawing_asked(clean, spec)) is not None:
+            drawn.look = audience if audience in coded.LOOKS else None
+            from etch import coded_saved  # late, as maps_saved is
+
+            clean = coded_saved.save(db, drawn).name
     spec_data = PictureSpec.model_validate(spec).model_dump(mode="json") if spec is not None else None
     row = PictureRequest(name=clean, audience=audience, note=note, spec=spec_data)
     db.add(row)

@@ -26,10 +26,13 @@ dev = [
     "diff-cover>=9",
 ]
 
+[tool.hatch.build]
+# The React build and the picture renderer are gitignored but must ship: `cd web && npm run build` before `uv build`.
+# For every target, since `uv build` makes the wheel from the sdist.
+artifacts = ["src/etch/server/static/**", "src/etch/coded_render/**"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/etch"]
-# The React build is gitignored but must ship in the wheel: `cd web && npm run build` before `uv build`.
-artifacts = ["src/etch/server/static/**"]
 
 [tool.pytest.ini_options]
 pythonpath = ["tests/utils"]

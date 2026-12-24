@@ -51,6 +51,12 @@ Etch draws maps in code from [Natural Earth](https://www.naturalearthdata.com/) 
 
 The bundled `map:uk` and `map:world` seeds are drawn this way (`tools/build_map_seeds.py`); run `etch import maps` again to take them up.
 
+## Drawn from code
+
+Clocks (analogue and digital), fractions, number lines, ten frames, rekenreks, base-ten blocks, arrays, equal groups, number bonds, coins and notes, tally marks, thermometers, jugs, scales, length bars and fill levels are drawn by [strata-react](https://github.com/jburnhams/strata-react)'s own components, so they are exactly right. A request whose whole name is one of them ("a clock showing quarter past three", "3 by 4 array") is drawn and filed to approve. Also `uv run etch drawn "50p coin" -o coin.svg`, and `GET`/`POST /api/v1/drawings`.
+
+This needs `node` when serving (or `ETCH_NODE` set to it), and the renderer built: `cd web && npm ci && npm run build:render`.
+
 ## Documentation
 
 | Document | What it is |

@@ -31,6 +31,8 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/v1/maps?area=&countries=&capitals=...&format=svg|png  the same as an image
     POST   /api/v1/maps/detect {text}                                the map a sentence asks for, or null
     GET    /api/v1/places?q=                                         countries, seas and cities by name
+    GET    /api/v1/drawings                                          what can be drawn from code, with parameter names
+    POST   /api/v1/drawings {kind, params, look?, save?}             a clock, fraction, coin, number line...: SVG and alt
     POST   /mcp                                                      MCP tools `find_places` and `make_map`
 
 The two image routes answer bytes, not an `ApiModel`, so they are not in the generated types: the web app puts their
@@ -53,7 +55,20 @@ from strata_python.contracts import Page
 from strata_python.db.web import DbSession, add_database
 from strata_python.tasks.ticker import Ticker
 
-from etch import __version__, concepts, db, embeddings, library, picmatch, settings, specs, system, verdicts
+from etch import (
+    __version__,
+    coded,
+    coded_saved,
+    concepts,
+    db,
+    embeddings,
+    library,
+    picmatch,
+    settings,
+    specs,
+    system,
+    verdicts,
+)
 from etch import requests as asks
 from etch.maps_api import add_maps
 
@@ -82,6 +97,10 @@ class RequestIn(BaseModel):
     audience: str | None = None
     note: str = ""
     spec: specs.PictureSpec | None = None
+
+
+class DrawingIn(coded.DrawnRequest):
+    save: bool = False  # file it in the library as a candidate to approve
 
 
 def create_app() -> FastAPI:
@@ -278,6 +297,15 @@ def create_app() -> FastAPI:
         return asks.create(s, b.name, b.audience, b.note, spec=b.spec)
 
     add_maps(app, records, __version__)
+
+    @app.get("/api/v1/drawings")
+    def get_drawings() -> list[coded.DrawnKind]:
+        return list(coded.kinds())
+
+    @app.post("/api/v1/drawings")
+    def post_drawing(b: DrawingIn, s: DbSession) -> coded.Drawn:
+        req = coded.DrawnRequest(kind=b.kind, params=b.params, look=b.look)
+        return coded_saved.save(s, req) if b.save else coded.draw(req)
 
     web.add_web(app, STATIC, LANDING)  # last: its catch-all serves the web app at every other path
     return app

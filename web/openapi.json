@@ -436,6 +436,40 @@
     "title": "DetectOut",
     "type": "object"
    },
+   "DrawingIn": {
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "look": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Look"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "save": {
+      "default": false,
+      "title": "Save",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "DrawingIn",
+    "type": "object"
+   },
    "DrawingInfo": {
     "description": "How a drawn picture was made: the job, its models and strata-agent's run page (a link when `agent_runs_url` is set).",
     "properties": {
@@ -480,6 +514,80 @@
      "agent_run_url"
     ],
     "title": "DrawingInfo",
+    "type": "object"
+   },
+   "Drawn": {
+    "properties": {
+     "alt": {
+      "title": "Alt",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "look": {
+      "title": "Look",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     },
+     "svg": {
+      "title": "Svg",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "look",
+     "name",
+     "svg",
+     "alt",
+     "picture_id"
+    ],
+    "title": "Drawn",
+    "type": "object"
+   },
+   "DrawnKind": {
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "optional": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Optional",
+      "type": "array"
+     },
+     "required": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Required",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind",
+     "required",
+     "optional"
+    ],
+    "title": "DrawnKind",
     "type": "object"
    },
    "EtchSettings": {
@@ -3450,6 +3558,64 @@
      }
     },
     "summary": "Get System"
+   }
+  },
+  "/api/v1/drawings": {
+   "get": {
+    "operationId": "get_drawings_api_v1_drawings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DrawnKind"
+         },
+         "title": "Response Get Drawings Api V1 Drawings Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Drawings"
+   },
+   "post": {
+    "operationId": "post_drawing_api_v1_drawings_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DrawingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawn"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Drawing"
    }
   },
   "/api/v1/manifest": {

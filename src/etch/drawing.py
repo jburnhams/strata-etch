@@ -23,7 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
-from etch import picmatch, settings
+from etch import coded, picmatch, settings
 from etch.iconsets import refuse_icon_set
 from etch.models import Concept, DrawingJob, Look, Picture, PictureSpecRecord
 from etch.specs import put_picture, resolve_concept
@@ -138,6 +138,12 @@ def look_for(body: dict[str, Any]) -> str:
     return "child-vivid" if simple else "educational"
 
 
+def _is_drawn(db: Session, name: str) -> bool:
+    concept = resolve_concept(db, name)
+    stmt = select(PictureSpecRecord).where(PictureSpecRecord.concept_id == (concept.id if concept else 0))
+    return any("drawn" in spec.body.get("canvas", {}) for spec in db.scalars(stmt))
+
+
 def submit(
     db: Session,
     name: str,
@@ -152,6 +158,8 @@ def submit(
     DrawingError, with the sentence to show, when the models are not chosen, the concept or spec is missing, a drawing of
     the same spec and look is still under way, or strata-agent refuses."""
     transport = transport or http_transport
+    if coded.detect(name.removeprefix("diagram:")) or (name.startswith("diagram:") and _is_drawn(db, name)):
+        raise DrawingError(f"Etch draws {name!r} from code (etch drawn), so no model is asked.")
     author, judge = author or settings.SETTINGS.get("author_model"), settings.SETTINGS.get("judge_model")
     if not 0 <= max_cost <= MAX_COST_CEILING:
         raise DrawingError(f"The cost ceiling must be between 0 and {MAX_COST_CEILING} dollars.")
