@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { colorSchemeScript, format } from 'strata-react'
 import { describe, expect, it } from 'vite-plus/test'
 import type { ConceptDetail } from '../../src/api'
-import { describeChoice } from '../../src/screens/ConceptScreen'
+import { describeChoice, namesOf } from '../../src/screens/ConceptScreen'
 import { orMissing, requestProblem, stateWord, statusWord } from '../../src/api'
 import { detailOf, facetsOf, initialPictures, initialRequests, systemNearlyFull, systemStatus } from '../../src/mocks/fixtures'
 import { picturePage, requestPage } from '../../src/mocks/handlers'
@@ -113,6 +113,13 @@ describe('index.html', () => {
   it('inlines the colour-scheme script ThemeProvider expects, so a dark page does not flash light', () => {
     const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
     expect(html).toContain(`<script>${colorSchemeScript()}</script>`)
+  })
+})
+
+describe('namesOf', () => {
+  it('lists the merged names, then the everyday words', () => {
+    expect(namesOf({ also: ['cell phone'], words: ['phone'] } as unknown as ConceptDetail)).toBe('also called cell phone, phone')
+    expect(namesOf({ also: [], words: [] } as unknown as ConceptDetail)).toBe('')
   })
 })
 

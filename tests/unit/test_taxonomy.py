@@ -1,14 +1,19 @@
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from pathlib import Path
 
 import pytest
+from fastapi import FastAPI
 from sample import Sample
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from strata_python.clients.taxonomy import TaxonomyClient
 
-from etch import library
+from etch import concepts, library
 from etch.importer import import_flashtap
 from etch.models import Concept, ConceptAlias
-from etch.taxonomy import ALIAS_TEXT_LIMIT, load
+from etch.specs import resolve_concept
+from etch.taxonomy import ALIAS_TEXT_LIMIT, Catalogue, from_service, load
 
 
 def _file(tmp_path: Path, body: str) -> Path:
@@ -153,3 +158,101 @@ def test_an_alias_of_exactly_the_limit_is_accepted():
     from etch.taxonomy import _parse_aliases
 
     assert _parse_aliases("y" * ALIAS_TEXT_LIMIT, set()) == ["y" * ALIAS_TEXT_LIMIT]
+
+
+def _item(name: str, meaning: str | None = None, relation: str = "exact", **fields: str) -> dict[str, object]:
+    names = [{"kind": "plural", "text": fields["plural"]}] if "plural" in fields else []
+    row = {"id": name, "name": name, "heading": name, "subject_group": "animal"} | fields
+    return {
+        "id": name,
+        "label": name,
+        "names": names,
+        "fields": row,
+        "meaning": meaning,
+        "relation": relation if meaning else None,
+    }
+
+
+class _Service:
+    """strata-taxonomy's lists, changed by a test between two loads."""
+
+    def __init__(self) -> None:
+        self.lists: dict[str, list[dict[str, object]]] = {
+            "pictures": [
+                _item("cat", "cat-n", plural="cats", aliases="kitty pet"),
+                _item("dog", "dog-n", aliases="pet"),
+                _item("dog face", "dog-n", variant_of="dog", variant="face"),  # reached through dog, so no rival to it
+                _item("red circle", "circle-n", "broad"),  # one kind of circle is not what "circle" means
+            ],
+            "words": [
+                _item("hound", "dog-n"),
+                _item("Pet", "dog-n"),  # also a keyword of both
+                _item("moggy", None, picture_ref="cat"),  # chosen by a person, whatever it means
+                _item("pup", "cat-n", picture_ref="dog"),  # chosen beats meant
+                _item("cats", "dog-n"),  # already a picture's plural
+                _item("hounds", "dog-n", lemma="hound"),  # its base word's business
+                _item("round", "circle-n"),
+                _item("ghost", None, picture_ref="ghost"),  # a picture Etch does not have
+            ],
+        }
+
+    def app(self) -> FastAPI:
+        app = FastAPI()
+
+        @app.get("/api/v1/lists")
+        def lists() -> list[dict[str, object]]:
+            return [{"name": n, "domain": "d", "items": len(x), "version": "v7"} for n, x in self.lists.items()]
+
+        @app.get("/api/v1/lists/{name}")
+        def one(name: str) -> dict[str, object]:
+            return {"name": name, "version": "v7", "items": self.lists[name], "meanings": {}}
+
+        return app
+
+
+def test_words_and_meanings_come_from_strata_taxonomy(
+    db_session: Session, sample: Sample, live_app: Callable[..., AbstractContextManager[str]], tmp_path: Path
+):
+    _import(db_session, sample)
+    service = _Service()
+
+    def found(name: str) -> str | None:
+        c = resolve_concept(db_session, name)
+        return c.name if c else None
+
+    with live_app(service.app()) as url:
+        client = TaxonomyClient(url)
+        r = load(db_session, from_service(client))
+        assert (r.version, r.updated, r.words, r.unknown) == ("v7", 2, 4, ["dog face", "red circle"])
+        assert [found(w) for w in ("hound", "PET", "moggy", "pup", "round", "ghost")] == [
+            *("dog", "dog", "cat", "dog"),
+            *(None, None),
+        ]
+        dog = db_session.scalars(select(Concept).where(Concept.name == "dog")).one()
+        shown = concepts.detail(db_session, dog.id)
+        assert (shown.words, shown.meaning) == (["hound", "pet", "pup"], "dog-n")
+        again = load(db_session, from_service(client))
+        assert (again.updated, again.unchanged, again.words) == (0, 2, 4)
+
+        # A file says nothing of words or meanings, so it takes neither away.
+        load(db_session, _aliases_file(tmp_path, "dog,dog,dogs,animal,pet woof\n"))
+        assert (found("hound"), dog.meaning, found("woof")) == ("dog", "dog-n", "dog")
+
+        service.lists["words"] = [_item("moggy", "dog-n")]
+        service.lists["pictures"][1] = _item("dog", None, aliases="pet")
+        r = load(db_session, from_service(client))
+        assert (r.words, found("hound"), found("moggy"), found("pet"), dog.meaning) == (0, None, None, "cat", "")
+
+
+def test_a_merged_name_keeps_its_picture_when_a_word_wants_it(db_session: Session, sample: Sample):
+    _import(db_session, sample)
+    concepts.merge(db_session, "cat", "dog", "bark")
+    words = {"dog": "cat", "hound": "dog"}
+    r = load(
+        db_session, Catalogue("test", "v1", [{"name": "cat", "heading": "cat", "subject_group": "animal"}], {}, words)
+    )
+    assert r.words == 1  # "dog" is a name that was merged, so it still means the barking picture
+    hound = resolve_concept(db_session, "hound")
+    assert hound is not None
+    assert hound.name == "cat"
+    assert _alias_texts(db_session, "cat").count("dog") == 1

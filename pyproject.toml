@@ -87,3 +87,7 @@ extra-paths = ["tests/utils"]
 # Our own packages are exempt. Override one only with the owner's permission: add it here with a comment saying why.
 exclude-newer = "48 hours"
 exclude-newer-package = { strata-python = false }
+
+# Until strata-python releases `clients.taxonomy` (its pull request 348): then drop this and raise the minimum version.
+[tool.uv.sources]
+strata-python = { git = "https://github.com/jburnhams/strata-python", rev = "0b64159237f13d771e0e26c85efb471e0035a4d6" }

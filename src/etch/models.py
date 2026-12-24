@@ -86,10 +86,14 @@ class Concept(Base):
     # The variants its pictures should cover, from the taxonomy: "cut: whole sliced" (`specs.parse_variants`). The first
     # value is what a plain request means; a value is matched by a picture with that tag, and may have none.
     variants: Mapped[str] = mapped_column(String(400), default="", server_default="")
+    # What it shows, as an id in Open English WordNet ("oewn-02141851-n"), when that fits exactly; from strata-taxonomy.
+    # Other apps' words and models of the same thing carry the same id.
+    meaning: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
 
 
 class ConceptAlias(Base):
-    """An alternate name resolving to a concept, from the taxonomy CSV (`source="taxonomy"`) or proposed by callers."""
+    """An alternate name resolving to a concept, from the taxonomy (`source="taxonomy"`, its search keywords, or
+    `"word"`, an everyday word that means it) or proposed by callers."""
 
     __tablename__ = "aliases"
     __table_args__ = (UniqueConstraint("concept_id", "text", name="uq_aliases_concept_text"),)
