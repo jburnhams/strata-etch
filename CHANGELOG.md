@@ -2,6 +2,23 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24: one CI job per PR
+
+- `.github/workflows/ci.yml`: one Linux job with parallel steps replaces the separate jobs a PR waited for.
+- `.github/workflows/extended.yml`: other platforms and older Pythons, which nothing waits for.
+
+## 2026-12-24 (search words are not names)
+
+**Asking for "car" no longer answers with an aerial tramway**
+Found while comparing Etch with strata-threedee: a taxonomy load filed the search words each picture's emoji came with as names, and the lowest id won, so "bowl" gave american football, "book" a blue book and "sheep" a ewe.
+
+- `src/etch/specs.py`: `resolve_concept` answers from names only; a `keyword` or `merged-word` alias never does.
+- `src/etch/taxonomy.py`: words in `aliases` with only spaces between them load as `keyword`; entries with `|` or `,`, and exact ids (`map:uk-countries`), stay names. A load no longer fails on a word a merge already left on the concept.
+- `src/etch/concepts.py`: a merge passes on the merged concept's other names as names, and its search words as search words.
+- **new** `src/etch/migrations/20261224_b7d2f5a90c18_keyword_aliases.py`: turns the single words already filed as names into search words, so nothing has to be loaded again.
+- What changes for a caller: such a word now finds no picture by name, including the few that were right by luck ("burger", "torch"). They come back when the taxonomy's file lists them as names (`burger|`). Searching the library finds them as before.
+- `src/etch/models.py`, `docs/design.md`, `AGENTS.md`: say so. Tests in `test_taxonomy.py`, `test_specs.py`, `test_concepts.py`, `test_database.py`.
+
 ## 2026-12-24 (country flags)
 
 **A country's official flag by name or ISO code, fetched from Wikimedia Commons**
