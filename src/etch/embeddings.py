@@ -132,7 +132,7 @@ def match(db: Session, name: str, k: int = 5) -> list[Match]:
     out: list[Match] = []
     for row, distance in hits:
         c = db.get_one(Concept, row.concept_id)  # the foreign key cascades, so an embedding always has its concept
-        _, picture = best_picture_id(db, c.id)
+        _, picture = best_picture_id(db, c)
         out.append(
             Match(
                 concept_id=c.id,

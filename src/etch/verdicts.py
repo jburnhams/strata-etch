@@ -38,12 +38,11 @@ def note(db: Session, p: Picture, decision: PictureDecision) -> None:
     another picture, and this one was still good enough to use."""
     if decision.status == "superseded":
         return
-    db.flush()  # its id is the row's key
     db.execute(
         update(DrawingVerdict)
         .where(
             DrawingVerdict.state == "waiting",
-            DrawingVerdict.decision_id.in_(select(PictureDecision.id).where(PictureDecision.picture_id == p.id)),
+            DrawingVerdict.decision_id.in_(select(PictureDecision.id).where(PictureDecision.asset_id == p.id)),
         )
         .values(state="replaced", answer="", updated=datetime.datetime.now(datetime.UTC))
         .execution_options(synchronize_session=False)
@@ -75,7 +74,7 @@ def deliver(db: Session, *, timeout_s: float = drawing.TIMEOUT_S) -> str:
         select(DrawingVerdict, PictureDecision, DrawingJob.remote_id, Picture.svg_sha256)
         .join(PictureDecision, PictureDecision.id == DrawingVerdict.decision_id)
         .join(DrawingJob, DrawingJob.id == DrawingVerdict.job_id)
-        .join(Picture, Picture.id == PictureDecision.picture_id)
+        .join(Picture, Picture.id == PictureDecision.asset_id)
         .where(DrawingVerdict.state == "waiting")
         .order_by(DrawingVerdict.id)
     ).all()

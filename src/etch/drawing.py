@@ -24,9 +24,10 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
 from etch import coded, picmatch, settings
+from etch.assets import resolve_concept
 from etch.iconsets import refuse_icon_set
 from etch.models import Concept, DrawingJob, Look, Picture, PictureSpecRecord
-from etch.specs import described, put_picture, resolve_concept
+from etch.specs import described, put_picture
 
 Transport = Callable[[str, str, dict[str, Any] | None], dict[str, Any]]
 ACTIVE = ("submitted", "running")

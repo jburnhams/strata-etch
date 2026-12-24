@@ -15,6 +15,23 @@ Asked (Jonathan): draw what simple rules and maths can, with strata-react, and s
 - `tests/unit/test_coded.py`: the new kinds and names.
 - Review fixes: `cli.py` leaves a rejected drawing rejected and reports it; `coded_saved.py` skips a descriptive brief and takes up a run that stopped before preferring; `drawing.py` checks the spec version asked for (`described` moved to `specs.py`); `README.md`: plain flags are not found by name; tests in `test_coded.py`.
 
+## 2026-12-24: Python 3.13 or later
+
+- `requires-python`, `uv.lock` and the lint and type-check targets now say 3.13, the version CI and the deployments already run.
+
+## 2026-12-24 (one library with strata-threedee)
+
+**Finding, searching and deciding are strata-python's now, and the Library page is strata-react's**
+Asked (Jonathan): share the browsing and searching code with strata-threedee. The API's shapes are the same, and on the whole catalogue (902 pictures, 3,493 names) every name gets the same picture as before in every look.
+
+- **new** `src/etch/assets.py`: `PICTURES`, Etch's `strata_python.assets.AssetLibrary` (one approved picture per concept, look and tags; each decision tells strata-agent), `by_look` and `resolve_concept` (from `specs.py`).
+- `models.py`: `Concept`, `ConceptAlias`, `Picture` and `PictureDecision` take the shared columns. The tables do not change, so there is no migration; in Python a decision's `picture_id` is `asset_id`.
+- `library.py`, `requests.py`, `concepts.py`, `specs.py`: lookup, ranking, search, counts, locking, approving, rejecting and preferring go to `PICTURES`; Etch's copies are gone.
+- Search also finds a picture by its concept's other names and its own tags ("airplane" finds 5, was 3), and a word with a hyphen (`animals-nature`).
+- Some refusals are worded differently ("Only a waiting picture can be rejected; this one is approved.").
+- `web/src/screens/LibraryScreen.tsx`: strata-react's `AssetLibrary`; its tiles are a little shorter. 22 baselines of the Library page changed, no others.
+- `pyproject.toml`, `web/package.json`: strata-python 1.0.36 and strata-react 3.5.3, the first releases with the shared code. `.gitignore`: Storybook's lock file.
+
 ## 2026-12-24 (words from strata-taxonomy)
 
 **Etch reads its names from strata-taxonomy, and an everyday word finds the picture that means it**

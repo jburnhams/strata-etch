@@ -44,6 +44,7 @@ from strata_python.svg.render import render_svg_to_png
 
 from etch import (
     __version__,
+    assets,
     briefs,
     coded,
     coded_saved,
@@ -608,7 +609,7 @@ def cmd_concept(args: argparse.Namespace) -> int:
             elif args.change == "tag":
                 out = concepts.set_tags(s, args.id, args.tags)
             else:
-                c = specs.resolve_concept(s, args.name)
+                c = assets.resolve_concept(s, args.name)
                 if c is None:
                     raise KeyError(f"There is no concept called {args.name!r}.")
                 out = concepts.detail(s, c.id)

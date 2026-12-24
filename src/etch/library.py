@@ -15,13 +15,14 @@ from collections.abc import Sequence
 from typing import Literal, cast
 
 from pydantic import Field
-from sqlalchemy import Select, func, or_, select
-from sqlalchemy.orm import InstrumentedAttribute, Session
+from sqlalchemy import Select, func, select
+from sqlalchemy.orm import Session
+from strata_python.assets.store import STATUSES, Count, as_utc
 from strata_python.contracts import ApiModel, Page
-from strata_python.db.writes import lock_row
 from strata_python.svg.render import render_svg_to_png
 
 from etch import settings, verdicts
+from etch.assets import PICTURES, by_look
 from etch.mapdraw import FONT
 from etch.models import (
     Concept,
@@ -41,12 +42,9 @@ from etch.specs import (
     PictureRegion,
     PictureSpec,
     parse_regions,
-    parse_tags,
     regions_hash,
-    resolve_concept,
 )
 
-STATUSES = ("candidate", "approved", "rejected", "superseded")
 TRANSITIONS = ("candidate", "approved")
 MIN_SIZE, MAX_SIZE = 16, 1024
 
@@ -118,11 +116,6 @@ class DecisionOut(ApiModel):
     answer: str = ""  # why it refused, or has not been told yet
 
 
-class Count(ApiModel):
-    name: str
-    count: int
-
-
 class Facets(ApiModel):
     """What the library holds, for its filters: pictures in each look, category and status."""
 
@@ -133,14 +126,6 @@ class Facets(ApiModel):
 
 
 FONTS = [str(FONT)]  # the only font a picture's text is drawn in; none is taken from the machine
-
-
-def _utc(t: datetime.datetime | None) -> datetime.datetime | None:
-    # Every time stored here is UTC. SQLite keeps no zone, so its times come back naive; Postgres's come back in the
-    # session's zone. Either way the answer is in UTC.
-    if t is None:
-        return None
-    return t.replace(tzinfo=datetime.UTC) if t.tzinfo is None else t.astimezone(datetime.UTC)
 
 
 def _summary(p: Picture, c: Concept, look: Look) -> PictureSummary:
@@ -209,8 +194,8 @@ def _detail(db: Session, p: Picture, c: Concept, look: Look) -> PictureDetail:
         attribution=look.attribution,
         source_ref=p.source_ref,
         svg_sha256=p.svg_sha256,
-        created=_utc(p.created) or p.created,
-        decided=_utc(p.decided),
+        created=as_utc(p.created),
+        decided=None if p.decided is None else as_utc(p.decided),
         drawing=_drawing_info(db, p),
         others=_others(db, p),
     )
@@ -222,10 +207,6 @@ def _joined() -> Select[Picture, Concept, Look]:
         .join(Concept, Concept.id == Picture.concept_id)
         .join(Look, Look.id == Picture.look_id)
     )
-
-
-def escape_like(word: str) -> str:
-    return word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def search(
@@ -243,64 +224,24 @@ def search(
     make one skip."""
     if status is not None and status not in STATUSES:
         raise ValueError(f"The status must be one of {', '.join(STATUSES)}; not {status!r}.")
-    stmt = _joined().order_by(Picture.id).limit(limit + 1)
-    for word in q.lower().split():
-        # Word starts only: "cat" finds "cat face" and category "cats-..." but not "education" (a substring match
-        # filled a search for "cat" with unrelated pictures). Hyphens count as spaces, so "nature" starts a word in
-        # "animals-nature".
-        escaped = escape_like(word)
-        stmt = stmt.where(
-            or_(
-                *(
-                    clause
-                    for col in (
-                        Concept.name,
-                        Concept.heading,
-                        Concept.plural,
-                        Concept.category,
-                        Concept.subject_group,
-                        Concept.tags,
-                    )
-                    for clause in (
-                        func.replace(func.lower(col), "-", " ").like(f"{escaped}%", escape="\\"),
-                        func.replace(func.lower(col), "-", " ").like(f"% {escaped}%", escape="\\"),
-                    )
-                )
-            )
-        )
+    stmt = PICTURES.matching(_joined(), q, Concept.subject_group)
     if status is not None:
         stmt = stmt.where(Picture.status == status)
     if look:
         stmt = stmt.where(Look.name == look)
     if category:
         stmt = stmt.where(Concept.category == category)
-    if after is not None:
-        stmt = stmt.where(Picture.id > after)
-    rows = db.execute(stmt).all()
-    items = [_summary(p, c, lk) for p, c, lk in rows[:limit]]
-    return Page[PictureSummary](items=items, next=str(items[-1].id) if len(rows) > limit else None)
+    return PICTURES.page(db, stmt, make=lambda row: _summary(*row), after=after, limit=limit)
 
 
 def facets(db: Session) -> Facets:
     """How many pictures each look, category and status holds, by name."""
-
-    def counted(column: InstrumentedAttribute[str]) -> list[Count]:
-        rows = db.execute(
-            select(column, func.count(Picture.id))
-            .select_from(Picture)
-            .join(Concept)
-            .join(Look)
-            .group_by(column)
-            .order_by(column)
-        )
-        return [Count(name=str(name), count=n) for name, n in rows]
-
-    total = db.scalar(select(func.count(Picture.id))) or 0
+    looks = select(Look.name, func.count(Picture.id)).join(Picture).group_by(Look.name).order_by(Look.name)
     return Facets(
-        total=total,
-        looks=counted(Look.name),
-        categories=[c for c in counted(Concept.category) if c.name],
-        statuses=counted(Picture.status),
+        total=db.scalar(select(func.count(Picture.id))) or 0,
+        looks=[Count(name=name, count=n) for name, n in db.execute(looks)],
+        categories=PICTURES.counts(db, Concept.category),
+        statuses=PICTURES.counts(db, Picture.status),
     )
 
 
@@ -316,116 +257,17 @@ def detail(db: Session, picture_id: int) -> PictureDetail:
 
 
 def set_status(db: Session, picture_id: int, status: str) -> PictureDetail:
-    """Approve, unapprove or reopen after serializing and revalidating the picture's review state."""
+    """Approve a picture, or put it back to waiting."""
     if status not in TRANSITIONS:
         raise ValueError(f"The target status must be one of {', '.join(TRANSITIONS)}; not {status!r}.")
-    return _approve(db, picture_id) if status == "approved" else _unapprove(db, picture_id)
-
-
-def review_row(db: Session, picture_id: int) -> tuple[Picture, Concept, Look]:
-    """Admit a picture with one total lock order per database, and only then read its review state.
-
-    PostgreSQL's concept is located by joining to the immutable picture FK while locking only `Concept`. The joined
-    picture is a snapshot read, not a row lock: every approval, rejection and reopening therefore takes Concept before
-    Picture, whether it will later approve a different candidate or unapprove the current winner. Taking the target
-    first and waiting for the concept would deadlock with that winner waiting in the opposite order. After group
-    admission the shared lock_row takes the target's FOR UPDATE lock and reads its current state.
-
-    SQLite must not use that joined lookup before admission: even a plain first SELECT could pin the stale snapshot.
-    Its separate branch makes the existing no-op picture UPDATE the first statement, serialising the database before
-    any reads, then locks the concept group for the same validation path. This is not a local transaction or a retry
-    policy: the caller's single transaction still commits or rolls back every change together.
-    """
-    try:
-        if db.get_bind().dialect.name == "sqlite":
-            p = lock_row(db, Picture, picture_id)
-            c = lock_row(db, Concept, p.concept_id)
-        else:
-            c = db.scalars(
-                select(Concept)
-                .join(Picture, Picture.concept_id == Concept.id)
-                .where(Picture.id == picture_id)
-                .execution_options(populate_existing=True)
-                .with_for_update(of=Concept)
-            ).one_or_none()
-            if c is None:
-                raise KeyError(f"No Concept for picture {picture_id}.")
-            p = lock_row(db, Picture, picture_id)
-    except KeyError:
-        raise KeyError(f"There is no picture {picture_id}.") from None
-    # Both locks are now held. Always return current state, not the concept-finding snapshot read above.
-    db.refresh(p)
-    row = db.execute(_joined().where(Picture.id == picture_id)).first()
-    if row is None:
-        raise KeyError(f"There is no picture {picture_id}.")
-    return p, c, row[2]
-
-
-def _unapprove(db: Session, picture_id: int) -> PictureDetail:
-    p, c, look = review_row(db, picture_id)
-    with db.begin_nested():
-        if p.status != "candidate":
-            record_decision(db, p, "candidate", "", "operator")
-        # Reopening an already-waiting picture invents neither another timestamp nor another decision.
-    db.commit()
-    return _detail(db, p, c, look)
-
-
-def record_decision(db: Session, p: Picture, status: str, note: str, actor: str, reason: verdicts.Reason = "") -> None:
-    """Write a status transition and its audit row together in the caller's review transaction."""
-    if status not in STATUSES:
-        raise ValueError(f"Invalid review status {status!r}.")
-    if "\x00" in note:
-        raise ValueError("Review notes must not contain a NUL character.")
-    if len(note.strip()) > 500:
-        raise ValueError("Keep review notes to 500 characters or fewer.")
-    if len(actor.strip()) > 80 or not actor.strip():
-        raise ValueError("An operator label must be 1 to 80 characters.")
-    now = datetime.datetime.now(datetime.UTC)
-    p.status = status
-    if status != "approved":
-        p.preferred = False
-    p.decided = now
-    decision = PictureDecision(
-        picture_id=p.id, status=status, note=note.strip(), actor=actor.strip(), reason=reason, created=now
-    )
-    db.add(decision)
-    verdicts.note(db, p, decision)
-
-
-def _approve(db: Session, picture_id: int) -> PictureDetail:
-    p, c, look = review_row(db, picture_id)
-    with db.begin_nested():
-        if p.status not in ("candidate", "approved", "superseded"):
-            raise ValueError(f"Only a candidate or superseded picture can be approved; this picture is {p.status}.")
-        previous = db.scalars(
-            select(Picture).where(
-                Picture.concept_id == c.id,
-                Picture.look_id == look.id,
-                Picture.tags == p.tags,
-                Picture.status == "approved",
-                Picture.id != picture_id,
-            )
-        ).all()
-        for old in previous:
-            p.preferred = p.preferred or old.preferred  # its replacement takes its place
-            record_decision(db, old, "superseded", f"Superseded by picture {p.id}.", "operator")
-        if p.status != "approved":
-            record_decision(db, p, "approved", "", "operator")
-        # If the existing winner persists, no new approval event or decided timestamp is invented.
-    db.commit()
-    return _detail(db, p, c, look)
+    (PICTURES.approve if status == "approved" else PICTURES.reopen)(db, picture_id)
+    return detail(db, picture_id)
 
 
 def reject_picture(db: Session, picture_id: int, note: str = "", reason: verdicts.Reason = "") -> PictureDetail:
     """Reject a candidate without disturbing the currently approved picture for its concept and look."""
-    p, c, look = review_row(db, picture_id)
-    with db.begin_nested():
-        if p.status != "candidate":
-            raise ValueError(f"Only a candidate can be rejected; this picture is {p.status}.")
-        record_decision(db, p, "rejected", note, "operator", reason)
-    db.commit()
-    return _detail(db, p, c, look)
+    PICTURES.reject(db, picture_id, note, reason=reason)
+    return detail(db, picture_id)
 
 
 def decisions(db: Session, picture_id: int) -> list[DecisionOut]:
@@ -434,17 +276,17 @@ def decisions(db: Session, picture_id: int) -> list[DecisionOut]:
     rows = db.execute(
         select(PictureDecision, DrawingVerdict)
         .outerjoin(DrawingVerdict, DrawingVerdict.decision_id == PictureDecision.id)
-        .where(PictureDecision.picture_id == picture_id)
+        .where(PictureDecision.asset_id == picture_id)
         .order_by(PictureDecision.id)
     ).all()
     return [
         DecisionOut.model_validate(
             {
-                "picture_id": row.picture_id,
+                "picture_id": row.asset_id,
                 "status": row.status,
                 "note": row.note,
                 "actor": row.actor,
-                "created": _utc(row.created) or row.created,
+                "created": as_utc(row.created),
                 "reason": row.reason,
                 "told": None if told is None else told.state,
                 "answer": "" if told is None else told.answer,
@@ -458,20 +300,11 @@ def resolve_picture(
     db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()
 ) -> tuple[Picture, Concept, Look]:
     """Resolve a descriptive name (heading, name, plural or alias) to its best approved picture with all of `tags`."""
-    from etch.requests import named_picture_id
-
-    wanted_tags = parse_tags(tags)
-    wanted_look = (look or "").strip() or None
-    if wanted_look is not None and db.scalar(select(Look.id).where(Look.name == wanted_look)) is None:
-        raise KeyError(f"There is no look called {wanted_look!r}.")
-    concept = resolve_concept(db, name)
-    if concept is None:
-        raise KeyError(f"There is no approved picture for {name!r}.")
-    _, picture_id = named_picture_id(db, concept, name, wanted_look, wanted_tags)
-    if picture_id is None:
-        tagged = f" tagged {wanted_tags}" if wanted_tags else ""
-        raise KeyError(f"There is no approved picture for {name!r}{tagged}.")
-    return _row(db, picture_id)
+    wanted = (look or "").strip()
+    if wanted and db.scalar(select(Look.id).where(Look.name == wanted)) is None:
+        raise KeyError(f"There is no look called {wanted!r}.")
+    first, then = by_look(db, wanted)
+    return _row(db, PICTURES.find(db, name, tags, first=first, then=then).id)
 
 
 def meta_by_name(db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()) -> PictureMeta:

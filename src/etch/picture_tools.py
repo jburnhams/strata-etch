@@ -8,15 +8,17 @@ import re
 from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from strata_python.assets.names import parse_tags
 from strata_python.contracts import ApiModel
 from strata_python.db.web import Database
 from strata_python.mcp import McpServer
 from strata_python.svg.guard import validate_and_measure_svg
 
 from etch import coded, geo, library, maps_saved
+from etch.assets import PICTURES
 from etch.iconsets import SETS
 from etch.models import Look, Picture
-from etch.specs import parse_tags, put_picture
+from etch.specs import put_picture
 
 MAX_SVG = 200_000  # what a drawing can place (strata-python svg.drawing)
 SIZE = re.compile(r'<svg\b[^>]*?viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"')
@@ -119,7 +121,7 @@ def save_variant_of(db: Session, args: SaveVariantIn) -> dict[str, object]:
     m = re.fullmatch(r"#?(\d+)", args.picture.strip())
     if not m:
         raise ValueError('Say which picture you started from by its handle, such as "#42".')
-    source, concept, look = library.review_row(db, int(m[1]))
+    source, concept = PICTURES.locked(db, int(m[1]))
     if source.status != "approved":
         raise KeyError(f"Picture {args.picture} is not approved, so it cannot be edited.")
     tags = parse_tags(args.tags)
@@ -132,7 +134,9 @@ def save_variant_of(db: Session, args: SaveVariantIn) -> dict[str, object]:
     merged = " ".join(sorted({*source.tags.split(), *tags.split()}))
     same = db.scalar(select(Picture).where(Picture.concept_id == concept.id, Picture.svg_sha256 == library.digest(svg)))
     if same is None:
-        same = put_picture(db, concept.name, _edited_look(db, look), svg, source_ref=f"derived:{source.id}")
+        same = put_picture(
+            db, concept.name, _edited_look(db, db.get_one(Look, source.look_id)), svg, source_ref=f"derived:{source.id}"
+        )
         same.tags = merged
         db.commit()
     return {"picture": f"#{same.id}", "name": concept.name, "tags": same.tags.split(), "status": same.status}

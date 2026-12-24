@@ -115,7 +115,7 @@ def test_cli_reject_and_decision_history(capsys: pytest.CaptureFixture[str], db_
         )
         == 0
     )
-    with pytest.raises(SystemExit, match="Only a candidate can be rejected"):
+    with pytest.raises(SystemExit, match="Only a waiting picture can be rejected"):
         cli.main(["reject", "1"])
     assert cli.main(["decisions", "1"]) == 0
     assert "no recorded decisions" in capsys.readouterr().out
