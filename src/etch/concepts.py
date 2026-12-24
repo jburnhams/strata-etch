@@ -26,7 +26,7 @@ from etch.models import (
     PictureSpecRecord,
 )
 from etch.requests import best_picture_id
-from etch.specs import MERGED, MERGED_WORD, WORD, named_concept, parse_tags, parse_variants
+from etch.specs import MERGED, MERGED_WORD, NOT_NAMES, WORD, named_concept, parse_tags, parse_variants
 
 SOURCE_REF_LIMIT = 160  # Picture.source_ref
 
@@ -318,10 +318,10 @@ def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
         _leave_name(db, already, kept.id, text, extra)
     for a in list(db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == gone.id))):
         text = a.text.lower()
-        if a.source == MERGED and text not in have:
+        if a.source not in NOT_NAMES and text not in have:
             _leave_name(db, already, kept.id, text, parse_tags([*a.tags.split(), *extra.split()]))
         elif text not in already and text not in have:
-            # A search word of the concept that went. Kept apart from `taxonomy`, which a taxonomy load replaces.
+            # A search word of the concept that went. Kept apart from `keyword`, which a taxonomy load replaces.
             already[text] = ConceptAlias(concept_id=kept.id, text=a.text, source=MERGED_WORD)
             db.add(already[text])
     kept.variants = kept.variants or gone.variants

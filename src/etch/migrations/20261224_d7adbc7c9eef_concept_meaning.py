@@ -1,7 +1,7 @@
 """concept meaning
 
 Revision ID: d7adbc7c9eef
-Revises: 3506868b0deb
+Revises: b7d2f5a90c18
 Create Date: 2026-12-24 14:00:40.159930
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "d7adbc7c9eef"
-down_revision: str | Sequence[str] | None = "3506868b0deb"
+down_revision: str | Sequence[str] | None = "b7d2f5a90c18"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -9,11 +9,28 @@ Asked (Jonathan): get the word lists in so Etch can switch to them.
 
 - `src/etch/taxonomy.py`, `cli.py`: `etch taxonomy load` and `merge` with no file read strata-taxonomy (`strata_python.clients.taxonomy`). A file still works.
 - Words that name no picture now find one: the picture a word list chose ("sheep": `ewe`, "car": `automobile`), else the only one that means exactly the same ("torch": `flashlight`). Where several do, none is guessed.
-- `src/etch/specs.py`: such a word beats an emoji's search keyword, so "couch" is the sofa and no longer the couch and lamp.
+- `src/etch/specs.py`: such a word is a name (`WORD`), so "car", "bowl" and "couch" find a picture again, now the right one; a search word still never does.
 - `src/etch/models.py`, **new** migration: `Concept.meaning`, the id other apps' words and models of the same thing carry. `concepts.py`: a concept lists its `words` and `meaning`; `web/src/screens/ConceptScreen.tsx` shows the words with its other names.
 - An alias held for another reason (a merged name) no longer clashes with a taxonomy alias of the same text.
 - `pyproject.toml`, `uv.lock`: strata-python from its pull request 348 until that is released.
 - `tests/unit/test_taxonomy.py`, `test_cli.py`, `web/tests`, `web/src/mocks/handlers.ts`, `web/openapi.json`, `web/src/api.generated.ts`, `README.md`, `AGENTS.md`, `docs/`.
+
+## 2026-12-24: one CI job per PR
+
+- `.github/workflows/ci.yml`: one Linux job with parallel steps replaces the separate jobs a PR waited for.
+- `.github/workflows/extended.yml`: other platforms and older Pythons, which nothing waits for.
+
+## 2026-12-24 (search words are not names)
+
+**Asking for "car" no longer answers with an aerial tramway**
+Found while comparing Etch with strata-threedee: a taxonomy load filed the search words each picture's emoji came with as names, and the lowest id won, so "bowl" gave american football, "book" a blue book and "sheep" a ewe.
+
+- `src/etch/specs.py`: `resolve_concept` answers from names only; a `keyword` or `merged-word` alias never does.
+- `src/etch/taxonomy.py`: words in `aliases` with only spaces between them load as `keyword`; entries with `|` or `,`, and exact ids (`map:uk-countries`), stay names. A load no longer fails on a word a merge already left on the concept.
+- `src/etch/concepts.py`: a merge passes on the merged concept's other names as names, and its search words as search words.
+- **new** `src/etch/migrations/20261224_b7d2f5a90c18_keyword_aliases.py`: turns the single words already filed as names into search words, so nothing has to be loaded again.
+- What changes for a caller: such a word now finds no picture by name, including the few that were right by luck ("burger", "torch"). They come back when the taxonomy's file lists them as names (`burger|`). Searching the library finds them as before.
+- `src/etch/models.py`, `docs/design.md`, `AGENTS.md`: say so. Tests in `test_taxonomy.py`, `test_specs.py`, `test_concepts.py`, `test_database.py`.
 
 ## 2026-12-24 (country flags)
 

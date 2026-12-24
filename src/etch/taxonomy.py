@@ -19,16 +19,27 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 from strata_python.clients.taxonomy import ListItem, TaxonomyClient
 from strata_python.contracts import ApiModel
 
 from etch import concepts
 from etch.models import Concept, ConceptAlias, Picture
-from etch.specs import MERGED, WORD, infer_kind, named_concept, parse_tags, parse_variants
+from etch.specs import (
+    KEYWORD,
+    MERGED,
+    MERGED_WORD,
+    NOT_NAMES,
+    WORD,
+    infer_kind,
+    named_concept,
+    parse_tags,
+    parse_variants,
+)
 
 REQUIRED = ("name", "heading", "subject_group")
+FROM_FILE = ("taxonomy", KEYWORD)  # the alias sources a load writes, and so replaces
 ALIAS_TEXT_LIMIT = 120  # ConceptAlias.text; validate before writing because PostgreSQL enforces VARCHAR(120).
 
 
@@ -44,12 +55,13 @@ class LoadResult(ApiModel):
     same: list[str]  # other pairs the file says are one thing (`same_as_ids`) that are still two concepts
 
 
-def _parse_aliases(raw: str, exclude: set[str]) -> list[str]:
-    # The canonical CSV uses whitespace between single-word aliases. Once a delimiter is present, every entry is a
-    # phrase instead: this is how an explicitly multiword alias keeps its identity rather than becoming loose words.
-    pieces = re.split(r"[|,]", raw) if re.search(r"[|,]", raw) else raw.split()
-    seen: set[str] = set()
-    out: list[str] = []
+def _parse_aliases(raw: str, exclude: set[str]) -> dict[str, str]:
+    """Each alias in the cell with its source. Words with only spaces between them are the search words the pictures'
+    emoji came with (`KEYWORD`), except one with a colon, which is an exact id (`map:uk-countries`). Once a delimiter is
+    present every entry is a name, and keeps its spaces: that is how the file says a word really is another name."""
+    listed = re.search(r"[|,]", raw) is not None
+    pieces = re.split(r"[|,]", raw) if listed else raw.split()
+    out: dict[str, str] = {}
     for piece in pieces:
         clean = " ".join(piece.split()).lower()
         if not clean:
@@ -58,10 +70,8 @@ def _parse_aliases(raw: str, exclude: set[str]) -> list[str]:
             raise ValueError(
                 f"Alias {clean!r} is {len(clean)} characters; aliases.text allows at most {ALIAS_TEXT_LIMIT}."
             )
-        if clean in exclude or clean in seen:
-            continue
-        seen.add(clean)
-        out.append(clean)
+        if clean not in exclude and clean not in out:
+            out[clean] = "taxonomy" if listed or ":" in clean else KEYWORD
     return out
 
 
@@ -154,8 +164,8 @@ def from_file(path: Path) -> Catalogue:
 
 def _word_aliases(db: Session, words: Mapping[str, str], by_name: Mapping[str, Concept]) -> int:
     """Make the `word` aliases exactly these. A name that was merged into a concept keeps that meaning, and a search
-    keyword of the same text on the same concept becomes the word, since a concept holds each text once. (One left by a
-    merge stays as it is: no load may take it away.)"""
+    word of the same text on the same concept (`NOT_NAMES`) becomes the word, since a concept holds each text once and a
+    search word answers no lookup by name."""
     rows = list(db.scalars(select(ConceptAlias)))
     merged = {a.text.lower() for a in rows if a.source == MERGED}
     wanted = {(c.id, w) for w, n in words.items() if (c := by_name.get(n)) is not None and w not in merged}
@@ -163,7 +173,7 @@ def _word_aliases(db: Session, words: Mapping[str, str], by_name: Mapping[str, C
     for a in rows:
         key = (a.concept_id, a.text.lower())
         if key in wanted:
-            a.source = WORD if a.source == "taxonomy" else a.source
+            a.source = WORD if a.source in NOT_NAMES else a.source
             held.add(key)
         elif a.source == WORD:
             db.delete(a)
@@ -192,9 +202,9 @@ def load(db: Session, source: Path | Catalogue, version: str = "") -> LoadResult
     labels the load (default: the file's hash, or the service's version).
 
     Optional columns `aliases` and `kind` (`illustration`, `diagram`, `map`) are ingested when present. An aliases cell
-    without `|` or `,` contains whitespace-separated single-word aliases. With either delimiter, each delimited entry
-    remains one phrase (`statue of liberty|lady liberty`); a lone multiword phrase uses a trailing `|`. Non-blank aliases
-    replace `source="taxonomy"` rows, while a blank cell keeps existing aliases. Each alias is limited to 120 characters."""
+    without `|` or `,` holds search words with spaces between them, which never answer a lookup by name. With either
+    delimiter, each entry is another name (`statue of liberty|lady liberty`); a lone name uses a trailing `|`. A cell that
+    is not blank replaces the concept's `taxonomy` and `keyword` rows; a blank one keeps them. At most 120 characters each."""
     found = from_file(source) if isinstance(source, Path) else source
     path, rows = found.title, found.rows
     columns = set(rows[0].keys())
@@ -202,7 +212,7 @@ def load(db: Session, source: Path | Catalogue, version: str = "") -> LoadResult
     has_kind = "kind" in columns
     # A short row leaves its trailing fields None; a blank is as useless as a missing value: refuse both with the line.
     # Parse every alias before touching any row, so an overlength alias late in the file cannot leave a partial load.
-    parsed_aliases: list[list[str] | None] = []
+    parsed_aliases: list[dict[str, str] | None] = []
     for n, r in enumerate(rows, start=2):
         short = [col for col in REQUIRED if not (r.get(col) or "").strip()]
         if short:
@@ -265,14 +275,12 @@ def load(db: Session, source: Path | Catalogue, version: str = "") -> LoadResult
             raise ValueError(f"The heading {c.heading!r} is already held by {c.name!r}, which the file does not name.")
     by_old_name = {n: by_name[o] for n, o in old_names.items() if n not in by_name and o in by_name}
     words = 0 if found.words is None else _word_aliases(db, found.words, by_name | by_old_name)
-    existing_aliases: dict[int, list[str]] = {}
-    held_otherwise: dict[int, set[str]] = {}  # a concept has each text once, so these cannot be taxonomy aliases too
+    existing_aliases: dict[int, dict[str, str]] = {}
+    kept_aliases: dict[int, dict[str, str]] = {}  # from a merge, a caller or a word list: the file replaces none
     if has_aliases:
-        for row in db.scalars(select(ConceptAlias).order_by(ConceptAlias.id)):
-            if row.source == "taxonomy":
-                existing_aliases.setdefault(row.concept_id, []).append(row.text)
-            else:
-                held_otherwise.setdefault(row.concept_id, set()).add(row.text)
+        for row in db.scalars(select(ConceptAlias)):
+            held = existing_aliases if row.source in FROM_FILE else kept_aliases
+            held.setdefault(row.concept_id, {})[row.text.lower()] = row.source
     updated = unchanged = 0
     unknown: list[str] = []
     seen: set[int] = set()
@@ -288,11 +296,14 @@ def load(db: Session, source: Path | Catalogue, version: str = "") -> LoadResult
         group = r["subject_group"].strip()
         plural = (r.get("plural") or "").strip() or c.plural
         kind = infer_kind(name, r["kind"]) if has_kind and (r.get("kind") or "").strip() else c.kind
-        if new_aliases is not None:
-            new_aliases = [a for a in new_aliases if a not in held_otherwise.get(c.id, ())]
         meaning = c.meaning if found.meanings is None else found.meanings.get(name, "")
         variants = _cell(r, "facets") if "facets" in columns else c.variants
-        aliases_same = new_aliases is None or sorted(existing_aliases.get(c.id, [])) == sorted(new_aliases)
+        if new_aliases is not None:  # one row per word: a name the file gives wins over a merge's loose word for it
+            kept = kept_aliases.get(c.id, {})
+            new_aliases = {
+                t: s for t, s in new_aliases.items() if t not in kept or (s == "taxonomy" and kept[t] == MERGED_WORD)
+            }
+        aliases_same = new_aliases is None or existing_aliases.get(c.id, {}) == new_aliases
         if (
             (c.heading, c.subject_group, c.plural, c.kind, c.variants, c.meaning)
             == (heading, group, plural, kind, variants, meaning)
@@ -304,9 +315,9 @@ def load(db: Session, source: Path | Catalogue, version: str = "") -> LoadResult
         c.heading, c.subject_group, c.plural, c.kind, c.variants = heading, group, plural, kind, variants
         c.meaning, c.taxonomy_version = meaning, label
         if new_aliases is not None and not aliases_same:
-            db.execute(delete(ConceptAlias).where(ConceptAlias.concept_id == c.id, ConceptAlias.source == "taxonomy"))
-            for text in new_aliases:
-                db.add(ConceptAlias(concept_id=c.id, text=text, source="taxonomy"))
+            replaced = or_(ConceptAlias.source.in_(FROM_FILE), func.lower(ConceptAlias.text).in_(new_aliases))
+            db.execute(delete(ConceptAlias).where(ConceptAlias.concept_id == c.id, replaced))
+            db.add_all(ConceptAlias(concept_id=c.id, text=t, source=s) for t, s in new_aliases.items())
         updated += 1
     db.commit()
     return LoadResult(

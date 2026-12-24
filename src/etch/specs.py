@@ -165,6 +165,10 @@ def regions_hash(raw: list[dict[str, Any]] | None) -> str:
 # Alias sources a concept merge leaves behind: the merged concept's own names, and its loose search words.
 MERGED, MERGED_WORD = "merged", "merged-word"
 WORD = "word"  # an everyday word that means the concept (taxonomy.words_for)
+# A search word the taxonomy gives a concept. It says the two go together ("car" with aerial tramway, "bowl" with
+# american football), never that the word is a name for it, so no lookup by name may answer from one.
+KEYWORD = "keyword"
+NOT_NAMES = (KEYWORD, MERGED_WORD)
 TAG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
@@ -222,20 +226,19 @@ def name_tags(db: Session, concept: Concept, name: str) -> str:
 
 
 def resolve_concept(db: Session, name: str) -> Concept | None:
-    """Resolve a descriptive name case-insensitively in one query: heading -> name -> plural -> alias
-    (lowest id wins). Among aliases an everyday word that means the concept (`WORD`) comes before the rest, which are
-    mostly an emoji's search keywords: "couch" is the sofa, not the picture of a couch and a lamp."""
+    """Resolve a descriptive name case-insensitively in one query: heading -> name -> plural -> alias (lowest id wins).
+    A keyword is not a name (`NOT_NAMES`): no picture is a better answer than a picture of something else."""
     key = " ".join((name or "").split()).lower()
     if not key:
         return None
-    alias_ids = select(ConceptAlias.concept_id).where(func.lower(ConceptAlias.text) == key)
-    word_ids = alias_ids.where(ConceptAlias.source == WORD)
+    alias_ids = select(ConceptAlias.concept_id).where(
+        func.lower(ConceptAlias.text) == key, ConceptAlias.source.not_in(NOT_NAMES)
+    )
     priority = case(
         (func.lower(Concept.heading) == key, 0),
         (func.lower(Concept.name) == key, 1),
         (func.lower(Concept.plural) == key, 2),
-        (Concept.id.in_(word_ids), 3),
-        else_=4,
+        else_=3,
     )
     return db.scalar(
         select(Concept)
