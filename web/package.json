@@ -39,9 +39,9 @@
     "strata-react": "^3.4.0"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "^11.0.7",
-    "@storybook/addon-docs": "^11.0.7",
-    "@storybook/react-vite": "^11.0.7",
+    "@storybook/addon-a11y": "^11.0.8",
+    "@storybook/addon-docs": "^11.0.8",
+    "@storybook/react-vite": "^11.0.8",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
