@@ -8,7 +8,7 @@ from sample import Sample
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from etch import cli, db, importer, library, requests, specs, taxonomy
+from etch import assets, cli, db, importer, library, requests, specs, taxonomy
 from etch.models import Concept, ConceptAlias, Look
 
 MAP_SVG = (
@@ -149,9 +149,9 @@ def test_save_spec_put_picture_and_resolve_by_name_heading_plural_alias(db_sessi
         specs.put_picture(db_session, "x", "missing", MAP_SVG)
     with pytest.raises(KeyError, match="no spec version 99"):
         specs.put_picture(db_session, "map:uk-countries", "early", MAP_SVG, spec_version=99)
-    with pytest.raises(KeyError, match="no approved picture"):
+    with pytest.raises(KeyError, match="no picture"):
         library.meta_by_name(db_session, " ")
-    with pytest.raises(KeyError, match="no approved picture"):
+    with pytest.raises(KeyError, match="no picture"):
         library.meta_by_name(db_session, "unknown")
     with pytest.raises(KeyError, match="no look called"):
         library.manifest(db_session, "missing")
@@ -179,25 +179,25 @@ def test_resolve_concept_precedence_heading_name_plural_alias(db_session: Sessio
     db_session.add(ConceptAlias(concept_id=c_alias.id, text="only-alias", source="taxonomy"))
     db_session.commit()
 
-    got = specs.resolve_concept(db_session, "TARGET")
+    got = assets.resolve_concept(db_session, "TARGET")
     assert got is not None
     assert got.id == c_heading.id
     c_heading.heading = "other"
     db_session.commit()
-    got = specs.resolve_concept(db_session, "target")
+    got = assets.resolve_concept(db_session, "target")
     assert got is not None
     assert got.id == c_name.id
     c_name.name = "renamed"
     db_session.commit()
-    got = specs.resolve_concept(db_session, "target")
+    got = assets.resolve_concept(db_session, "target")
     assert got is not None
     assert got.id == c_plural.id
     c_plural.plural = "targets"
     db_session.commit()
-    got = specs.resolve_concept(db_session, "target")
+    got = assets.resolve_concept(db_session, "target")
     assert got is not None
     assert got.id == c_alias.id
-    got = specs.resolve_concept(db_session, "only-alias")
+    got = assets.resolve_concept(db_session, "only-alias")
     assert got is not None
     assert got.id == c_alias.id
 

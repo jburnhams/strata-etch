@@ -4,6 +4,7 @@ import pytest
 from sample import Sample
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from strata_python.assets.store import KEYWORD
 
 from etch import cli, concepts, importer, library, requests, specs, taxonomy
 from etch.models import Concept, ConceptAlias, Picture
@@ -152,11 +153,11 @@ def test_a_taxonomy_load_names_the_pairs_still_apart_and_passes_over_merged_name
 
 def test_a_merged_concepts_search_words_do_not_become_names(planes: Session):
     gone = planes.scalars(select(Concept).where(Concept.name == "airplane")).one()
-    planes.add(ConceptAlias(concept_id=gone.id, text="holiday", source=specs.KEYWORD))
+    planes.add(ConceptAlias(concept_id=gone.id, text="holiday", source=KEYWORD))
     planes.commit()
     out = concepts.merge(planes, "aeroplane", "airplane")
     assert "holiday" not in out.also
-    with pytest.raises(KeyError, match="no approved picture for 'holiday'"):
+    with pytest.raises(KeyError, match="no picture of 'holiday'"):
         library.meta_by_name(planes, "holiday")
     # it still makes its own concept
     assert specs.save_spec(planes, "holiday", specs.PictureSpec(kind="illustration")).concept_id != out.id

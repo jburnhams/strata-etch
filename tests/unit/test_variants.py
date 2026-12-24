@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from etch import cli, concepts, importer, library, settings, specs, taxonomy
+from etch import assets, cli, concepts, importer, library, settings, specs, taxonomy
 from etch.models import Concept, Picture
 
 HEAD = "id,name,heading,plural,subject_group,same_as_ids,variant_of,variant,facets\n"
@@ -48,7 +48,7 @@ def lib(db_session: Session) -> Session:
 
 
 def _slots(db: Session, name: str) -> dict[str, int | None]:
-    c = specs.resolve_concept(db, name)
+    c = assets.resolve_concept(db, name)
     assert c is not None
     return {v.value: v.picture_id for v in concepts.detail(db, c.id).variants}
 

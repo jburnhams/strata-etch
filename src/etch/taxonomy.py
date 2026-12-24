@@ -21,22 +21,14 @@ from pathlib import Path
 
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
+from strata_python.assets.names import parse_tags, parse_variants
+from strata_python.assets.store import KEYWORD, NOT_NAMES
 from strata_python.clients.taxonomy import ListItem, TaxonomyClient
 from strata_python.contracts import ApiModel
 
 from etch import concepts
 from etch.models import Concept, ConceptAlias, Picture
-from etch.specs import (
-    KEYWORD,
-    MERGED,
-    MERGED_WORD,
-    NOT_NAMES,
-    WORD,
-    infer_kind,
-    named_concept,
-    parse_tags,
-    parse_variants,
-)
+from etch.specs import MERGED, MERGED_WORD, WORD, infer_kind, named_concept
 
 REQUIRED = ("name", "heading", "subject_group")
 FROM_FILE = ("taxonomy", KEYWORD)  # the alias sources a load writes, and so replaces

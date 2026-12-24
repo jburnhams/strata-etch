@@ -5,12 +5,11 @@ prefix (`"map:uk-countries"`, `"diagram:plant-parts"`). Calling apps store those
 
 import hashlib
 import json
-import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import Any, Literal
 
 from pydantic import Field, model_validator
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
@@ -165,36 +164,6 @@ def regions_hash(raw: list[dict[str, Any]] | None) -> str:
 # Alias sources a concept merge leaves behind: the merged concept's own names, and its loose search words.
 MERGED, MERGED_WORD = "merged", "merged-word"
 WORD = "word"  # an everyday word that means the concept (taxonomy.words_for)
-# A search word the taxonomy gives a concept. It says the two go together ("car" with aerial tramway, "bowl" with
-# american football), never that the word is a name for it, so no lookup by name may answer from one.
-KEYWORD = "keyword"
-NOT_NAMES = (KEYWORD, MERGED_WORD)
-TAG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
-
-
-def parse_tags(tags: Iterable[str]) -> str:
-    """Picture tags as they are stored: lower case, sorted, no repeats, spaces between. ValueError for a bad one."""
-    clean = sorted({"-".join(t.lower().split()) for t in tags if t.strip()})
-    for t in clean:
-        if len(t) > 30 or not TAG.fullmatch(t):
-            raise ValueError(f"A tag is letters, digits and hyphens, at most 30 characters; not {t!r}.")
-    if len(clean) > 12:
-        raise ValueError(f"Use at most 12 tags; this is {len(clean)}.")
-    return " ".join(clean)
-
-
-def parse_variants(text: str) -> dict[str, list[str]]:
-    """A concept's variants by facet, from `cut: whole sliced; view: side-view front-view`. The first value of a facet is
-    the one a plain request means. ValueError for anything else."""
-    out: dict[str, list[str]] = {}
-    for part in filter(None, (p.strip() for p in text.split(";"))):
-        facet, _, listed = part.partition(":")
-        values = listed.split()
-        if not TAG.fullmatch(facet) or len(values) < 2 or len(set(values)) < len(values) or facet in out:
-            raise ValueError(f"Variants are a facet and two or more values, as in 'cut: whole sliced'; not {part!r}.")
-        parse_tags(values)
-        out[facet] = values
-    return out
 
 
 def named_concept(db: Session, clean: str) -> Concept | None:
@@ -223,36 +192,6 @@ def name_tags(db: Session, concept: Concept, name: str) -> str:
         )
     )
     return found or ""
-
-
-def resolve_concept(db: Session, name: str) -> Concept | None:
-    """Resolve a descriptive name case-insensitively in one query: heading -> name -> plural -> alias (lowest id wins).
-    A keyword is not a name (`NOT_NAMES`): no picture is a better answer than a picture of something else."""
-    key = " ".join((name or "").split()).lower()
-    if not key:
-        return None
-    alias_ids = select(ConceptAlias.concept_id).where(
-        func.lower(ConceptAlias.text) == key, ConceptAlias.source.not_in(NOT_NAMES)
-    )
-    priority = case(
-        (func.lower(Concept.heading) == key, 0),
-        (func.lower(Concept.name) == key, 1),
-        (func.lower(Concept.plural) == key, 2),
-        else_=3,
-    )
-    return db.scalar(
-        select(Concept)
-        .where(
-            or_(
-                func.lower(Concept.heading) == key,
-                func.lower(Concept.name) == key,
-                func.lower(Concept.plural) == key,
-                Concept.id.in_(alias_ids),
-            )
-        )
-        .order_by(priority, Concept.id)
-        .limit(1)
-    )
 
 
 def save_spec(

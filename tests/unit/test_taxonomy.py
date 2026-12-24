@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session
 from strata_python.clients.taxonomy import TaxonomyClient
 
 from etch import concepts, library
+from etch.assets import resolve_concept
 from etch.importer import import_flashtap
 from etch.models import Concept, ConceptAlias
-from etch.specs import MERGED, MERGED_WORD, resolve_concept
+from etch.specs import MERGED, MERGED_WORD
 from etch.taxonomy import ALIAS_TEXT_LIMIT, Catalogue, from_service, load
 
 

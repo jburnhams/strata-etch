@@ -694,7 +694,10 @@ export interface components {
             /** Value */
             value: string;
         };
-        /** Count */
+        /**
+         * Count
+         * @description How many assets one value of a filter holds.
+         */
         Count: {
             /** Count */
             count: number;

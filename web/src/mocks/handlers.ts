@@ -198,9 +198,9 @@ const notFound = (id: unknown) => refused(`There is no picture ${String(id)}.`, 
 function decide(id: unknown, status: 'approved' | 'candidate' | 'rejected', note = '', reason: DecisionOut['reason'] = '') {
   const found = find(id)
   if (!found) return notFound(id)
-  if (status === 'rejected' && found.status !== 'candidate') return refused('Only a candidate can be rejected.')
+  if (status === 'rejected' && found.status !== 'candidate') return refused('Only a waiting picture can be rejected.')
   if (status === 'approved' && !['candidate', 'approved', 'superseded'].includes(found.status)) {
-    return refused('Only a candidate or superseded picture can be approved.')
+    return refused('Only a waiting or superseded picture can be approved.')
   }
   const numericId = Number(id)
   if (found.status === status) return HttpResponse.json(pictureDetail(found))

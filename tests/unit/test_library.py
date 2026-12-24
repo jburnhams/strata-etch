@@ -1,7 +1,7 @@
 import threading
 
 import pytest
-from sqlalchemy import event
+from sqlalchemy import event, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 from strata_python.db.testing import scratch_engine
@@ -9,6 +9,7 @@ from strata_python.db.testing import scratch_engine
 from etch import library as lib
 from etch import specs
 from etch.db import PROJECT
+from etch.models import Concept, ConceptAlias
 
 
 def names(
@@ -50,7 +51,7 @@ def test_candidate_rejection_replacement_and_immutable_history(library: Session)
     assert lib.detail(library, replacement.id).status == "candidate"
     assert lib.decisions(library, replacement.id) == []
 
-    with pytest.raises(ValueError, match="NUL"):
+    with pytest.raises(ValueError, match="500 characters of text"):
         lib.reject_picture(library, replacement.id, "bad\x00note")
     assert lib.detail(library, replacement.id).status == "candidate"
     assert lib.decisions(library, replacement.id) == []
@@ -59,7 +60,7 @@ def test_candidate_rejection_replacement_and_immutable_history(library: Session)
     assert rejected.status == "rejected"
     assert lib.detail(library, old.id).status == "approved"
     assert lib.meta_by_name(library, "cat", "noto").picture_id == old.id
-    with pytest.raises(ValueError, match="Only a candidate can be rejected"):
+    with pytest.raises(ValueError, match="Only a waiting picture can be rejected"):
         lib.reject_picture(library, old.id, "Already approved")
     assert lib.detail(library, old.id).svg_sha256 == first_bytes
 
@@ -87,7 +88,7 @@ def test_candidate_rejection_replacement_and_immutable_history(library: Session)
     again = lib.set_status(library, replacement.id, "approved")
     assert again.decided == accepted.decided
     assert len(lib.decisions(library, replacement.id)) == 3
-    with pytest.raises(ValueError, match="Only a candidate can be rejected"):
+    with pytest.raises(ValueError, match="Only a waiting picture can be rejected"):
         lib.reject_picture(library, old.id)
     with pytest.raises(ValueError, match="The target status must be one of"):
         lib.set_status(library, old.id, "nonsense")
@@ -129,7 +130,7 @@ def test_approval_replaces_old_art_only_after_acceptance_of_each_candidate(libra
     assert lib.detail(library, second.id).svg_sha256 == previous.svg_sha256
     with pytest.raises(ValueError, match="The target status must be one of"):
         lib.set_status(library, original.id, "not-a-state")
-    with pytest.raises(ValueError, match="Only a candidate can be rejected"):
+    with pytest.raises(ValueError, match="Only a waiting picture can be rejected"):
         lib.reject_picture(library, original.id, "x" * 501)
     with pytest.raises(KeyError, match="There is no picture 999"):
         lib.decisions(library, 999)
@@ -142,7 +143,7 @@ def test_sqlite_concurrent_reviews_serialize_before_the_first_read(tmp_path):
     engine, returns, errors = _overlapping_reviews(tmp_path, reject=True)
     assert errors[0] is None
     assert isinstance(errors[1], ValueError)
-    assert str(errors[1]) == "Only a candidate can be rejected; this picture is approved."
+    assert str(errors[1]) == "Only a waiting picture can be rejected; this one is approved."
     accepted = returns[0]
     assert accepted is not None
     assert (accepted.id, accepted.status) == (1, "approved")
@@ -155,7 +156,7 @@ def test_sqlite_concurrent_reviews_serialize_before_the_first_read(tmp_path):
         assert db.get(lib.Picture, 1).regions is None
         assert db.get(lib.Picture, 1).status == "approved"
         events = db.scalars(lib.select(lib.PictureDecision)).all()
-        assert [(row.picture_id, row.status, row.note) for row in events] == [(1, "approved", "")]
+        assert [(row.asset_id, row.status, row.note) for row in events] == [(1, "approved", "")]
         assert lib.decisions(db, 1)[0].created == accepted.decided
     engine.dispose()
 
@@ -273,11 +274,10 @@ def test_postgres_candidate_and_winner_reviews_share_group_first_admission(
     assert errors == [None, None]
     assert competing_group_attempt.is_set()
     for locked in statements.values():
-        # The first OF clause excludes the joined picture, so this is a real observed lock order, not an assumption
-        # about the PostgreSQL planner or a preliminary plain read of Picture.
-        assert "JOIN pictures" in locked[0]
-        assert "FOR UPDATE OF concepts" in locked[0]
-        assert "FOR UPDATE OF pictures" not in locked[0]
+        # The concept first, then the picture: an observed lock order, not an assumption about the planner.
+        assert locked[0].startswith("SELECT concepts.")
+        assert "pictures" not in locked[0]
+        assert locked[0].rstrip().endswith("FOR UPDATE")
         assert locked[1].startswith("SELECT pictures.")
         assert locked[1].rstrip().endswith("FOR UPDATE")
 
@@ -469,3 +469,10 @@ def test_png_is_rendered_from_the_svg_at_the_size_asked(library: Session):
     for bad in (15, 1025):
         with pytest.raises(ValueError, match="between 16 and 1024"):
             lib.png(library, 1, bad)
+
+
+def test_search_finds_another_name_and_a_picture_s_own_tags(library: Session):
+    cat = library.scalars(select(Concept).where(Concept.name == "cat")).one()
+    library.add(ConceptAlias(concept_id=cat.id, text="moggy", source="merged"))
+    library.commit()
+    assert [p.name for p in lib.search(library, "moggy").items] == ["cat"]
