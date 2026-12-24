@@ -118,7 +118,8 @@ export const KINDS: Record<string, Kind> = {
     optional: ['sides', 'ratio', 'fill', 'rotate'],
     props: p => {
       // A fill goes straight into the file, so only a plain hex colour: no url() or markup.
-      if (p.fill !== undefined && !(typeof p.fill === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.fill))) throw new RangeError('fill must be a colour like #e8590c')
+      if (p.fill !== undefined && !(typeof p.fill === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.fill)))
+        throw new RangeError('fill must be a colour like #e8590c')
       return oneOf('shape', FLAT_SHAPES)(p)
     },
   },
