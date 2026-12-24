@@ -13,6 +13,7 @@ Asked (Jonathan): share the browsing and searching code with strata-threedee. Th
 - Search also finds a picture by its concept's other names and its own tags ("airplane" finds 5, was 3), and a word with a hyphen (`animals-nature`).
 - Some refusals are worded differently ("Only a waiting picture can be rejected; this one is approved.").
 - `web/src/screens/LibraryScreen.tsx`: strata-react's `AssetLibrary`; its tiles are a little shorter. 22 baselines of the Library page changed, no others.
+- `pyproject.toml`, `web/package.json`: strata-python 1.0.36 and strata-react 3.5.3, the first releases with the shared code. `.gitignore`: Storybook's lock file.
 
 ## 2026-12-24: one CI job per PR
 
