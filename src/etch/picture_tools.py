@@ -1,17 +1,24 @@
 """MCP tools that get an authoring agent a picture: from the library, or drawn from code (a clock, a map). The agent says
-what it wants and need not know which of those it is. Nothing here starts another model, and nothing is filed."""
+what it wants and need not know which of those it is. Nothing here starts another model. The one write is `save_variant`,
+which files an edited picture (the same fox, sitting) as a candidate for a person to approve."""
 
 import json
 import re
 
 from pydantic import Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 from strata_python.db.web import Database
 from strata_python.mcp import McpServer
+from strata_python.svg.guard import validate_and_measure_svg
 
-from etch import coded, geo, library, maps_saved
+from etch import coded, geo, importer, library, maps_saved
+from etch.iconsets import SETS
+from etch.models import Look, Picture
+from etch.specs import parse_tags, put_picture
 
+MAX_SVG = 200_000  # what a drawing can place (strata-python svg.drawing)
 SIZE = re.compile(r'<svg\b[^>]*?viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"')
 
 
@@ -88,6 +95,47 @@ def get(db: Session, args: GetPictureIn) -> dict[str, object]:
     return get(db, args.model_copy(update={"picture": f"#{p.id}"}))
 
 
+class SaveVariantIn(ApiModel):
+    picture: str = Field(description='The handle of the picture you started from ("#42")')
+    svg: str = Field(description="Your edited SVG, whole")
+    tags: list[str] = Field(min_length=1, max_length=4, description='What is different: ["sitting"]')
+
+
+def _edited_look(db: Session, look: Look) -> str:
+    """The look an edit of a picture in `look` is filed in. An imported set's look holds only that set's own pictures,
+    so an edit goes to a look beside it that keeps its licence and credit."""
+    if look.name not in SETS:
+        return look.name
+    name = f"{look.name}-edited"
+    if db.scalar(select(Look.id).where(Look.name == name)) is None:
+        credit = f"{look.attribution} Edited by Etch.".strip()
+        importer.add_look(db, name, f"{look.title}, edited", look.licence, credit)
+    return name
+
+
+def save_variant_of(db: Session, args: SaveVariantIn) -> dict[str, object]:
+    m = re.fullmatch(r"#?(\d+)", args.picture.strip())
+    if not m:
+        raise ValueError('Say which picture you started from by its handle, such as "#42".')
+    source, concept, look = library.review_row(db, int(m[1]))
+    if source.status != "approved":
+        raise KeyError(f"Picture {args.picture} is not approved, so it cannot be edited.")
+    tags = parse_tags(args.tags)
+    if not tags:
+        raise ValueError("Say what is different, such as sitting.")
+    svg = args.svg.strip()
+    if len(svg) > MAX_SVG:
+        raise ValueError(f"The SVG is over {MAX_SVG} characters; simplify it.")
+    validate_and_measure_svg(svg)
+    merged = " ".join(sorted({*source.tags.split(), *tags.split()}))
+    same = db.scalar(select(Picture).where(Picture.concept_id == concept.id, Picture.svg_sha256 == library.digest(svg)))
+    if same is None:
+        same = put_picture(db, concept.name, _edited_look(db, look), svg, source_ref=f"derived:{source.id}")
+        same.tags = merged
+        db.commit()
+    return {"picture": f"#{same.id}", "name": concept.name, "tags": same.tags.split(), "status": same.status}
+
+
 def add_picture_tools(mcp: McpServer, records: Database) -> None:
     @mcp.tool(input=FindPictureIn, errors=(ValueError, KeyError))
     def find_picture(args: FindPictureIn) -> str:
@@ -102,3 +150,10 @@ def add_picture_tools(mcp: McpServer, records: Database) -> None:
         need the source, to place it in your own SVG or to start from it (the same fox in another pose)."""
         with Session(records.engine()) as s:
             return json.dumps(get(s, args))
+
+    @mcp.tool(input=SaveVariantIn, errors=(ValueError, KeyError))
+    def save_variant(args: SaveVariantIn) -> str:
+        """Keep your edit of a library picture (a new pose, say) so it is found next time. A person approves it before
+        anyone else is given it."""
+        with Session(records.engine()) as s:
+            return json.dumps(save_variant_of(s, args))
