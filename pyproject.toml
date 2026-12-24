@@ -22,7 +22,7 @@ etch = "etch.cli:main"
 [dependency-groups]
 dev = [
     "strata-python[dev]>=1.0.30",   # ruff, pyright, ty, httpx and the pytest plugins at the versions strata-check expects
-    "hypothesis>=6",
+    "hypothesis>=6.177.3",
     "diff-cover>=9",
 ]
 
