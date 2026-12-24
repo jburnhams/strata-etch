@@ -73,6 +73,14 @@ class MapRequest(ApiModel):
     names: list[str] = Field(default_factory=list, max_length=60)  # label just these, of any kind
     highlight: list[str] = Field(default_factory=list, max_length=60)
     markers: list[Marker] = Field(default_factory=list[Marker], max_length=40)
+    # Which labels win when there is not room for all: the biggest on the picture (countries by drawn area, cities by
+    # people), or the atlas's own ranking. With "size" a country is only named if its name fits on it.
+    label_order: Literal["size", "importance"] = "size"
+    label_size: int | None = Field(
+        default=None, ge=8, le=64
+    )  # text height in pixels; default follows the look and width
+    label_spacing: Literal["tight", "normal", "roomy"] = "normal"  # clear space kept round each label
+    max_labels: int | None = Field(default=None, ge=1, le=300)
     look: str | None = None
     width: int = Field(default=800, ge=200, le=2000)
 

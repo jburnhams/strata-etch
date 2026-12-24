@@ -204,6 +204,8 @@ def cmd_map(args: argparse.Namespace) -> int:
             highlight=args.highlight,
         )
     req.look = args.look
+    req.label_order, req.label_size = args.label_order, args.label_size
+    req.label_spacing, req.max_labels = args.label_spacing, args.max_labels
     try:
         with db.session() as s:
             saved = maps_saved.save(s, req) if args.save else None
@@ -633,6 +635,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     mp.add_argument("--capitals", action="store_true", help="label capital cities")
     mp.add_argument("--cities", type=int, default=0, help="label this many of the largest cities")
     mp.add_argument("--highlight", action="append", default=[], help="colour this country (repeatable)")
+    mp.add_argument("--label-order", choices=["size", "importance"], default="size", help="which labels win for room")
+    mp.add_argument("--label-size", type=int, help="text height in pixels, 8 to 64")
+    mp.add_argument("--label-spacing", choices=["tight", "normal", "roomy"], default="normal")
+    mp.add_argument("--max-labels", type=int)
     mp.add_argument("--look", help="child-vivid (default) or educational")
     mp.add_argument("--save", action="store_true", help="file it in the library as a candidate")
     mp.add_argument("-o", "--output", help="write the SVG here")

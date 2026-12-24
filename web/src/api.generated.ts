@@ -829,10 +829,26 @@ export interface components {
             countries: boolean;
             /** Highlight */
             highlight?: string[];
+            /**
+             * Label Order
+             * @default size
+             * @enum {string}
+             */
+            label_order: "size" | "importance";
+            /** Label Size */
+            label_size?: number | null;
+            /**
+             * Label Spacing
+             * @default normal
+             * @enum {string}
+             */
+            label_spacing: "tight" | "normal" | "roomy";
             /** Look */
             look?: string | null;
             /** Markers */
             markers?: components["schemas"]["Marker-Input"][];
+            /** Max Labels */
+            max_labels?: number | null;
             /** Names */
             names?: string[];
             /**
@@ -906,10 +922,26 @@ export interface components {
             countries: boolean;
             /** Highlight */
             highlight: string[];
+            /**
+             * Label Order
+             * @default size
+             * @enum {string}
+             */
+            label_order: "size" | "importance";
+            /** Label Size */
+            label_size: number | null;
+            /**
+             * Label Spacing
+             * @default normal
+             * @enum {string}
+             */
+            label_spacing: "tight" | "normal" | "roomy";
             /** Look */
             look: string | null;
             /** Markers */
             markers: components["schemas"]["Marker-Output"][];
+            /** Max Labels */
+            max_labels: number | null;
             /** Names */
             names: string[];
             /**
@@ -2124,6 +2156,10 @@ export interface operations {
                 cities?: number;
                 name?: string[];
                 highlight?: string[];
+                label_order?: "size" | "importance";
+                label_size?: number | null;
+                label_spacing?: "tight" | "normal" | "roomy";
+                max_labels?: number | null;
                 look?: string | null;
                 width?: number;
                 format?: "svg" | "png";

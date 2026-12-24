@@ -71,6 +71,24 @@ def test_labels_are_asked_for_and_never_overlap_or_leak():
     assert render_svg_to_png(full.svg, font_files=[str(mapdraw.FONT)]) != render_svg_to_png(full.svg)
 
 
+def test_crowded_labels_go_to_the_biggest_that_fit():
+    def names(**options: object) -> list[str]:
+        req = geo.MapRequest.model_validate({"area": "europe", "countries": True, **options})
+        return [x.name for x in mapdraw.draw(req, "educational").labels]
+
+    default = names()
+    assert {"France", "Germany", "Spain"} <= set(default)
+    assert "Vatican City" not in default
+    assert "Vatican City" in names(label_order="importance")
+    assert len(names(label_size=28)) < len(default) < len(names(label_order="importance"))
+    assert len(names(label_spacing="roomy")) <= len(default)
+    assert len(names(max_labels=5)) == 5
+    assert "Vatican City" in names(names=["Vatican City"])
+    assert "Turkey" not in default  # not Europe's, so drawn grey and left unnamed
+    europe = mapdraw.draw(geo.MapRequest(area="europe", countries=True), "educational")
+    assert ">UK</text>" in europe.svg
+
+
 def test_globe_highlight_names_and_markers():
     req = geo.MapRequest(
         view="globe",

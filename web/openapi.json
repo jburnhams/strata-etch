@@ -821,6 +821,38 @@
       "title": "Highlight",
       "type": "array"
      },
+     "label_order": {
+      "default": "size",
+      "enum": [
+       "size",
+       "importance"
+      ],
+      "title": "Label Order",
+      "type": "string"
+     },
+     "label_size": {
+      "anyOf": [
+       {
+        "maximum": 64.0,
+        "minimum": 8.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label Size"
+     },
+     "label_spacing": {
+      "default": "normal",
+      "enum": [
+       "tight",
+       "normal",
+       "roomy"
+      ],
+      "title": "Label Spacing",
+      "type": "string"
+     },
      "look": {
       "anyOf": [
        {
@@ -839,6 +871,19 @@
       "maxItems": 40,
       "title": "Markers",
       "type": "array"
+     },
+     "max_labels": {
+      "anyOf": [
+       {
+        "maximum": 300.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Labels"
      },
      "names": {
       "items": {
@@ -970,6 +1015,38 @@
       "title": "Highlight",
       "type": "array"
      },
+     "label_order": {
+      "default": "size",
+      "enum": [
+       "size",
+       "importance"
+      ],
+      "title": "Label Order",
+      "type": "string"
+     },
+     "label_size": {
+      "anyOf": [
+       {
+        "maximum": 64.0,
+        "minimum": 8.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label Size"
+     },
+     "label_spacing": {
+      "default": "normal",
+      "enum": [
+       "tight",
+       "normal",
+       "roomy"
+      ],
+      "title": "Label Spacing",
+      "type": "string"
+     },
      "look": {
       "anyOf": [
        {
@@ -988,6 +1065,19 @@
       "maxItems": 40,
       "title": "Markers",
       "type": "array"
+     },
+     "max_labels": {
+      "anyOf": [
+       {
+        "maximum": 300.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Labels"
      },
      "names": {
       "items": {
@@ -1031,6 +1121,10 @@
      "names",
      "highlight",
      "markers",
+     "label_order",
+     "label_size",
+     "label_spacing",
+     "max_labels",
      "look",
      "width"
     ],
@@ -3512,6 +3606,71 @@
        },
        "title": "Highlight",
        "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "label_order",
+      "required": false,
+      "schema": {
+       "default": "size",
+       "enum": [
+        "size",
+        "importance"
+       ],
+       "title": "Label Order",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "label_size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 64,
+         "minimum": 8,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Label Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "label_spacing",
+      "required": false,
+      "schema": {
+       "default": "normal",
+       "enum": [
+        "tight",
+        "normal",
+        "roomy"
+       ],
+       "title": "Label Spacing",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "max_labels",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 300,
+         "minimum": 1,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Max Labels"
       }
      },
      {

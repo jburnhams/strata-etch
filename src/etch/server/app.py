@@ -25,7 +25,8 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/v1/pictures/{name}/meta?look=&tag=                     metadata and regions resolved by name
     GET    /api/v1/pictures/{name}?look=&tag=&format=svg|png&size=     SVG or PNG resolved by descriptive name
     POST   /api/v1/requests {name, audience?, note?, spec?}          ask for an illustration, diagram or map
-    POST   /api/v1/maps {area, view?, by?, countries?, seas?, capitals?, cities?, names?, highlight?, markers?, look?,
+    POST   /api/v1/maps {area, view?, by?, countries?, seas?, capitals?, cities?, names?, highlight?, markers?, label_order?, label_size?,
+           label_spacing?, max_labels?, look?,
            width?, save?}                                            draw a map: SVG, tap regions, labels
     GET    /api/v1/maps?area=&countries=&capitals=...&format=svg|png  the same as an image
     POST   /api/v1/maps/detect {text}                                the map a sentence asks for, or null

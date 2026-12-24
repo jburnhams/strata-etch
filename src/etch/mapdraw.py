@@ -8,9 +8,11 @@ import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cache
 from html import escape
 from pathlib import Path
 
+from PIL import ImageFont
 from strata_python.contracts import ApiModel
 
 from etch import geo
@@ -21,6 +23,19 @@ FONT = Path(__file__).resolve().parent / "geodata" / "InstrumentSans.ttf"
 FONT_FAMILY = "Instrument Sans"
 ATTRIBUTION = "Made with Natural Earth."
 MAX_HEIGHT_RATIO = 1.4
+SPACING = {"tight": 0.0, "normal": 0.15, "roomy": 0.6}  # padding round a label, in text heights
+FIT_SLACK = 1.15  # a name may hang a little over its country's edges
+SHORT_NAMES = {"United Kingdom": "UK", "United States of America": "USA", "People's Republic of China": "China"}
+
+
+@cache
+def _font() -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(str(FONT), 100)
+
+
+def text_width(text: str, size: float) -> float:
+    """The width the bundled font draws it, so labels are spaced by what is seen and not by a guess per letter."""
+    return _font().getlength(text) * size / 100
 
 
 @dataclass(frozen=True)
@@ -250,7 +265,8 @@ def _wanted(req: MapRequest, a: geo.Area) -> list[_Wanted]:
             out += [_Wanted(x["name"], "nation", (x["label"][0], x["label"][1]), 1) for x in d["nations"]]
         else:
             for c in d["countries"]:
-                if not subject or c["name"] in subject:
+                # On a continent's map the neighbours drawn in grey stay unnamed.
+                if c["name"] in subject if subject else not a.continent or c["continent"] == a.continent:
                     out.append(_Wanted(c["name"], "country", (c["label"][0], c["label"][1]), 1 + c["rank"] / 10))
     if req.seas:
         for sea in d["seas"]:
@@ -278,21 +294,58 @@ def _code(country: str) -> str:
     return next((c["code"] for c in geo.data()["countries"] if c["name"] == country), "")
 
 
+def _by_size(wanted: list[_Wanted], shapes: dict[str, list[Point]]) -> list[_Wanted]:
+    """Countries and nations reordered among themselves by drawn area. Named labels and markers stay first, and seas and
+    cities (already by size of town) keep their places."""
+    lands = [
+        i for i, x in enumerate(wanted) if x.priority >= 1 and x.name in shapes and x.kind in ("country", "nation")
+    ]
+    biggest = sorted((wanted[i] for i in lands), key=lambda x: -_area(shapes[x.name]))
+    out = list(wanted)
+    for i, item in zip(lands, biggest, strict=True):
+        out[i] = item
+    return out
+
+
 def _place_labels(
-    wanted: list[_Wanted], proj: Projection, width: int, height: int, style: Style
+    wanted: list[_Wanted],
+    proj: Projection,
+    width: int,
+    height: int,
+    style: Style,
+    req: MapRequest,
+    shapes: dict[str, list[Point]],
 ) -> tuple[list[str], list[MapLabel], list[str]]:
     """Greedy: each label takes the first free spot by its place, or is reported as dropped."""
-    size = style.text * max(0.75, width / 800)
+    size = float(req.label_size or style.text * max(0.75, width / 800))
+    pad = SPACING[req.label_spacing] * size
     taken: list[tuple[float, float, float, float]] = []
     parts: list[str] = []
     placed: list[MapLabel] = []
     dropped: list[str] = []
+
+    def free(box: tuple[float, float, float, float]) -> bool:
+        return not any(box[0] < t[2] and t[0] < box[2] and box[1] < t[3] and t[1] < box[3] for t in taken)
+
+    if req.label_order == "size":
+        wanted = _by_size(wanted, shapes)
     for item in wanted:
         (x, y), front = proj(*item.at)
         if not front or not (0 <= x <= width and 0 <= y <= height):
             continue
-        w, h = len(item.name) * size * 0.56, size * 1.1
+        shown = item.name
+        h = size * 1.1
         dot = size * 0.28
+        full = req.max_labels is not None and len(placed) >= req.max_labels
+        # A named label (priority below 1) was asked for by name, so it is not held to fitting on its land.
+        shape = shapes.get(item.name) if item.kind in ("country", "nation") and item.priority >= 1 else None
+        if req.label_order == "size" and shape:
+            xs, ys = [p[0] for p in shape], [p[1] for p in shape]
+            room = (max(xs) - min(xs)) * FIT_SLACK
+            if text_width(shown, size) > room:
+                shown = SHORT_NAMES.get(shown, shown)
+            full = full or text_width(shown, size) > room or h > (max(ys) - min(ys)) * FIT_SLACK
+        w = text_width(shown, size)
         if item.kind == "city":
             spots = [
                 (x + dot * 1.8, y - h / 2),
@@ -300,15 +353,15 @@ def _place_labels(
                 (x - w / 2, y - dot - h),
                 (x - w / 2, y + dot),
             ]
+            full = full or not free((x - dot, y - dot, x + dot, y + dot))
         else:
             spots = [(x - w / 2, y - h / 2), (x - w / 2, y - h * 1.5), (x - w / 2, y + h / 2)]
-        for bx, by in spots:
-            box = (bx, by, bx + w, by + h)
+        for bx, by in [] if full else spots:
             if bx < 2 or by < 2 or bx + w > width - 2 or by + h > height - 2:
                 continue
-            if any(box[0] < t[2] and t[0] < box[2] and box[1] < t[3] and t[1] < box[3] for t in taken):
+            if not free((bx - pad, by - pad, bx + w + pad, by + h + pad)):
                 continue
-            taken.append(box)
+            taken.append((bx, by, bx + w, by + h))
             colour = style.sea_ink if item.kind == "sea" else style.ink
             extra = ' font-style="italic"' if item.kind == "sea" else ""
             mark = ""
@@ -320,7 +373,7 @@ def _place_labels(
                 f'x="{bx + w / 2:.1f}" y="{by + h * 0.76:.1f}" text-anchor="middle" font-size="{size:.1f}" '
                 f'font-family="{FONT_FAMILY}, sans-serif"{extra}'
             )
-            name = escape(item.name)
+            name = escape(shown)
             # The halo is a copy underneath: paint-order is not honoured by every renderer.
             parts.append(
                 f'<g id="label-{item.kind}-{slug(item.name)}">{mark}<text {text} fill="none" stroke="#ffffff" '
@@ -418,7 +471,9 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
         if m.label:
             markers.append(_Wanted(m.label, "marker", (at[0], at[1]), 0))
 
-    labels, placed, dropped = _place_labels(markers + _wanted(req, a), proj, width, height, style)
+    labels, placed, dropped = _place_labels(
+        markers + _wanted(req, a), proj, width, height, style, req, {n: s[0] for n, s, _ in shapes if s}
+    )
     parts += labels
     parts.append("</svg>")
     shown = ", ".join(x.name for x in placed[:12])

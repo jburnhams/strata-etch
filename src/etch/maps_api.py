@@ -48,7 +48,7 @@ class PlacesOut(ApiModel):
 
 class MapToolIn(MapRequest):
     text: str = Field(
-        default="", description="The map in words; used instead of the other fields, except look and width"
+        default="", description="The map in words; used for what the map shows; look, width and label_* still apply"
     )
 
 
@@ -100,6 +100,10 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
         cities: Annotated[int, Query(ge=0, le=geo.MAX_CITIES)] = 0,
         name: Annotated[list[str], Query()] = [],  # noqa: B006 - FastAPI copies it
         highlight: Annotated[list[str], Query()] = [],  # noqa: B006
+        label_order: Literal["size", "importance"] = "size",
+        label_size: Annotated[int | None, Query(ge=8, le=64)] = None,
+        label_spacing: Literal["tight", "normal", "roomy"] = "normal",
+        max_labels: Annotated[int | None, Query(ge=1, le=300)] = None,
         look: str | None = None,
         width: Annotated[int, Query(ge=200, le=2000)] = 800,
         format: Literal["svg", "png"] = "svg",
@@ -114,6 +118,10 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
             cities=cities,
             names=name,
             highlight=highlight,
+            label_order=label_order,
+            label_size=label_size,
+            label_spacing=label_spacing,
+            max_labels=max_labels,
             look=look,
             width=width,
         )
@@ -141,13 +149,16 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
     def make_map(args: MapToolIn) -> str:
         """Draw an accurate map or globe from real geography, for a picture, story or diagram. Never draw coasts or
         borders yourself: ask for them here. Say the area ("world", a continent, "uk", or country names) and what to
-        label (countries, seas, capitals, cities, names), or describe it in `text`. Markers put Etch pictures or words
+        label (countries, seas, capitals, cities, names), how big and how
+        spaced the text is (label_size, label_spacing, max_labels, label_order), or describe it in `text`. Markers put Etch pictures or words
         at places. Answers with the SVG (each shape has an id), its alt text, the region ids and what was labelled."""
         if args.text:
             found = geo.detect(args.text)
             if found is None:
                 raise ValueError("No map or globe is asked for in that text; say which area and what to label.")
-            found.look, found.width = args.look, args.width
+            # How it is drawn comes from the fields; what it shows comes from the words.
+            for field in ("look", "width", "label_order", "label_size", "label_spacing", "max_labels"):
+                setattr(found, field, getattr(args, field))
             req = found
         else:
             req = MapRequest(**args.model_dump(exclude={"text"}))
