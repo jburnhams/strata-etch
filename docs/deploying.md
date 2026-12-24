@@ -29,7 +29,7 @@ Populate a rehearsal with generic source placeholders:
 
 ```sh
 uv run etch import flashtap /home/ada/flashtap/src/flashtap/pictures/catalogue.json --noto /home/ada/iconify/noto --lucide /home/ada/iconify/lucide
-uv run etch taxonomy load /home/ada/taxonomies/domains/pictures/concepts.csv
+uv run etch taxonomy load   # from strata-taxonomy; without one, name taxonomies' domains/pictures/concepts.csv
 # Optional seed missing from the catalogue; run twice to prove idempotency.
 uv run etch look add etch --title "Etch drawings"
 uv run etch import icons /home/ada/etch/src/etch/seeds/missing-word-concepts.json --noto /home/ada/iconify/noto --look etch

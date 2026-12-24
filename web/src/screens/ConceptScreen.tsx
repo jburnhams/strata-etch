@@ -25,6 +25,12 @@ export function describeChoice(c: ConceptDetail): string {
   return `${held} An app that asks for no look or tag gets #${c.answer_id}.`
 }
 
+/** The other words that get this concept: names merged into it, and everyday words that mean it. */
+export function namesOf(c: ConceptDetail): string {
+  const names = [...c.also, ...c.words]
+  return names.length > 0 ? `also called ${names.join(', ')}` : ''
+}
+
 export function ConceptScreen() {
   const id = Number(useParams().id)
   const load = useLoad({ queryKey: keys.concept(id), queryFn: () => api.get('/api/concepts/{concept_id}', { path: { concept_id: id } }) })
@@ -39,7 +45,7 @@ export function ConceptScreen() {
         <div className="grid gap-6">
           <PageHeader
             title={c.name}
-            scope={[c.subject_group, c.also.length > 0 ? `also called ${c.also.join(', ')}` : ''].filter(Boolean).join(' · ')}
+            scope={[c.subject_group, namesOf(c)].filter(Boolean).join(' · ')}
             finding={{ text: describeChoice(c) }}
           />
           {c.description && <p className="type-body">{c.description}</p>}
