@@ -11,6 +11,12 @@ Asked: drop the ask-first rule for version updates, and hold third-party release
 
 ## 2026-12-24
 
+**Spec prompt v7: one thing, no scenery, joined parts overlap**
+A bicycle spec demanded a wall to lean on; "head is left of body" pushed an elephant's head off its body.
+
+- `spec_prompts/illustration.md`.
+
+
 **Pictures are drawn child-vivid by default**
 Asked: make the better drawing process the default.
 
