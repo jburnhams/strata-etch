@@ -206,7 +206,9 @@ def test_switch_and_approve_answers_in_place_of_the_emoji(client: TestClient):
         assert best.preferred
 
 
-def test_switch_keeps_a_rejection_resumes_and_leaves_a_described_brief(client: TestClient):
+def test_switch_keeps_a_rejection_resumes_and_leaves_a_described_brief(
+    client: TestClient, capsys: pytest.CaptureFixture[str]
+):
     with db.session() as s:
         importer.add_look(s, "emoji", "Emoji", "", "")
         for name in ("cube", "sphere", "triangle"):
@@ -221,6 +223,8 @@ def test_switch_keeps_a_rejection_resumes_and_leaves_a_described_brief(client: T
         assert sphere is not None
         library.reject_picture(s, cube, note="no")
         library.set_status(s, sphere, "approved")  # a run that stopped before preferring it
+    assert cli.main(["drawn", "--switch"]) == 0
+    assert "0 drawn, to approve" in capsys.readouterr().out
     assert cli.main(["drawn", "--switch", "--approve"]) == 0
     with db.session() as s:
         assert library.detail(s, cube).status == "rejected"

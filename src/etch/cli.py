@@ -282,9 +282,15 @@ def cmd_drawn(args: argparse.Namespace) -> int:
                         # Preferred, so it answers a plain request instead of the emoji in its own look.
                         concepts.prefer(s, d.picture_id)
                 _tell_agent(s)
+            else:  # a drawing someone has already decided on is not waiting to be approved
+                for d in filed:
+                    if d.picture_id is not None:
+                        status = library.detail(s, d.picture_id).status
+                        if status != "candidate":
+                            skipped[d.name] = f"its drawing (#{d.picture_id}) was already {status}"
         filed = [d for d in filed if d.name not in skipped]
         said = "".join(f"  #{d.picture_id:<5} {d.name}\n" for d in filed)
-        said += "".join(f"  not drawn: {name}: {why}\n" for name, why in skipped.items())
+        said += "".join(f"  left out: {name}: {why}\n" for name, why in skipped.items())
         data = {"filed": [d.model_dump(mode="json", exclude={"svg"}) for d in filed], "skipped": skipped}
         _say(args, data, f"{said}{len(filed)} drawn, {'approved and preferred' if args.approve else 'to approve'}")
         return 0
