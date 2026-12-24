@@ -9,7 +9,19 @@ Asked: drop the ask-first rule for version updates, and hold third-party release
 
 - `.github/dependabot.yml`, `AGENTS.md`, `pyproject.toml`, `uv.lock`, `web/.npmrc` (**new**): uv `exclude-newer`, npm `min-release-age` and Dependabot `cooldown` where the repo uses them, and the written rule updated to match.
 
-## 2026-12-24
+## 2026-12-24 (maps and globes from real geography)
+
+**Etch draws maps and globes with labels, on request, from words, and as an MCP tool**
+Asked (Jonathan): use factual data with our looks, label countries, seas and capitals or cities as required, give a structured endpoint, pick requests up from prose and specs, and offer an MCP tool to authoring jobs.
+
+- **new** `src/etch/geo.py` (data, areas, `MapRequest`, detection in words), `mapdraw.py` (projection, looks, labels, tap regions), `maps_saved.py` (filing as candidates), `maps_api.py` (routes and `/mcp`), `geodata/` (trimmed Natural Earth and the Instrument Sans font, OFL).
+- **new** `tools/build_geodata.py`, `tools/build_map_seeds.py`, `tests/unit/test_geo.py`.
+- `seeds/maps.json`, `seeds/svg/map-uk.svg`, `map-world.svg`: real outlines replace the hand-drawn blocks; names and region ids are unchanged.
+- `specs.py`: a polygon region may have `more` parts (islands). `requests.py`: a request for a map draws and files it. `library.py`: PNGs render with the bundled font, so labels show. `cli.py`: `etch map`. `server/app.py`, `web/openapi.json`, `api.generated.ts`, two web test files: the routes and the new field.
+- `pyproject.toml`: strata-python floor 1.0.30, for its MCP server.
+- Asked next: `click_seas`, `click_capitals`, `click_cities` add sea and city regions; **new** `POST /api/v1/maps/locate` gives the place clicked, the distance to a target and the nearest cities. The data now holds sea outlines.
+- Clicking: regions are painted and listed biggest first, so enclaves are reachable, and labels take no pointer events.
+- Label options, asked after the first look at a crowded Europe: `label_order` (by drawn size, the default, or atlas importance), `label_size`, `label_spacing`, `max_labels`. Widths are measured with the bundled font, and a city dot no longer lands on another label.
 
 **Spec prompt v6: specs leave the look to the look**
 Specs asked for outlines, thin poles and small subjects, which drawings then had to match.

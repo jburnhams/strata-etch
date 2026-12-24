@@ -37,6 +37,22 @@ The API (see `/api/docs` on a running server): `GET /api/pictures` (search, page
 
 Release-backed client interoperability uses strata-python>=1.0.16 from PyPI: its shared client carries the v1 methods, unambiguous slash/query routing and the default port documented above. The earlier temporary `[tool.uv.sources]` pin was removed after [strata-python#283](https://github.com/jburnhams/strata-python/pull/283) was released; the lockfile records the released package rather than a second client implementation.
 
+## Maps and globes
+
+Etch draws maps in code from [Natural Earth](https://www.naturalearthdata.com/) (public domain, bundled in `src/etch/geodata/`, rebuilt by `tools/build_geodata.py`), so no model ever draws a coast or a border. Borders are Natural Earth's de facto ones.
+
+- **Areas**: `world`, a continent, `uk`, or country names joined by commas; flat or `view=globe`; regions are countries, the UK's nations or (`by=continents`) continents.
+- **Labels**, only when asked: `countries`, `seas`, `capitals`, `cities=N`, `names`; `highlight` colours countries; `markers` puts approved Etch pictures or words at a place. A label that does not fit is listed in `dropped`.
+- **Crowding**: `label_order=size` (default) gives room to the biggest countries first and names one only if the name fits on it; `importance` uses the atlas ranking and lets names overhang. `label_size` (px), `label_spacing` (`tight`, `normal`, `roomy`) and `max_labels` set how much is written.
+- **Clicks and highlights**: each region is a `<path>` in the SVG with the same id as its entry in `regions` (inline the SVG to reach them; an `<img>` cannot). `regions` carry 0..1 polygons (`points` plus `more` for islands) in paint order, so where two hold a point the last one wins. Labels ignore the pointer.
+- **Seas and cities**: `click_seas` makes each sea a region (`sea_irish_sea`); `click_capitals` or `click_cities=N` draws unnamed dots as regions (`city_paris`).
+- **Distance**: `POST /api/v1/maps/locate {map, x, y, target?, nearest?}` turns a click on a map (the same request it was drawn from, `x`/`y` as shares of its size) into latitude and longitude, the country, continent or sea there, the km to `target`, and the nearest cities or capitals.
+- **Ask**: `POST /api/v1/maps` (JSON, `save` files a candidate to approve), `GET /api/v1/maps?area=...&format=svg|png`, `GET /api/v1/places?q=`, `POST /api/v1/maps/detect {text}`, or `uv run etch map "a map of Europe showing capitals" -o europe.svg`.
+- **From a request**: `POST /api/v1/requests` for a name, note or spec that asks for a map (or has `canvas.geography`) draws and files it at once, under a name such as `map:uk (capitals)`. Detection is by rules (it must say map, globe or atlas).
+- **Agents**: the MCP server at `/mcp` has `find_places` and `make_map`.
+
+The bundled `map:uk` and `map:world` seeds are drawn this way (`tools/build_map_seeds.py`); run `etch import maps` again to take them up.
+
 ## Documentation
 
 | Document | What it is |

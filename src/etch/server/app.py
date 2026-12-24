@@ -25,6 +25,14 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/v1/pictures/{name}/meta?look=&tag=                     metadata and regions resolved by name
     GET    /api/v1/pictures/{name}?look=&tag=&format=svg|png&size=     SVG or PNG resolved by descriptive name
     POST   /api/v1/requests {name, audience?, note?, spec?}          ask for an illustration, diagram or map
+    POST   /api/v1/maps {area, view?, by?, countries?, seas?, capitals?, cities?, names?, highlight?, markers?, label_order?, label_size?,
+           label_spacing?, max_labels?, look?,
+           width?, save?}                                            draw a map: SVG, tap regions, labels
+    GET    /api/v1/maps?area=&countries=&capitals=...&format=svg|png  the same as an image
+    POST   /api/v1/maps/detect {text}                                the map a sentence asks for, or null
+    POST   /api/v1/maps/locate {map, x, y, target?, nearest?}        the place clicked, distance to target, nearest cities
+    GET    /api/v1/places?q=                                         countries, seas and cities by name
+    POST   /mcp                                                      MCP tools `find_places` and `make_map`
 
 The two image routes answer bytes, not an `ApiModel`, so they are not in the generated types: the web app puts their
 URL (`api.url`) in an `<img>`. A picture's drawn content never changes, so they are cached for a year per id and size.
@@ -48,6 +56,7 @@ from strata_python.tasks.ticker import Ticker
 
 from etch import __version__, concepts, db, embeddings, library, picmatch, settings, specs, system, verdicts
 from etch import requests as asks
+from etch.maps_api import add_maps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
@@ -268,6 +277,8 @@ def create_app() -> FastAPI:
     @app.post("/api/v1/requests")
     def post_v1_request(b: RequestIn, s: DbSession) -> asks.RequestOut:
         return asks.create(s, b.name, b.audience, b.note, spec=b.spec)
+
+    add_maps(app, records, __version__)
 
     web.add_web(app, STATIC, LANDING)  # last: its catch-all serves the web app at every other path
     return app

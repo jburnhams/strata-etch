@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel, Page
 
-from etch import settings
+from etch import geo, mapdraw, settings
 from etch.models import Concept, Look, Picture, PictureRequest
 from etch.specs import PictureSpec, name_tags, parse_variants, resolve_concept
 
@@ -96,7 +96,11 @@ def _answer(db: Session, r: PictureRequest, concept_cache: dict[str, Concept | N
             concept_cache[key] = concept
     state, picture_id = "open", None
     if concept is not None:
-        has_any, picture_id = named_picture_id(db, concept, r.name, r.audience)
+        meant = name_tags(db, concept, r.name) if concept.kind == "map" else ""
+        if meant:  # a labelled map is not answered by the blank one
+            has_any, picture_id = best_picture_id(db, concept.id, r.audience, meant)
+        else:
+            has_any, picture_id = named_picture_id(db, concept, r.name, r.audience)
         state = "answered" if picture_id else "unapproved" if has_any else "open"
     spec = PictureSpec.model_validate(r.spec) if r.spec is not None else None
     return RequestOut(
@@ -109,6 +113,18 @@ def _answer(db: Session, r: PictureRequest, concept_cache: dict[str, Concept | N
         picture_id=picture_id,
         spec=spec,
     )
+
+
+def _map_asked(name: str, note: str, spec: PictureSpec | None) -> geo.MapRequest | None:
+    """The map a request asks for: its spec's `canvas.geography` block, else what its words ask for. A spec for some
+    other kind of picture that merely mentions a map is left for drawing."""
+    if spec is not None:
+        block = spec.canvas.get("geography")
+        if block is not None:
+            return geo.MapRequest.model_validate(block)
+        if spec.kind != "map" and not name.lower().startswith("map:"):
+            return None
+    return geo.detect(f"{name}. {note}. {spec.alt if spec is not None else ''}")
 
 
 def create(
@@ -128,6 +144,14 @@ def create(
     if audience is not None and db.scalar(select(Look.id).where(Look.name == audience)) is None:
         names = ", ".join(db.scalars(select(Look.name).order_by(Look.name)))
         raise ValueError(f"There is no look called {audience!r}; the looks are {names or 'none yet'}.")
+    # Words that ask for a map are drawn now, from data, and filed for review under the map's own name.
+    if resolve_concept(db, clean) is None:
+        wanted = _map_asked(clean, note, spec)
+        if wanted is not None:
+            wanted.look = audience if audience in mapdraw.STYLES else None
+            from etch import maps_saved  # late: the library it files into reaches back to this module
+
+            clean = maps_saved.save(db, wanted).name
     spec_data = PictureSpec.model_validate(spec).model_dump(mode="json") if spec is not None else None
     row = PictureRequest(name=clean, audience=audience, note=note, spec=spec_data)
     db.add(row)

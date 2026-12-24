@@ -362,6 +362,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Map */
+        get: operations["get_map_api_v1_maps_get"];
+        put?: never;
+        /** Post Map */
+        post: operations["post_map_api_v1_maps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maps/detect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Detect Map */
+        post: operations["detect_map_api_v1_maps_detect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maps/locate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Locate Click */
+        post: operations["locate_click_api_v1_maps_locate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/picture": {
         parameters: {
             query?: never;
@@ -430,6 +482,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Places */
+        get: operations["get_places_api_v1_places_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/requests": {
         parameters: {
             query?: never;
@@ -441,6 +510,23 @@ export interface paths {
         put?: never;
         /** Post V1 Request */
         post: operations["post_v1_request_api_v1_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mcp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Mcp */
+        post: operations["post_mcp_mcp_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -590,6 +676,15 @@ export interface components {
             /** Told */
             told: ("waiting" | "sent" | "refused" | "replaced") | null;
         };
+        /** DetectIn */
+        DetectIn: {
+            /** Text */
+            text: string;
+        };
+        /** DetectOut */
+        DetectOut: {
+            request: components["schemas"]["MapRequest-Output"] | null;
+        };
         /**
          * DrawingInfo
          * @description How a drawn picture was made: the job, its models and strata-agent's run page (a link when `agent_runs_url` is set).
@@ -688,6 +783,49 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** LocateIn */
+        LocateIn: {
+            /**
+             * Limit
+             * @default 3
+             */
+            limit: number;
+            map: components["schemas"]["MapRequest-Input"];
+            /**
+             * Nearest
+             * @default city
+             * @enum {string}
+             */
+            nearest: "city" | "capital";
+            /**
+             * Target
+             * @default
+             */
+            target: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * Located
+         * @description What is at a clicked spot, how far it is from the target, and the nearest cities.
+         */
+        Located: {
+            /** Continent */
+            continent: string;
+            /** Country */
+            country: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Nearest */
+            nearest: components["schemas"]["NearPlace"][];
+            /** Sea */
+            sea: string;
+            target: components["schemas"]["NearPlace"] | null;
+        };
         /**
          * Manifest
          * @description Content-addressed snapshot of all approved pictures for a look (pinned by consumer apps and R2 exports).
@@ -716,6 +854,387 @@ export interface components {
             /** Svg Sha256 */
             svg_sha256: string;
         };
+        /** MapIn */
+        MapIn: {
+            /**
+             * Area
+             * @default world
+             */
+            area: string;
+            /**
+             * By
+             * @default countries
+             * @enum {string}
+             */
+            by: "countries" | "continents";
+            /**
+             * Capitals
+             * @default false
+             */
+            capitals: boolean;
+            /** Centre */
+            centre?: [
+                number,
+                number
+            ] | null;
+            /**
+             * Cities
+             * @default 0
+             */
+            cities: number;
+            /**
+             * Click Capitals
+             * @default false
+             */
+            click_capitals: boolean;
+            /**
+             * Click Cities
+             * @default 0
+             */
+            click_cities: number;
+            /**
+             * Click Seas
+             * @default false
+             */
+            click_seas: boolean;
+            /**
+             * Countries
+             * @default false
+             */
+            countries: boolean;
+            /** Highlight */
+            highlight?: string[];
+            /**
+             * Label Order
+             * @default size
+             * @enum {string}
+             */
+            label_order: "size" | "importance";
+            /** Label Size */
+            label_size?: number | null;
+            /**
+             * Label Spacing
+             * @default normal
+             * @enum {string}
+             */
+            label_spacing: "tight" | "normal" | "roomy";
+            /** Look */
+            look?: string | null;
+            /** Markers */
+            markers?: components["schemas"]["Marker-Input"][];
+            /** Max Labels */
+            max_labels?: number | null;
+            /** Names */
+            names?: string[];
+            /**
+             * Save
+             * @default false
+             */
+            save: boolean;
+            /**
+             * Seas
+             * @default false
+             */
+            seas: boolean;
+            /**
+             * View
+             * @default flat
+             * @enum {string}
+             */
+            view: "flat" | "globe";
+            /**
+             * Width
+             * @default 800
+             */
+            width: number;
+        };
+        /** MapLabel */
+        MapLabel: {
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * MapRequest
+         * @description Which map to draw. Nothing is labelled unless asked for, because a map in a quiz must not give the answer away.
+         */
+        "MapRequest-Input": {
+            /**
+             * Area
+             * @default world
+             */
+            area: string;
+            /**
+             * By
+             * @default countries
+             * @enum {string}
+             */
+            by: "countries" | "continents";
+            /**
+             * Capitals
+             * @default false
+             */
+            capitals: boolean;
+            /** Centre */
+            centre?: [
+                number,
+                number
+            ] | null;
+            /**
+             * Cities
+             * @default 0
+             */
+            cities: number;
+            /**
+             * Click Capitals
+             * @default false
+             */
+            click_capitals: boolean;
+            /**
+             * Click Cities
+             * @default 0
+             */
+            click_cities: number;
+            /**
+             * Click Seas
+             * @default false
+             */
+            click_seas: boolean;
+            /**
+             * Countries
+             * @default false
+             */
+            countries: boolean;
+            /** Highlight */
+            highlight?: string[];
+            /**
+             * Label Order
+             * @default size
+             * @enum {string}
+             */
+            label_order: "size" | "importance";
+            /** Label Size */
+            label_size?: number | null;
+            /**
+             * Label Spacing
+             * @default normal
+             * @enum {string}
+             */
+            label_spacing: "tight" | "normal" | "roomy";
+            /** Look */
+            look?: string | null;
+            /** Markers */
+            markers?: components["schemas"]["Marker-Input"][];
+            /** Max Labels */
+            max_labels?: number | null;
+            /** Names */
+            names?: string[];
+            /**
+             * Seas
+             * @default false
+             */
+            seas: boolean;
+            /**
+             * View
+             * @default flat
+             * @enum {string}
+             */
+            view: "flat" | "globe";
+            /**
+             * Width
+             * @default 800
+             */
+            width: number;
+        };
+        /**
+         * MapRequest
+         * @description Which map to draw. Nothing is labelled unless asked for, because a map in a quiz must not give the answer away.
+         */
+        "MapRequest-Output": {
+            /**
+             * Area
+             * @default world
+             */
+            area: string;
+            /**
+             * By
+             * @default countries
+             * @enum {string}
+             */
+            by: "countries" | "continents";
+            /**
+             * Capitals
+             * @default false
+             */
+            capitals: boolean;
+            /** Centre */
+            centre: [
+                number,
+                number
+            ] | null;
+            /**
+             * Cities
+             * @default 0
+             */
+            cities: number;
+            /**
+             * Click Capitals
+             * @default false
+             */
+            click_capitals: boolean;
+            /**
+             * Click Cities
+             * @default 0
+             */
+            click_cities: number;
+            /**
+             * Click Seas
+             * @default false
+             */
+            click_seas: boolean;
+            /**
+             * Countries
+             * @default false
+             */
+            countries: boolean;
+            /** Highlight */
+            highlight: string[];
+            /**
+             * Label Order
+             * @default size
+             * @enum {string}
+             */
+            label_order: "size" | "importance";
+            /** Label Size */
+            label_size: number | null;
+            /**
+             * Label Spacing
+             * @default normal
+             * @enum {string}
+             */
+            label_spacing: "tight" | "normal" | "roomy";
+            /** Look */
+            look: string | null;
+            /** Markers */
+            markers: components["schemas"]["Marker-Output"][];
+            /** Max Labels */
+            max_labels: number | null;
+            /** Names */
+            names: string[];
+            /**
+             * Seas
+             * @default false
+             */
+            seas: boolean;
+            /**
+             * View
+             * @default flat
+             * @enum {string}
+             */
+            view: "flat" | "globe";
+            /**
+             * Width
+             * @default 800
+             */
+            width: number;
+        };
+        /** MapResult */
+        MapResult: {
+            /** Alt */
+            alt: string;
+            /** Area */
+            area: string;
+            /**
+             * Attribution
+             * @default Made with Natural Earth.
+             */
+            attribution: string;
+            /** Dropped */
+            dropped: string[];
+            /** Height */
+            height: number;
+            /** Labels */
+            labels: components["schemas"]["MapLabel"][];
+            /** Look */
+            look: string;
+            /** Name */
+            name: string | null;
+            /** Picture Id */
+            picture_id: number | null;
+            /** Regions */
+            regions: components["schemas"]["PictureRegion"][];
+            /** Svg */
+            svg: string;
+            /** Title */
+            title: string;
+            /** Width */
+            width: number;
+        };
+        /**
+         * Marker
+         * @description Something to put on a map at a place: an Etch picture (by name), a printed label, or both.
+         */
+        "Marker-Input": {
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Lat */
+            lat?: number | null;
+            /** Lon */
+            lon?: number | null;
+            /**
+             * Picture
+             * @default
+             */
+            picture: string;
+            /**
+             * Place
+             * @default
+             */
+            place: string;
+            /**
+             * Size
+             * @default 48
+             */
+            size: number;
+        };
+        /**
+         * Marker
+         * @description Something to put on a map at a place: an Etch picture (by name), a printed label, or both.
+         */
+        "Marker-Output": {
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Lat */
+            lat: number | null;
+            /** Lon */
+            lon: number | null;
+            /**
+             * Picture
+             * @default
+             */
+            picture: string;
+            /**
+             * Place
+             * @default
+             */
+            place: string;
+            /**
+             * Size
+             * @default 48
+             */
+            size: number;
+        };
         /**
          * Match
          * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` says it is within the
@@ -734,6 +1253,23 @@ export interface components {
             name: string;
             /** Picture Id */
             picture_id: number | null;
+        };
+        /** NearPlace */
+        NearPlace: {
+            /** Country */
+            country: string;
+            /** Distance Km */
+            distance_km: number;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Name */
+            name: string;
+            /** X */
+            x: number | null;
+            /** Y */
+            y: number | null;
         };
         /**
          * OtherPicture
@@ -870,6 +1406,11 @@ export interface components {
             id: string;
             /** Label */
             label: string;
+            /** More */
+            more: [
+                number,
+                number
+            ][][] | null;
             /** Points */
             points: [
                 number,
@@ -984,6 +1525,28 @@ export interface components {
             status: string;
             /** Subject Group */
             subject_group: string;
+        };
+        /** PlaceOut */
+        PlaceOut: {
+            /** Capital */
+            capital: boolean;
+            /** Country */
+            country: string;
+            /** Kind */
+            kind: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Name */
+            name: string;
+            /** Population */
+            population: number;
+        };
+        /** PlacesOut */
+        PlacesOut: {
+            /** Items */
+            items: components["schemas"]["PlaceOut"][];
         };
         /** RequestIn */
         RequestIn: {
@@ -1780,6 +2343,155 @@ export interface operations {
             };
         };
     };
+    get_map_api_v1_maps_get: {
+        parameters: {
+            query?: {
+                area?: string;
+                view?: "flat" | "globe";
+                by?: "countries" | "continents";
+                countries?: boolean;
+                seas?: boolean;
+                capitals?: boolean;
+                cities?: number;
+                name?: string[];
+                highlight?: string[];
+                label_order?: "size" | "importance";
+                label_size?: number | null;
+                label_spacing?: "tight" | "normal" | "roomy";
+                max_labels?: number | null;
+                click_seas?: boolean;
+                click_capitals?: boolean;
+                click_cities?: number;
+                look?: string | null;
+                width?: number;
+                format?: "svg" | "png";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_map_api_v1_maps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detect_map_api_v1_maps_detect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    locate_click_api_v1_maps_locate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Located"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_picture_by_query_api_v1_picture_get: {
         parameters: {
             query: {
@@ -1920,6 +2632,38 @@ export interface operations {
             };
         };
     };
+    get_places_api_v1_places_get: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     post_v1_request_api_v1_requests_post: {
         parameters: {
             query?: never;
@@ -1949,6 +2693,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_mcp_mcp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };

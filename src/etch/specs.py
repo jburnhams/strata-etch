@@ -36,6 +36,7 @@ class PictureRegion(ApiModel):
     x: float | None = None
     y: float | None = None
     r: float | None = None
+    more: list[list[tuple[float, float]]] | None = None  # a polygon's other parts (islands); `points` is the largest
 
     @model_validator(mode="after")
     def _check_geometry(self) -> "PictureRegion":
@@ -49,6 +50,9 @@ class PictureRegion(ApiModel):
             for i, (px, py) in enumerate(self.points):
                 in_unit(px, f"points[{i}][0]")
                 in_unit(py, f"points[{i}][1]")
+            for part in self.more or []:
+                if len(part) < 3 or not all(0.0 <= v <= 1.0 for point in part for v in point):
+                    raise ValueError(f"Polygon region {self.id!r}: each part of `more` needs 3 points between 0 and 1.")
             if any(v is not None for v in (self.x0, self.y0, self.x1, self.y1, self.x, self.y, self.r)):
                 raise ValueError(f"Polygon region {self.id!r} only takes `points`.")
         elif self.shape == "rect":
