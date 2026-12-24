@@ -145,6 +145,8 @@ function conceptDetail(id: number): ConceptDetail | undefined {
     description: id === 1 ? 'A small domestic animal with whiskers and a tail.' : '',
     kind: 'illustration',
     also: mock.also[id] ?? [],
+    words: [],
+    meaning: null,
     answer_id: answerOf(list),
     variants: variantsOf(id, list),
     pictures: list.map(p => ({

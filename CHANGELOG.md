@@ -5,6 +5,18 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 ## 2026-12-24: Python 3.13 or later
 
 - `requires-python`, `uv.lock` and the lint and type-check targets now say 3.13, the version CI and the deployments already run.
+## 2026-12-24 (words from strata-taxonomy)
+
+**Etch reads its names from strata-taxonomy, and an everyday word finds the picture that means it**
+Asked (Jonathan): get the word lists in so Etch can switch to them.
+
+- `src/etch/taxonomy.py`, `cli.py`: `etch taxonomy load` and `merge` with no file read strata-taxonomy (`strata_python.clients.taxonomy`). A file still works.
+- Words that name no picture now find one: the picture a word list chose ("sheep": `ewe`, "car": `automobile`), else the only one that means exactly the same ("torch": `flashlight`). Where several do, none is guessed.
+- `src/etch/specs.py`: such a word is a name (`WORD`), so "car", "bowl" and "couch" find a picture again, now the right one; a search word still never does.
+- `src/etch/models.py`, **new** migration: `Concept.meaning`, the id other apps' words and models of the same thing carry. `concepts.py`: a concept lists its `words` and `meaning`; `web/src/screens/ConceptScreen.tsx` shows the words with its other names.
+- An alias held for another reason (a merged name) no longer clashes with a taxonomy alias of the same text.
+- `pyproject.toml`, `uv.lock`: strata-python 1.0.36, the first with the taxonomy client.
+- `tests/unit/test_taxonomy.py`, `test_cli.py`, `web/tests`, `web/src/mocks/handlers.ts`, `web/openapi.json`, `web/src/api.generated.ts`, `README.md`, `AGENTS.md`, `docs/`.
 
 ## 2026-12-24: one CI job per PR
 
