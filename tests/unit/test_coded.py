@@ -3,10 +3,15 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from etch import cli, coded, db, drawing, library
+from etch import cli, coded, coded_saved, db, drawing, importer, library
+from etch.specs import put_picture
 
 # Every kind, with parameters that draw it: a strata-react update that adds a class the renderer cannot colour fails here.
 EXAMPLES: dict[str, dict[str, object]] = {
+    "ruler": {"length": 15},
+    "flat_shape": {"shape": "trapezium"},
+    "solid": {"shape": "cylinder"},
+    "flag": {"code": "jp"},
     "clock": {"hours": 3, "minutes": 15},
     "digital_clock": {"hours": 14, "minutes": 30, "hour12": False},
     "number_line": {"min": 0, "max": 20, "marks": [7]},
@@ -128,3 +133,56 @@ def test_no_model_is_asked_to_draw_what_code_draws(client: TestClient):
         for name in ("clock showing 3:15", "diagram:clock showing 3:15", filed["name"]):
             with pytest.raises(drawing.DrawingError, match="from code"):
                 drawing.submit(s, name)
+
+
+@pytest.mark.parametrize(
+    ("said", "kind", "params"),
+    [
+        ("one o\u2019clock", "clock", {"hours": 1, "minutes": 0}),
+        ("twelve-thirty", "clock", {"hours": 12, "minutes": 30}),
+        ("straight ruler", "ruler", {"length": 15}),
+        ("6 inch ruler", "ruler", {"length": 6, "unit": "in"}),
+        ("hexagon", "flat_shape", {"shape": "regular", "sides": 6}),
+        ("cube", "solid", {"shape": "cube"}),
+    ],
+)
+def test_bare_names_are_drawings(said, kind, params):
+    assert coded.detect(said) == coded.DrawnRequest(kind=kind, params=params)
+
+
+@pytest.mark.parametrize(
+    ("kind", "params"),
+    [
+        ("ruler", {"length": 6, "unit": "in"}),
+        ("flat_shape", {"shape": "star", "sides": 6, "fill": "#112233"}),
+        ("solid", {"shape": "prism", "sides": 6}),
+        ("flag", {"code": "gb"}),
+    ],
+)
+def test_new_kinds_draw_without_stylesheet(kind, params):
+    svg = coded.draw(coded.DrawnRequest(kind=kind, params=params)).svg
+    assert "class=" not in svg
+    assert "var(" not in svg
+
+
+@pytest.mark.parametrize(
+    ("kind", "params"),
+    [("ruler", {"length": 99}), ("flat_shape", {"shape": "square", "fill": "url(#x)"}), ("flag", {"code": "zz"})],
+)
+def test_new_kinds_refuse_bad_params(kind, params):
+    with pytest.raises(ValueError, match="must be"):
+        coded.draw(coded.DrawnRequest(kind=kind, params=params))
+
+
+SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="5"/></svg>'
+
+
+def test_switch_files_drawings_beside_emoji(db_session):
+    importer.add_look(db_session, "emoji", "Emoji", "", "")
+    for name in ("one o'clock", "fox"):
+        put_picture(db_session, name, "emoji", SVG, origin="imported", status="approved")
+    db_session.commit()
+    first = coded_saved.switch(db_session)
+    assert [d.name for d in first] == ["one o'clock"]
+    assert [d.picture_id for d in coded_saved.switch(db_session)] == [first[0].picture_id]
+    assert library.detail(db_session, first[0].picture_id).status == "candidate"

@@ -230,6 +230,14 @@ def cmd_map(args: argparse.Namespace) -> int:
 
 
 def cmd_drawn(args: argparse.Namespace) -> int:
+    if args.switch:
+        with db.session() as s:
+            filed = coded_saved.switch(s)
+        said = "\n".join(f"  #{d.picture_id:<5} {d.name}" for d in filed)
+        _say(
+            args, [d.model_dump(mode="json", exclude={"svg"}) for d in filed], f"{said}\n{len(filed)} drawn, to approve"
+        )
+        return 0
     req = coded.detect(" ".join(args.words))
     if req is None:
         kinds = ", ".join(k.kind for k in coded.kinds())
@@ -670,9 +678,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     mp.set_defaults(fn=cmd_map)
 
     dr = sub.add_parser("drawn", help='draw from code: "clock showing half past three", "3 by 4 array", "50p coin"')
-    dr.add_argument("words", nargs="+")
+    dr.add_argument("words", nargs="*")
     dr.add_argument("--look", choices=list(coded.LOOKS))
     dr.add_argument("--save", action="store_true", help="file it in the library as a candidate")
+    dr.add_argument("--switch", action="store_true", help="draw every library concept whose name is a drawing")
     dr.add_argument("-o", "--output", help="write the SVG here")
     dr.add_argument("--json", action="store_true")
     dr.set_defaults(fn=cmd_drawn)

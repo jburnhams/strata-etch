@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24 (rulers, shapes and flags from code)
+
+**Emoji rulers, clock faces and shapes can be swapped for exact drawings**
+Asked (Jonathan): draw what simple rules and maths can, with strata-react, and switch Etch over to those drawings.
+
+- `web/package.json`: strata-react 3.5.2. `web/render/render.tsx`: kinds `ruler` (cm or inches), `flat_shape`, `solid`
+  and `flag` (the plain national flags), and the primary ramp that shades solids.
+- `src/etch/coded.py`: reads the emoji names ("one o'clock", "twelve-thirty", "straight ruler") and unambiguous shape names.
+- `coded_saved.py`, `cli.py`: `etch drawn --switch` files the drawing of every such concept beside its emoji, to approve.
+- `tests/unit/test_coded.py`: the new kinds and names.
+
 ## 2026-12-24 (pictures drawn from code)
 
 **Clocks, fractions, coins, number lines and the like are drawn by strata-react, not by a model**

@@ -16,7 +16,11 @@ import {
   ClockFace,
   DigitalClock,
   EqualGroups,
+  FLAG_CODES,
+  FLAT_SHAPES,
   FillLevel,
+  Flag,
+  FlatShape,
   FractionShape,
   LengthBar,
   MeasuringJug,
@@ -24,7 +28,11 @@ import {
   NumberBond,
   NumberLine,
   Rekenrek,
+  RULER_DIVISIONS,
+  Ruler,
+  SOLID_SHAPES,
   ScaleDial,
+  Solid,
   TallyMarks,
   TenFrame,
   Thermometer,
@@ -92,6 +100,30 @@ export const KINDS: Record<string, Kind> = {
   scale: { component: ScaleDial, ...scale, props: scaleProps(1000, 50, 2) },
   length_bar: { component: LengthBar, required: ['length'], optional: ['max', 'look', 'upright'] },
   fill_level: { component: FillLevel, required: ['level'] },
+  ruler: {
+    component: Ruler,
+    required: ['length'],
+    optional: ['unit', 'divisions'],
+    props: p => {
+      const unit = (oneOf('unit', Object.keys(RULER_DIVISIONS))(p).unit ?? 'cm') as keyof typeof RULER_DIVISIONS
+      const max = unit === 'cm' ? 30 : 12
+      if (!Number.isInteger(p.length) || (p.length as number) < 1 || (p.length as number) > max)
+        throw new RangeError(`length must be 1 to ${max} ${unit}`)
+      return oneOf('divisions', RULER_DIVISIONS[unit])(p)
+    },
+  },
+  flat_shape: {
+    component: FlatShape,
+    required: ['shape'],
+    optional: ['sides', 'ratio', 'fill', 'rotate'],
+    props: p => {
+      // A fill goes straight into the file, so only a plain hex colour: no url() or markup.
+      if (p.fill !== undefined && !/^#[0-9a-fA-F]{6}$/.test(String(p.fill))) throw new RangeError('fill must be a colour like #e8590c')
+      return oneOf('shape', FLAT_SHAPES)(p)
+    },
+  },
+  solid: { component: Solid, required: ['shape'], optional: ['size', 'sides'], props: oneOf('shape', SOLID_SHAPES) },
+  flag: { component: Flag, required: ['code'], props: oneOf('code', FLAG_CODES) },
 }
 
 /** The theme roles the drawings use, as colours, per look. */
@@ -100,6 +132,10 @@ const EDUCATIONAL: Theme = {
   foreground: '#1d2733',
   card: '#ffffff',
   primary: '#2a5f8a',
+  // The steps of the primary's ramp that shade a solid's three faces, light to dark.
+  'primary-3': '#c4d9ea',
+  'primary-5': '#8ab2d1',
+  'primary-7': '#4f86b0',
   muted: '#eceff1',
   'muted-foreground': '#5b6670',
   accent: '#b86e00',
@@ -118,6 +154,9 @@ const EDUCATIONAL: Theme = {
 const VIVID: Theme = {
   ...EDUCATIONAL,
   primary: '#e8590c',
+  'primary-3': '#ffd8a8',
+  'primary-5': '#ffa94d',
+  'primary-7': '#f76707',
   accent: '#7048e8',
   danger: '#e03131',
   success: '#2f9e44',
@@ -136,7 +175,7 @@ const LAYOUT = /^(block|inline-block|aspect-|w-|h-|max-w-|size-|tabular-nums|fon
 function paint(className: string, theme: Theme): string {
   let out = ''
   for (const name of className.split(/\s+/).filter(Boolean)) {
-    const colour = /^(fill|stroke)-([a-z-]+?)(?:\/(\d+))?$/.exec(name)
+    const colour = /^(fill|stroke)-([a-z]+(?:-[a-z]+)*(?:-\d+)?)(?:\/(\d+))?$/.exec(name)
     const weight = /^font-(\w+)$/.exec(name)?.[1]
     const opacity = /^opacity-(\d+)$/.exec(name)?.[1]
     if (colour && (colour[2] === 'none' || colour[2]! in theme)) {
