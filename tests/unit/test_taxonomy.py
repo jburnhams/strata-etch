@@ -12,9 +12,9 @@ from strata_python.clients.taxonomy import TaxonomyClient
 from etch import concepts, library
 from etch.assets import resolve_concept
 from etch.importer import import_flashtap
-from etch.models import Concept, ConceptAlias
+from etch.models import Concept, ConceptAlias, Picture
 from etch.specs import MERGED, MERGED_WORD
-from etch.taxonomy import ALIAS_TEXT_LIMIT, Catalogue, from_service, load
+from etch.taxonomy import ALIAS_TEXT_LIMIT, Catalogue, coverage, from_service, load
 
 
 def _file(tmp_path: Path, body: str) -> Path:
@@ -290,3 +290,40 @@ def test_a_merged_name_keeps_its_picture_when_a_word_wants_it(db_session: Sessio
     assert hound is not None
     assert hound.name == "cat"
     assert _alias_texts(db_session, "cat").count("dog") == 1
+
+
+def test_coverage_counts_a_name_or_a_meaning_with_an_approved_picture(
+    db_session: Session, sample: Sample, live_app: Callable[..., AbstractContextManager[str]]
+):
+    _import(db_session, sample)
+    cat = db_session.scalars(select(Concept).where(Concept.name == "cat")).one()
+    cat.meaning = "cat-n"
+    db_session.commit()
+
+    def key(word: str, group: str, level: str, meaning: str | None = None, relation: str = "exact"):
+        return _item(word, meaning, relation, group=group, level=level)
+
+    service = _Service()
+    service.lists["key-concepts"] = [
+        key("dog", "animal", "1"),  # by name
+        key("moggy", "animal", "2", "cat-n"),  # by meaning
+        key("tabby", "animal", "2", "cat-n", "broad"),  # one kind of cat is not what cat-n means
+        key("zebra", "animal", "3"),
+        key("yak", "animal", "1"),
+        key("spoon", "kitchen", "1"),
+    ]
+    before = _rows(db_session)
+    with live_app(service.app()) as url:
+        r = coverage(db_session, TaxonomyClient(url))
+        assert [(x.level, x.covered, x.total) for x in r.levels] == [(1, 1, 3), (2, 1, 2), (3, 0, 1)]
+        assert r.missing == {"animal": ["yak", "tabby", "zebra"], "kitchen": ["spoon"]}
+        one = coverage(db_session, TaxonomyClient(url), 2)
+        assert [(x.level, x.covered, x.total) for x in one.levels] == [(2, 1, 2)]
+        assert one.missing == {"animal": ["tabby"]}
+
+        # A picture that is not approved covers nothing, by name or by meaning.
+        for picture in db_session.scalars(select(Picture)):
+            picture.status = "candidate"
+        db_session.commit()
+        assert [x.covered for x in coverage(db_session, TaxonomyClient(url)).levels] == [0, 0, 0]
+    assert _rows(db_session) == before

@@ -26,6 +26,7 @@ uv run etch request unicorn          # ask for a picture; `etch requests` lists 
 uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is 0.35, from the picture-match eval)
 uv run etch taxonomy load                 # headings, groups, variants, meanings and everyday words from strata-taxonomy (STRATA_TAXONOMY_URL); or name a concepts.csv
 uv run etch taxonomy merge                # join the names it gives to another concept (cat face is cat, tagged face)
+uv run etch taxonomy coverage             # which of strata-taxonomy's key concepts have no picture, by level and group; --level 1, --json
 uv run etch serve                    # the web app and API on http://127.0.0.1:8376/
 ```
 

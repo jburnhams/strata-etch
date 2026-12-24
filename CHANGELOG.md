@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24 (missing key concepts)
+
+**`etch taxonomy coverage` says which key concepts have no picture yet**
+Asked (Jonathan): add a "missing key concepts" check.
+
+- `src/etch/taxonomy.py`, `cli.py`: `etch taxonomy coverage [--level N] [--json]` reads strata-taxonomy's `key-concepts` list. An item is covered when its word is answered as a request would be, or a concept with exactly its meaning has an approved picture. It reports covered out of total per level and the missing words by group, and writes nothing.
+- `tests/unit/test_taxonomy.py`, `test_cli.py`, `README.md`, `AGENTS.md`, `docs/overview.md`.
+
 ## 2026-12-24: Python 3.13 or later
 
 - `requires-python`, `uv.lock` and the lint and type-check targets now say 3.13, the version CI and the deployments already run.

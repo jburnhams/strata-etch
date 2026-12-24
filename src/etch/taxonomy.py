@@ -26,10 +26,11 @@ from strata_python.assets.store import KEYWORD, NOT_NAMES
 from strata_python.clients.taxonomy import ListItem, TaxonomyClient
 from strata_python.contracts import ApiModel
 
-from etch import concepts
+from etch import concepts, library
 from etch.models import Concept, ConceptAlias, Picture
 from etch.specs import MERGED, MERGED_WORD, WORD, infer_kind, named_concept
 
+KEY_CONCEPTS = "key-concepts"  # the things a picture library should cover, each with a `group` and a `level`
 REQUIRED = ("name", "heading", "subject_group")
 FROM_FILE = ("taxonomy", KEYWORD)  # the alias sources a load writes, and so replaces
 ALIAS_TEXT_LIMIT = 120  # ConceptAlias.text; validate before writing because PostgreSQL enforces VARCHAR(120).
@@ -45,6 +46,18 @@ class LoadResult(ApiModel):
     merged: int  # names in the file that were merged into another concept (`etch concepts merge`)
     variants: list[str]  # names the file gives to another concept (`variant_of`) that are still their own
     same: list[str]  # other pairs the file says are one thing (`same_as_ids`) that are still two concepts
+
+
+class LevelCoverage(ApiModel):
+    level: int  # 1 is the most basic
+    covered: int
+    total: int
+
+
+class CoverageResult(ApiModel):
+    version: str
+    levels: list[LevelCoverage]
+    missing: dict[str, list[str]]  # group to its words with no picture, the most basic first
 
 
 def _parse_aliases(raw: str, exclude: set[str]) -> dict[str, str]:
@@ -363,3 +376,33 @@ def merge(db: Session, source: Path | Catalogue) -> MergeResult:
                 db.rollback()
                 out.refused.append(f"{name}: {e}")
     return out
+
+
+def coverage(db: Session, client: TaxonomyClient, level: int | None = None) -> CoverageResult:
+    """Which of the key concepts have a picture, of one `level` or of all. One has when its word is answered as a request
+    for it would be (`library.meta_by_name`), or a concept with exactly its meaning has an approved picture in any look.
+    Reads only."""
+    found = client.word_list(KEY_CONCEPTS)
+    approved = select(Concept.meaning).join(Picture, Picture.concept_id == Concept.id)
+    meant = set(db.scalars(approved.where(Picture.status == "approved", Concept.meaning != "")))
+    counts: dict[int, list[int]] = {}
+    missing: dict[str, list[tuple[int, str]]] = {}
+    for item in found.items:
+        at = int(item.fields["level"])
+        if level is not None and at != level:
+            continue
+        count = counts.setdefault(at, [0, 0])
+        count[1] += 1
+        # A concept's meaning is only ever an exact one, so an item that is one kind of a meaning is not matched by it.
+        if item.relation != "exact" or item.meaning not in meant:
+            try:
+                library.meta_by_name(db, item.label)
+            except KeyError:
+                missing.setdefault(item.fields["group"], []).append((at, item.label))
+                continue
+        count[0] += 1
+    return CoverageResult(
+        version=found.version,
+        levels=[LevelCoverage(level=n, covered=c, total=t) for n, (c, t) in sorted(counts.items())],
+        missing={g: [w for _, w in sorted(words, key=lambda x: x[0])] for g, words in sorted(missing.items())},
+    )

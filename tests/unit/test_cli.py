@@ -153,7 +153,8 @@ def test_taxonomy_load_with_no_file_asks_strata_taxonomy(
     cli.main(["import", "flashtap", str(sample.catalogue), "--noto", str(sample.noto), "--lucide", str(sample.lucide)])
     row = {"name": "dog", "heading": "dog", "subject_group": "animal"}
     dog = {"id": "1", "label": "dog", "fields": row, "meaning": "dog-n", "relation": "exact"}
-    lists = {"pictures": [dog], "words": [{**dog, "label": "hound", "fields": {}}]}
+    key = {"id": "k", "label": "spoon", "fields": {"group": "kitchen", "level": "1"}}
+    lists = {"pictures": [dog], "words": [{**dog, "label": "hound", "fields": {}}], "key-concepts": [key]}
     app = FastAPI()
 
     @app.get("/api/v1/lists")
@@ -172,10 +173,17 @@ def test_taxonomy_load_with_no_file_asks_strata_taxonomy(
         assert "taxonomy v7: 1 concepts updated" in said
         assert "1 everyday words find a picture by what they mean." in said
         assert cli.main(["taxonomy", "merge"]) == 0
+        capsys.readouterr()
+        assert cli.main(["taxonomy", "coverage"]) == 0
+        assert "level 1: 0 of 1 covered\nmissing:\n  kitchen: spoon" in capsys.readouterr().out
+        assert cli.main(["taxonomy", "coverage", "--level", "2", "--json"]) == 0
+        assert json.loads(capsys.readouterr().out) == {"version": "v7", "levels": [], "missing": {}}
     monkeypatch.setenv("STRATA_TAXONOMY_URL", "http://127.0.0.1:1")
     monkeypatch.setattr("time.sleep", lambda s: None)
     with pytest.raises(SystemExit, match="is not reachable"):
         cli.main(["taxonomy", "load"])
+    with pytest.raises(SystemExit, match="is not reachable"):
+        cli.main(["taxonomy", "coverage"])
 
 
 def test_taxonomy_load_command(capsys: pytest.CaptureFixture[str], db_env: str, sample: Sample, tmp_path: Path):

@@ -26,7 +26,8 @@
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
     etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
     etch taxonomy load [FILE] [--version TEXT]                                 take headings, subject groups and variants from the taxonomy
-    etch taxonomy merge [FILE]                                                 join the names it gives to another concept"""
+    etch taxonomy merge [FILE]                                                 join the names it gives to another concept
+    etch taxonomy coverage [--level N]                                         key concepts with no picture yet"""
 
 import argparse
 import json
@@ -636,6 +637,21 @@ def cmd_taxonomy_load(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_taxonomy_coverage(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            r = taxonomy.coverage(s, TaxonomyClient(app="strata-etch"), args.level)
+    except (ValueError, Rejected, Unavailable) as e:
+        sys.exit(str(e))
+    lines = [f"key concepts {r.version}:"]
+    lines += [f"  level {x.level}: {x.covered} of {x.total} covered" for x in r.levels]
+    if r.missing:
+        lines.append("missing:")
+        lines += [f"  {group}: {', '.join(words)}" for group, words in r.missing.items()]
+    _say(args, r.model_dump(mode="json"), "\n".join(lines))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="etch")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -890,6 +906,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     tm.add_argument("file", nargs="?", help="a concepts CSV instead of strata-taxonomy (STRATA_TAXONOMY_URL)")
     tm.add_argument("--json", action="store_true")
     tm.set_defaults(fn=cmd_taxonomy_merge)
+    tc = tx_sub.add_parser("coverage", help="which key concepts in strata-taxonomy have no picture yet (reads only)")
+    tc.add_argument("--level", type=int, choices=(1, 2, 3), help="only this level; 1 is the most basic")
+    tc.add_argument("--json", action="store_true")
+    tc.set_defaults(fn=cmd_taxonomy_coverage)
 
     shared.add_set(sub, settings.SETTINGS)
     shared.add_serve(sub, run_server, default_port=8376)
