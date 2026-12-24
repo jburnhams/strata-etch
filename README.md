@@ -59,7 +59,7 @@ Clocks (analogue and digital), fractions, number lines, ten frames, rekenreks, b
 
 This needs `node` when serving (or `ETCH_NODE` set to it), and the renderer built: `cd web && npm ci && npm run build:render`.
 
-Authoring agents use two tools on `/mcp`: `find_picture` (library matches, or that it can be drawn) and `get_picture` (size, alt text and attribution; `svg: true` for the source). `save_variant` keeps an edit (a new pose) as a candidate variant.
+Authoring agents use three tools on `/mcp`: `find_picture` (library matches, or that it can be drawn) and `get_picture` (size, alt text and attribution; `svg: true` for the source). `save_variant` keeps an edit (a new pose) as a candidate variant.
 
 ## Documentation
 

@@ -13,7 +13,7 @@ from strata_python.db.web import Database
 from strata_python.mcp import McpServer
 from strata_python.svg.guard import validate_and_measure_svg
 
-from etch import coded, geo, importer, library, maps_saved
+from etch import coded, geo, library, maps_saved
 from etch.iconsets import SETS
 from etch.models import Look, Picture
 from etch.specs import parse_tags, put_picture
@@ -109,7 +109,9 @@ def _edited_look(db: Session, look: Look) -> str:
     name = f"{look.name}-edited"
     if db.scalar(select(Look.id).where(Look.name == name)) is None:
         credit = f"{look.attribution} Edited by Etch.".strip()
-        importer.add_look(db, name, f"{look.title}, edited", look.licence, credit)
+        # Not importer.add_look: it commits, which would drop the caller's locks before the variant is in.
+        db.add(Look(name=name, title=f"{look.title}, edited"[:120], licence=look.licence, attribution=credit[:300]))
+        db.flush()
     return name
 
 
