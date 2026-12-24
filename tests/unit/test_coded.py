@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from etch import cli, coded, library
+from etch import cli, coded, db, drawing, library
 
 # Every kind, with parameters that draw it: a strata-react update that adds a class the renderer cannot colour fails here.
 EXAMPLES: dict[str, dict[str, object]] = {
@@ -119,3 +119,12 @@ def test_drawn_command(db_env: object, tmp_path, capsys: pytest.CaptureFixture[s
     assert "diagram:money pence=50" in capsys.readouterr().out
     with pytest.raises(SystemExit):
         cli.main(["drawn", "a", "cat"])
+
+
+def test_no_model_is_asked_to_draw_what_code_draws(client: TestClient):
+    filed = client.post("/api/v1/drawings", json={"kind": "money", "params": {"pence": 20}, "save": True}).json()
+    with db.session() as s:
+        # By its words, and by the name it was filed under (which says nothing `detect` can read).
+        for name in ("clock showing 3:15", "diagram:clock showing 3:15", filed["name"]):
+            with pytest.raises(drawing.DrawingError, match="from code"):
+                drawing.submit(s, name)

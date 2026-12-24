@@ -4,12 +4,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import importer, library
-from etch.coded import Drawn, DrawnRequest, draw
+from etch.coded import ATTRIBUTION, Drawn, DrawnRequest, draw
 from etch.iconsets import refuse_icon_set
 from etch.models import Concept, Look, Picture
 from etch.specs import PictureSpec, put_picture, save_spec
-
-ATTRIBUTION = "Drawn by Etch from strata-react."
 
 
 def save(db: Session, req: DrawnRequest) -> Drawn:

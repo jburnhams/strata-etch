@@ -36,6 +36,7 @@ def test_drawn_and_missing_pictures(client: TestClient):
     assert answer(call(client, "find_picture", description=words))["drawn_from_code"] == words
     clock = answer(call(client, "get_picture", picture=words, svg=True))
     assert clock["alt"] == "half past two"
+    assert clock["attribution"] == "Drawn by Etch from strata-react."
     assert clock["svg"].startswith("<svg")
     assert answer(call(client, "get_picture", picture="a map of Italy"))["name"] == "map:italy"
     assert "draw it yourself" in answer(call(client, "find_picture", description="unicorn"))["nothing_found"]

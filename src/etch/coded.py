@@ -23,6 +23,7 @@ RENDERER = Path(__file__).resolve().parent / "coded_render" / "render.mjs"
 DEFAULT_LOOK = "child-vivid"
 LOOKS = ("child-vivid", "educational")  # the themes render.tsx has colours for
 TIMEOUT_S = 30
+ATTRIBUTION = "Drawn by Etch from strata-react."
 
 
 class DrawnRequest(ApiModel):

@@ -61,15 +61,22 @@ def get(db: Session, args: GetPictureIn) -> dict[str, object]:
         d = library.detail(db, int(m[1]))
         if d.status != "approved":
             raise KeyError(f"Picture {words} is not approved, so it cannot be used.")
-        meta = library.meta_by_name(db, d.name, d.look)
         return _picture(
             library.svg(db, d.id), args.svg,
-            picture=f"#{d.id}", name=d.name, look=d.look, alt=meta.alt, attribution=meta.attribution,
+            picture=f"#{d.id}", name=d.name, look=d.look, alt=d.spec.alt if d.spec else "", attribution=d.attribution,
         )  # fmt: skip
     if drawn := coded.detect(words):
         drawn.look = args.look if args.look in coded.LOOKS else None
         made = coded.draw(drawn)
-        return _picture(made.svg, args.svg, picture=words, name=made.name, look=made.look, alt=made.alt, attribution="")
+        return _picture(
+            made.svg,
+            args.svg,
+            picture=words,
+            name=made.name,
+            look=made.look,
+            alt=made.alt,
+            attribution=coded.ATTRIBUTION,
+        )
     if wanted := geo.detect(words):
         wanted.look = args.look
         chart = maps_saved.draw(db, wanted)
