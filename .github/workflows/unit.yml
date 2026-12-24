@@ -27,6 +27,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
+      # The picture renderer (etch/coded.py) is built from web/ and run with node, by the tests and in the wheel.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npm run build:render
+        working-directory: web
       - run: uv sync --locked
       - name: Lockfile, lint, format and types (once, on the newest Python)
         if: matrix.python-version == '3.13' && matrix.os == 'ubuntu-latest'
@@ -68,6 +76,14 @@ jobs:
         with:
           python-version: '3.13'
           enable-cache: true
+      # The picture renderer (etch/coded.py) is built from web/ and run with node, by the tests and in the wheel.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npm run build:render
+        working-directory: web
       - run: uv sync --locked
       - name: Migrations run from empty, match the models and downgrade (strata-db check)
         run: uv run --locked strata-db check

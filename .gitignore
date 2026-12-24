@@ -11,6 +11,7 @@ htmlcov/
 .ruff_cache/
 web/node_modules/
 src/etch/server/static/
+src/etch/coded_render/
 web/coverage/
 data/
 out/

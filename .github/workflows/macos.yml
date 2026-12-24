@@ -25,6 +25,14 @@ jobs:
         with:
           python-version: '3.13'
           enable-cache: true
+      # The picture renderer (etch/coded.py) is built from web/ and run with node, by the tests.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npm run build:render
+        working-directory: web
       - run: uv sync --locked
       - name: Integration tests (CLI and HTTP API end-to-end)
         run: uv run pytest tests/integration -n auto --durations=10
@@ -42,6 +50,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
+      # The picture renderer (etch/coded.py) is built from web/ and run with node, by the tests.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npm run build:render
+        working-directory: web
       - run: uv sync --locked
       - name: Unit tests with coverage (unit suite only)
         run: uv run pytest tests/unit --cov --cov-report=term --cov-report=xml

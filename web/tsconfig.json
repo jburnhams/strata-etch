@@ -14,10 +14,12 @@
   },
   "include": [
     "src",
+    "render",
     "tests",
     "stories",
     ".storybook",
     "vite.config.ts",
+    "vite.render.config.ts",
     "vitest.config.ts",
     "vitest.gate.config.ts",
     "strata-visual.config.ts"

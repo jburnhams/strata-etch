@@ -2,6 +2,20 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24 (pictures drawn from code)
+
+**Clocks, fractions, coins, number lines and the like are drawn by strata-react, not by a model**
+Asked (Jonathan): where something can be drawn programmatically, do that instead of a still or an agent drawing; the drawing code can stay in strata-react.
+
+- **new** `web/render/render.tsx`, `web/vite.render.config.ts`: renders one strata-react component to a standalone SVG, built into `src/etch/coded_render/`. The server now needs Node to draw these.
+- **new** `src/etch/coded.py` (asking the renderer, reading a name's words), `coded_saved.py` (filing as candidates), `tests/unit/test_coded.py`.
+- `requests.py`: a request whose whole name is one of these is drawn and filed. `drawing.py`: no model is asked for one. `server/app.py`: `GET`/`POST /api/v1/drawings`. `cli.py`: `etch drawn`.
+- `web/package.json`: strata-react 2.7 to 3.4 (chosen by Jonathan; 2.7 has none of these components); `build` also builds the renderer.
+- `pyproject.toml`: the built files are now `artifacts` of every target. Correction: `uv build` had been leaving the web app out of the wheel, because it builds the wheel from the sdist.
+- `.github/workflows/`: the Python jobs build the renderer first.
+- **new** `picture_tools.py`, on `/mcp`: `find_picture` and `get_picture` give an authoring agent an approved library picture or one drawn from code, with the SVG only when asked for, to copy or edit. No model is started.
+- `save_variant` on `/mcp` files an agent's edit of an approved picture as a candidate variant (tags say what changed, `derived:<id>` where from). An edit of an icon-set picture goes to a `<set>-edited` look with the set's licence and credit.
+
 ## 2026-12-24 (specs stick to the named thing)
 
 The bicycle spec asked for a wall because the concept's one-line description said it leaned against one. The spec writer
@@ -34,12 +48,10 @@ A bicycle spec demanded a wall to lean on; "head is left of body" pushed an elep
 
 - `spec_prompts/illustration.md`.
 
-
 **Pictures are drawn child-vivid by default**
 Asked: make the better drawing process the default.
 
 - `drawing.py`: an illustration is drawn in child-vivid however many parts its spec has; diagrams keep the size rule.
-
 
 **Spec prompt v6: specs leave the look to the look**
 Specs asked for outlines, thin poles and small subjects, which drawings then had to match.

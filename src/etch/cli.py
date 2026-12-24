@@ -7,6 +7,7 @@
     etch import briefs SOURCE                                    add diagram briefs as diagram concepts with their specs
     etch import maps [FILE] [--look NAME]                        add declarative region-backed maps to the library
     etch map [words | --area A --capitals ...] [-o FILE] [--save]  draw a map or globe from real geography
+    etch drawn WORDS... [--save] [-o FILE]                       draw a clock, fraction, coin, number line... from code
     etch export maps [-o FILE] [--look NAME] [--svg-dir DIR]     export approved region-backed maps as JSON
     etch search [WORDS...] [--status candidate|approved|rejected|superseded] [--look NAME]        find pictures
     etch approve ID / etch unapprove ID / etch reject ID [--reason WHY] [--note TEXT]                                        set a picture's status
@@ -38,6 +39,8 @@ from strata_python.clients import models
 from etch import (
     __version__,
     briefs,
+    coded,
+    coded_saved,
     concepts,
     db,
     describe,
@@ -223,6 +226,27 @@ def cmd_map(args: argparse.Namespace) -> int:
     }
     filed = f", filed as {saved.name!r} (#{saved.picture_id}) to approve" if saved else ""
     _say(args, made, f"map of {out.title}: {len(out.labels)} labels, {len(out.dropped)} did not fit{filed}")
+    return 0
+
+
+def cmd_drawn(args: argparse.Namespace) -> int:
+    req = coded.detect(" ".join(args.words))
+    if req is None:
+        kinds = ", ".join(k.kind for k in coded.kinds())
+        sys.exit(f'Say the whole picture, such as "clock showing half past three". Etch draws: {kinds}.')
+    req.look = args.look
+    try:
+        if args.save:
+            with db.session() as s:
+                out = coded_saved.save(s, req)
+        else:
+            out = coded.draw(req)
+    except (RuntimeError, ValueError) as e:
+        sys.exit(str(e))
+    if args.output:
+        Path(args.output).write_text(out.svg + "\n", encoding="utf-8")
+    filed = f", filed as {out.name!r} (#{out.picture_id}) to approve" if args.save else ""
+    _say(args, out.model_dump(mode="json", exclude={"svg"}), out.alt + filed)
     return 0
 
 
@@ -644,6 +668,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     mp.add_argument("-o", "--output", help="write the SVG here")
     mp.add_argument("--json", action="store_true")
     mp.set_defaults(fn=cmd_map)
+
+    dr = sub.add_parser("drawn", help='draw from code: "clock showing half past three", "3 by 4 array", "50p coin"')
+    dr.add_argument("words", nargs="+")
+    dr.add_argument("--look", choices=list(coded.LOOKS))
+    dr.add_argument("--save", action="store_true", help="file it in the library as a candidate")
+    dr.add_argument("-o", "--output", help="write the SVG here")
+    dr.add_argument("--json", action="store_true")
+    dr.set_defaults(fn=cmd_drawn)
 
     se = sub.add_parser("search", help="find pictures by name, plural, category or tag")
     se.add_argument("words", nargs="*")
