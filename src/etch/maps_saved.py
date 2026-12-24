@@ -33,6 +33,8 @@ def variant(req: MapRequest) -> list[str]:
     tags += ["globe"] if req.view == "globe" else []
     tags += [f"label-{mapdraw.slug(n).replace('_', '-')}" for n in req.names]
     tags += [f"highlight-{mapdraw.slug(n).replace('_', '-')}" for n in req.highlight]
+    tags += ["click-seas"] if req.click_seas else []
+    tags += ["click-cities"] if req.click_capitals or req.click_cities else []
     tags += ["markers"] if req.markers else []
     return tags
 

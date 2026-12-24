@@ -92,18 +92,14 @@ def main(folder: Path) -> None:
                 }
             )
     nations.sort(key=lambda n: list(UK.values()).index(n["name"]))
-    seas = []
+    waters: dict[str, dict[str, Any]] = {}  # an ocean comes in several pieces under one name
     for f in load(folder, "ne_50m_geography_marine_polys"):
         p = f["properties"]
         name = p.get("name_en") or p.get("name")
-        if name and rings(f["geometry"]):
-            seas.append(
-                {
-                    "name": name,
-                    "rank": 0 if "Ocean" in name else int(p.get("scalerank") or 9),
-                    "label": inner_point(rings(f["geometry"])),
-                }
-            )
+        if name and (shape := rings(f["geometry"])):
+            rank = 0 if "Ocean" in name else int(p.get("scalerank") or 9)
+            waters.setdefault(name, {"name": name, "rank": rank, "rings": []})["rings"] += shape
+    seas = [{**sea, "label": inner_point(sea["rings"])} for sea in waters.values()]
     places = []
     for f in load(folder, "ne_10m_populated_places_simple"):
         p = f["properties"]
