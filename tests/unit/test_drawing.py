@@ -328,6 +328,7 @@ def test_look_for_draws_pictures_vivid_and_sizes_up_diagrams() -> None:
     assert drawing.look_for("diagram", {"elements": [{}] * 6}) == "educational"
     assert drawing.look_for("map", {"elements": [{}], "labels": ["a", "b", "c"]}) == "educational"
 
+
 def test_submit_uses_the_complexity_look_the_explicit_look_and_the_default_when_unregistered(ready: Session):
     from sqlalchemy import delete
 
