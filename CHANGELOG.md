@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24 (what the library is missing)
+
+**`etch taxonomy missing`: the key things no approved picture shows** (branch `claude/project-thread-iesqfr`)
+Asked (Jonathan): strata-taxonomy should serve a list of key concepts for pictures, and each app read it to check it has them.
+
+- `src/etch/taxonomy.py`, `cli.py`: `missing` compares strata-taxonomy's `key-concepts` (or `--list NAME`) with the approved pictures, by meaning first, so `ewe` answers for a sheep. `--level 1` is the commonest words only, `--group` one group. Nothing is changed.
+- `tests/unit/test_taxonomy.py`; `README.md`, `AGENTS.md`: the command.
+- `pyproject.toml`, `uv.lock`: strata-python 1.1.1, for `clients.taxonomy.missing`.
+
 ## 2026-12-24: Python 3.13 or later
 
 - `requires-python`, `uv.lock` and the lint and type-check targets now say 3.13, the version CI and the deployments already run.

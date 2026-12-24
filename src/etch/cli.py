@@ -26,7 +26,8 @@
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
     etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
     etch taxonomy load [FILE] [--version TEXT]                                 take headings, subject groups and variants from the taxonomy
-    etch taxonomy merge [FILE]                                                 join the names it gives to another concept"""
+    etch taxonomy merge [FILE]                                                 join the names it gives to another concept
+    etch taxonomy missing [--level N] [--group G]                              what a picture library should show and this one does not"""
 
 import argparse
 import json
@@ -636,6 +637,22 @@ def cmd_taxonomy_load(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_taxonomy_missing(args: argparse.Namespace) -> int:
+    try:
+        wanted = TaxonomyClient(app="strata-etch").word_list(args.list)
+        with db.session() as s:
+            r = taxonomy.missing(s, wanted, group=args.group, level=args.level)
+    except (ValueError, Rejected, Unavailable) as e:
+        sys.exit(str(e))
+    groups: dict[str, list[str]] = {}
+    for m in r.missing:
+        groups.setdefault(m.group or "other", []).append(m.word)
+    lines = [f"{len(r.missing)} of the {r.wanted} on {r.list} have no approved picture."]
+    lines += [f"  {g} ({len(words)}): {', '.join(words)}" for g, words in groups.items()]
+    _say(args, r.model_dump(mode="json"), "\n".join(lines))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="etch")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -890,6 +907,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     tm.add_argument("file", nargs="?", help="a concepts CSV instead of strata-taxonomy (STRATA_TAXONOMY_URL)")
     tm.add_argument("--json", action="store_true")
     tm.set_defaults(fn=cmd_taxonomy_merge)
+
+    tn = tx_sub.add_parser("missing", help="what strata-taxonomy says a picture library should show, and this does not")
+    tn.add_argument("--list", default=taxonomy.KEY_CONCEPTS, help="one of its lists (default: %(default)s)")
+    tn.add_argument("--group", default="", help="only one group, such as body or home")
+    tn.add_argument(
+        "--level", type=int, default=0, choices=(1, 2, 3), help="only words this common: 1 is the commonest"
+    )
+    tn.add_argument("--json", action="store_true")
+    tn.set_defaults(fn=cmd_taxonomy_missing)
 
     shared.add_set(sub, settings.SETTINGS)
     shared.add_serve(sub, run_server, default_port=8376)

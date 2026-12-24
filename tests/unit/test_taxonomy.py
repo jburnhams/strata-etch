@@ -9,12 +9,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.clients.taxonomy import TaxonomyClient
 
-from etch import concepts, library
+from etch import cli, concepts, library
 from etch.assets import resolve_concept
 from etch.importer import import_flashtap
-from etch.models import Concept, ConceptAlias
+from etch.models import Concept, ConceptAlias, Picture
 from etch.specs import MERGED, MERGED_WORD
-from etch.taxonomy import ALIAS_TEXT_LIMIT, Catalogue, from_service, load
+from etch.taxonomy import ALIAS_TEXT_LIMIT, Catalogue, from_service, load, missing
 
 
 def _file(tmp_path: Path, body: str) -> Path:
@@ -290,3 +290,40 @@ def test_a_merged_name_keeps_its_picture_when_a_word_wants_it(db_session: Sessio
     assert hound is not None
     assert hound.name == "cat"
     assert _alias_texts(db_session, "cat").count("dog") == 1
+
+
+def test_what_the_library_should_show_and_does_not(
+    db_session: Session,
+    sample: Sample,
+    live_app: Callable[..., AbstractContextManager[str]],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    _import(db_session, sample)
+    service = _Service()
+    service.lists["key-concepts"] = [
+        _item("puppy", "puppy-n", group="animals", level="1"),
+        _item("hound", "dog-n", group="animals", level="1"),  # the dog's picture means this
+        _item("cat", "whip-n", group="home", level="2"),  # another thing with a cat's name
+        _item("knee", "knee-n", group="body", level="3"),
+    ]
+    with live_app(service.app()) as url:
+        client = TaxonomyClient(url)
+        load(db_session, from_service(client))
+        wanted = client.word_list("key-concepts")
+
+        def gaps(group: str = "", level: int = 0) -> list[str]:
+            return [m.word for m in missing(db_session, wanted, group=group, level=level).missing]
+
+        assert gaps() == ["puppy", "cat", "knee"]
+        assert (gaps(level=2), gaps(group="body")) == (["puppy", "cat"], ["knee"])
+        for p in db_session.scalars(select(Picture)):
+            p.status = "candidate"
+        db_session.commit()
+        assert gaps() == ["puppy", "hound", "cat", "knee"]  # a picture nobody has approved shows nothing yet
+
+        monkeypatch.setenv("STRATA_TAXONOMY_URL", url)
+        assert cli.main(["taxonomy", "missing", "--group", "body"]) == 0
+        assert capsys.readouterr().out == "1 of the 1 on key-concepts have no approved picture.\n  body (1): knee\n"
+        with pytest.raises(SystemExit):
+            cli.main(["taxonomy", "missing", "--list", "nope"])

@@ -23,7 +23,8 @@ from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 from strata_python.assets.names import parse_tags, parse_variants
 from strata_python.assets.store import KEYWORD, NOT_NAMES
-from strata_python.clients.taxonomy import ListItem, TaxonomyClient
+from strata_python.clients.taxonomy import ListItem, TaxonomyClient, WordList
+from strata_python.clients.taxonomy import missing as items_missing
 from strata_python.contracts import ApiModel
 
 from etch import concepts
@@ -322,6 +323,59 @@ def load(db: Session, source: Path | Catalogue, version: str = "") -> LoadResult
         merged=merged,
         variants=[n for r in rows if _cell(r, "variant_of") and (n := r["name"].strip()) in by_name],
         same=_same(rows, set(by_name)),
+    )
+
+
+KEY_CONCEPTS = "key-concepts"  # strata-taxonomy's list of what a picture or model library should be able to show
+
+
+class MissingItem(ApiModel):
+    word: str
+    group: str
+    level: int  # 1 for the words young children meet most, 3 for the least; 0 when the list does not say
+    meaning: str
+    definition: str
+
+
+class MissingResult(ApiModel):
+    list: str
+    version: str
+    wanted: int
+    missing: list[MissingItem]
+
+
+def missing(db: Session, wanted: WordList, *, group: str = "", level: int = 0) -> MissingResult:
+    """What is on the list that no approved picture shows, in the list's order; `level` leaves out the rarer words.
+    Compared by meaning first, so an `ewe` answers for a sheep, and nothing here is changed."""
+    items = [
+        i
+        for i in wanted.items
+        if (not group or i.fields.get("group") == group) and (not level or int(i.fields.get("level", 0)) <= level)
+    ]
+    shown = select(Picture.concept_id).where(Picture.status == "approved")
+    names: dict[str, str | None] = {}
+    held = list(db.scalars(select(Concept).where(Concept.id.in_(shown))))
+    by_id = {c.id: c.meaning or None for c in held}
+    for a in db.scalars(select(ConceptAlias).where(ConceptAlias.source.not_in(NOT_NAMES))):
+        if a.concept_id in by_id:
+            names[a.text.lower()] = by_id[a.concept_id]
+    for c in held:  # after the aliases, since a concept's own name wins over another's alias
+        names |= {n.lower(): by_id[c.id] for n in (c.plural, c.heading, c.name) if n}
+    gaps = items_missing(items, meanings={m for m in by_id.values() if m}, names=names)
+    return MissingResult(
+        list=wanted.name,
+        version=wanted.version,
+        wanted=len(items),
+        missing=[
+            MissingItem(
+                word=i.label,
+                group=i.fields.get("group", ""),
+                level=int(i.fields.get("level", 0)),
+                meaning=i.meaning or "",
+                definition=wanted.meanings[i.meaning].definition if i.meaning in wanted.meanings else "",
+            )
+            for i in gaps
+        ],
     )
 
 
