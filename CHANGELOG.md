@@ -9,6 +9,13 @@ Asked: drop the ask-first rule for version updates, and hold third-party release
 
 - `.github/dependabot.yml`, `AGENTS.md`, `pyproject.toml`, `uv.lock`, `web/.npmrc` (**new**): uv `exclude-newer`, npm `min-release-age` and Dependabot `cooldown` where the repo uses them, and the written rule updated to match.
 
+## 2026-12-24
+
+**Spec prompt v6: specs leave the look to the look**
+Specs asked for outlines, thin poles and small subjects, which drawings then had to match.
+
+- `spec_prompts/common.md`, `illustration.md`: no outlines, seams or shading in a spec; natural colours; chunky parts, a face for animals, the best-known view, a subject filling the canvas, fewer position tests.
+
 ## 2026-12-23 (macOS CI runs apart)
 
 **macOS CI runs in its own workflow, so nothing waits for it**
