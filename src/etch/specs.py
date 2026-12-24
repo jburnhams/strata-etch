@@ -164,6 +164,7 @@ def regions_hash(raw: list[dict[str, Any]] | None) -> str:
 
 # Alias sources a concept merge leaves behind: the merged concept's own names, and its loose search words.
 MERGED, MERGED_WORD = "merged", "merged-word"
+WORD = "word"  # an everyday word that means the concept (taxonomy.words_for)
 # A search word the taxonomy gives a concept. It says the two go together ("car" with aerial tramway, "bowl" with
 # american football), never that the word is a name for it, so no lookup by name may answer from one.
 KEYWORD = "keyword"
