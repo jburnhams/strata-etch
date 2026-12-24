@@ -16,6 +16,11 @@ Asked (Jonathan): use factual data with our looks, label countries, seas and cap
 - Clicking: regions are painted and listed biggest first, so enclaves are reachable, and labels take no pointer events.
 - Label options, asked after the first look at a crowded Europe: `label_order` (by drawn size, the default, or atlas importance), `label_size`, `label_spacing`, `max_labels`. Widths are measured with the bundled font, and a city dot no longer lands on another label.
 
+**Spec prompt v6: specs leave the look to the look**
+Specs asked for outlines, thin poles and small subjects, which drawings then had to match.
+
+- `spec_prompts/common.md`, `illustration.md`: no outlines, seams or shading in a spec; natural colours; chunky parts, a face for animals, the best-known view, a subject filling the canvas, fewer position tests.
+
 ## 2026-12-23 (macOS CI runs apart)
 
 **macOS CI runs in its own workflow, so nothing waits for it**
