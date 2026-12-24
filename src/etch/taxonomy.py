@@ -338,7 +338,7 @@ class MissingItem(ApiModel):
 
 
 class MissingResult(ApiModel):
-    list: str
+    word_list: str
     version: str
     wanted: int
     missing: list[MissingItem]
@@ -363,7 +363,7 @@ def missing(db: Session, wanted: WordList, *, group: str = "", level: int = 0) -
         names |= {n.lower(): by_id[c.id] for n in (c.plural, c.heading, c.name) if n}
     gaps = items_missing(items, meanings={m for m in by_id.values() if m}, names=names)
     return MissingResult(
-        list=wanted.name,
+        word_list=wanted.name,
         version=wanted.version,
         wanted=len(items),
         missing=[
@@ -372,7 +372,7 @@ def missing(db: Session, wanted: WordList, *, group: str = "", level: int = 0) -
                 group=i.fields.get("group", ""),
                 level=int(i.fields.get("level", 0)),
                 meaning=i.meaning or "",
-                definition=wanted.meanings[i.meaning].definition if i.meaning in wanted.meanings else "",
+                definition=wanted.meanings[i.meaning].definition if i.meaning and i.meaning in wanted.meanings else "",
             )
             for i in gaps
         ],

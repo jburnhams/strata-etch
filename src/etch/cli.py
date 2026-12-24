@@ -647,7 +647,7 @@ def cmd_taxonomy_missing(args: argparse.Namespace) -> int:
     groups: dict[str, list[str]] = {}
     for m in r.missing:
         groups.setdefault(m.group or "other", []).append(m.word)
-    lines = [f"{len(r.missing)} of the {r.wanted} on {r.list} have no approved picture."]
+    lines = [f"{len(r.missing)} of the {r.wanted} on {r.word_list} have no approved picture."]
     lines += [f"  {g} ({len(words)}): {', '.join(words)}" for g, words in groups.items()]
     _say(args, r.model_dump(mode="json"), "\n".join(lines))
     return 0
