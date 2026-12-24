@@ -14,10 +14,11 @@ from typing import Any, cast
 from sqlalchemy.orm import Session
 from strata_python.clients import models
 
+from etch.assets import resolve_concept
 from etch.briefs import MAX_ELEMENTS, MAX_LABELS, MAX_RELATIONS
 from etch.embeddings import APP
 from etch.models import Concept, PictureSpecRecord
-from etch.specs import PictureSpec, infer_kind, resolve_concept, save_spec
+from etch.specs import PictureSpec, infer_kind, save_spec
 
 VERSION = 8
 GROUP = "free"

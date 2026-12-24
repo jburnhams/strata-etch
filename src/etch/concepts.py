@@ -10,10 +10,12 @@ which imports, specs and drawings follow too (`specs.named_concept`), so nothing
 
 from sqlalchemy import Select, delete, func, or_, select, update
 from sqlalchemy.orm import Session
+from strata_python.assets.names import parse_tags, parse_variants
+from strata_python.assets.store import NOT_NAMES
 from strata_python.contracts import ApiModel, Page
 from strata_python.db.writes import lock_row
 
-from etch import library
+from etch.assets import PICTURES
 from etch.models import (
     Concept,
     ConceptAlias,
@@ -26,7 +28,7 @@ from etch.models import (
     PictureSpecRecord,
 )
 from etch.requests import best_picture_id
-from etch.specs import MERGED, MERGED_WORD, NOT_NAMES, WORD, named_concept, parse_tags, parse_variants
+from etch.specs import MERGED, MERGED_WORD, WORD, named_concept
 
 SOURCE_REF_LIMIT = 160  # Picture.source_ref
 
@@ -84,7 +86,7 @@ class ConceptDetail(ApiModel):
 def _summary(db: Session, c: Concept) -> ConceptSummary:
     rows = db.execute(select(Picture.id, Picture.status).where(Picture.concept_id == c.id).order_by(Picture.id)).all()
     waiting = [i for i, status in rows if status == "candidate"]
-    _, answer = best_picture_id(db, c.id)
+    _, answer = best_picture_id(db, c)
     return ConceptSummary(
         id=c.id,
         name=c.name,
@@ -99,7 +101,7 @@ def _summary(db: Session, c: Concept) -> ConceptSummary:
 
 def _variants(db: Session, c: Concept) -> list[ConceptVariant]:
     return [
-        ConceptVariant(facet=facet, value=value, picture_id=best_picture_id(db, c.id, tags=value)[1])
+        ConceptVariant(facet=facet, value=value, picture_id=best_picture_id(db, c, tags=value)[1])
         for facet, values in parse_variants(c.variants).items()
         for value in values
     ]
@@ -112,20 +114,14 @@ def _with_gaps(db: Session) -> list[int]:
 
 def _found(stmt: Select[Concept], q: str) -> Select[Concept]:
     for word in q.lower().split():
-        like = library.escape_like(word)
         aliased = select(ConceptAlias.concept_id).where(
-            ConceptAlias.source == MERGED, func.lower(ConceptAlias.text).like(f"{like}%", escape="\\")
+            ConceptAlias.source == MERGED, func.lower(ConceptAlias.text).startswith(word, autoescape=True)
         )
-        stmt = stmt.where(
-            or_(
-                *(
-                    func.lower(col).like(pattern, escape="\\")
-                    for col in (Concept.name, Concept.heading, Concept.plural)
-                    for pattern in (f"{like}%", f"% {like}%")
-                ),
-                Concept.id.in_(aliased),
-            )
-        )
+        own = [func.lower(col) for col in (Concept.name, Concept.heading, Concept.plural)]
+        starts = [
+            c for x in own for c in (x.startswith(word, autoescape=True), x.contains(f" {word}", autoescape=True))
+        ]
+        stmt = stmt.where(or_(*starts, Concept.id.in_(aliased)))
     return stmt
 
 
@@ -160,7 +156,7 @@ def detail(db: Session, concept_id: int) -> ConceptDetail:
         select(Picture, Look).join(Look, Look.id == Picture.look_id).where(Picture.concept_id == c.id)
     ).all()
     rank = {"approved": 0, "candidate": 1, "superseded": 2, "rejected": 3}
-    _, answer = best_picture_id(db, c.id)
+    _, answer = best_picture_id(db, c)
     return ConceptDetail(
         id=c.id,
         name=c.name,
@@ -203,31 +199,26 @@ def detail(db: Session, concept_id: int) -> ConceptDetail:
 
 def prefer(db: Session, picture_id: int) -> ConceptDetail:
     """Make an approved picture its concept's preferred one, in place of any other."""
-    p, c, _ = library.review_row(db, picture_id)
-    if p.status != "approved":
-        raise ValueError(f"Only an approved picture can be preferred; this picture is {p.status}.")
-    db.execute(update(Picture).where(Picture.concept_id == c.id, Picture.id != p.id).values(preferred=False))
-    p.preferred = True
-    db.commit()
-    return detail(db, c.id)
+    return detail(db, PICTURES.prefer(db, picture_id).concept_id)
 
 
 def set_tags(db: Session, picture_id: int, tags: list[str]) -> ConceptDetail:
     """Replace a picture's tags. Two approved pictures in one look need different tags, so a clash is refused."""
     clean = parse_tags(tags)
-    p, c, look = library.review_row(db, picture_id)
+    p, c = PICTURES.locked(db, picture_id)
     if p.status == "approved":
         clash = db.scalar(
             select(Picture.id).where(
                 Picture.concept_id == c.id,
-                Picture.look_id == look.id,
+                Picture.look_id == p.look_id,
                 Picture.status == "approved",
                 Picture.tags == clean,
                 Picture.id != p.id,
             )
         )
         if clash is not None:
-            raise ValueError(f"Picture {clash} is already the approved {look.name} picture with those tags.")
+            look = db.get_one(Look, p.look_id).name
+            raise ValueError(f"Picture {clash} is already the approved {look} picture with those tags.")
     p.tags = clean
     db.commit()
     return detail(db, c.id)
@@ -304,7 +295,7 @@ def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
         if has_preferred:
             p.preferred = False
         if p.status == "approved" and (p.look_id, p.tags) in slots:
-            library.record_decision(db, p, "superseded", f"{gone.name} was merged into {kept.name}.", "operator")
+            PICTURES.record(db, p, "superseded", f"{gone.name} was merged into {kept.name}.")
         elif p.status == "approved":
             slots.add((p.look_id, p.tags))  # the tag may have made two of the moved pictures alike
     for model in (PictureSpecRecord, DrawingJob):

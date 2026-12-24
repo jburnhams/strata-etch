@@ -330,6 +330,7 @@
     "type": "object"
    },
    "Count": {
+    "description": "How many assets one value of a filter holds.",
     "properties": {
      "count": {
       "title": "Count",

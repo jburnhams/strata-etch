@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from strata_python.svg import validate_and_measure_svg
 from strata_python.svg.render import render_svg_to_png
 
-from etch import cli, db, geo, mapdraw, specs
+from etch import assets, cli, db, geo, mapdraw
 
 
 @pytest.mark.parametrize(
@@ -230,7 +230,7 @@ def test_map_command(db_env: object, tmp_path, capsys: pytest.CaptureFixture[str
     assert cli.main(["map", "--area", "uk", "--capitals", "--save"]) == 0
     assert "map:uk (capitals)" in capsys.readouterr().out
     with db.session() as s:
-        assert specs.resolve_concept(s, "map:uk") is not None
+        assert assets.resolve_concept(s, "map:uk") is not None
     for bad in (["map", "a", "cat"], ["map", "--area", "Narnia"]):
         with pytest.raises(SystemExit):
             cli.main(bad)
