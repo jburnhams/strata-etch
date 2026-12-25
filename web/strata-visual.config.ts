@@ -13,11 +13,15 @@
 // baselines. Look at a diff in tests/visual/output/ before accepting it.
 import { defineVisualConfig } from 'strata-react/visual'
 import { handlers } from './src/mocks/handlers'
+import { decisionFails } from './src/mocks/models/handlers'
 
 // The clock is frozen: the System screen's "up 4 h" is the time since the server started, which moves every run otherwise.
 export default defineVisualConfig({
   time: '2026-12-20T12:00:00Z',
   storybook: 'storybook-static',
+  // Pages at once. The compare screen draws several 3D models in software on a CI runner, and with the default 4 they
+  // were still drawing after the runner's 15 s wait.
+  concurrency: 2,
   app: {
     dir: 'dist-visual',
     handlers,
@@ -34,6 +38,23 @@ export default defineVisualConfig({
       { name: 'picture', path: '/pictures/1' },
       { name: 'picture-waiting', path: '/pictures/5' },
       { name: 'review', path: '/review' },
+      { name: 'models', path: '/models' },
+      {
+        name: 'model',
+        path: '/models/3',
+        states: {
+          ready: [],
+          failed: {
+            handlers: [decisionFails],
+            setup: async page => {
+              await page.getByRole('button', { name: 'Put back to waiting' }).click()
+              await page.getByText('Nothing was changed').waitFor()
+            },
+          },
+        },
+      },
+      { name: 'contested', path: '/models/compare' },
+      { name: 'compare', path: '/models/compare/1' },
       { name: 'concepts', path: '/concepts' },
       {
         name: 'requests',

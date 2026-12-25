@@ -59,6 +59,8 @@ uv run etch models export chair --format obj -o out/
 
 The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
 
+In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
+
 ## Flags
 
 `uv run etch import flags` fetches each UN member's official flag from Wikimedia Commons (`--observers`, `--all` or `--country NAME` for others) and files it for a person to approve, in the look `official`, with its source page, author and licence. It goes slowly, as Commons rate-limits, so allow about ten minutes for all of them; run it again to retry failures.

@@ -21,6 +21,9 @@ def test_an_old_link_is_sent_to_the_new_one(stocked: TestClient):
         s.commit()
     for old, new in (
         ("models/40", "../../models/3"),
+        ("compare/40", "../../models/compare/3"),
+        ("compare", "../models/compare"),
+        ("", "../models"),
         ("api/models/40/still.png?look=toon", "../../../../api/models/3/still.png?look=toon"),
         ("api/v1/instances/40/meta", "../../../../../api/v1/instances/3/model/meta"),
         ("api/v1/concepts/7/meta", "../../../../../api/v1/concepts/7/model/meta"),

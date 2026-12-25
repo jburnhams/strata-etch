@@ -30,6 +30,7 @@ import {
   systemNearlyFull as nearlyFull,
   systemStatus,
 } from './fixtures'
+import { modelHandlers, resetModelMock } from './models/handlers'
 
 /** What the mock server holds. Writes change it, so a test can approve a picture and see it listed. */
 export const mock = {
@@ -61,6 +62,7 @@ export function resetMock() {
   mock.checks = {}
   mock.regions = {}
   mock.decisions = {}
+  resetModelMock()
 }
 
 // Matched as paths, so they answer whatever origin and base the app runs under.
@@ -269,6 +271,7 @@ const PIXEL = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ
 )
 
 export const handlers = [
+  ...modelHandlers,
   http.get(at(paths.health), () => HttpResponse.json({ ok: true, version: systemStatus.version, commit: systemStatus.commit })),
   http.get(at(paths.system), () =>
     HttpResponse.json({

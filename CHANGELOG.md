@@ -12,6 +12,14 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-25
 
+**The model screens are in Etch's web app** (branch `claude/project-thread-fjdgd7`, PR 70). Next step of moving strata-threedee into Etch: its four screens, on the routes this library already had ported.
+
+- `web/src/screens/`: **new** `ModelsScreen` (`/models`), `ModelScreen` (`/models/:id`), `ContestedScreen` (`/models/compare`), `CompareScreen` (`/models/compare/:id`); **Models** added to the menu.
+- `web/src/models.ts` (**new**) and `web/src/mocks/models/` (**new**): their types, addresses and mock server, apart from the pictures' because several names are the same.
+- `web/package.json`: `three` and Babylon (`core`, `loaders`, `havok`), the optional peers of strata-react that the viewer and physics player need, as strata-threedee had them; strata-react to 3.12.
+- `web/stories/`, `web/tests/`, `web/strata-visual.config.ts`: threedee's stories, tests and shots. Every earlier baseline with the app's frame changed, for the new menu entry.
+- `src/etch/solid/legacy.py`: old `/`, `/compare` and `/compare/{id}` pages redirect too.
+
 **3D models in Etch.** Asked: move strata-threedee into Etch and retire it; 2D or 3D is an attribute of an asset. This is its backend; the screens follow.
 
 - `src/etch/models.py`: **new** `Model`, an asset like `Picture` (same ids, statuses and decisions), with **new** `Pack` and `Sound`; `legacy_id` keeps the number strata-threedee gave a model.
