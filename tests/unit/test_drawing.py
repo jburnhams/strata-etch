@@ -415,3 +415,11 @@ def test_a_later_scene_is_sent_the_picture_it_must_match(ready: Session):
         specs.save_spec(ready, "story three", SPEC.model_copy(update={"first_scene": wanted}))
         with pytest.raises(drawing.DrawingError, match="to match"):
             drawing.submit(ready, "story three", transport=Agent())
+
+
+def test_every_drawing_under_way_is_listed_for_collecting(ready: Session):
+    ids = [drawing.submit(ready, "cat", transport=Agent()).id]
+    specs.save_spec(ready, "cow", SPEC)
+    ids.append(drawing.submit(ready, "cow", transport=Agent()).id)
+    assert drawing.under_way(ready) == ids
+    assert [j.id for j in drawing.jobs(ready, limit=1)] == ids[1:]

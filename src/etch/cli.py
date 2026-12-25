@@ -447,9 +447,8 @@ def cmd_jobs(args: argparse.Namespace) -> int:
         with db.session() as s:
             if args.refresh:
                 try:
-                    for j in drawing.jobs(s):
-                        if j.status in drawing.ACTIVE:
-                            drawing.refresh(s, j.id)
+                    for job_id in drawing.under_way(s):
+                        drawing.refresh(s, job_id)
                 finally:
                     _tell_agent(s)  # a drawing that cannot be read is no reason to hold back what waits on others
             rows = drawing.jobs(s)
