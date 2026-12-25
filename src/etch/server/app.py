@@ -87,7 +87,7 @@ LANDING = os.path.join(HERE, "landing.html")
 COMMIT = web.source_commit(__file__)  # None when installed from a wheel
 FOREVER = {"Cache-Control": "public, max-age=31536000, immutable"}  # a picture's drawn content never changes
 Tags = Annotated[Sequence[str], Query()]  # ?tag=flying&tag=side-view: the picture must have them all
-BY_NAME_CACHE = "public, max-age=3600"  # a concept name may gain a newer approved picture
+BY_NAME_CACHE = "public, max-age=300"  # a concept name may gain a newer approved picture: shown within five minutes
 BY_ID_CACHE = "public, max-age=300"  # by concept id: an approval shows within five minutes
 
 

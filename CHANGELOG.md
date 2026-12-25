@@ -9,6 +9,7 @@ Jonathan wants Flashtap to show child-vivid pictures where there are any, and wh
 
 - `src/etch/server/app.py`, `library.py`, `assets.py`: `?fallback=` on `/api/v1/concepts/{id}/picture` and `/meta`.
 - `tests/unit/test_by_id.py`, `README.md`.
+- Pictures asked by name are now cached for 5 minutes, not an hour, so a newer approval shows as soon as by id.
 
 ## 2026-12-25 (unchecked pictures)
 
