@@ -27,7 +27,7 @@ from etch import coded, picmatch, settings
 from etch.assets import resolve_concept
 from etch.iconsets import refuse_icon_set
 from etch.models import Concept, DrawingJob, Look, Picture, PictureSpecRecord
-from etch.specs import put_picture
+from etch.specs import described, put_picture
 
 Transport = Callable[[str, str, dict[str, Any] | None], dict[str, Any]]
 ACTIVE = ("submitted", "running")
@@ -162,7 +162,10 @@ def submit(
     DrawingError, with the sentence to show, when the models are not chosen, the concept or spec is missing, a drawing of
     the same spec and look is still under way, or strata-agent refuses."""
     transport = transport or http_transport
-    if coded.detect(name.removeprefix("diagram:")) or (name.startswith("diagram:") and _is_drawn(db, name)):
+    # A spec that describes more than the name ("triangle" with labelled corners) is still left for a model to draw.
+    if (coded.detect(name.removeprefix("diagram:")) and not described(db, name, spec_version)) or (
+        name.startswith("diagram:") and _is_drawn(db, name)
+    ):
         raise DrawingError(f"Etch draws {name!r} from code (etch drawn), so no model is asked.")
     author, judge = author or settings.SETTINGS.get("author_model"), settings.SETTINGS.get("judge_model")
     if not 0 <= max_cost <= MAX_COST_CEILING:

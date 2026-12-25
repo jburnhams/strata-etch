@@ -132,10 +132,31 @@ def _time(text: str) -> dict[str, int] | None:
         if m[1] == "quarter to":
             return {"hours": (hour - 2) % 12 + 1, "minutes": 45}
         return {"hours": hour, "minutes": 30 if m[1] == "half past" else 15}
+    if m := re.fullmatch(rf"{_N}[- ]thirty", text):
+        return {"hours": _num(m[1]), "minutes": 30}
     return None
 
 
 Found = tuple[str, dict[str, Any]]
+
+# Shape names that can only mean the shape. "kite", "star", "cone" and "diamond" are also things, so they need "shape".
+_FLAT = {
+    "circle": "circle",
+    "square": "square",
+    "triangle": "triangle",
+    "rectangle": "rectangle",
+    "oval": "ellipse",
+    "ellipse": "ellipse",
+    "semicircle": "semicircle",
+    "rhombus": "rhombus",
+    "parallelogram": "parallelogram",
+    "trapezium": "trapezium",
+    "right triangle": "right_triangle",
+    "kite shape": "kite",
+    "star shape": "star",
+}
+_SIDES = {"pentagon": 5, "hexagon": 6, "heptagon": 7, "octagon": 8}
+_SOLIDS = {"cube": "cube", "cuboid": "cuboid", "sphere": "sphere", "cylinder": "cylinder", "cone shape": "cone"}
 
 _PATTERNS: list[tuple[str, Callable[[re.Match[str]], Found]]] = [
     (rf"(?:fraction )?(circle|square|rectangle|triangle)(?: with)? {_N}/{_N}(?: shaded)?",
@@ -153,12 +174,18 @@ _PATTERNS: list[tuple[str, Callable[[re.Match[str]], Found]]] = [
     (r"£(\d{1,2}) (coin|note)", lambda m: ("money", {"pence": int(m[1]) * 100})),
     (r"thermometer(?: (?:showing|at|reading))? (\d{1,2})(?: ?(?:degrees(?: celsius)?|°c))?",
      lambda m: ("thermometer", {"value": int(m[1])})),
+    (r"(?:straight )?ruler", lambda m: ("ruler", {"length": 15})),
+    (r"(\d{1,2}) ?(cm|centimetre|inch) ruler",
+     lambda m: ("ruler", {"length": int(m[1])} | ({"unit": "in"} if m[2] == "inch" else {}))),
+    ("|".join(_FLAT), lambda m: ("flat_shape", {"shape": _FLAT[m[0]]})),
+    ("|".join(_SIDES), lambda m: ("flat_shape", {"shape": "regular", "sides": _SIDES[m[0]]})),
+    ("|".join(_SOLIDS), lambda m: ("solid", {"shape": _SOLIDS[m[0]]})),
 ]  # fmt: skip
 
 
 def detect(text: str) -> DrawnRequest | None:
     """The drawing a name asks for, or None when it is not entirely one of them."""
-    words = " ".join(text.lower().split()).strip(" .")
+    words = " ".join(text.lower().replace("\u2019", "'").split()).strip(" .")
     words = re.sub(r"^(?:(?:a|an|the) )?(?:(?:picture|drawing|image|illustration) of )?(?:(?:a|an|the) )?", "", words)
     if m := re.fullmatch(
         r"(digital )?clock(?: face)?(?: (?:showing|saying|reading|at|with))?(?: the time)? (.+)", words
@@ -170,6 +197,9 @@ def detect(text: str) -> DrawnRequest | None:
             return DrawnRequest(kind="clock", params=time)
         params = time | ({"hour12": False} if time["hours"] > 12 else {})
         return DrawnRequest(kind="digital_clock", params=params)
+    # The bare names of the emoji clock faces: "one o'clock", "twelve-thirty".
+    if re.fullmatch(rf"{_N}(?: o'?clock|-thirty)", words) and (time := _time(words)):
+        return DrawnRequest(kind="clock", params=time)
     for pattern, build in _PATTERNS:
         if m := re.fullmatch(pattern, words):
             kind, params = build(m)

@@ -18,6 +18,19 @@ Asked (Jonathan): bring in the ready-made Noto pictures for body parts and peopl
 - `importer.py`, `cli.py`: `etch import icons ... --for-review` adds every new picture as a candidate and changes no approved one. Without it an import still approves a concept's first picture.
 - `tests/unit/test_specs.py`; `README.md`, `AGENTS.md`: the option.
 
+## 2026-12-24 (rulers, shapes and flags from code)
+
+**Emoji rulers, clock faces and shapes can be swapped for exact drawings**
+Asked (Jonathan): draw what simple rules and maths can, with strata-react, and switch Etch over to those drawings.
+
+- `web/package.json`: strata-react 3.5.2. `web/render/render.tsx`: kinds `ruler` (cm or inches), `flat_shape`, `solid`
+  and `flag` (the plain national flags), and the primary ramp that shades solids.
+- `src/etch/coded.py`: reads the emoji names ("one o'clock", "twelve-thirty", "straight ruler") and unambiguous shape names.
+- `coded_saved.py`, `cli.py`: `etch drawn --switch` files the drawing of every such concept beside its imported emoji or icon, to approve;
+  `--approve` also approves each and makes it preferred, so it answers in place of the emoji.
+- `tests/unit/test_coded.py`: the new kinds and names.
+- Review fixes: `cli.py` leaves a rejected drawing rejected and reports it; `coded_saved.py` skips a descriptive brief and takes up a run that stopped before preferring; `drawing.py` checks the spec version asked for (`described` moved to `specs.py`); `README.md`: plain flags are not found by name; tests in `test_coded.py`.
+
 ## 2026-12-24: Python 3.13 or later
 
 - `requires-python`, `uv.lock` and the lint and type-check targets now say 3.13, the version CI and the deployments already run.
