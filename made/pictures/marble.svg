@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs><clipPath id="b"><circle cx="256" cy="256" r="232" /></clipPath></defs>
+<circle cx="256" cy="256" r="232" fill="#29b6f6" />
+<g clip-path="url(#b)">
+<path fill="#0277bd" d="M0 0H512V512H0Z" />
+<circle cx="232" cy="230" r="232" fill="#29b6f6" />
+<circle cx="226" cy="222" r="180" fill="#4fc3f7" />
+<path fill="#b3e5fc" d="M104 380C190 468 340 470 424 366C400 460 320 478 256 476C190 474 136 440 104 380Z" />
+</g>
+<path fill="#ff9800" d="M108 394C92 296 168 248 252 232C334 214 372 176 404 112C440 212 376 274 286 298C204 320 152 340 108 394Z" />
+<path fill="#e65100" d="M108 394C152 340 204 320 286 298C376 274 440 212 404 112C470 224 400 314 302 338C220 358 166 368 108 394Z" />
+<path fill="#ffeb3b" d="M108 394C114 312 176 274 262 254C330 238 378 196 404 112C396 210 346 254 272 274C196 294 146 328 108 394Z" />
+<path fill="#f44336" d="M108 394C82 270 130 180 228 160C300 146 356 140 404 112C374 170 326 196 256 206C166 222 108 284 108 394Z" />
+<path fill="#ffffff" d="M404 112C370 148 314 164 244 176C190 186 152 214 132 256C142 196 180 166 238 154C306 140 362 138 404 112Z" />
+<ellipse cx="160" cy="128" rx="66" ry="38" transform="rotate(-42 160 128)" fill="#ffffff" opacity="0.92" />
+<circle cx="94" cy="206" r="17" fill="#ffffff" opacity="0.92" />
+<path d="M430 338Q406 388 362 420" fill="none" stroke="#e1f5fe" stroke-width="18" stroke-linecap="round" />
+</svg>

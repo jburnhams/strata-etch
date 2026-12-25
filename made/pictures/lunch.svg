@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><path d="M196 72V52Q196 30 220 30H292Q316 30 316 52V72H288V58H224V72Z" fill="#1565c0" />
+<rect x="44" y="62" width="424" height="250" rx="44" fill="#1e88e5" />
+<rect x="72" y="90" width="368" height="210" rx="28" fill="#1565c0" />
+<path d="M70 140Q70 88 126 86H200" fill="none" stroke="#90caf9" stroke-width="12" stroke-linecap="round" />
+
+<path d="M270 152L286 98Q290 86 302 88L326 92" fill="none" stroke="#e53935" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="222" y="142" width="100" height="210" rx="14" fill="#ab47bc" />
+<path d="M296 142H308Q322 142 322 156V352H296Z" fill="#7b1fa2" />
+<circle cx="266" cy="220" r="30" fill="#ffca28" />
+<path d="M238 188V164H266" fill="none" stroke="#e1bee7" stroke-width="10" stroke-linecap="round" />
+
+<path d="M50 350L130 140Q142 118 162 136L272 350Z" fill="#c98a3d" />
+<path d="M70 350L136 172Q145 156 158 170L250 350Z" fill="#ffe0a3" />
+<path d="M76 296Q92 270 110 290Q130 268 148 290Q168 268 188 290Q208 272 232 298L240 320H68Z" fill="#66bb3a" />
+<path d="M76 308H232L242 334H66Z" fill="#e53935" />
+<path d="M68 328H242L246 340L220 342L204 366L186 342H66Z" fill="#ffca28" />
+<path d="M112 250L138 180" fill="none" stroke="#fff6dc" stroke-width="11" stroke-linecap="round" />
+
+<path d="M390 188C420 158 476 184 470 250C466 310 430 356 408 344Q390 336 372 344C346 356 310 310 310 250C308 184 360 158 390 188Z" fill="#e53935" />
+<path d="M454 196C480 228 472 300 430 344Q420 352 408 344C446 310 468 254 454 196Z" fill="#b71c1c" />
+<path d="M332 234Q336 204 362 198" fill="none" stroke="#ffcdd2" stroke-width="12" stroke-linecap="round" />
+<path d="M390 192Q386 158 402 138" fill="none" stroke="#6d4c41" stroke-width="12" stroke-linecap="round" />
+<path d="M396 162Q416 130 454 142Q434 178 396 162Z" fill="#66bb3a" />
+
+<path d="M30 318H482V434Q482 482 434 482H78Q30 482 30 434Z" fill="#29a3f5" />
+<path d="M30 430Q34 456 78 456H434Q478 456 482 430V434Q482 482 434 482H78Q30 482 30 434Z" fill="#1976d2" />
+<rect x="22" y="304" width="468" height="36" rx="18" fill="#64b5f6" />
+<rect x="222" y="326" width="68" height="54" rx="16" fill="#ffca28" />
+<rect x="240" y="348" width="32" height="14" rx="7" fill="#f57f17" />
+<path d="M58 414V376Q60 362 74 361" fill="none" stroke="#bbdefb" stroke-width="13" stroke-linecap="round" />
+</svg>

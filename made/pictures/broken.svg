@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="l"><path d="M262 87C180 84 130 101 130 120V390C130 420 180 440 245 442L270 387L228 335L278 270L225 215L265 154L250 125L276 106Z" /></clipPath>
+<clipPath id="r"><path d="M262 87C325 89 370 103 370 120V390C370 420 320 441 245 442L270 387L228 335L278 270L225 215L265 154L250 125L276 106Z" /></clipPath>
+</defs>
+<g transform="translate(-12 0)">
+<path d="M145 180C35 165 35 370 148 356" fill="none" stroke="#c62828" stroke-width="44" stroke-linecap="round" />
+<path d="M143 176C62 171 54 249 77 298" fill="none" stroke="#ef5350" stroke-width="22" stroke-linecap="round" />
+<g clip-path="url(#l)">
+<path d="M100 60H300V460H100Z" fill="#ef5350" />
+<path d="M130 355C155 403 215 414 290 408V460H120Z" fill="#c62828" />
+<ellipse cx="250" cy="120" rx="120" ry="34" fill="#ffebee" />
+<ellipse cx="250" cy="123" rx="101" ry="24" fill="#8e1c1c" />
+<path d="M158 178V315" stroke="#ffcdd2" stroke-width="18" stroke-linecap="round" />
+</g>
+<path d="M265 154L225 215L278 270L228 335L270 387L245 440" fill="none" stroke="#ffebee" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(34 0) rotate(13 300 440)">
+<g clip-path="url(#r)">
+<path d="M200 60H390V460H200Z" fill="#ef5350" />
+<path d="M335 130Q355 155 390 120V460H220V410C290 420 335 400 335 355Z" fill="#c62828" />
+<ellipse cx="250" cy="120" rx="120" ry="34" fill="#ffebee" />
+<ellipse cx="250" cy="123" rx="101" ry="24" fill="#8e1c1c" />
+<path d="M290 175V235" stroke="#ffcdd2" stroke-width="16" stroke-linecap="round" />
+</g>
+<path d="M265 154L225 215L278 270L228 335L270 387L245 440" fill="none" stroke="#ffebee" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<path d="M230 494L254 456Q259 451 263 458L278 488Q280 495 272 495Z" fill="#ef5350" />
+<path d="M230 494L272 484L278 488Q280 495 272 495Z" fill="#c62828" />
+<path d="M148 470L184 462Q193 462 188 470L167 493Q161 497 158 490Z" fill="#ef5350" />
+<path d="M188 470L167 493Q161 497 158 490Z" fill="#c62828" />
+<path d="M440 463L478 479Q484 485 475 488L445 493Q437 493 437 485Z" fill="#ef5350" />
+<path d="M437 485L475 488L445 493Q437 493 437 485Z" fill="#c62828" />
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="l"><path d="M60 80H240V432H60Q28 432 28 400V112Q28 80 60 80Z" /></clipPath>
+<clipPath id="r"><path d="M272 80L452 62Q484 60 484 92V420Q484 452 452 450L272 432Z" /></clipPath>
+<clipPath id="k"><rect x="214" y="68" width="84" height="376" rx="20" /></clipPath>
+</defs>
+<g clip-path="url(#l)">
+<rect x="28" y="80" width="212" height="352" fill="#f7b928" />
+<path d="M28 398H240V432H28Z" fill="#d18b0c" />
+</g>
+<path d="M50 180V122Q50 102 72 102H150" fill="none" stroke="#ffe795" stroke-width="14" stroke-linecap="round" />
+<g clip-path="url(#r)">
+<rect x="272" y="50" width="220" height="410" fill="#eaa514" />
+<path d="M272 398L492 416V460H272ZM456 50H492V460H456Z" fill="#bd7b08" />
+</g>
+<path d="M326 99L420 90" fill="none" stroke="#ffe795" stroke-width="14" stroke-linecap="round" />
+<g fill="#a96c05">
+<circle cx="110" cy="156" r="33" /><circle cx="142" cy="256" r="33" /><circle cx="110" cy="356" r="33" />
+<circle cx="402" cy="152" r="33" /><circle cx="370" cy="256" r="33" /><circle cx="402" cy="360" r="33" />
+</g>
+<g fill="#cfd8dc">
+<circle cx="110" cy="153" r="25" /><circle cx="142" cy="253" r="25" /><circle cx="110" cy="353" r="25" />
+<circle cx="402" cy="149" r="25" /><circle cx="370" cy="253" r="25" /><circle cx="402" cy="357" r="25" />
+</g>
+<g stroke="#607d8b" stroke-width="9" stroke-linecap="round">
+<path d="M98 141L122 165M122 141L98 165M130 253H154M142 241V265M98 353H122M110 341V365M390 137L414 161M414 137L390 161M358 253H382M370 241V265M390 345L414 369M414 345L390 369" />
+</g>
+<rect x="232" y="40" width="48" height="440" rx="22" fill="#90a4ae" />
+<ellipse cx="256" cy="50" rx="34" ry="24" fill="#b0bec5" />
+<ellipse cx="256" cy="466" rx="34" ry="22" fill="#78909c" />
+<path d="M238 45Q245 34 260 35" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" />
+<g clip-path="url(#k)">
+<rect x="214" y="68" width="84" height="376" fill="#ffc93c" />
+<path d="M214 143H298V218H214ZM214 294H298V369H214Z" fill="#eaa514" />
+<rect x="272" y="68" width="26" height="376" fill="#a96c05" opacity=".45" />
+<rect x="228" y="68" width="16" height="376" fill="#ffe795" />
+</g>
+<path d="M217 143H295M217 218H295M217 294H295M217 369H295" stroke="#8d5a04" stroke-width="9" stroke-linecap="round" />
+</svg>

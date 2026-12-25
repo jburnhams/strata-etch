@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="top"><path d="M44 205Q24 217 46 227L240 317Q262 327 282 315L468 207Q490 194 466 184L282 105Q262 96 242 107Z" /></clipPath>
+</defs>
+
+<path d="M30 216Q30 230 46 237L250 331L264 440Q254 442 240 435L52 346Q30 336 30 314Z" fill="#64b5f6" />
+
+<path d="M250 331Q266 334 282 325L466 218Q482 209 482 196V292Q482 312 462 324L290 431Q276 440 264 440Q250 440 250 426Z" fill="#1e88e5" />
+
+<g stroke="#e3f2fd" stroke-width="12" stroke-linecap="round" fill="none">
+<path d="M70 259V342M112 278V362M154 297V382M196 317V402" />
+</g>
+<g stroke="#90caf9" stroke-width="12" stroke-linecap="round" fill="none">
+<path d="M300 328V408M342 303V383M384 279V358M426 254V332" />
+</g>
+
+<path d="M34 320Q36 336 56 345L240 432Q264 446 290 431L462 324Q478 314 481 299" fill="none" stroke="#1565c0" stroke-width="16" stroke-linecap="round" />
+
+<path d="M44 205Q24 217 46 227L240 317Q262 327 282 315L468 207Q490 194 466 184L282 105Q262 96 242 107Z" fill="#bbdefb" />
+<g clip-path="url(#top)">
+<path d="M482 188L468 207L282 315Q262 327 240 317L30 220V250L260 360L500 220Z" fill="#90caf9" />
+<path d="M466 190L272 303Q262 310 250 308L262 330L500 210Z" fill="#90caf9" />
+<g stroke="#90caf9" stroke-width="7" stroke-linecap="round" fill="none">
+<path d="M97 176L317 283M151 146L371 251M206 116L425 220M97 249L315 123M160 279L378 154M223 308L441 184" />
+</g>
+</g>
+<g fill="#42a5f5">
+<ellipse cx="153" cy="212" rx="13" ry="9" /><ellipse cx="207" cy="181" rx="13" ry="9" /><ellipse cx="261" cy="151" rx="13" ry="9" />
+<ellipse cx="208" cy="239" rx="13" ry="9" /><ellipse cx="262" cy="208" rx="13" ry="9" /><ellipse cx="316" cy="177" rx="13" ry="9" />
+<ellipse cx="262" cy="266" rx="13" ry="9" /><ellipse cx="316" cy="235" rx="13" ry="9" /><ellipse cx="370" cy="204" rx="13" ry="9" />
+</g>
+
+<path d="M44 205Q24 217 46 227L240 317Q262 327 282 315L468 207Q490 194 466 184L282 105Q262 96 242 107Z" fill="none" stroke="#1e88e5" stroke-width="15" stroke-linejoin="round" />
+<path d="M60 204L242 101Q260 92 278 98L324 118" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+</svg>

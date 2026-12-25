@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<g id="b"><rect width="124" height="48" rx="9" fill="#e5623f" /><path d="M2 38H115V3Q124 4 124 11V39Q124 48 115 48H9Q3 47 2 38Z" fill="#b8432c" /><path d="M13 22Q12 12 24 11H48" fill="none" stroke="#ff9a73" stroke-width="7" stroke-linecap="round" /></g>
+<g id="h"><rect width="57" height="48" rx="9" fill="#e5623f" /><path d="M2 38H48V3Q57 4 57 11V39Q57 48 48 48H9Q3 47 2 38Z" fill="#b8432c" /><path d="M12 22Q11 12 23 11H28" fill="none" stroke="#ff9a73" stroke-width="7" stroke-linecap="round" /></g>
+</defs>
+<g transform="translate(-1 -12)">
+<path d="M30 154Q30 140 40 132L68 102Q74 96 86 96H472Q484 96 484 108V388Q484 396 478 402L448 434Q442 440 432 440H44Q30 440 30 426Z" fill="#f3dfbd" />
+<path d="M440 140L484 96V388Q484 396 478 402L440 440Z" fill="#c9ab84" />
+<g fill="#e5623f">
+<path d="M38 134L70 102H198L166 134Z" /><path d="M174 134L206 102H334L302 134Z" /><path d="M310 134L342 102H470L438 134Z" />
+</g>
+<g stroke="#ff9a73" stroke-width="7" stroke-linecap="round">
+<path d="M62 125L75 112H105" /><path d="M198 125L211 112H241" /><path d="M334 125L347 112H377" />
+</g>
+<g fill="#9c3726">
+<path d="M446 144L478 112V160L446 192Z" />
+<path d="M446 202L461 187V235L446 250ZM467 181L478 170V218L467 229Z" />
+<path d="M446 260L478 228V276L446 308Z" />
+<path d="M446 318L461 303V351L446 366ZM467 297L478 286V334L467 345Z" />
+<path d="M446 376L478 344V392L446 424Z" />
+</g>
+<use href="#b" x="40" y="148" /><use href="#b" x="173" y="148" /><use href="#b" x="306" y="148" />
+<use href="#h" x="40" y="206" /><use href="#b" x="106" y="206" /><use href="#b" x="239" y="206" /><use href="#h" x="373" y="206" />
+<use href="#b" x="40" y="264" /><use href="#b" x="173" y="264" /><use href="#b" x="306" y="264" />
+<use href="#h" x="40" y="322" /><use href="#b" x="106" y="322" /><use href="#b" x="239" y="322" /><use href="#h" x="373" y="322" />
+<use href="#b" x="40" y="380" /><use href="#b" x="173" y="380" /><use href="#b" x="306" y="380" />
+</g>
+</svg>

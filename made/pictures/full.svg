@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="j"><path d="M279 186 L297 450 Q300 472 326 476 Q377 484 428 476 Q454 472 457 450 L475 186 Z" /></clipPath>
+</defs>
+
+<path d="M32 180 L51 454 Q54 478 82 483 Q135 492 188 483 Q216 478 219 454 L238 180 Z" fill="#B3E5FC" />
+<path d="M238 180 L219 454 Q216 478 188 483 Q135 492 82 483 Q62 479 55 468 Q130 482 188 466 Q200 462 202 448 L216 196 Z" fill="#81D4FA" />
+<ellipse cx="135" cy="180" rx="103" ry="26" fill="#4FC3F7" />
+<ellipse cx="135" cy="181" rx="88" ry="17" fill="#E1F5FE" />
+<ellipse cx="135" cy="452" rx="66" ry="13" fill="#E1F5FE" />
+<path d="M58 228 L70 409" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" />
+
+<path d="M272 180 L291 454 Q294 478 324 483 Q377 492 430 483 Q460 478 463 454 L482 180 Z" fill="#81D4FA" />
+<g clip-path="url(#j)">
+<rect x="270" y="180" width="214" height="310" fill="#FF9800" />
+<path d="M482 180 L460 490 L290 490 L290 455 Q370 481 436 455 L455 180 Z" fill="#EF6C00" />
+</g>
+<ellipse cx="377" cy="180" rx="105" ry="27" fill="#4FC3F7" />
+<ellipse cx="377" cy="178" rx="96" ry="21" fill="#FFB74D" />
+<path d="M305 176 Q325 164 357 162" fill="none" stroke="#FFE0B2" stroke-width="10" stroke-linecap="round" />
+<circle cx="412" cy="180" r="8" fill="#FFE0B2" />
+<circle cx="432" cy="174" r="5" fill="#FFE0B2" />
+<path d="M300 230 L312 414" fill="none" stroke="#FFE0B2" stroke-width="17" stroke-linecap="round" />
+
+<path d="M353 32 Q353 20 365 20 L389 20 Q401 20 401 32 L401 76 L426 76 Q444 76 432 90 L388 136 Q377 147 366 136 L322 90 Q310 76 328 76 L353 76 Z" fill="#F44336" />
+<path d="M401 32 L401 76 L426 76 Q444 76 432 90 L388 136 Q377 147 366 136 L360 130 Q376 136 385 122 L413 90 L394 90 Q385 90 385 80 L385 21 L389 20 Q401 20 401 32 Z" fill="#C62828" />
+<path d="M367 34 L367 72" fill="none" stroke="#FF8A80" stroke-width="9" stroke-linecap="round" />
+</svg>

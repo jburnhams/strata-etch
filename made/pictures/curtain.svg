@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><rect x="104" y="96" width="304" height="334" rx="20" fill="#eceff1" />
+<rect x="128" y="118" width="256" height="288" rx="8" fill="#81d4fa" />
+<path d="M244 118h24v288h-24z M128 250h256v22H128z" fill="#eceff1" />
+<path d="M200 140l-34 44M226 156l-16 22" stroke="#ffffff" stroke-width="10" stroke-linecap="round" />
+<rect x="92" y="410" width="328" height="30" rx="14" fill="#cfd8dc" />
+
+
+<path d="M50 72H252C250 190 208 278 136 322C172 356 192 414 196 464Q171 490 146 468Q121 492 96 468Q68 490 36 464C38 414 46 360 68 322C50 250 46 160 50 72Z" fill="#f4511e" />
+<path d="M252 72C250 190 208 278 136 322C112 320 108 310 122 300C188 254 222 180 224 72Z" fill="#c62f0c" />
+<path d="M118 90C122 180 112 260 90 310C130 260 150 180 144 90Z M110 340C132 372 144 420 146 468Q158 478 168 476C164 420 144 366 110 340Z M84 344C76 390 80 430 96 468Q105 475 112 476C96 432 90 388 84 344Z" fill="#c62f0c" />
+<path d="M74 104C72 160 76 210 82 250M62 390L56 448" fill="none" stroke="#ff9e75" stroke-width="14" stroke-linecap="round" />
+
+
+<path d="M462 72H260C262 190 304 278 376 322C340 356 320 414 316 464Q341 490 366 468Q391 492 416 468Q444 490 476 464C474 414 466 360 444 322C462 250 466 160 462 72Z" fill="#f4511e" />
+<path d="M462 72C466 160 462 250 444 322C466 360 474 414 476 464Q462 478 446 476C448 420 434 366 414 328C434 260 440 170 432 72Z" fill="#c62f0c" />
+<path d="M368 90C362 180 382 260 422 310C402 250 394 180 394 90Z M402 340C380 372 368 420 366 468Q354 478 344 476C348 420 368 366 402 340Z" fill="#c62f0c" />
+<path d="M286 104C290 160 302 200 322 238M350 400L338 450" fill="none" stroke="#ff9e75" stroke-width="14" stroke-linecap="round" />
+
+
+<rect x="56" y="300" width="94" height="38" rx="19" fill="#ffca28" transform="rotate(-5 103 319)" />
+<rect x="362" y="300" width="94" height="38" rx="19" fill="#ffca28" transform="rotate(5 409 319)" />
+<path d="M72 315l48-4M378 311l40 3" stroke="#fff3c4" stroke-width="8" stroke-linecap="round" />
+
+
+<rect x="34" y="54" width="444" height="34" rx="17" fill="#ffb300" />
+<path d="M50 80H462" stroke="#e08600" stroke-width="12" stroke-linecap="round" />
+<path d="M62 64H230" stroke="#ffe082" stroke-width="8" stroke-linecap="round" />
+<circle cx="34" cy="71" r="27" fill="#ffb300" /><circle cx="478" cy="71" r="27" fill="#ffb300" />
+<circle cx="26" cy="62" r="7" fill="#fff3c4" /><circle cx="470" cy="62" r="7" fill="#fff3c4" />
+<g fill="#e08600"><rect x="72" y="48" width="18" height="46" rx="9" /><rect x="142" y="48" width="18" height="46" rx="9" /><rect x="212" y="48" width="18" height="46" rx="9" /><rect x="282" y="48" width="18" height="46" rx="9" /><rect x="352" y="48" width="18" height="46" rx="9" /><rect x="422" y="48" width="18" height="46" rx="9" /></g>
+</svg>

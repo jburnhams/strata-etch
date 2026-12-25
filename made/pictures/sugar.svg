@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<g id="c" stroke-linejoin="round" stroke-width="12">
+<path d="M0-52L58-23L0 6L-58-23Z" fill="#ffffff" stroke="#ffffff" />
+<path d="M-58-23L0 6V70L-58 41Z" fill="#e3edf7" stroke="#e3edf7" />
+<path d="M58-23L0 6V70L58 41Z" fill="#b7cbe0" stroke="#b7cbe0" />
+<g fill="#b7cbe0"><circle cx="-10" cy="-30" r="4" /><circle cx="20" cy="-20" r="4" /><circle cx="-38" cy="8" r="4" /><circle cx="-18" cy="36" r="4" /></g>
+<g fill="#ffffff"><circle cx="20" cy="30" r="4" /><circle cx="40" cy="14" r="4" /></g>
+</g>
+<clipPath id="b"><path d="M70 278C70 310 153 332 256 332S442 310 442 278C442 378 388 454 318 464Q256 474 194 464C124 454 70 378 70 278Z" /></clipPath>
+</defs>
+<g fill="none" stroke-width="30" stroke-linecap="round">
+<path d="M92 310C14 282 14 400 118 392" stroke="#2f8fe0" />
+<path d="M420 310C498 282 498 400 394 392" stroke="#1c67b5" />
+</g>
+<path d="M188 450H324L342 481Q346 496 328 496H184Q166 496 170 481Z" fill="#1c67b5" />
+<ellipse cx="256" cy="278" rx="186" ry="54" fill="#1c67b5" />
+<use href="#c" x="256" y="125" />
+<use href="#c" x="178" y="184" />
+<use href="#c" x="334" y="184" />
+<use href="#c" x="134" y="244" />
+<use href="#c" x="378" y="244" />
+<use href="#c" x="256" y="223" />
+<use href="#c" x="198" y="277" />
+<use href="#c" x="315" y="277" />
+<path d="M70 278C70 310 153 332 256 332S442 310 442 278C442 378 388 454 318 464Q256 474 194 464C124 454 70 378 70 278Z" fill="#42a5f5" />
+<g clip-path="url(#b)">
+<path d="M442 270C438 400 340 454 150 440V490H460V270Z" fill="#2384db" />
+</g>
+<path d="M70 278C70 310 153 332 256 332S442 310 442 278" fill="none" stroke="#90cdfb" stroke-width="18" stroke-linecap="round" />
+<path d="M104 344Q116 390 148 416" fill="none" stroke="#bfe3ff" stroke-width="20" stroke-linecap="round" />
+<path d="M430 66Q437 92 463 99Q437 106 430 132Q423 106 397 99Q423 92 430 66ZM80 100Q85 119 104 124Q85 129 80 148Q75 129 56 124Q75 119 80 100Z" fill="#ffd54f" />
+</svg>

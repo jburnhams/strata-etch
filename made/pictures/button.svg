@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="face"><circle cx="256" cy="244" r="220" /></clipPath>
+<clipPath id="dish"><circle cx="256" cy="244" r="158" /></clipPath>
+</defs>
+<circle cx="256" cy="268" r="220" fill="#0d47a1" />
+<circle cx="256" cy="244" r="220" fill="#1565c0" />
+<g clip-path="url(#face)"><circle cx="236" cy="222" r="220" fill="#2196f3" /></g>
+<circle cx="256" cy="244" r="158" fill="#1565c0" />
+<g clip-path="url(#dish)"><circle cx="276" cy="266" r="158" fill="#2196f3" /></g>
+<path d="M75 204 C92 130 142 80 214 62" fill="none" stroke="#90caf9" stroke-width="22" stroke-linecap="round" />
+<g fill="#0a2f6b">
+<circle cx="204" cy="192" r="32" /><circle cx="308" cy="192" r="32" /><circle cx="204" cy="296" r="32" /><circle cx="308" cy="296" r="32" />
+</g>
+<g fill="none" stroke-linecap="round">
+<path d="M204 192 L308 296 M308 192 L204 296" stroke="#f9a825" stroke-width="30" />
+<path d="M204 188 L304 288 M308 188 L208 288" stroke="#ffd54f" stroke-width="16" />
+</g>
+</svg>

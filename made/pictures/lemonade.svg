@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs><clipPath id="l"><path d="M119 196 Q256 236 393 196 L368 440 Q364 468 256 470 Q148 468 144 440 Z" /></clipPath></defs>
+<path d="M106 140 L134 452 Q140 494 256 496 Q372 494 378 452 L406 140 Z" fill="#bfe6f5" />
+<ellipse cx="256" cy="140" rx="150" ry="34" fill="#e4f6fc" />
+<ellipse cx="256" cy="143" rx="132" ry="24" fill="#a5d5ea" />
+<path d="M119 196 Q256 236 393 196 L368 440 Q364 468 256 470 Q148 468 144 440 Z" fill="#ffd93b" />
+<g clip-path="url(#l)">
+<path d="M345 190 Q352 340 322 434 Q260 462 140 436 L140 490 L400 490 L400 190 Z" fill="#f4b400" />
+<path d="M278 420 L312 190" stroke="#f08a8a" stroke-width="28" stroke-linecap="round" fill="none" />
+<rect x="158" y="242" width="86" height="86" rx="22" fill="#fff3a6" transform="rotate(-15 201 285)" />
+<rect x="272" y="300" width="80" height="80" rx="20" fill="#fff3a6" transform="rotate(18 312 340)" />
+<path d="M174 270 Q178 258 192 254 M290 326 Q296 316 310 318" stroke="#ffffff" stroke-width="12" stroke-linecap="round" fill="none" />
+</g>
+<ellipse cx="256" cy="196" rx="137" ry="20" fill="#ffeb75" />
+<path d="M309 204 L338 48 Q342 30 360 28 L424 22" stroke="#e53935" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<path d="M317 162 L321 140 M329 98 L333 76 M370 27 L390 25" stroke="#ffffff" stroke-width="30" fill="none" />
+<path d="M140 224 L160 420" stroke="#ffffff" stroke-width="16" stroke-linecap="round" fill="none" opacity=".8" />
+<path d="M106 140 A150 34 0 0 0 406 140" stroke="#e4f6fc" stroke-width="10" stroke-linecap="round" fill="none" />
+<g transform="translate(122 134) rotate(-12)">
+<circle r="92" fill="#f4b400" />
+<circle cx="-4" cy="-4" r="86" fill="#ffd93b" />
+<circle r="72" fill="#fffbe0" />
+<g fill="#ffe34d">
+<g id="s"><path d="M6 -12 L28 -54 Q46 -44 54 -28 L13 -5 Q8 -6 6 -12 Z" /></g>
+<use href="#s" transform="rotate(60)" /><use href="#s" transform="rotate(120)" /><use href="#s" transform="rotate(180)" /><use href="#s" transform="rotate(240)" /><use href="#s" transform="rotate(300)" />
+</g>
+<path d="M-72 -28 Q-60 -62 -28 -76" stroke="#fff3a6" stroke-width="10" stroke-linecap="round" fill="none" />
+</g>
+</svg>

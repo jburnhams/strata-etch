@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><g fill="none" stroke="#e0a84e" stroke-width="12" stroke-linecap="round">
+<path d="M128 108L122 58M157 108L153 58M186 108L183 58M215 108L213 58M244 108L243 58M268 108L269 58M297 108L299 58M326 108L329 58M355 108L359 58M384 108L390 58" />
+<path d="M58 404L44 464M94 404L83 464M130 404L122 464M166 404L160 464M202 404L198 464M238 404L237 464M274 404L275 464M310 404L314 464M346 404L352 464M382 404L390 464M418 404L429 464M454 404L468 464" />
+</g>
+<path fill="#a82a32" d="M122 92H390Q408 92 411 110L478 402Q483 432 452 432H60Q29 432 34 402L101 110Q104 92 122 92Z" />
+<path fill="#e5484d" d="M122 92H390Q408 92 411 110L472 388Q477 410 452 410H60Q35 410 40 388L101 110Q104 92 122 92Z" />
+<path fill="#ffca3a" d="M137 120H375L432 382H80Z" stroke="#ffca3a" stroke-width="12" stroke-linejoin="round" />
+<path fill="#e09b16" d="M375 120L432 382H80L84 366H414L363 120Z" />
+<path fill="#e5484d" d="M157 144H355L400 354H112Z" stroke="#e5484d" stroke-width="8" stroke-linejoin="round" />
+<path fill="#3a86e0" d="M256 156Q263 156 269 164L360 240Q371 249 361 259L270 338Q256 350 242 338L151 259Q141 249 152 240L243 164Q249 156 256 156Z" />
+<path fill="#235fb0" d="M360 240Q371 249 361 259L270 338Q256 350 242 338L151 259Q147 255 147 251L246 321Q256 328 266 321L365 244Z" />
+<path fill="#fff3d6" d="M256 202L305 249L256 296L207 249Z" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" />
+<path fill="#ffca3a" d="M256 224L281 249L256 274L231 249Z" stroke="#ffca3a" stroke-width="8" stroke-linejoin="round" />
+<g fill="#ffca3a">
+<circle cx="171" cy="171" r="13" /><circle cx="341" cy="171" r="13" /><circle cx="140" cy="330" r="15" /><circle cx="372" cy="330" r="15" />
+</g>
+<path fill="none" stroke="#ff8a8d" stroke-width="10" stroke-linecap="round" d="M122 106H200M113 116L96 190" />
+<path fill="none" stroke="#8cc2ff" stroke-width="9" stroke-linecap="round" d="M180 240L237 192" />
+</svg>

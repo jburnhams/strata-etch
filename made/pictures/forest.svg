@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<path id="p" d="M-14 8Q0-12 14 8L63 82Q74 101 52 103L37 103L86 176Q98 196 74 198L57 198L106 272Q120 298 90 302Q0 320-90 302Q-120 298-106 272L-57 198L-74 198Q-98 196-86 176L-37 103L-52 103Q-74 101-63 82Z" />
+<clipPath id="pc"><use href="#p" /></clipPath>
+<path id="r" d="M0-100C38-104 66-80 68-52C100-46 114-12 98 16C112 52 82 84 46 76C28 100-24 100-44 78C-82 88-114 52-98 18C-116-12-98-48-68-52C-66-82-36-104 0-100Z" />
+<clipPath id="rc"><use href="#r" /></clipPath>
+</defs>
+<g fill="#8d5a3b">
+<rect x="112" y="340" width="34" height="100" rx="12" />
+<rect x="367" y="340" width="34" height="100" rx="12" />
+<rect x="238" y="300" width="36" height="120" rx="12" />
+</g>
+<g transform="translate(120 82) scale(.98)">
+<use href="#p" fill="#2e8b57" />
+<g clip-path="url(#pc)"><path d="M10-10Q40 180 20 260Q-30 285-120 275V340H130V-10Z" fill="#1f6b43" /></g>
+<path d="M-12 28L-38 68M-33 130L-56 164" stroke="#62b77f" stroke-width="12" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(392 70) scale(1.02)">
+<use href="#p" fill="#2e8b57" />
+<g clip-path="url(#pc)"><path d="M10-10Q40 180 20 260Q-30 285-120 275V340H130V-10Z" fill="#1f6b43" /></g>
+<path d="M-12 28L-38 68M-33 130L-56 164" stroke="#62b77f" stroke-width="12" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(256 24) scale(1.14)">
+<use href="#p" fill="#3a9d4f" />
+<g clip-path="url(#pc)"><path d="M10-10Q55 180 35 265Q-20 295-120 280V340H130V-10Z" fill="#277a3b" /></g>
+<path d="M-12 28L-38 68M-33 130L-56 164M-52 225L-74 258" stroke="#78c77e" stroke-width="11" stroke-linecap="round" fill="none" />
+</g>
+<g fill="#a86b43">
+<rect x="96" y="400" width="42" height="84" rx="14" />
+<rect x="386" y="400" width="42" height="84" rx="14" />
+<rect x="237" y="420" width="44" height="76" rx="14" />
+</g>
+<g fill="#7c4a2d">
+<rect x="120" y="408" width="18" height="76" rx="9" />
+<rect x="410" y="408" width="18" height="76" rx="9" />
+<rect x="262" y="428" width="19" height="68" rx="9" />
+</g>
+<g transform="translate(117 346) scale(.98)">
+<use href="#r" fill="#7cc342" />
+<g clip-path="url(#rc)"><path d="M70-80Q105 75-100 45V120H130V-80Z" fill="#559e2e" /></g>
+<path d="M-70-18Q-64-38-44-39M-35-67Q-24-80-6-80" stroke="#b9e57c" stroke-width="13" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(399 348) scale(.99)">
+<use href="#r" fill="#8fcb3f" />
+<g clip-path="url(#rc)"><path d="M70-80Q105 75-100 45V120H130V-80Z" fill="#65a52b" /></g>
+<path d="M-70-18Q-64-38-44-39M-35-67Q-24-80-6-80" stroke="#c8ea7e" stroke-width="13" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(259 204) scale(.84 .84)">
+<use href="#p" fill="#4cb648" />
+<g clip-path="url(#pc)"><path d="M10-10Q55 180 35 265Q-20 295-120 280V340H130V-10Z" fill="#319438" /></g>
+<path d="M-12 30L-38 70M-33 130L-56 164M-52 227L-75 260" stroke="#a0e08a" stroke-width="14" stroke-linecap="round" fill="none" />
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="hill"><path d="M20 440C20 300 70 170 140 100C175 62 210 34 256 34C310 34 350 70 390 116C455 190 492 300 492 440Q492 456 474 456H38Q20 456 20 440Z" /></clipPath>
+<clipPath id="hole"><path d="M142 456V290C142 227 193 176 256 176S370 227 370 290V456Z" /></clipPath>
+</defs>
+<g clip-path="url(#hill)">
+<rect width="512" height="512" fill="#43a047" />
+<path d="M330 40C430 130 470 290 448 470H520V40Z" fill="#2e7d32" />
+</g>
+<path d="M80 250Q100 170 160 108Q188 78 220 66" fill="none" stroke="#81c784" stroke-width="20" stroke-linecap="round" />
+<path d="M88 456V290C88 197 163 124 256 124S424 197 424 290V456Z" fill="#78909c" />
+<path d="M92 290L108 219L154 162L220 126L292 126L358 162L404 219L420 290V456H370V290C370 227 319 176 256 176S142 227 142 290V456H92Z" fill="#b0bec5" />
+<path d="M231 126H281L278 178Q256 174 234 178Z" fill="#cfd8dc" />
+<g stroke="#78909c" stroke-width="8" stroke-linecap="round">
+<path d="M97 290H139M97 368H139M373 290H415M373 368H415M110 220L154 241M156 163L186 201M221 129L232 178M291 129L280 178M356 163L326 201M402 220L358 241" />
+</g>
+<path d="M104 278Q109 230 132 201" fill="none" stroke="#eceff1" stroke-width="10" stroke-linecap="round" />
+<g clip-path="url(#hole)">
+<rect width="512" height="512" fill="#263238" />
+<path d="M164 456V294C164 243 205 200 256 200S348 243 348 294V456Z" fill="#1a2327" />
+<path d="M220 370V332C220 284 292 284 292 332V370Z" fill="#ffd54f" />
+<path d="M234 370V334C234 304 278 304 278 334V370Z" fill="#fff8e1" />
+</g>
+<path d="M220 362H292L409 468Q424 488 398 490H114Q88 488 103 468Z" fill="#546e7a" />
+<path d="M292 362L409 468Q424 488 398 490H366L280 362Z" fill="#37474f" />
+<path d="M217 374L127 464M295 374L385 464" fill="none" stroke="#eceff1" stroke-width="8" stroke-linecap="round" />
+<path d="M253 374H259L260 390H252ZM251 408H261L263 432H249ZM248 452H264L266 480H246Z" fill="#ffca28" />
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="hair"><path d="M256 100C156 100 118 172 120 252C122 310 108 350 90 378C120 408 180 404 210 380L302 380C332 404 392 408 422 378C404 350 390 310 392 252C394 172 356 100 256 100Z" /></clipPath>
+<clipPath id="robe"><path d="M44 492C48 408 108 348 196 334L316 334C404 348 464 408 468 492Q468 500 458 500L54 500Q44 500 44 492Z" /></clipPath>
+<clipPath id="face"><ellipse cx="256" cy="240" rx="100" ry="106" /></clipPath>
+<clipPath id="crown"><path d="M160 156L140 58Q140 44 154 52L204 94L244 30Q256 14 268 30L308 94L358 52Q372 44 372 58L352 156Q256 134 160 156Z" /></clipPath>
+</defs>
+<path fill="#8d5332" d="M256 100C156 100 118 172 120 252C122 310 108 350 90 378C120 408 180 404 210 380L302 380C332 404 392 408 422 378C404 350 390 310 392 252C394 172 356 100 256 100Z" />
+<g clip-path="url(#hair)"><path fill="#6b3a22" d="M370 140C420 230 370 320 440 380L380 420C330 370 370 280 350 180Z" /></g>
+<path fill="#8e44c9" d="M44 492C48 408 108 348 196 334L316 334C404 348 464 408 468 492Q468 500 458 500L54 500Q44 500 44 492Z" />
+<g clip-path="url(#robe)">
+<path fill="#6a2a9e" d="M380 350C450 390 470 450 468 510L410 510C420 450 410 400 380 350Z" />
+<path fill="#f5b81f" d="M226 390H286L300 510H212Z" />
+<path fill="#d98e0b" d="M270 390H286L300 510H278Z" />
+</g>
+<path fill="none" stroke="#c48be8" stroke-width="12" stroke-linecap="round" d="M80 456Q92 418 124 392" />
+<path fill="#eab089" d="M218 310H294V366Q256 396 218 366Z" />
+<path fill="#fffdf7" d="M188 330C156 334 126 350 114 372C142 420 200 438 256 438C312 438 370 420 398 372C386 350 356 334 324 330C316 366 290 386 256 386C222 386 196 366 188 330Z" />
+<path fill="#dcd6e6" d="M398 372C370 420 312 438 256 438C200 438 142 420 114 372C150 404 200 416 256 416C312 416 362 404 398 372Z" />
+<g fill="#3b2b35"><ellipse cx="152" cy="377" rx="6" ry="11" transform="rotate(-35 152 377)" /><ellipse cx="204" cy="405" rx="6" ry="11" transform="rotate(-15 204 405)" /><ellipse cx="308" cy="405" rx="6" ry="11" transform="rotate(15 308 405)" /><ellipse cx="360" cy="377" rx="6" ry="11" transform="rotate(35 360 377)" /></g>
+<circle cx="256" cy="412" r="20" fill="#f5b81f" /><circle cx="256" cy="412" r="11" fill="#e53950" /><circle cx="252" cy="408" r="3" fill="#fffdf7" />
+<ellipse cx="256" cy="240" rx="100" ry="106" fill="#ffd0a8" />
+<g clip-path="url(#face)"><path fill="#eab089" d="M356 190C370 290 310 350 230 346C310 370 390 310 370 200Z" /></g>
+<path fill="#8d5332" d="M150 248C140 160 184 120 256 120C328 120 372 160 362 248C344 222 336 202 330 180C310 196 282 198 256 162C230 198 202 196 182 180C176 202 168 222 150 248Z" />
+<ellipse cx="218" cy="248" rx="13" ry="18" fill="#3b2b35" /><ellipse cx="294" cy="248" rx="13" ry="18" fill="#3b2b35" />
+<circle cx="214" cy="241" r="5" fill="#fffdf7" /><circle cx="290" cy="241" r="5" fill="#fffdf7" />
+<ellipse cx="186" cy="284" rx="19" ry="12" fill="#ff8f8f" opacity=".7" /><ellipse cx="326" cy="284" rx="19" ry="12" fill="#ff8f8f" opacity=".7" />
+<path fill="#d9364f" d="M226 290Q240 282 256 290Q272 282 286 290Q278 322 256 322Q234 322 226 290Z" />
+<circle cx="155" cy="300" r="14" fill="#f5b81f" /><circle cx="357" cy="300" r="14" fill="#f5b81f" />
+<path fill="#ffca28" d="M160 156L140 58Q140 44 154 52L204 94L244 30Q256 14 268 30L308 94L358 52Q372 44 372 58L352 156Q256 134 160 156Z" />
+<g clip-path="url(#crown)"><path fill="#e59a0c" d="M130 130Q256 106 390 130V170H130ZM356 40H390L360 160H336Z" /></g>
+<path fill="none" stroke="#fff1a8" stroke-width="10" stroke-linecap="round" d="M160 78L170 116" />
+<g fill="#ffca28"><circle cx="146" cy="51" r="15" /><circle cx="256" cy="28" r="18" /><circle cx="366" cy="51" r="15" /></g>
+<ellipse cx="256" cy="105" rx="18" ry="23" fill="#e53950" /><circle cx="196" cy="125" r="12" fill="#2f9be8" /><circle cx="316" cy="125" r="12" fill="#2f9be8" />
+<g fill="#fffdf7"><circle cx="250" cy="97" r="5" /><circle cx="192" cy="121" r="4" /><circle cx="312" cy="121" r="4" /><circle cx="251" cy="22" r="5" /></g>
+</svg>

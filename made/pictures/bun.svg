@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="top"><path d="M30 320C30 180 128 82 256 82S482 180 482 320C482 368 440 384 390 390Q256 408 122 390C72 384 30 368 30 320Z" /></clipPath>
+<clipPath id="base"><path d="M44 340C44 410 110 442 256 442S468 410 468 340Z" /></clipPath>
+</defs>
+<g clip-path="url(#base)">
+<rect x="30" y="300" width="452" height="160" fill="#f2bd68" />
+<path d="M30 400Q256 446 482 376V460H30Z" fill="#d99540" />
+</g>
+<g clip-path="url(#top)">
+<rect x="20" y="70" width="472" height="350" fill="#d9822b" />
+<path d="M20 360Q180 390 320 355C420 328 456 260 440 150L500 150V420H20Z" fill="#ad5b1c" />
+<g fill="none" stroke="#ffe3a6" stroke-width="48" stroke-linecap="round">
+<path d="M146 90C204 180 290 300 358 420" />
+<path d="M22 312C130 232 310 162 450 156" />
+</g>
+<g fill="#6b2d24">
+<ellipse cx="135" cy="325" rx="19" ry="15" transform="rotate(-20 135 325)" />
+<ellipse cx="237" cy="347" rx="17" ry="14" transform="rotate(25 237 347)" />
+<ellipse cx="377" cy="269" rx="19" ry="15" transform="rotate(30 377 269)" />
+<ellipse cx="301" cy="129" rx="17" ry="13" transform="rotate(10 301 129)" />
+<ellipse cx="118" cy="200" rx="16" ry="13" transform="rotate(-35 118 200)" />
+</g>
+</g>
+<g fill="none" stroke="#ffc978" stroke-linecap="round">
+<path d="M70 250Q86 193 125 158" stroke-width="22" />
+<path d="M149 138L159 132" stroke-width="22" />
+</g>
+</svg>

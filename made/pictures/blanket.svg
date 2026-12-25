@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="t"><path d="M44 200 C40 180 60 166 80 152 L158 90 C174 78 190 76 212 79 L450 112 C480 118 484 140 464 158 L380 236 C364 250 350 254 326 250 L72 216 C56 214 46 210 44 200Z" /></clipPath>
+<clipPath id="f"><path d="M80 184 L340 219 C370 223 384 244 384 270 C384 292 376 304 364 312 C380 320 388 338 388 362 C388 402 366 428 330 423 L90 390 C54 385 32 364 32 334 C32 312 40 298 54 290 C40 280 32 264 32 244 C32 204 52 180 80 184Z" /></clipPath>
+</defs>
+<g fill="none" stroke="#c62835" stroke-width="18" stroke-linecap="round">
+<path d="M378 390 L392 440M398 372 L416 421M419 353 L439 401M440 334 L461 380M460 314 L481 357" />
+</g>
+<path fill="#c62835" d="M340 230 L450 122 C472 112 488 130 486 156 C486 176 478 188 468 196 C482 206 488 220 486 248 C486 278 478 296 462 312 L370 400 L340 410Z" />
+<path fill="none" stroke="#961b2b" stroke-width="10" stroke-linecap="round" d="M382 310 Q426 272 468 196" />
+<path fill="#ef4a4f" d="M80 184 L340 219 C370 223 384 244 384 270 C384 292 376 304 364 312 C380 320 388 338 388 362 C388 402 366 428 330 423 L90 390 C54 385 32 364 32 334 C32 312 40 298 54 290 C40 280 32 264 32 244 C32 204 52 180 80 184Z" />
+<g clip-path="url(#f)">
+<path fill="#ffd9a0" d="M108 170 h42 V440 h-42Z M250 180 h42 V450 h-42Z" />
+<path fill="#c62835" d="M20 268 C60 296 90 290 130 294 L400 330 V304 C370 320 350 312 320 309 L90 278 C60 274 36 262 20 244Z M20 355 C40 376 60 376 90 380 L400 422 V450 L20 410Z" />
+<path fill="#e5ad6c" d="M108 280 L150 286 V297 L108 292Z M250 300 L292 305 V317 L250 312Z M108 382 h42 v20 h-42Z M250 401 h42 v20 h-42Z" />
+<path fill="none" stroke="#961b2b" stroke-width="10" d="M44 287 C60 298 80 297 100 299 L370 335" />
+</g>
+<path fill="#ff6b66" d="M44 200 C40 180 60 166 80 152 L158 90 C174 78 190 76 212 79 L450 112 C480 118 484 140 464 158 L380 236 C364 250 350 254 326 250 L72 216 C56 214 46 210 44 200Z" />
+<g clip-path="url(#t)">
+<path fill="#fff0cf" d="M108 225 L150 232 L280 70 L238 64Z M250 245 L292 250 L422 90 L380 84Z" />
+<path fill="#ffc98a" opacity=".8" d="M30 160 L500 226 L500 196 L30 130Z" />
+</g>
+<g fill="none" stroke-linecap="round" stroke="#fff8e8">
+<path stroke-width="14" d="M82 176 L161 111 Q175 100 194 102" />
+<path stroke-width="12" d="M57 242 Q58 214 78 208M57 341 Q57 317 72 310" />
+</g>
+</svg>

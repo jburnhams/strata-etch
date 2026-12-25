@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="skin"><path d="M256 30C405 30 488 118 488 262C488 408 395 482 256 482C117 482 24 408 24 262C24 118 107 30 256 30Z" /></clipPath>
+<clipPath id="eye"><path d="M76 296C150 236 362 236 436 296C380 422 132 422 76 296Z" /></clipPath>
+</defs>
+<path fill="#ffca28" d="M256 30C405 30 488 118 488 262C488 408 395 482 256 482C117 482 24 408 24 262C24 118 107 30 256 30Z" />
+<g clip-path="url(#skin)"><path fill="#f0a51c" d="M488 170C500 390 390 490 250 482C130 480 60 440 30 360C90 430 170 448 270 444C400 436 476 340 488 170Z" /></g>
+<path fill="none" stroke="#ffe57f" stroke-width="16" stroke-linecap="round" d="M62 190C74 138 106 100 148 78" />
+<path fill="#795548" d="M104 126C160 62 330 52 420 112C440 128 424 154 402 144C320 104 206 104 128 150C104 162 88 144 104 126Z" />
+<path fill="#ffffff" d="M76 296C150 236 362 236 436 296C380 422 132 422 76 296Z" />
+<g clip-path="url(#eye)">
+<circle cx="256" cy="302" r="72" fill="#6d4c41" />
+<circle cx="256" cy="302" r="38" fill="#2b1b17" />
+<circle cx="232" cy="290" r="15" fill="#ffffff" />
+<path fill="none" stroke="#cfd8dc" stroke-width="18" d="M76 292C150 232 362 232 436 292" />
+</g>
+<path fill="none" stroke="#e09113" stroke-width="12" stroke-linecap="round" d="M96 318C172 420 340 420 416 318" />
+<path fill="#f59d7a" d="M76 296C84 196 156 164 256 164C356 164 428 196 436 296C362 236 150 236 76 296Z" />
+<path fill="#e57f62" d="M76 296C150 236 362 236 436 296C434 270 428 252 418 238C340 216 190 214 100 248C86 262 78 278 76 296Z" />
+<path fill="none" stroke="#ffd0b5" stroke-width="14" stroke-linecap="round" d="M140 208C166 190 198 184 230 183" />
+<g fill="none" stroke="#3e2723" stroke-width="13" stroke-linecap="round">
+<path d="M76 296C150 236 362 236 436 296" />
+<path d="M104 277Q88 298 66 305M152 260Q143 288 126 302M204 253Q201 280 192 299M256 251V298M308 253Q311 280 320 299M360 260Q369 288 386 302M408 277Q424 298 446 305" />
+</g>
+<ellipse cx="256" cy="232" rx="212" ry="94" fill="none" stroke="#29b6f6" stroke-width="16" />
+</svg>

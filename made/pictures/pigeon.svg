@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="b"><path d="M130 200C150 250 200 240 260 250C340 262 400 320 490 390C500 400 490 412 475 410L390 405C350 440 290 450 230 440C130 425 80 350 95 270Z" /></clipPath>
+<clipPath id="h"><circle cx="168" cy="126" r="86" /></clipPath>
+</defs>
+<g fill="none" stroke="#d9485f" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+<path d="M195 425V475L160 490M195 475L220 490" />
+<path d="M290 430V475L255 490M290 475L320 490" />
+</g>
+<path fill="#93a7bd" d="M130 200C150 250 200 240 260 250C340 262 400 320 490 390C500 400 490 412 475 410L390 405C350 440 290 450 230 440C130 425 80 350 95 270Z" />
+<g clip-path="url(#b)">
+<path fill="#6f839c" d="M70 340C130 420 260 450 400 385L500 390V470H70Z" />
+<path fill="#4b5a73" d="M405 320L520 380V430L410 415Z" />
+</g>
+<path fill="#7b5fb0" d="M100 160C110 220 100 250 92 290C120 350 220 340 265 265C235 235 232 200 240 150Z" />
+<path fill="#3f9e8a" d="M103 165C110 215 108 232 102 248C140 285 215 260 244 215C236 195 236 175 240 150Z" />
+<circle cx="168" cy="126" r="86" fill="#93a7bd" />
+<g clip-path="url(#h)"><path fill="#6f839c" d="M265 70C265 180 180 225 80 180V240H270Z" /></g>
+<path fill="#b9c8d9" d="M200 278C260 245 350 290 445 385C370 390 300 400 245 375C205 355 185 310 200 278Z" />
+<g fill="none" stroke="#3b465c" stroke-width="22" stroke-linecap="round">
+<path d="M265 340C295 362 335 372 375 374" />
+<path d="M300 307C325 325 350 335 385 344" />
+</g>
+<path fill="#4b5a73" d="M94 122C65 125 38 143 24 168C50 172 80 167 105 158Z" />
+<ellipse cx="97" cy="126" rx="23" ry="14" transform="rotate(-20 97 126)" fill="#fff" />
+<circle cx="145" cy="112" r="25" fill="#f59a23" />
+<ellipse cx="143" cy="112" rx="14" ry="16" fill="#1f2433" />
+<circle cx="138" cy="106" r="5" fill="#fff" />
+<g fill="none" stroke="#dce6f0" stroke-width="13" stroke-linecap="round">
+<path d="M138 68C158 55 188 54 208 66" />
+<path d="M112 285C110 310 118 335 132 355" />
+</g>
+</svg>

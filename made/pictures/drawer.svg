@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><path fill="#6d4128" d="M88 450h56v30q0 16-16 16h-24q-16 0-16-16zM368 450h56v30q0 16-16 16h-24q-16 0-16-16z" />
+
+<rect x="64" y="56" width="384" height="412" rx="30" fill="#a8663a" />
+<path fill="#83492a" d="M418 62q30 6 30 34v342q0 30-30 30H94q-24 0-29-20 12 4 29 4h292q32 0 32-32z" />
+
+<rect x="48" y="24" width="416" height="66" rx="26" fill="#c47c45" />
+<path fill="#83492a" d="M48 62q6 14 28 14h360q22 0 28-14v4q0 24-26 24H74q-26 0-26-24z" />
+<path d="M76 47q4-8 18-8h100" fill="none" stroke="#e9ae72" stroke-width="12" stroke-linecap="round" />
+
+<rect x="88" y="106" width="336" height="100" rx="14" fill="#4a2a1c" />
+
+<rect x="90" y="388" width="332" height="62" rx="18" fill="#c47c45" />
+<path fill="#83492a" d="M92 432q6 8 18 8h292q14 0 20-10-1 20-20 20H110q-16 0-18-18z" />
+<rect x="222" y="405" width="68" height="24" rx="12" fill="#ffd54f" />
+
+<path fill="#e9ae72" d="M96 134q2-12 14-12h292q12 0 14 12l48 156H48z" />
+<path fill="#8f5331" d="M118 146h276l36 140H82z" />
+<path fill="#6d3d25" d="M118 146h276l5 20H113z" />
+
+<path fill="#42a5f5" d="M270 178q2-14 16-14h88q14 0 17 14l20 100H260z" />
+<path fill="#1e78d0" d="M374 164q14 0 17 14l20 100h-32z" />
+<path fill="#bbdefb" d="M304 164l26 34 26-34z" />
+<path d="M283 190l-3 36" stroke="#90caf9" stroke-width="10" stroke-linecap="round" />
+
+<path fill="#ef5350" d="M164 160q0-10 10-10h50q10 0 10 10l2 62q4 62-54 62h-52q-32-2-30-34 4-26 36-26h28z" />
+<path fill="#c62828" d="M234 190l2 32q4 62-54 62h-52q-24-1-29-20 12 6 29 6h48q42-2 40-48v-32z" />
+<rect x="160" y="146" width="78" height="30" rx="12" fill="#fff" />
+<path d="M178 189v28" stroke="#ff8a80" stroke-width="11" stroke-linecap="round" />
+
+<rect x="34" y="262" width="444" height="118" rx="30" fill="#dc9454" />
+<path fill="#ad6837" d="M452 265q26 6 26 30v55q0 30-30 30H64q-25 0-30-24 10 8 30 8h356q30 0 32-30z" />
+<path d="M60 297q2-15 20-16h112" fill="none" stroke="#f8c78d" stroke-width="13" stroke-linecap="round" />
+
+<g fill="#c98a0c"><circle cx="160" cy="329" r="29" /><circle cx="352" cy="329" r="29" /></g>
+<g fill="#ffca28"><circle cx="157" cy="323" r="26" /><circle cx="349" cy="323" r="26" /></g>
+<g fill="#fff3c0"><circle cx="148" cy="314" r="8" /><circle cx="340" cy="314" r="8" /></g>
+</svg>
