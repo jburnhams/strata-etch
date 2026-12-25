@@ -40,8 +40,8 @@ export const StructuredCandidate: Story = {
       relations: ['stem joins the fruit'],
       labels: ['fruit', 'stem'],
       forbidden: [],
-      first_scene: "",
-    canvas: { width: 256, height: 256 },
+      first_scene: '',
+      canvas: { width: 256, height: 256 },
     }
     mock.regions[5] = [
       {
