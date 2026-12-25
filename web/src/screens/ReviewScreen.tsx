@@ -212,6 +212,12 @@ function Sidebar({ summary, reason, note, onWhy }: SidebarProps) {
         <h2 className="type-heading">{summary.name}</h2>
         <TextLink to={`/pictures/${summary.id}`}>Picture #{summary.id}</TextLink>
       </div>
+      {load.status === 'loading' && <Skeleton className="h-64 w-full" />}
+      {load.status === 'ready' && (
+        <div className="grid min-w-0 break-words">
+          <Brief p={load.data} />
+        </div>
+      )}
       <div className="grid gap-3">
         <Field label="Reason, if rejecting">
           <NativeSelect value={reason} onChange={event => onWhy({ reason: event.target.value as Reason, note })}>
@@ -238,7 +244,6 @@ function Sidebar({ summary, reason, note, onWhy }: SidebarProps) {
             {p.drawing && <DrawingSection d={p.drawing} />}
             <CheckSection id={p.id} />
             <Others p={p} />
-            <Brief p={p} />
             <Regions p={p} />
             <History id={p.id} />
           </div>
