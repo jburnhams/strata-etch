@@ -1885,8 +1885,15 @@
       "type": "integer"
      },
      "distance": {
-      "title": "Distance",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance"
      },
      "name": {
       "title": "Name",

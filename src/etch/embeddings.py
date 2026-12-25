@@ -19,7 +19,7 @@ class Match(ApiModel):
     concept_id: int
     name: str
     category: str
-    distance: float
+    distance: float | None  # None when meaning could not be looked up and words alone ranked it
     close: bool
     picture_id: int | None
 

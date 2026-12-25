@@ -1496,7 +1496,7 @@ export interface components {
             /** Concept Id */
             concept_id: number;
             /** Distance */
-            distance: number;
+            distance: number | null;
             /** Name */
             name: string;
             /** Picture Id */
