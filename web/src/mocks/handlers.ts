@@ -157,6 +157,7 @@ function conceptDetail(id: number): ConceptDetail | undefined {
       origin: p.origin,
       picture_tags: p.picture_tags,
       preferred: p.preferred,
+      shows: null,
     })),
   }
 }

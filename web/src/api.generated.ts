@@ -224,6 +224,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pictures/{picture_id}/shows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Picture Shows */
+        put: operations["put_picture_shows_api_pictures__picture_id__shows_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pictures/{picture_id}/svg": {
         parameters: {
             query?: never;
@@ -657,6 +674,7 @@ export interface components {
             picture_tags: string[];
             /** Preferred */
             preferred: boolean;
+            shows: components["schemas"]["Shows-Output"] | null;
             /** Status */
             status: string;
         };
@@ -1519,6 +1537,7 @@ export interface components {
             picture_id: number;
             /** Regions */
             regions: components["schemas"]["PictureRegion"][] | null;
+            shows: components["schemas"]["Shows-Output"] | null;
             /** Spec Version */
             spec_version: number | null;
             /** Svg Sha256 */
@@ -1757,6 +1776,38 @@ export interface components {
             url: string;
             /** Version */
             version: string | null;
+        };
+        /**
+         * Shows
+         * @description What a picture can be seen to show, so that a question about a scene is asked only when the picture answers it
+         *     (`strata_python.scene_questions`). A fact left out is not known, never "no": a table of several colours, or one
+         *     nobody has looked at, has no `colour`. What a thing is made of cannot be seen, so it has no place here.
+         */
+        "Shows-Input": {
+            /** Colour */
+            colour?: ("red" | "orange" | "yellow" | "green" | "blue" | "purple" | "pink" | "brown" | "grey" | "black" | "white") | null;
+            /** Doing */
+            doing?: string | null;
+            /** Part */
+            part?: string | null;
+            /** State */
+            state?: ("whole" | "broken" | "lit" | "burnt" | "fallen" | "upright") | null;
+        };
+        /**
+         * Shows
+         * @description What a picture can be seen to show, so that a question about a scene is asked only when the picture answers it
+         *     (`strata_python.scene_questions`). A fact left out is not known, never "no": a table of several colours, or one
+         *     nobody has looked at, has no `colour`. What a thing is made of cannot be seen, so it has no place here.
+         */
+        "Shows-Output": {
+            /** Colour */
+            colour: ("red" | "orange" | "yellow" | "green" | "blue" | "purple" | "pink" | "brown" | "grey" | "black" | "white") | null;
+            /** Doing */
+            doing: string | null;
+            /** Part */
+            part: string | null;
+            /** State */
+            state: ("whole" | "broken" | "lit" | "burnt" | "fallen" | "upright") | null;
         };
         /** TagsIn */
         TagsIn: {
@@ -2170,6 +2221,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PictureDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_picture_shows_api_pictures__picture_id__shows_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Shows-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConceptDetail"];
                 };
             };
             /** @description Validation Error */

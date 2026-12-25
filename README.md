@@ -22,6 +22,7 @@ uv run etch export maps -o maps.json --svg-dir maps-svg                         
 uv run etch search pet               # find pictures; --status candidate lists those waiting for approval
 uv run etch concepts merge aeroplane airplane   # one thing under two names; both keep working (concepts show NAME lists its pictures)
 uv run etch prefer 12                # the picture a concept uses by default; `etch tag 12 side-view flying` sets it apart for ?tag=
+uv run etch shows 12 --colour blue --state broken --part leg  # what can be seen in it, so an app knows what it may ask
 uv run etch approve 12               # or unapprove 12; `etch reject 12 [--reason unclear] [--note ...]`; `etch decisions 12` shows audit history
 uv run etch request unicorn          # ask for a picture; `etch requests` lists the asks and their answers
 uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is 0.35, from the picture-match eval)

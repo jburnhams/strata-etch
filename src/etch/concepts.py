@@ -26,7 +26,7 @@ from etch.models import (
     PictureSpecRecord,
 )
 from etch.requests import best_picture_id
-from etch.specs import add_words, named_concept
+from etch.specs import Shows, add_words, named_concept
 from etch.words import VOCABULARY
 
 MERGED, WORD = "merged", "word"  # where strata-taxonomy says a name came from
@@ -54,6 +54,7 @@ class ConceptPicture(ApiModel):
     origin: str
     picture_tags: list[str]
     preferred: bool
+    shows: Shows | None
 
 
 class ConceptVariant(ApiModel):
@@ -186,6 +187,7 @@ def detail(db: Session, concept_id: int) -> ConceptDetail:
                 origin=p.origin,
                 picture_tags=p.tags.split(),
                 preferred=p.preferred,
+                shows=Shows.model_validate(p.shows) if p.shows else None,
             )
             for p, look in sorted(rows, key=lambda r: (rank[r[0].status], not r[0].preferred, r[0].id))
         ],
@@ -215,6 +217,14 @@ def set_tags(db: Session, picture_id: int, tags: list[str]) -> ConceptDetail:
             look = db.get_one(Look, p.look_id).name
             raise ValueError(f"Picture {clash} is already the approved {look} picture with those tags.")
     p.tags = clean
+    db.commit()
+    return detail(db, c.id)
+
+
+def set_shows(db: Session, picture_id: int, shows: Shows) -> ConceptDetail:
+    """Replace what a picture is recorded to show. With no fact in it, nothing is recorded any more."""
+    p, c = PICTURES.locked(db, picture_id)
+    p.shows = shows.model_dump(exclude_none=True) or None
     db.commit()
     return detail(db, c.id)
 

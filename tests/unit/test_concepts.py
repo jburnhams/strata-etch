@@ -1,10 +1,12 @@
 import pytest
+from pydantic import ValidationError
 from sample import Sample, thing
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import cli, concepts, importer, library, requests, specs
 from etch.models import Picture
+from etch.specs import Shows
 
 
 def _svg(n: int) -> str:
@@ -117,6 +119,22 @@ def test_tags_keep_two_approved_pictures_apart_in_one_look(planes: Session):
         concepts.set_tags(planes, side, [f"t{n}" for n in range(13)])
 
 
+def test_what_a_picture_shows_is_recorded_and_told_to_apps(planes: Session):
+    assert library.meta_by_name(planes, "aeroplane", "own").shows is None  # nobody has looked: not known, not "no"
+    out = concepts.set_shows(planes, 1, Shows(colour="blue", state="broken", part="wing"))
+    assert next(p for p in out.pictures if p.id == 1).shows == Shows(colour="blue", state="broken", part="wing")
+    assert library.meta_by_name(planes, "aeroplane", "own").shows == Shows(colour="blue", state="broken", part="wing")
+    # a new record replaces the old one whole, and an empty one clears it
+    concepts.set_shows(planes, 1, Shows(state="whole"))
+    assert planes.get_one(Picture, 1).shows == {"state": "whole"}
+    concepts.set_shows(planes, 1, Shows())
+    assert planes.get_one(Picture, 1).shows is None
+    with pytest.raises(ValidationError, match="Only a broken thing has a broken part"):
+        Shows(state="whole", part="wing")
+    with pytest.raises(KeyError):
+        concepts.set_shows(planes, 999, Shows(state="whole"))
+
+
 def test_the_list_finds_narrows_and_pages(planes: Session):
     _put(planes, "bird", 7, status="candidate")
     assert [c.name for c in concepts.page(planes).items] == ["aeroplane", "airplane", "bird"]
@@ -154,6 +172,8 @@ def test_the_commands(db_env: str, sample: Sample, capsys: pytest.CaptureFixture
     assert "pet (also cat, dog)" in capsys.readouterr().out
     assert cli.main(["prefer", "2"]) == 0
     assert "[dog] preferred" in capsys.readouterr().out
+    assert cli.main(["shows", "2", "--colour", "brown", "--doing", "sitting"]) == 0
+    assert "(shows: colour brown, doing sitting)" in capsys.readouterr().out
     assert cli.main(["tag", "2", "puppy"]) == 0
     assert cli.main(["concepts", "show", "dog"]) == 0
     assert "[puppy]" in capsys.readouterr().out

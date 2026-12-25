@@ -200,6 +200,12 @@ def test_concept_routes_list_show_prefer_tag_and_answer_by_tag(loaded: TestClien
     tagged = loaded.put(f"/api/pictures/{picture}/tags", json={"tags": ["sitting"]}).json()
     assert tagged["pictures"][0]["picture_tags"] == ["sitting"]
     assert loaded.get("/api/v1/pictures/cat/meta", params={"tag": "sitting"}).json()["tags"] == ["sitting"]
+    shown = loaded.put(f"/api/pictures/{picture}/shows", json={"colour": "yellow", "doing": "sitting"}).json()
+    assert shown["pictures"][0]["shows"] == {"colour": "yellow", "state": None, "part": None, "doing": "sitting"}
+    assert loaded.get("/api/v1/pictures/cat/meta").json()["shows"]["colour"] == "yellow"
+    # a material cannot be seen, and a part needs something broken
+    for wrong in ({"material": "wood"}, {"part": "leg"}):
+        assert loaded.put(f"/api/pictures/{picture}/shows", json=wrong).status_code == 422
     assert loaded.get("/api/v1/pictures/cat", params={"tag": ["sitting", "asleep"]}).status_code == 404
     assert loaded.get("/api/v1/picture", params={"name": "cat", "tag": "sitting"}).status_code == 200
     assert loaded.get("/api/concepts/9999").status_code == 404

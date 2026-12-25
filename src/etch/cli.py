@@ -39,6 +39,7 @@ from strata_python.client import Rejected, Unavailable
 from strata_python.clients import models
 from strata_python.clients.taxonomy import TaxonomyClient
 from strata_python.http import HttpError
+from strata_python.scene import Colour, State
 from strata_python.svg.render import render_svg_to_png
 
 from etch import (
@@ -595,7 +596,8 @@ def _say_concept(args: argparse.Namespace, c: concepts.ConceptDetail) -> int:
     lines = [f"{c.name}" + (f" (also {', '.join(c.also)})" if c.also else "")]
     for p in c.pictures:
         marks = " ".join([*(f"[{t}]" for t in p.picture_tags), *(["preferred"] if p.preferred else [])])
-        lines.append(f"  #{p.id} {p.look} {p.status} {marks}".rstrip())
+        shown = ", ".join(f"{k} {v}" for k, v in p.shows.model_dump(exclude_none=True).items()) if p.shows else ""
+        lines.append(f"  #{p.id} {p.look} {p.status} {marks}".rstrip() + (f" (shows: {shown})" if shown else ""))
     _say(args, c.model_dump(mode="json"), "\n".join(lines))
     return 0
 
@@ -612,6 +614,9 @@ def cmd_concept(args: argparse.Namespace) -> int:
                 out = concepts.prefer(s, args.id)
             elif args.change == "tag":
                 out = concepts.set_tags(s, args.id, args.tags)
+            elif args.change == "shows":
+                facts = {k: getattr(args, k) for k in specs.Shows.model_fields}
+                out = concepts.set_shows(s, args.id, specs.Shows.model_validate(facts))
             else:
                 c = assets.resolve_concept(s, args.name)
                 if c is None:
@@ -880,7 +885,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     tg.add_argument("id", type=int)
     tg.add_argument("tags", nargs="*")
     tg.set_defaults(change="tag")
-    for changer in (cs, cm, cr, pf, tg):
+    sh = sub.add_parser("shows", help="record what can be seen in a picture (no fact clears the record)")
+    sh.add_argument("id", type=int)
+    sh.add_argument("--colour", choices=get_args(Colour), help="the one colour it would be called")
+    sh.add_argument("--state", choices=get_args(State))
+    sh.add_argument("--part", help="the broken part of a broken thing: leg")
+    sh.add_argument("--doing", help="what a person or animal is doing: sitting")
+    sh.set_defaults(change="shows")
+    for changer in (cs, cm, cr, pf, tg, sh):
         changer.add_argument("--json", action="store_true")
         changer.set_defaults(fn=cmd_concept)
 
