@@ -4,6 +4,8 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-24 (names live in strata-taxonomy)
 
+- **A picture spec can name the scene it must match.** Asked: keep scenes of one story matching. `first_scene` (a concept name or `#id`) sends that picture to the author with the drawing request.
+
 **Etch keeps only a reference to each concept; strata-taxonomy holds its names, variants and meaning**
 Asked (Jonathan): connect Etch and threedee to strata-taxonomy, which owns the words and concepts, so the apps have no data of their own about them.
 

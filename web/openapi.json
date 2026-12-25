@@ -2569,6 +2569,11 @@
       "title": "Elements",
       "type": "array"
      },
+     "first_scene": {
+      "default": "",
+      "title": "First Scene",
+      "type": "string"
+     },
      "forbidden": {
       "items": {
        "type": "string"
@@ -2625,6 +2630,11 @@
       "title": "Elements",
       "type": "array"
      },
+     "first_scene": {
+      "default": "",
+      "title": "First Scene",
+      "type": "string"
+     },
      "forbidden": {
       "items": {
        "type": "string"
@@ -2664,7 +2674,8 @@
      "labels",
      "forbidden",
      "canvas",
-     "alt"
+     "alt",
+     "first_scene"
     ],
     "title": "PictureSpec",
     "type": "object"

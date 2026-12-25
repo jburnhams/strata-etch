@@ -1583,6 +1583,11 @@ export interface components {
             elements?: {
                 [key: string]: unknown;
             }[];
+            /**
+             * First Scene
+             * @default
+             */
+            first_scene: string;
             /** Forbidden */
             forbidden?: string[];
             /**
@@ -1614,6 +1619,11 @@ export interface components {
             elements: {
                 [key: string]: unknown;
             }[];
+            /**
+             * First Scene
+             * @default
+             */
+            first_scene: string;
             /** Forbidden */
             forbidden: string[];
             /**
