@@ -2794,5 +2794,23 @@
   "ref": "made:doll",
   "category": "toys and music",
   "svg": "pictures/doll.svg"
+ },
+ {
+  "name": "open",
+  "ref": "made:open",
+  "category": "describing",
+  "svg": "pictures/open.svg"
+ },
+ {
+  "name": "paw",
+  "ref": "made:paw",
+  "category": "animals",
+  "svg": "pictures/paw.svg"
+ },
+ {
+  "name": "fruit",
+  "ref": "made:fruit",
+  "category": "food",
+  "svg": "pictures/fruit.svg"
  }
 ]
