@@ -35,7 +35,6 @@ from typing import TYPE_CHECKING, Any, cast, get_args
 
 from strata_python import cli as shared
 from strata_python.client import Rejected, Unavailable
-from strata_python.client import Unavailable as ServiceDown
 from strata_python.clients import models
 from strata_python.clients.taxonomy import TaxonomyClient
 from strata_python.http import HttpError
@@ -569,7 +568,7 @@ def cmd_match(args: argparse.Namespace) -> int:
             found = embeddings.match(s, args.name, args.limit)
         except ValueError as e:
             sys.exit(str(e))
-        except ServiceDown as e:
+        except Unavailable as e:
             sys.exit(f"Matching by meaning is not available ({e}); start strata-taxonomy and strata-models.")
     if args.json:
         print(json.dumps([m.model_dump(mode="json") for m in found], indent=1))
