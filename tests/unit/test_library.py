@@ -297,7 +297,7 @@ def test_postgres_candidate_and_winner_reviews_share_group_first_admission(
     assert returns[1] is not None
     assert [p.id for p in returns if p is not None] == list(original_ids)
     assert [p.status for p in returns if p is not None] == [candidate_status, "candidate"]
-    assert [p.sha256 for p in returns if p is not None] == [original[p.id][1] for p in returns if p is not None]
+    assert [p.svg_sha256 for p in returns if p is not None] == [original[p.id][1] for p in returns if p is not None]
     spec_id = original[original_ids[0]][5]
     assert spec_id == brief.id
     with Session(pg_engine) as db:
