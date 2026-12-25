@@ -145,12 +145,8 @@ const verdictWords: Record<string, string> = {
 export function CheckSection({ id }: { id: number }) {
   const load = useLoad({
     queryKey: keys.check(id),
-    // A picture nobody has checked yet has no kept check (the server says 404): that is "no check", not a failure.
-    queryFn: () =>
-      api
-        .get('/api/pictures/{picture_id}/check', { path: { picture_id: id } })
-        .then(c => [c])
-        .catch(() => []),
+    // A picture nobody has checked yet answers null: DataView's empty state, while a real failure still shows as one.
+    queryFn: () => api.get('/api/pictures/{picture_id}/check', { path: { picture_id: id } }).then(c => (c ? [c] : [])),
   })
   return (
     <section aria-labelledby="library-check" className="grid gap-2">

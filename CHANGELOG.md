@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25 (unchecked pictures)
+
+**A picture with no library check is no longer a 404 (branch `claude/project-thread-738ib8`)**
+Jonathan saw `.../pictures/1352/check` answer 404 from the Review screen. Not having been checked is the usual state of a new picture.
+
+- `src/etch/picmatch.py`, `src/etch/server/app.py`: `GET /api/pictures/{id}/check` answers `null` for a picture with no check; 404 only for no such picture.
+- `web/src/screens/PictureDetails.tsx`: no longer swallows every failure as "No check".
+- `web/openapi.json`, `web/src/api.generated.ts`, `web/src/mocks/handlers.ts`, `tests/unit/test_picmatch.py`.
+
 ## 2026-12-25 (which pictures are there)
 
 **An app can ask which pictures would be served before it shows them (branch `claude/picture-status`).** Jonathan: Flashtap checks a round's assets are all present before showing it.

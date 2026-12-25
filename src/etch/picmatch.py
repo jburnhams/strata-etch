@@ -167,6 +167,16 @@ def check(db: Session, picture_id: int) -> PictureCheck:
     return row
 
 
+def kept(db: Session, picture_id: int) -> CheckOut | None:
+    """The kept check of a picture, None when it has none yet: the usual state of a new picture, so the
+    screen asking is not answered with an error. KeyError (a 404) when there is no such picture."""
+    if db.get(Picture, picture_id) is None:
+        raise KeyError(f"There is no picture {picture_id}.")
+    if db.scalar(select(PictureCheck.picture_id).where(PictureCheck.picture_id == picture_id)) is None:
+        return None
+    return out(db, picture_id)
+
+
 def out(db: Session, picture_id: int) -> CheckOut:
     """The kept check of a picture. KeyError (a 404) when it has none."""
     row = db.scalar(select(PictureCheck).where(PictureCheck.picture_id == picture_id))
