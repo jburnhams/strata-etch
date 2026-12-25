@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25 (review screen)
+
+**A screen that reviews the waiting pictures one after another (branch `claude/project-thread-738ib8`)**
+Jonathan: one big picture on the left with a sidebar of full details, approve and reject under it, moving to the next by itself, loading instantly.
+
+- `web/src/screens/ReviewScreen.tsx` (**new**): the queue of candidates; decisions through `useUndoable`, keys `a`/`r`/`s`/`u`, the next three pictures and their details prefetched.
+- `web/src/screens/PictureDetails.tsx` (**new**): the detail sections, moved out of `PictureScreen.tsx` so both screens show the same. Its two "no brief" and "no hit regions" sentences were nearly invisible (`text-muted` is a background tone) and now use `text-muted-foreground`.
+- `web/src/routes.tsx`, `web/src/screens/Layout.tsx`: `/review` and its nav item.
+- `web/tests/integration/ReviewScreen.test.tsx`, `web/stories/review.stories.tsx` (**new**), `web/strata-visual.config.ts`, visual baselines (every screen moved: the nav has a new item), `README.md`.
+
 ## 2026-12-25 (pictures by id)
 
 **Pictures can be asked for by concept id or picture id (branch `claude/picture-concept-ids`)**
