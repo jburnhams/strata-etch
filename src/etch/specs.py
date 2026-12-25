@@ -98,6 +98,8 @@ class PictureSpec(ApiModel):
     forbidden: list[str] = Field(default_factory=list)
     canvas: dict[str, Any] = Field(default_factory=dict)
     alt: str = ""
+    # For a later scene of a story: the picture it must match, by concept name ("story fox-1") or handle ("#42").
+    first_scene: str = ""
 
 
 class PictureMeta(ApiModel):

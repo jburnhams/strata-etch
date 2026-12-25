@@ -197,6 +197,8 @@ def submit(
         raise DrawingError(
             "A drawing of this spec in this look is already under way; collect it with etch jobs --refresh."
         )
+    picture = {k: v for k, v in spec.body.items() if k != "first_scene"}
+    first_scene = _first_scene(db, str(spec.body.get("first_scene") or "").strip(), look_row.id)
     n = db.scalar(select(func.count()).select_from(DrawingJob).where(*same)) or 0
     job = DrawingJob(
         concept_id=concept.id,
@@ -214,11 +216,13 @@ def submit(
         "external_id": str(job.id),
         "target": concept.name,
         "idempotency_key": job.idempotency_key,
-        "definition": {"version": spec.version, "key": concept.name, "picture": spec.body},
+        "definition": {"version": spec.version, "key": concept.name, "picture": picture},
         "models": {"author": author, "judge": judge},
         "budget": {"max_cost_usd": max_cost, "max_turns": MAX_TURNS, "max_tokens_in": MAX_TOKENS_IN},
         "look": {"name": look_row.name, "title": look_row.title, "licence": look_row.licence},
     }
+    if first_scene:
+        body["first_scene_svg"] = first_scene
     try:
         answer = transport("POST", "/api/etch/drawings", body)
     except DrawingError:
@@ -229,6 +233,24 @@ def submit(
     job.failure = "" if job.remote_id else "strata-agent gave no run id."
     db.commit()
     return _out(db, job)
+
+
+def _first_scene(db: Session, wanted: str, look_id: int) -> str:
+    """The SVG of the picture a later scene must match: the one with that handle, or the named concept's in this look,
+    an approved one first, else its latest candidate (a story is often drawn before anyone has reviewed it)."""
+    if not wanted:
+        return ""
+    stmt = select(Picture).where(Picture.status != "rejected")
+    if wanted.startswith("#") and wanted[1:].isdigit():
+        stmt = stmt.where(Picture.id == int(wanted[1:]))
+    elif concept := resolve_concept(db, wanted):
+        stmt = stmt.where(Picture.concept_id == concept.id, Picture.look_id == look_id)
+    else:
+        raise DrawingError(f"There is no concept called {wanted!r} to match.")
+    found = db.scalars(stmt.order_by((Picture.status == "approved").desc(), Picture.id.desc()).limit(1)).first()
+    if found is None:
+        raise DrawingError(f"There is no picture of {wanted!r} to match yet; draw that one first.")
+    return found.svg
 
 
 def refresh(db: Session, job_id: int, *, transport: Transport | None = None) -> JobOut:

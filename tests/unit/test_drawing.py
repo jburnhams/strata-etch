@@ -398,3 +398,20 @@ def test_a_cost_ceiling_above_a_dollar_or_below_zero_is_refused(ready: Session):
     for bad in (1.5, -1):
         with pytest.raises(drawing.DrawingError, match="between 0 and 1"):
             drawing.submit(ready, "cat", max_cost=bad, transport=Agent())
+
+
+def test_a_later_scene_is_sent_the_picture_it_must_match(ready: Session):
+    first = specs.put_picture(ready, "story one", "child-vivid", SVG, source_ref="test")
+    ready.commit()
+    for n, wanted in enumerate(("story one", f"#{first.id}")):
+        specs.save_spec(ready, f"story two {n}", SPEC.model_copy(update={"first_scene": wanted}))
+        agent = Agent()
+        drawing.submit(ready, f"story two {n}", look="child-vivid", transport=agent)
+        body = agent.calls[0][2]
+        assert body is not None
+        assert body["first_scene_svg"] == SVG
+        assert "first_scene" not in body["definition"]["picture"]
+    for wanted in ("zebra", "cat", "#999"):
+        specs.save_spec(ready, "story three", SPEC.model_copy(update={"first_scene": wanted}))
+        with pytest.raises(drawing.DrawingError, match="to match"):
+            drawing.submit(ready, "story three", transport=Agent())
