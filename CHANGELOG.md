@@ -22,6 +22,7 @@ Asked (Jonathan): connect Etch and threedee to strata-taxonomy, which owns the w
 **Pictures for the new concepts** — strata-taxonomy gave more key-concept words a concept of their own.
 
 - **new** `made/pictures/`: 39 more drawings, made the same way, to be loaded as candidates.
+- **new** `made/pictures/`: paw, fruit and open, the last key words that found no picture.
 
 **Our own pictures for the key concepts** — asked: see which other key concepts have no picture and add them, with
 scripts that generate them.
