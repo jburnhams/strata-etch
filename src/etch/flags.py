@@ -18,7 +18,8 @@ from strata_python.svg.guard import validate_and_measure_svg
 from strata_python.svg.render import render_svg_to_png
 
 from etch import importer, library, places, specs
-from etch.models import Concept, Look, Picture, PictureSpecRecord
+from etch.assets import concept_ids
+from etch.models import Look, Picture, PictureSpecRecord
 
 LOOK = "official"
 USER_AGENT = "etch-flag-import/1.0 (https://github.com/jburnhams/strata-etch)"  # Wikimedia asks for a way to reach us
@@ -141,9 +142,8 @@ def _file(db: Session, country: places.Country, info: dict[str, str], data: byte
     digest = library.digest(svg)
     if db.scalar(
         select(Picture.id)
-        .join(Concept, Concept.id == Picture.concept_id)
         .join(Look, Look.id == Picture.look_id)
-        .where(Concept.name == name, Look.name == LOOK, Picture.svg_sha256 == digest)
+        .where(Picture.concept_id.in_(concept_ids(db, name)), Look.name == LOOK, Picture.svg_sha256 == digest)
     ):
         return False
     source = Source(
@@ -207,10 +207,13 @@ def get(db: Session, query: str, status: str = "approved") -> Flag:
     country = places.find(query)
     row = db.execute(
         select(Picture, PictureSpecRecord)
-        .join(Concept, Concept.id == Picture.concept_id)
         .join(Look, Look.id == Picture.look_id)
         .join(PictureSpecRecord, PictureSpecRecord.id == Picture.spec_id)
-        .where(Concept.name == concept_name(country), Look.name == LOOK, Picture.status == status)
+        .where(
+            Picture.concept_id.in_(concept_ids(db, concept_name(country))),
+            Look.name == LOOK,
+            Picture.status == status,
+        )
         .order_by(Picture.preferred.desc(), Picture.decided.desc(), Picture.id.desc())
         .limit(1)
     ).first()

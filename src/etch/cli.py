@@ -25,8 +25,6 @@
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
     etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
-    etch taxonomy load [FILE] [--version TEXT]                                 take headings, subject groups and variants from the taxonomy
-    etch taxonomy merge [FILE]                                                 join the names it gives to another concept
     etch taxonomy missing [--level N] [--group G]                              what a picture library should show and this one does not"""
 
 import argparse
@@ -619,55 +617,6 @@ def cmd_concept(args: argparse.Namespace) -> int:
     return _say_concept(args, out)
 
 
-def _catalogue(args: argparse.Namespace) -> Path | taxonomy.Catalogue:
-    """The file named, else what strata-taxonomy has now."""
-    return Path(args.file) if args.file else taxonomy.from_service(TaxonomyClient(app="strata-etch"))
-
-
-def cmd_taxonomy_merge(args: argparse.Namespace) -> int:
-    try:
-        with db.session() as s:
-            r = taxonomy.merge(s, _catalogue(args))
-    except (ValueError, Rejected, Unavailable) as e:
-        sys.exit(str(e))
-    lines = [f"{len(r.merged)} names joined, {r.already} were already; {len(r.tagged)} pictures tagged."]
-    lines += [f"  {m}" for m in r.merged]
-    lines += [f"  not done: {x}" for x in r.refused]
-    if r.unknown:
-        lines.append(f"  no such concept: {', '.join(r.unknown)}")
-    if r.merged:
-        lines.append("Run `etch embed` so matching sees the names.")
-    _say(args, r.model_dump(mode="json"), "\n".join(lines))
-    return 1 if r.refused else 0
-
-
-def cmd_taxonomy_load(args: argparse.Namespace) -> int:
-    try:
-        with db.session() as s:
-            r = taxonomy.load(s, _catalogue(args), args.version)
-    except (ValueError, Rejected, Unavailable) as e:
-        sys.exit(str(e))
-    unknown = f", {len(r.unknown)} names in the file match no concept ({', '.join(r.unknown[:5])})" if r.unknown else ""
-    _say(
-        args,
-        r.model_dump(mode="json"),
-        f"taxonomy {r.version}: {r.updated} concepts updated, {r.unchanged} unchanged, {r.untouched} not in the file{unknown}."
-        + (f"\n{r.words} everyday words find a picture by what they mean." if r.words else "")
-        + (
-            f"\n{len(r.variants)} names belong to another concept; `etch taxonomy merge FILE` joins them."
-            if r.variants
-            else ""
-        )
-        + (
-            f"\nThe taxonomy calls these the same; `etch concepts merge KEEP OTHER` joins two: {'; '.join(r.same)}."
-            if r.same
-            else ""
-        )
-        + ("\nRun `etch embed` so matching sees the new names." if r.updated else ""),
-    )
-    return 0
-
-
 def cmd_taxonomy_missing(args: argparse.Namespace) -> int:
     try:
         wanted = TaxonomyClient(app="strata-etch").word_list(args.list)
@@ -930,20 +879,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         changer.add_argument("--json", action="store_true")
         changer.set_defaults(fn=cmd_concept)
 
-    tx = sub.add_parser("taxonomy", help="names and subject groups from the taxonomy")
+    tx = sub.add_parser("taxonomy", help="what the shared lists of words say")
     tx_sub = tx.add_subparsers(dest="action", required=True)
-    tl = tx_sub.add_parser("load", help="take names, meanings and everyday words from the taxonomy")
-    tl.add_argument("file", nargs="?", help="a concepts CSV instead of strata-taxonomy (STRATA_TAXONOMY_URL)")
-    tl.add_argument(
-        "--version", default="", help="label for this load (default: the service's version, or a hash of the file)"
-    )
-    tl.add_argument("--json", action="store_true")
-    tl.set_defaults(fn=cmd_taxonomy_load)
-    tm = tx_sub.add_parser("merge", help="join the names the taxonomy gives to another concept, their pictures tagged")
-    tm.add_argument("file", nargs="?", help="a concepts CSV instead of strata-taxonomy (STRATA_TAXONOMY_URL)")
-    tm.add_argument("--json", action="store_true")
-    tm.set_defaults(fn=cmd_taxonomy_merge)
-
     tn = tx_sub.add_parser("missing", help="what strata-taxonomy says a picture library should show, and this does not")
     tn.add_argument("--list", default=taxonomy.KEY_CONCEPTS, help="one of its lists (default: %(default)s)")
     tn.add_argument("--group", default="", help="only one group, such as body or home")
@@ -957,4 +894,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     shared.add_serve(sub, run_server, default_port=8376)
     shared.add_openapi(sub, create_app)
     a = p.parse_args(argv)
-    return a.fn(a)
+    try:
+        return a.fn(a)
+    except (Unavailable, Rejected) as e:  # strata-taxonomy holds the names, so little can be done without it
+        sys.exit(str(e))

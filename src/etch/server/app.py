@@ -54,6 +54,7 @@ from fastapi import FastAPI, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from strata_python import web
+from strata_python.client import Unavailable
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession, add_database
 from strata_python.tasks.ticker import Ticker
@@ -110,7 +111,8 @@ class DrawingIn(coded.DrawnRequest):
 def create_app() -> FastAPI:
     app = web.base_app("etch", __version__, settings.SETTINGS, commit=COMMIT)
     # ValueError answers 400 and KeyError 404, each with its sentence: no try/except in the routes.
-    web.add_error_handlers(app)
+    # A strata service that is down, strata-taxonomy above all, answers 503.
+    web.add_error_handlers(app, {Unavailable: 503})
     # Opened and migrated on the first request that needs it, so a server nobody uses makes no database.
     records = add_database(app, db.PROJECT, default=db.default_url)
 

@@ -18,7 +18,7 @@ from etch.assets import resolve_concept
 from etch.briefs import MAX_ELEMENTS, MAX_LABELS, MAX_RELATIONS
 from etch.embeddings import APP
 from etch.models import Concept, PictureSpecRecord
-from etch.specs import PictureSpec, infer_kind, save_spec
+from etch.specs import PictureSpec, hold_concept, infer_kind, save_spec
 
 VERSION = 8
 GROUP = "free"
@@ -90,6 +90,6 @@ def write(db: Session, name: str, *, kind: str | None = None, note: str = "") ->
     )
     spec = parse(answer.text, use)
     if concept is None:  # made here so a `map:` name keeps its own kind, not the prompt's
-        db.add(Concept(name=label, kind=infer_kind(label)))
+        hold_concept(db, label, kind=infer_kind(label))
         db.flush()
     return save_spec(db, label, spec, author_model=GROUP, prompt_version=prompt_version(use))

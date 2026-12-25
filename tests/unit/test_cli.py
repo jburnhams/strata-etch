@@ -1,11 +1,8 @@
 import importlib
 import json
-from collections.abc import Callable
-from contextlib import AbstractContextManager
 from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
 from sample import Sample
 
 from etch import cli
@@ -141,54 +138,3 @@ def test_cli_reject_and_decision_history(capsys: pytest.CaptureFixture[str], db_
     assert [event["status"] for event in events] == ["candidate", "rejected", "candidate", "approved"]
     with pytest.raises(SystemExit, match="There is no picture 99"):
         cli.main(["decisions", "99"])
-
-
-def test_taxonomy_load_with_no_file_asks_strata_taxonomy(
-    capsys: pytest.CaptureFixture[str],
-    db_env: str,
-    sample: Sample,
-    live_app: Callable[..., AbstractContextManager[str]],
-    monkeypatch: pytest.MonkeyPatch,
-):
-    cli.main(["import", "flashtap", str(sample.catalogue), "--noto", str(sample.noto), "--lucide", str(sample.lucide)])
-    row = {"name": "dog", "heading": "dog", "subject_group": "animal"}
-    dog = {"id": "1", "label": "dog", "fields": row, "meaning": "dog-n", "relation": "exact"}
-    lists = {"pictures": [dog], "words": [{**dog, "label": "hound", "fields": {}}]}
-    app = FastAPI()
-
-    @app.get("/api/v1/lists")
-    def names() -> list[dict[str, object]]:
-        return [{"name": n, "domain": "d", "items": 1, "version": "v7"} for n in lists]
-
-    @app.get("/api/v1/lists/{name}")
-    def one(name: str) -> dict[str, object]:
-        return {"name": name, "version": "v7", "items": lists[name]}
-
-    with live_app(app) as url:
-        monkeypatch.setenv("STRATA_TAXONOMY_URL", url)
-        capsys.readouterr()
-        assert cli.main(["taxonomy", "load"]) == 0
-        said = capsys.readouterr().out
-        assert "taxonomy v7: 1 concepts updated" in said
-        assert "1 everyday words find a picture by what they mean." in said
-        assert cli.main(["taxonomy", "merge"]) == 0
-    monkeypatch.setenv("STRATA_TAXONOMY_URL", "http://127.0.0.1:1")
-    monkeypatch.setattr("time.sleep", lambda s: None)
-    with pytest.raises(SystemExit, match="is not reachable"):
-        cli.main(["taxonomy", "load"])
-
-
-def test_taxonomy_load_command(capsys: pytest.CaptureFixture[str], db_env: str, sample: Sample, tmp_path: Path):
-    cli.main(["import", "flashtap", str(sample.catalogue), "--noto", str(sample.noto), "--lucide", str(sample.lucide)])
-    capsys.readouterr()
-    f = tmp_path / "c.csv"
-    f.write_text("name,heading,plural,subject_group\ncat,cat,cats,animal\nzebra,zebra,,animal\n", encoding="utf-8")
-    assert cli.main(["taxonomy", "load", str(f), "--version", "t1"]) == 0
-    out = capsys.readouterr().out
-    assert "1 concepts updated" in out
-    assert "match no concept (zebra)" in out
-    assert "etch embed" in out
-    assert cli.main(["taxonomy", "load", str(f), "--version", "t1", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out)["unchanged"] == 1
-    with pytest.raises(SystemExit, match="Cannot read"):
-        cli.main(["taxonomy", "load", str(tmp_path / "none.csv")])

@@ -6,10 +6,11 @@ from collections.abc import Callable
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from strata_python.assets.store import AssetLibrary
+from strata_python.assets.referenced import ReferencedLibrary
 
 from etch import settings
-from etch.models import Concept, ConceptAlias, Look, Picture, PictureDecision
+from etch.models import Concept, Look, Picture, PictureDecision
+from etch.words import VOCABULARY
 
 
 def _tell_agent(db: Session, picture: Picture, decision: PictureDecision) -> None:
@@ -19,11 +20,11 @@ def _tell_agent(db: Session, picture: Picture, decision: PictureDecision) -> Non
 
 
 # One picture is approved per concept, look and set of tags.
-PICTURES = AssetLibrary(
+PICTURES = ReferencedLibrary(
     Concept,
-    ConceptAlias,
     Picture,
     PictureDecision,
+    VOCABULARY,
     noun="picture",
     slot=(Picture.look_id, Picture.tags),
     on_decision=_tell_agent,
@@ -41,3 +42,9 @@ def resolve_concept(db: Session, name: str) -> Concept | None:
     """The concept a descriptive name means: by heading, name, plural or another name, never by a search word."""
     found = PICTURES.named(db, name)
     return found[0] if found else None
+
+
+def concept_ids(db: Session, name: str) -> list[int]:
+    """The ids of the rows a name means: more than one where two things Etch had were since found to be one."""
+    found = PICTURES.named(db, name)
+    return PICTURES.same(db, found[0]) if found else []

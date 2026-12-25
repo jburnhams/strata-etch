@@ -2,11 +2,11 @@ import json
 from typing import Any
 
 import pytest
+from sample import thing
 from sqlalchemy.orm import Session
 from strata_python.testing import FakeModels
 
-from etch import cli, specwriter
-from etch.models import Concept
+from etch import cli, specs, specwriter
 from etch.specs import PictureSpec
 
 GOOD = {
@@ -93,18 +93,15 @@ def test_the_commands(library: Session, fake_models: FakeModels, capsys: pytest.
 
 
 def test_a_new_map_concept_keeps_its_own_kind(library: Session, fake_models: FakeModels):
-    from sqlalchemy import select
-
-    from etch.models import Concept
 
     fake_models.results["chat"] = _chat(json.dumps({**GOOD, "kind": "diagram"}))
     specwriter.write(library, "map:the old town")
-    assert library.scalars(select(Concept).where(Concept.name == "map:the old town")).one().kind == "map"
+    assert thing(library, "map:the old town").kind == "map"
 
 
 def test_the_stored_description_is_not_part_of_the_brief(library: Session, fake_models: FakeModels):
-    library.add(Concept(name="bicycle", kind="illustration", description="A vehicle leans against a wall."))
-    library.flush()
+    specs.hold_concept(library, "bicycle", description="A vehicle leans against a wall.")
+    library.commit()
     reply = _chat(json.dumps(GOOD))
     fake_models.results["chat"] = reply
     specwriter.write(library, "bicycle")

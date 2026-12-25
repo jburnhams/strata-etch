@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import importer, library
+from etch.assets import concept_ids
 from etch.coded import ATTRIBUTION, Drawn, DrawnRequest, detect, draw
 from etch.iconsets import refuse_icon_set
 from etch.models import Concept, Look, Picture
@@ -20,12 +21,14 @@ def switch(db: Session) -> tuple[list[Drawn], dict[str, str]]:
     again files nothing twice."""
     origins: dict[str, set[str]] = {}
     chosen: set[str] = set()
-    for name, origin, source_ref, preferred in db.execute(
-        select(Concept.name, Picture.origin, Picture.source_ref, Picture.preferred)
+    held = db.execute(
+        select(Concept, Picture.origin, Picture.source_ref, Picture.preferred)
         .join(Picture, Picture.concept_id == Concept.id)
         .where(Picture.status == "approved")
-        .order_by(Concept.name)
-    ):
+    ).all()
+    # A concept's name is strata-taxonomy's, so it is ordered here.
+    for concept, origin, source_ref, preferred in sorted(held, key=lambda r: r[0].name):
+        name = concept.name
         drawn = (source_ref or "").startswith("drawn:")
         origins.setdefault(name, set()).add("drawn" if drawn else origin)
         if preferred:
@@ -59,9 +62,7 @@ def save(db: Session, req: DrawnRequest, concept_name: str | None = None) -> Dra
         importer.add_look(db, out.look, out.look.replace("-", " ").capitalize(), "", ATTRIBUTION)
     digest = library.digest(out.svg)
     same = db.scalar(
-        select(Picture)
-        .join(Concept, Concept.id == Picture.concept_id)
-        .where(Concept.name == out.name, Picture.svg_sha256 == digest)
+        select(Picture).where(Picture.concept_id.in_(concept_ids(db, out.name)), Picture.svg_sha256 == digest)
     )
     if same is None:
         canvas = {"drawn": {"kind": req.kind, "params": req.params}}

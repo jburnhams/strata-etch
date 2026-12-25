@@ -2,6 +2,19 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24 (names live in strata-taxonomy)
+
+**Etch keeps only a reference to each concept; strata-taxonomy holds its names, variants and meaning**
+Asked (Jonathan): connect Etch and threedee to strata-taxonomy, which owns the words and concepts, so the apps have no data of their own about them.
+
+- **new** `src/etch/words.py`: the concepts read from strata-taxonomy, held in memory and re-checked by version. While it is down the last copy is served; before the first read the API answers 503.
+- `models.py`: `concepts` is an id and a `ref`; the names, heading, category, description, variants and meaning are read-only properties from the taxonomy. The `aliases` table is gone.
+- **new** migration `f3a91c6d2b47`: hands every concept and alias to strata-taxonomy, then drops Etch's copies. It needs the service running and it cannot be undone without a backup.
+- `specs.py`, `assets.py`, `importer.py`, `maps.py`, `specwriter.py`, `flags.py`, `coded_saved.py`, `maps_saved.py`, `library.py`, `concepts.py`, `describe.py`, `server/app.py`: read and write words through the taxonomy.
+- `cli.py`: `etch taxonomy load` and `merge` are removed with their tests. `taxonomy.py` now holds only `missing`, which reads the taxonomy's words (`tests/unit/test_missing.py`, **new**).
+- `pyproject.toml`: strata-python 1.2.0, for `assets.referenced`.
+- Tests use an in-memory taxonomy (`MemoryTaxonomy`). `README.md`, `AGENTS.md`, `docs/`: say where the words are.
+
 ## 2026-12-25
 
 **Our own pictures for the key concepts** — asked: see which other key concepts have no picture and add them, with

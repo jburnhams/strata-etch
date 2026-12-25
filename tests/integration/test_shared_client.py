@@ -5,12 +5,10 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sample import Sample
-from sqlalchemy import select
+from sample import Sample, thing
 from strata_python.clients.etch import EtchClient
 
 from etch import db, specs
-from etch.models import Concept, ConceptAlias
 from etch.server.app import create_app
 
 
@@ -92,12 +90,10 @@ def test_merged_client_answers_metadata_bytes_manifest_and_requests(
 
 def test_merged_client_resolves_encoded_descriptive_names(client: TestClient, shared_client: EtchClient) -> None:
     with db.session() as s:
-        cat = s.scalar(select(Concept).where(Concept.name == "cat"))
-        assert cat is not None
-        s.add(ConceptAlias(concept_id=cat.id, text="farm cat/male", source="taxonomy"))
-        s.add(ConceptAlias(concept_id=cat.id, text="cow/calf", source="taxonomy"))
-        s.add(ConceptAlias(concept_id=cat.id, text="cat & kitten (100% feline)", source="taxonomy"))
-        s.add(ConceptAlias(concept_id=cat.id, text="cow/meta", source="taxonomy"))
+        specs.add_words(
+            thing(s, "cat"),
+            [(t, "added") for t in ("farm cat/male", "cow/calf", "cat & kitten (100% feline)", "cow/meta")],
+        )
         s.commit()
 
     for alias in ("farm cat/male", "CAT & KITTEN (100% FELINE)", "cow/calf", "cow/meta"):

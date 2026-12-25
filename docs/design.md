@@ -1,6 +1,6 @@
 # Etch: design
 
-Status: original proposal written 2026-12-20, with implementation status clarified here on 2026-12-21. Sections 1–8 keep the original reasoning, not a claim that drawing is built. [../README.md](../README.md) and [implementation-plan.md](implementation-plan.md) are authoritative for the current API. #5 delivered taxonomy aliases, kinds, specs, regions, manifests and icon imports; the v1 name route captures `{name:path}` so an encoded slash resolves. Section 9 records confirmed decisions for the next work; section 10 is the proposal's historical evidence.
+Since 2026-12-24 the concepts, names and variants live in strata-taxonomy and Etch keeps only a reference; where sections below say Etch owns or copies them, they are history. Status: original proposal written 2026-12-20, with implementation status clarified here on 2026-12-21. Sections 1–8 keep the original reasoning, not a claim that drawing is built. [../README.md](../README.md) and [implementation-plan.md](implementation-plan.md) are authoritative for the current API. #5 delivered taxonomy aliases, kinds, specs, regions, manifests and icon imports; the v1 name route captures `{name:path}` so an encoded slash resolves. Section 9 records confirmed decisions for the next work; section 10 is the proposal's historical evidence.
 
 ## Picture review contract (implemented alongside E4)
 
@@ -100,7 +100,7 @@ Etch should **import** them as seed pictures rather than have flashtap keep reso
 
 ## 8. API and build order
 
-Routes (the JSON routes are `ApiModel`s, so the OpenAPI types flow to the web app; the two image routes, the bitmap by name and `/svg`, are plain `Response`s with a media type and are left out of the generated types): `GET /api/v1/pictures/{name}` (above); `GET /api/v1/pictures/{id}/svg`; `GET /api/v1/concepts?q=` (resolve and search, with scores); `POST /api/v1/pictures` (ask for one, returns the job); `GET /api/v1/jobs/{id}`; `POST /api/v1/pictures/{id}/approve|reject`; `GET /api/v1/looks`. CLI: `etch serve`, `etch import flashtap`, `etch draw NAME [--look]`, `etch resolve NAME`, `etch embed`, `etch taxonomy load FILE`. Screens (strata-react): a gallery by concept and look with the spec and scores beside each, a review queue for candidates, a requests page (what is asked for, what missed).
+Routes (the JSON routes are `ApiModel`s, so the OpenAPI types flow to the web app; the two image routes, the bitmap by name and `/svg`, are plain `Response`s with a media type and are left out of the generated types): `GET /api/v1/pictures/{name}` (above); `GET /api/v1/pictures/{id}/svg`; `GET /api/v1/concepts?q=` (resolve and search, with scores); `POST /api/v1/pictures` (ask for one, returns the job); `GET /api/v1/jobs/{id}`; `POST /api/v1/pictures/{id}/approve|reject`; `GET /api/v1/looks`. CLI: `etch serve`, `etch import flashtap`, `etch draw NAME [--look]`, `etch resolve NAME`, `etch embed`, `etch taxonomy load FILE` (removed since: strata-taxonomy holds the words). Screens (strata-react): a gallery by concept and look with the spec and scores beside each, a review queue for candidates, a requests page (what is asked for, what missed).
 
 Milestones, each shippable:
 1. **Rename and store**: package `etch`, the tables above, `import flashtap`, `GET` by name and rendering with cache, gallery screen. No generation.

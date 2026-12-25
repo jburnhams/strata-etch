@@ -11,11 +11,14 @@ from typing import Any, Literal
 from pydantic import Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from strata_python.assets.store import NOT_NAMES
+from strata_python.clients.taxonomy import ConceptName
 from strata_python.contracts import ApiModel
 
 from etch.assets import resolve_concept
 from etch.iconsets import refuse_icon_set
-from etch.models import Concept, ConceptAlias, Look, Picture, PictureSpecRecord
+from etch.models import Concept, Look, Picture, PictureSpecRecord
+from etch.words import VOCABULARY
 
 CONCEPT_KINDS = ("illustration", "diagram", "map")
 ALIAS_SOURCES = ("taxonomy", "proposed")
@@ -162,37 +165,44 @@ def regions_hash(raw: list[dict[str, Any]] | None) -> str:
     return hashlib.sha256(canonical).hexdigest()[:16]
 
 
-# Alias sources a concept merge leaves behind: the merged concept's own names, and its loose search words.
-MERGED, MERGED_WORD = "merged", "merged-word"
-WORD = "word"  # an everyday word that means the concept (taxonomy.words_for)
-
-
 def named_concept(db: Session, clean: str) -> Concept | None:
-    """The concept with exactly this name, or the one a concept of this name was merged into. Writers use it, so a
-    merged name never makes a second concept again."""
-    concept = db.scalar(select(Concept).where(Concept.name == clean))
-    if concept is not None:
-        return concept
-    return db.scalar(
-        select(Concept)
-        .join(ConceptAlias, ConceptAlias.concept_id == Concept.id)
-        .where(ConceptAlias.source == MERGED, ConceptAlias.text == clean)
-        .order_by(Concept.id)
-        .limit(1)
-    )
+    """Etch's row for the thing a name means, merged and everyday names included."""
+    from etch.assets import resolve_concept  # late: `assets` reaches this module through the drawing code
+
+    return resolve_concept(db, clean)
 
 
-def name_tags(db: Session, concept: Concept, name: str) -> str:
-    """The tags a merged name stands for ("cat face": `face`), or "" for any other name of the concept."""
-    key = " ".join((name or "").split()).lower()
-    if key in (concept.name.lower(), concept.heading.lower()):
-        return ""
-    found = db.scalar(
-        select(ConceptAlias.tags).where(
-            ConceptAlias.concept_id == concept.id, ConceptAlias.source == MERGED, func.lower(ConceptAlias.text) == key
-        )
-    )
-    return found or ""
+def name_tags(clean: str) -> str:
+    """The tags a name stands for ("cat face": `face`), or "" for a concept's own name."""
+    hit = VOCABULARY.named(clean)
+    return hit[1] if hit else ""
+
+
+def hold_concept(db: Session, clean: str, **fields: str) -> Concept:
+    """Etch's row for a name, telling strata-taxonomy of a thing it does not have, or of a blank it can fill."""
+    from etch.assets import PICTURES
+
+    concept, _ = VOCABULARY.tell(clean, **fields)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    return PICTURES.held(db, concept)
+
+
+def add_words(concept: Concept, words: Sequence[tuple[str, str]], tags: str = "") -> int:
+    """Give a thing other words, as (word, source) with the tags they stand for; those it has are left. Answers how
+    many were new."""
+    own = {concept.name, concept.heading.lower()}
+    named = own | {n.text for n in concept.said.names if n.source not in NOT_NAMES}
+    searched = own | {n.text for n in concept.said.names}
+    added = 0
+    for word, source in words:
+        text = " ".join(word.split()).lower()
+        have = searched if source in NOT_NAMES else named  # a name outranks a search word of the same text
+        if text and text not in have:
+            VOCABULARY.learn(VOCABULARY.client.add_concept_name(concept.ref, ConceptName(text, tags, source)))
+            searched.add(text)
+            if source not in NOT_NAMES:
+                named.add(text)
+            added += 1
+    return added
 
 
 def save_spec(
@@ -208,15 +218,13 @@ def save_spec(
     if not clean:
         raise ValueError("Say which concept the spec belongs to.")
     concept = named_concept(db, clean)
-    if concept is not None and (tags := name_tags(db, concept, clean)):
+    if concept is not None and (tags := name_tags(clean)):
         # Its spec would become the concept's latest, and the next plain drawing of the concept would follow it.
         raise ValueError(f"{clean!r} is {concept.name!r} tagged {tags}; save the spec for {concept.name!r}.")
     if concept is None:
         # Let a `map:`/`diagram:` prefix win over PictureSpec.kind's `"diagram"` default unless the caller set `kind`.
         explicit_kind = spec.kind if "kind" in spec.model_fields_set else None
-        concept = Concept(name=clean, kind=infer_kind(clean, explicit_kind))
-        db.add(concept)
-        db.flush()
+        concept = hold_concept(db, clean, kind=infer_kind(clean, explicit_kind))
     current_max = (
         db.scalar(select(func.max(PictureSpecRecord.version)).where(PictureSpecRecord.concept_id == concept.id)) or 0
     )
@@ -274,11 +282,9 @@ def put_picture(
             raise KeyError(f"Concept {clean!r} has no spec version {spec_version}.")
         spec_id = spec_row.id
     if concept is None:
-        concept = Concept(name=clean, kind=resolved_kind or "illustration")
-        db.add(concept)
-        db.flush()
-    elif resolved_kind is not None:
-        concept.kind = resolved_kind
+        concept = hold_concept(db, clean, kind=resolved_kind or "illustration")
+    elif resolved_kind is not None and resolved_kind != concept.kind:
+        VOCABULARY.learn(VOCABULARY.client.change_concept(concept.ref, kind=resolved_kind))
     regions_json = [r.model_dump(mode="json", exclude_none=True) for r in regions] if regions is not None else None
     sha = digest(svg)
     pic = Picture(
@@ -291,7 +297,7 @@ def put_picture(
         status=status,
         spec_id=spec_id,
         regions=regions_json,
-        tags=name_tags(db, concept, clean),
+        tags=name_tags(clean),
     )
     db.add(pic)
     db.commit()

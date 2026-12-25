@@ -22,7 +22,7 @@ def test_single_words_filed_as_names_become_search_words(db_backend: str, db_pro
                 for word, source in before:
                     row = {"t": word, "s": source}
                     c.execute(text("INSERT INTO aliases (concept_id, text, source) VALUES (1, :t, :s)"), row)
-            upgrade(eng, db_project.migrations_dir, db_project.metadata)
+            upgrade(eng, db_project.migrations_dir, db_project.metadata, "b7d2f5a90c18")
             with eng.connect() as c:
                 after = [(r.text, r.source) for r in c.execute(text("SELECT text, source FROM aliases ORDER BY text"))]
         finally:

@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sample import Sample
+from sample import Sample, say
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from strata_python.testing import FakeModels
@@ -28,7 +28,7 @@ def clip(library: Session, fake_models: FakeModels) -> FakeModels:
     name), and along the concept for a description, so same-concept pictures match and others do not."""
     described = {c.description or f"about {c.name}": c.id for c in library.scalars(select(Concept))}
     for c in library.scalars(select(Concept)):
-        c.description = f"about {c.name}"
+        say(library, c.name, description=f"about {c.name}")
     library.commit()
 
     fake_models.results["image-embed"] = _same_concept(library, described)

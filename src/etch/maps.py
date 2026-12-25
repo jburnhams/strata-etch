@@ -12,13 +12,23 @@ from pathlib import Path
 from pydantic import Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from strata_python.assets.store import NOT_NAMES
 from strata_python.contracts import ApiModel
 
 from etch import importer, settings
 from etch.iconsets import refuse_icon_set
 from etch.library import digest
-from etch.models import Concept, ConceptAlias, Look, Picture, PictureSpecRecord
-from etch.specs import PictureRegion, PictureSpec, parse_regions, regions_hash
+from etch.models import Concept, Look, Picture, PictureSpecRecord
+from etch.specs import (
+    PictureRegion,
+    PictureSpec,
+    add_words,
+    hold_concept,
+    named_concept,
+    parse_regions,
+    regions_hash,
+)
+from etch.words import VOCABULARY
 
 DEFAULT_SEED_FILE = Path(__file__).resolve().parent / "seeds" / "maps.json"
 
@@ -120,44 +130,20 @@ def import_maps(db: Session, path: Path | None = None, *, look: str | None = Non
     for seed, svg_text in loaded:
         clean = " ".join(seed.name.split()).lower()
         heading = seed.heading.strip() or clean
-        concept = db.scalar(select(Concept).where(Concept.name == clean))
-        if concept is None:
-            concept = Concept(
-                name=clean,
-                plural=seed.plural.strip().lower(),
-                category=seed.category.strip(),
-                tags=" ".join(t.lower() for t in seed.tags),
-                heading=heading,
-                subject_group=seed.subject_group.strip(),
-                kind="map",
-            )
-            db.add(concept)
-            db.flush()
-            made_concepts += 1
-        else:
-            concept.kind = "map"
-            if not concept.heading:
-                concept.heading = heading
-            if not concept.subject_group and seed.subject_group.strip():
-                concept.subject_group = seed.subject_group.strip()
-            if not concept.plural and seed.plural.strip():
-                concept.plural = seed.plural.strip().lower()
-            if not concept.category and seed.category.strip():
-                concept.category = seed.category.strip()
-            if not concept.tags and seed.tags:
-                concept.tags = " ".join(t.lower() for t in seed.tags)
-
-        have_aliases = {
-            a.text.lower() for a in db.scalars(select(ConceptAlias).where(ConceptAlias.concept_id == concept.id))
-        }
-        excluded = {concept.name.lower(), concept.heading.lower()}
-        for raw_alias in seed.aliases:
-            alias = " ".join(raw_alias.split()).lower()
-            if not alias or alias in excluded or alias in have_aliases:
-                continue
-            db.add(ConceptAlias(concept_id=concept.id, text=alias, source="taxonomy"))
-            have_aliases.add(alias)
-            made_aliases += 1
+        made_concepts += named_concept(db, clean) is None
+        concept = hold_concept(
+            db,
+            clean,
+            kind="map",
+            plural=seed.plural.strip().lower(),
+            category=seed.category.strip(),
+            heading=heading,
+            subject_group=seed.subject_group.strip(),
+        )
+        if concept.kind != "map":
+            VOCABULARY.learn(VOCABULARY.client.change_concept(concept.ref, kind="map"))
+        add_words(concept, [(t, "keyword") for t in seed.tags])
+        made_aliases += add_words(concept, [(a, "added") for a in seed.aliases])
 
         spec_body = seed.spec.model_dump(mode="json")
         canvas = dict(spec_body.get("canvas") or {})
@@ -263,9 +249,10 @@ def export_maps(
     rows = db.execute(
         select(Picture, Concept)
         .join(Concept, Concept.id == Picture.concept_id)
-        .where(Picture.look_id == target_look.id, Picture.status == "approved", Concept.kind == "map")
-        .order_by(Concept.name, Picture.id)
+        .where(Picture.look_id == target_look.id, Picture.status == "approved")
+        .order_by(Picture.id)
     ).all()
+    rows = sorted((r for r in rows if r[1].kind == "map"), key=lambda r: (r[1].name, r[0].id))
     seen: set[int] = set()
     seeds: list[MapSeed] = []
     for pic, concept in rows:
@@ -276,11 +263,7 @@ def export_maps(
             # Skip region-less map concepts rather than letting one block export of the rest of the look.
             continue
         seen.add(concept.id)
-        aliases = list(
-            db.scalars(
-                select(ConceptAlias.text).where(ConceptAlias.concept_id == concept.id).order_by(ConceptAlias.text)
-            )
-        )
+        aliases = sorted(n.text for n in concept.said.names if n.source not in NOT_NAMES)
         spec_row = db.get(PictureSpecRecord, pic.spec_id) if pic.spec_id is not None else None
         spec = (
             PictureSpec.model_validate(spec_row.body)

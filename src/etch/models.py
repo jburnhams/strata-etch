@@ -2,9 +2,7 @@
 
 Nine tables:
 - `looks`: a visual family (`noto`, `lucide`, and future audience variants).
-- `concepts`: what a picture shows (`name`, `plural`, `category`, `tags`, taxonomy `heading`/`subject_group`/`taxonomy_version`,
-  and `kind`: `illustration`, `diagram` or `map`).
-- `aliases`: alternate lookup names for a concept (`taxonomy` or `proposed`).
+- `concepts`: what a picture shows, as a reference to strata-taxonomy (`words.py`), which holds its names and variants.
 - `specs`: versioned, look-independent `PictureSpec` JSON briefs for complex diagrams, maps and scenes.
 - `pictures`: one immutable SVG of a concept in a look, optionally linked to a `spec` and carrying normalised `regions`
   (`0..1` polygons/rects/circles for interactive `Hotspots`).
@@ -33,9 +31,13 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, MappedAsDataclass, mapped_column
-from strata_python.assets.store import AliasRow, AssetRow, ConceptRow, DecisionRow
+from strata_python.assets.referenced import RefRow
+from strata_python.assets.store import NOT_NAMES, AssetRow, DecisionRow
+from strata_python.clients import taxonomy
 from strata_python.db import NAMING_CONVENTION
 from strata_python.db.vectors import Vector
+
+from etch.words import VOCABULARY
 
 
 class Base(MappedAsDataclass, DeclarativeBase):
@@ -60,37 +62,56 @@ class Look(Base):
     attribution: Mapped[str] = mapped_column(String(300), default="")
 
 
-class Concept(ConceptRow, Base):
-    """What a picture shows. `name` is what is asked for ("cat", or prefixed "map:uk-countries"); a concept's pictures
-    are its looks. The shared columns, and how a name finds a concept, are `strata_python.assets`'."""
+class Concept(RefRow, Base):
+    """What a picture shows: a reference to its entry in strata-taxonomy, which holds everything said about it. The
+    properties read that entry, so they cannot be set or queried: find rows by name through `assets`."""
 
     __tablename__ = "concepts"
 
-    # As the table was made: no database default for these, and no index.
-    plural: Mapped[str] = mapped_column(String(120), default="")
-    category: Mapped[str] = mapped_column(String(60), default="")
-    tags: Mapped[str] = mapped_column(Text, default="")
-    # From the taxonomy (`etch taxonomy load`, taxonomy.py), as `heading` and `variants` are: empty until one is loaded.
-    subject_group: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
-    taxonomy_version: Mapped[str] = mapped_column(String(40), default="", server_default="")
-    kind: Mapped[str] = mapped_column(String(20), default="illustration", server_default="illustration", index=True)
-    # One plain sentence on what a picture of it shows, written by a model (`etch describe`); empty until then. It is
-    # part of the text that is embedded for matching names (strata-models' picture-match eval matched on it).
-    description: Mapped[str] = mapped_column(String(400), default="", server_default="")
-    # What it shows, as an id in Open English WordNet ("oewn-02141851-n"), when that fits exactly; from strata-taxonomy.
-    # Other apps' words and models of the same thing carry the same id.
-    meaning: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
+    @property
+    def said(self) -> taxonomy.Concept:
+        return VOCABULARY.get(self.ref)
 
+    @property
+    def name(self) -> str:
+        return self.said.name
 
-class ConceptAlias(AliasRow, Base):
-    """Another word for a concept: a name that resolves to it, from the taxonomy (`source="taxonomy"`, or `"word"`, an
-    everyday word that means it), a merge (`merged`) or a caller (`proposed`); or a search word that does not
-    (`strata_python.assets.store.NOT_NAMES`)."""
+    @property
+    def heading(self) -> str:
+        return self.said.heading
 
-    __tablename__ = "aliases"
-    __table_args__ = (UniqueConstraint("concept_id", "text", name="uq_aliases_concept_text"),)
+    @property
+    def plural(self) -> str:
+        return self.said.plural
 
-    request_ref: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    @property
+    def category(self) -> str:
+        return self.said.category
+
+    @property
+    def tags(self) -> str:
+        """Its search words, which find it in a search and never answer for it."""
+        return " ".join(n.text for n in self.said.names if n.source in NOT_NAMES)
+
+    @property
+    def subject_group(self) -> str:
+        return self.said.subject_group
+
+    @property
+    def kind(self) -> str:
+        return self.said.kind
+
+    @property
+    def description(self) -> str:
+        return self.said.description
+
+    @property
+    def variants(self) -> str:
+        return self.said.variants
+
+    @property
+    def meaning(self) -> str:
+        return self.said.meaning
 
 
 class PictureSpecRecord(Base):
