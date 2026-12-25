@@ -3189,6 +3189,39 @@
     "title": "Shows",
     "type": "object"
    },
+   "StatusIn": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Wanted"
+      },
+      "maxItems": 500,
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "StatusIn",
+    "type": "object"
+   },
+   "StatusOut": {
+    "properties": {
+     "available": {
+      "items": {
+       "type": "boolean"
+      },
+      "title": "Available",
+      "type": "array"
+     }
+    },
+    "required": [
+     "available"
+    ],
+    "title": "StatusOut",
+    "type": "object"
+   },
    "TagsIn": {
     "properties": {
      "tags": {
@@ -3243,6 +3276,52 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "Wanted": {
+    "description": "One picture an app means to show: by `picture_id`, by `concept_id` (with `look` and `tags`, as the concept route\ntakes them) or by `name`.",
+    "properties": {
+     "concept_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "look": {
+      "default": "",
+      "title": "Look",
+      "type": "string"
+     },
+     "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     }
+    },
+    "title": "Wanted",
     "type": "object"
    }
   }
@@ -5570,6 +5649,44 @@
      }
     },
     "summary": "Get Source Meta"
+   }
+  },
+  "/api/v1/status": {
+   "post": {
+    "operationId": "post_status_api_v1_status_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatusIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Status"
    }
   },
   "/mcp": {

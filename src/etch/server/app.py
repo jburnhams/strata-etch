@@ -24,6 +24,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/v1/manifest?look=                                    content-addressed approved manifest
     GET    /api/v1/concepts/{id}/picture?look=&tag=&format=&size=     by strata-taxonomy's concept id (and /meta)
     GET    /api/v1/instances/{id}/picture?format=&size=               one exact drawing, never changes (and /meta)
+    POST   /api/v1/status {items: [{picture_id|concept_id|name, look?, tags?}]}  which would be served
     GET    /api/v1/sources/{ref}/meta                                 the picture imported as "noto:cat"
     GET    /api/v1/pictures/{name}/meta?look=&tag=                     metadata and regions resolved by name
     GET    /api/v1/pictures/{name}?look=&tag=&format=svg|png&size=     SVG or PNG resolved by descriptive name
@@ -344,6 +345,10 @@ def create_app() -> FastAPI:
         size: Annotated[int, Query()] = 256,
     ) -> Response:
         return bytes_response(library.instance(s, picture_id)[0], format, size, s, FOREVER)
+
+    @app.post("/api/v1/status")
+    def post_status(b: specs.StatusIn, s: DbSession) -> specs.StatusOut:
+        return specs.StatusOut(available=library.available(s, b.items))
 
     @app.get("/api/v1/sources/{source_ref:path}/meta")
     def get_source_meta(source_ref: str, s: DbSession) -> specs.PictureMeta:
