@@ -10,6 +10,14 @@ Jonathan asked for the most recent where several are approved.
 - `pyproject.toml`, `uv.lock`: strata-python 1.3.2, where the rule is.
 - `src/etch/importer.py`, `src/etch/maps.py`: comments. `tests/unit/test_concepts.py`: the newest answers until one is preferred.
 
+## 2026-12-25 (errors stay where they happen)
+
+**Etch on strata-react 3.11.2 (branch `claude/project-thread-738ib8`)**
+Jonathan: apps should not die on one error.
+
+- `web/package.json`, `package-lock.json`: strata-react 3.11.2, which contains a render error to its own section and shows a notice with details.
+- `web/src/routes.tsx`: `RouteError` as the root `errorElement`.
+
 ## 2026-12-25 (a second-choice look)
 
 **A concept can be asked for in one look, else another (branch `claude/fallback-look`)**
