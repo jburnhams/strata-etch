@@ -1,13 +1,10 @@
 """Etch's copy of strata-taxonomy's words."""
 
 import pytest
-from strata_python.clients.taxonomy import Concept, ConceptName
-from strata_python.clients.taxonomy import Place, Unavailable
+from strata_python.clients.taxonomy import Concept, ConceptName, Place, Unavailable
 from strata_python.clients.taxonomy_memory import MemoryTaxonomy
 
-from etch import geo
-
-from etch import specs
+from etch import geo, specs
 from etch.models import Concept as Row
 from etch.words import VOCABULARY
 

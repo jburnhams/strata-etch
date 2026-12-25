@@ -4413,6 +4413,22 @@
        "title": "Tag",
        "type": "array"
       }
+     },
+     {
+      "in": "query",
+      "name": "fallback",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Fallback"
+      }
      }
     ],
     "responses": {
@@ -4504,6 +4520,22 @@
        },
        "title": "Tag",
        "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fallback",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Fallback"
       }
      }
     ],

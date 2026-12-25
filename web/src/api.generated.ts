@@ -2682,6 +2682,7 @@ export interface operations {
             query?: {
                 look?: string | null;
                 tag?: string[];
+                fallback?: string | null;
             };
             header?: never;
             path: {
@@ -2718,6 +2719,7 @@ export interface operations {
                 format?: "svg" | "png";
                 size?: number;
                 tag?: string[];
+                fallback?: string | null;
             };
             header?: never;
             path: {

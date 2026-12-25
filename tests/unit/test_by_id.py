@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import db
-from etch.importer import import_flashtap
+from etch.importer import add_look, import_flashtap
 from etch.models import Picture
 
 
@@ -83,3 +83,32 @@ def test_status_wants_one_name_each_and_says_no_to_a_candidate(library: Session,
     library.commit()
     r = client.post("/api/v1/status", json={"items": [{"picture_id": cat.id}]})
     assert r.json() == {"available": [False]}
+
+
+def test_a_second_choice_of_look_is_taken_when_the_first_has_no_picture(library: Session, client: TestClient) -> None:
+    cat = _cat(library)
+    concept = client.get("/api/v1/sources/noto:cat/meta").json()["concept_id"]
+    first = add_look(library, "first", "First")
+    other = add_look(library, "other", "Other")
+    theirs = Picture(
+        concept_id=cat.concept_id, look_id=other.id, svg=cat.svg, svg_sha256=cat.svg_sha256, origin=cat.origin
+    )
+    theirs.status = "approved"
+    library.add(theirs)
+    library.commit()
+
+    def answered(**params: str) -> int:
+        r = client.get(f"/api/v1/concepts/{concept}/meta", params=params)
+        assert r.status_code == 200, r.text
+        return r.json()["picture_id"]
+
+    assert answered(look="first") == cat.id  # the default look, with no second choice
+    assert answered(look="first", fallback="other") == theirs.id
+    mine = Picture(
+        concept_id=cat.concept_id, look_id=first.id, svg=cat.svg, svg_sha256=cat.svg_sha256, origin=cat.origin
+    )
+    mine.status = "approved"
+    library.add(mine)
+    library.commit()
+    assert answered(look="first", fallback="other") == mine.id
+    assert client.get(f"/api/v1/concepts/{concept}/meta", params={"fallback": "nope"}).status_code == 404
