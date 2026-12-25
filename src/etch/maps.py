@@ -193,7 +193,7 @@ def import_maps(db: Session, path: Path | None = None, *, look: str | None = Non
         ):
             existing += 1
             continue
-        # Demote superseded seeded approvals so manifest/resolver (oldest approved wins) serve the updated map.
+        # Demote superseded seeded approvals so manifest/resolver (one approval a slot) serve the updated map.
         now = datetime.datetime.now(datetime.UTC)
         for prev in approved:
             if prev.origin == "seeded":
