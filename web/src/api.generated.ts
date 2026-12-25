@@ -1298,6 +1298,38 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * DecisionOut
+         * @description One immutable review event; actor is recorded, never a claim about an unknown person.
+         */
+        DecisionOut: {
+            /** Actor */
+            actor: string;
+            /**
+             * Answer
+             * @default
+             */
+            answer: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Note */
+            note: string;
+            /** Picture Id */
+            picture_id: number;
+            /**
+             * Reason
+             * @default
+             * @enum {string}
+             */
+            reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
+            /** Status */
+            status: string;
+            /** Told */
+            told: ("waiting" | "sent" | "refused" | "replaced") | null;
+        };
         /** DetectIn */
         DetectIn: {
             /** Text */
@@ -1377,8 +1409,6 @@ export interface components {
             default_look: string;
             /** Judge Model */
             judge_model: string;
-            /** Models Dir */
-            models_dir: string;
             /** Quake2 Palette */
             quake2_palette: string;
         };
@@ -1413,6 +1443,20 @@ export interface components {
             version: string;
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * Facets
+         * @description What the library holds, for its filters: pictures in each look, category and status.
+         */
+        Facets: {
+            /** Categories */
+            categories: components["schemas"]["Count"][];
+            /** Looks */
+            looks: components["schemas"]["Count"][];
+            /** Statuses */
+            statuses: components["schemas"]["Count"][];
+            /** Total */
+            total: number;
         };
         /** Flag */
         Flag: {
@@ -1931,6 +1975,26 @@ export interface components {
              */
             size: number;
         };
+        /**
+         * Match
+         * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's
+         *     word on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look
+         *     in particular) would be answered with, if any.
+         */
+        Match: {
+            /** Category */
+            category: string;
+            /** Close */
+            close: boolean;
+            /** Concept Id */
+            concept_id: number;
+            /** Distance */
+            distance: number | null;
+            /** Name */
+            name: string;
+            /** Picture Id */
+            picture_id: number | null;
+        };
         /** ModelDecisionIn */
         ModelDecisionIn: {
             /**
@@ -1943,6 +2007,26 @@ export interface components {
              * @default
              */
             note: string;
+        };
+        /**
+         * ModelDecisionOut
+         * @description A decision on a model: the shared shape, under its own name beside the pictures', which says more.
+         */
+        ModelDecisionOut: {
+            /** Actor */
+            actor: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Note */
+            note: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "approved" | "rejected" | "superseded";
         };
         /**
          * ModelDetail
@@ -1965,7 +2049,7 @@ export interface components {
              */
             created: string;
             /** Decisions */
-            decisions: components["schemas"]["strata_python__assets__store__DecisionOut"][];
+            decisions: components["schemas"]["ModelDecisionOut"][];
             /** Depth */
             depth: number;
             /** Height */
@@ -2013,6 +2097,41 @@ export interface components {
             vehicle: string;
             /** Width */
             width: number;
+        };
+        /**
+         * ModelFacets
+         * @description What the library holds, for its filters. Counts are of approved models.
+         */
+        ModelFacets: {
+            /** Categories */
+            categories: {
+                [key: string]: number;
+            };
+            /** Concepts */
+            concepts: number;
+            /** Models */
+            models: number;
+            /** Packs */
+            packs: components["schemas"]["PackOut"][];
+        };
+        /**
+         * ModelMatch
+         * @description A thing near a name in meaning. `distance` is cosine distance (0 the same, up to 2); `close` is strata-taxonomy's
+         *     word on whether it is near enough to count; `model_id` is the model a request for its name would be given.
+         */
+        ModelMatch: {
+            /** Category */
+            category: string;
+            /** Close */
+            close: boolean;
+            /** Concept Id */
+            concept_id: number;
+            /** Distance */
+            distance: number | null;
+            /** Model Id */
+            model_id: number;
+            /** Name */
+            name: string;
         };
         /**
          * ModelSummary
@@ -2686,127 +2805,6 @@ export interface components {
             /** Tags */
             tags?: string[];
         };
-        /**
-         * Match
-         * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's
-         *     word on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look
-         *     in particular) would be answered with, if any.
-         */
-        etch__embeddings__Match: {
-            /** Category */
-            category: string;
-            /** Close */
-            close: boolean;
-            /** Concept Id */
-            concept_id: number;
-            /** Distance */
-            distance: number | null;
-            /** Name */
-            name: string;
-            /** Picture Id */
-            picture_id: number | null;
-        };
-        /**
-         * DecisionOut
-         * @description One immutable review event; actor is recorded, never a claim about an unknown person.
-         */
-        etch__library__DecisionOut: {
-            /** Actor */
-            actor: string;
-            /**
-             * Answer
-             * @default
-             */
-            answer: string;
-            /**
-             * Created
-             * Format: date-time
-             */
-            created: string;
-            /** Note */
-            note: string;
-            /** Picture Id */
-            picture_id: number;
-            /**
-             * Reason
-             * @default
-             * @enum {string}
-             */
-            reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
-            /** Status */
-            status: string;
-            /** Told */
-            told: ("waiting" | "sent" | "refused" | "replaced") | null;
-        };
-        /**
-         * Facets
-         * @description What the library holds, for its filters: pictures in each look, category and status.
-         */
-        etch__library__Facets: {
-            /** Categories */
-            categories: components["schemas"]["Count"][];
-            /** Looks */
-            looks: components["schemas"]["Count"][];
-            /** Statuses */
-            statuses: components["schemas"]["Count"][];
-            /** Total */
-            total: number;
-        };
-        /**
-         * Facets
-         * @description What the library holds, for its filters. Counts are of approved models.
-         */
-        etch__solid__library__Facets: {
-            /** Categories */
-            categories: {
-                [key: string]: number;
-            };
-            /** Concepts */
-            concepts: number;
-            /** Models */
-            models: number;
-            /** Packs */
-            packs: components["schemas"]["PackOut"][];
-        };
-        /**
-         * Match
-         * @description A thing near a name in meaning. `distance` is cosine distance (0 the same, up to 2); `close` is strata-taxonomy's
-         *     word on whether it is near enough to count; `model_id` is the model a request for its name would be given.
-         */
-        etch__solid__library__Match: {
-            /** Category */
-            category: string;
-            /** Close */
-            close: boolean;
-            /** Concept Id */
-            concept_id: number;
-            /** Distance */
-            distance: number | null;
-            /** Model Id */
-            model_id: number;
-            /** Name */
-            name: string;
-        };
-        /**
-         * DecisionOut
-         * @description One decision. `actor` is the label recorded, never a claim about who a person is.
-         */
-        strata_python__assets__store__DecisionOut: {
-            /** Actor */
-            actor: string;
-            /**
-             * Created
-             * Format: date-time
-             */
-            created: string;
-            /** Note */
-            note: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "candidate" | "approved" | "rejected" | "superseded";
-        };
     };
     responses: never;
     parameters: never;
@@ -2888,7 +2886,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["etch__embeddings__Match"][];
+                    "application/json": components["schemas"]["Match"][];
                 };
             };
             /** @description Validation Error */
@@ -3006,7 +3004,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["etch__solid__library__Facets"];
+                    "application/json": components["schemas"]["ModelFacets"];
                 };
             };
         };
@@ -3265,7 +3263,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["etch__library__Facets"];
+                    "application/json": components["schemas"]["Facets"];
                 };
             };
         };
@@ -3380,7 +3378,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["etch__library__DecisionOut"][];
+                    "application/json": components["schemas"]["DecisionOut"][];
                 };
             };
             /** @description Validation Error */
@@ -4555,7 +4553,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["etch__solid__library__Match"][];
+                    "application/json": components["schemas"]["ModelMatch"][];
                 };
             };
             /** @description Validation Error */

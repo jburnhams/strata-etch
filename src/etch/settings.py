@@ -7,7 +7,6 @@ ETCH_DEFAULT_LOOK overrides the file (handy for tests and one-off runs).
                 The bearer token is never a setting: it is read from the ETCH_AGENT_TOKEN environment variable.
   agent_runs_url  where strata-agent's run pages are, as people reach them (for example https://host/strata-agent/runs); a drawn
                 picture links to <agent_runs_url>/<run id>. Empty means no link.
-  models_dir    the folder of 3D models' GLB files and sounds (default: `models` in Etch's home).
   quake2_palette  where the owner's copy of Quake 2's palette is, for exports.
   author_model, judge_model  exact registry ids of the free models that draw and judge; there is no default, so nothing is
                 drawn until a person chooses them (a drawing run may never cost anything).
@@ -28,7 +27,6 @@ SETTINGS = Settings(
         Setting("agent_runs_url", default="", normalise=lambda v: v.strip().rstrip("/")),
         Setting("author_model", default="", normalise=lambda v: v.strip()),
         Setting("judge_model", default="", normalise=lambda v: v.strip()),
-        Setting("models_dir", default="", normalise=lambda v: absolute_path(v) if v.strip() else ""),
         # pics/colormap.pcx, or the .pak holding it; empty: an exported skin carries a palette of its own.
         Setting("quake2_palette", default="", normalise=lambda v: absolute_path(v) if v.strip() else ""),
     ],
@@ -42,8 +40,9 @@ def default_look() -> str:
 
 def model_files() -> BlobStore:
     """The models' GLB files and their sounds, named by their SHA-256. On disk rather than in the database (they are
-    megabytes, and a browser streams them) and never in git. Read each time, so a test's ETCH_HOME is followed."""
-    return BlobStore(SETTINGS.get("models_dir") or os.path.join(SETTINGS.home(), "models"))
+    megabytes, and a browser streams them) and never in git. `ETCH_MODELS_DIR` moves the folder: not a setting, so
+    that no request can point the server at another one. Read each time, so a test's ETCH_HOME is followed."""
+    return BlobStore(os.environ.get("ETCH_MODELS_DIR") or os.path.join(SETTINGS.home(), "models"))
 
 
 def stills() -> str:

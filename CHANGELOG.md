@@ -18,7 +18,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - **new** `src/etch/migrations/20261225_e2cefe99c98f_3d_models_their_packs_and_sounds.py`: the columns and tables; a picture's `look_id` and `svg` are no longer required by the database, since a model has neither.
 - **new** `src/etch/solid/`: the importer and packs, real sizes, sounds, exports, routes (`api.py`), commands (`etch models ...`) and old-link redirects (`legacy.py`, `/from-threedee/`). Drawing and reading GLB files is `strata_python.model3d`. Metadata by id is at `.../model/meta`, so it does not clash with the pictures'.
 - `src/etch/concepts.py`: merging two concepts moves their models and sounds, which removing the old concept would otherwise have deleted.
-- `src/etch/settings.py`: `models_dir`, `quake2_palette`; `ETCH_BLENDER_PYTHON` for realistic stills.
+- `src/etch/settings.py`: `quake2_palette`; `ETCH_MODELS_DIR` for where model files are kept, `ETCH_BLENDER_PYTHON` for realistic stills.
 - `pyproject.toml`: the `model3d` extra of strata-python 1.3.3.
 - `tests/`: strata-threedee's tests, ported. Of two equally good models the newest now answers, as for pictures.
 

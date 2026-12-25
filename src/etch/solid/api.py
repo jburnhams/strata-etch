@@ -84,7 +84,7 @@ def add_models(app: FastAPI) -> None:
         return library.page(s, q, category, pack, status, after, limit)
 
     @app.get("/api/models/facets")
-    def get_model_facets(s: DbSession) -> library.Facets:
+    def get_model_facets(s: DbSession) -> library.ModelFacets:
         return library.facets(s)
 
     @app.get("/api/compare")
@@ -176,7 +176,7 @@ def add_models(app: FastAPI) -> None:
         s: DbSession,
         name: Annotated[str, Query(max_length=120)],
         limit: Annotated[int, Query(ge=1, le=20)] = 5,
-    ) -> list[library.Match]:
+    ) -> list[library.ModelMatch]:
         return library.match(s, name, limit)
 
     @app.get("/api/v1/concepts/{concept_id}/model/meta")

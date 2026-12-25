@@ -79,7 +79,7 @@ class Contested(ApiModel):
     ids: list[int]  # the models, best first: what to show of it
 
 
-class Match(ApiModel):
+class ModelMatch(ApiModel):
     """A thing near a name in meaning. `distance` is cosine distance (0 the same, up to 2); `close` is strata-taxonomy's
     word on whether it is near enough to count; `model_id` is the model a request for its name would be given."""
 
@@ -89,6 +89,10 @@ class Match(ApiModel):
     distance: float | None  # None when meaning could not be looked up and words alone ranked it
     close: bool
     model_id: int
+
+
+class ModelDecisionOut(DecisionOut):
+    """A decision on a model: the shared shape, under its own name beside the pictures', which says more."""
 
 
 class ModelDetail(ModelSummary):
@@ -114,7 +118,7 @@ class ModelDetail(ModelSummary):
     pack_title: str
     licence: str
     created: datetime.datetime
-    decisions: list[DecisionOut]
+    decisions: list[ModelDecisionOut]
     sounds: list[sounds.SoundOut]
     levels: list[LevelOut]  # empty when there is only the model as it was made
 
@@ -128,7 +132,7 @@ class PackOut(ApiModel):
     models: int
 
 
-class Facets(ApiModel):
+class ModelFacets(ApiModel):
     """What the library holds, for its filters. Counts are of approved models."""
 
     models: int
@@ -143,13 +147,13 @@ def find(db: Session, name: str, variant: str = "") -> ModelDetail:
     return detail(db, MODELS.find(db, name, [variant]).id)
 
 
-def match(db: Session, name: str, limit: int = 5) -> list[Match]:
+def match(db: Session, name: str, limit: int = 5) -> list[ModelMatch]:
     """The things with a model here nearest to `name` in meaning, closest first: for a name nothing is called.
     `Unavailable` (a 503) when strata-taxonomy, or the model it asks, is down."""
     clean = " ".join(name.split())
     if not clean:
         raise ValueError("Say what the model should be of.")
-    out: list[Match] = []
+    out: list[ModelMatch] = []
     # Every concept with a row is ranked, so read past `limit` and keep those with a model to give.
     for row, near in MODELS.nearest(db, clean, limit=NEAR_POOL):
         best = MODELS.best(db, row)
@@ -157,7 +161,7 @@ def match(db: Session, name: str, limit: int = 5) -> list[Match]:
             continue
         said = MODELS.of(row)
         out.append(
-            Match(
+            ModelMatch(
                 concept_id=said.id,
                 name=said.name,
                 category=said.category,
@@ -286,7 +290,7 @@ def detail(db: Session, model_id: int) -> ModelDetail:
         pack_title=p.title,
         licence=p.licence,
         created=as_utc(m.created),
-        decisions=MODELS.decisions(db, m.id),
+        decisions=[ModelDecisionOut(**d.model_dump()) for d in MODELS.decisions(db, m.id)],
         sounds=sounds.of_model(db, m.id, sounds.clip_names(settings.model_files().path(m.sha256, ".glb"))),
         levels=_levels(m),
     )
@@ -374,7 +378,7 @@ def contested(db: Session) -> list[Contested]:
     return sorted(out, key=lambda t: (-t.waiting, t.name))
 
 
-def facets(db: Session) -> Facets:
+def facets(db: Session) -> ModelFacets:
     approved = Model.status == "approved"
     per_pack = select(Pack, func.count(Model.id)).outerjoin(Model, (Model.pack_id == Pack.id) & approved)
     per_row = select(Concept, func.count(Model.id)).join(Model, Model.concept_id == Concept.id).where(approved)
@@ -385,7 +389,7 @@ def facets(db: Session) -> Facets:
         things.add(said.id)
         if said.category:
             categories[said.category] += n
-    return Facets(
+    return ModelFacets(
         models=models,
         concepts=len(things),
         categories=dict(sorted(categories.items())),

@@ -19,6 +19,7 @@ describe('Settings', () => {
       agent_runs_url: '',
       author_model: '',
       judge_model: '',
+      quake2_palette: '',
     })
   })
 
