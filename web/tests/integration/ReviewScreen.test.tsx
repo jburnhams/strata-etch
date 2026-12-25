@@ -24,6 +24,9 @@ describe('Review screen', () => {
     await user.click(screen.getByRole('button', { name: 'Approve' }))
     await shown(second.name)
     expect(statusOf(first.id)).toBe('candidate') // still undoable
+    const leaving = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(leaving)
+    expect(leaving.defaultPrevented).toBe(true) // closing the tab now would lose it
     await user.click(screen.getByRole('button', { name: 'Reject' }))
     await shown(third.name)
     await waitFor(() => expect(statusOf(first.id)).toBe('approved'))
