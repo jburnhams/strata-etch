@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><g fill="none" stroke-linecap="round">
+<path d="M92 88L50 460M92 88L138 460M420 88L374 460M420 88L462 460" stroke="#1e88e5" stroke-width="36" />
+<path d="M101 118L58 458M106 200L146 458M429 118L382 458M434 200L470 458" stroke="#1565c0" stroke-width="12" />
+<path d="M74 150L53 340M399 250L384 370" stroke="#90caf9" stroke-width="8" />
+</g>
+<rect x="36" y="50" width="440" height="60" rx="30" fill="#1e88e5" />
+<path d="M44 90H468C460 104 450 110 436 110H76C60 110 50 102 44 90Z" fill="#1565c0" />
+<path d="M72 67H220" stroke="#90caf9" stroke-width="12" stroke-linecap="round" />
+<g fill="#ffb300">
+<rect x="171" y="94" width="22" height="272" rx="11" />
+<rect x="319" y="94" width="22" height="272" rx="11" />
+</g>
+<g stroke="#e65100" stroke-width="5" stroke-linecap="round">
+<path d="M175 135l14 10M175 175l14 10M175 215l14 10M175 255l14 10M175 295l14 10M175 335l14 10M323 135l14 10M323 175l14 10M323 215l14 10M323 255l14 10M323 295l14 10M323 335l14 10" />
+</g>
+<g fill="#ff8f00">
+<rect x="164" y="88" width="36" height="30" rx="12" />
+<rect x="312" y="88" width="36" height="30" rx="12" />
+</g>
+<path d="M170 342H342Q356 342 362 354L372 376H140L150 354Q156 342 170 342Z" fill="#ff7043" />
+<rect x="140" y="368" width="232" height="44" rx="18" fill="#e53935" />
+<path d="M142 394H370Q366 412 354 412H158Q146 412 142 394Z" fill="#b71c1c" />
+<path d="M208 354H272" stroke="#ffccbc" stroke-width="9" stroke-linecap="round" />
+<g fill="#ff8f00">
+<rect x="166" y="345" width="32" height="24" rx="11" />
+<rect x="314" y="345" width="32" height="24" rx="11" />
+</g>
+</svg>

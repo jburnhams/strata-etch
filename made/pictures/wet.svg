@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<path id="d" d="M0-30C6-16 20-2 20 10C20 22 11 30 0 30C-11 30-20 22-20 10C-20-2-6-16 0-30Z" />
+<g id="drop"><use href="#d" fill="#29b6f6" /><path d="M17 8C18 22 8 28-3 27C7 24 13 18 17 8Z" fill="#0288d1" /><path d="M-10 10Q-11 2-5-6" fill="none" stroke="#e1f5fe" stroke-width="6" stroke-linecap="round" /></g>
+<clipPath id="h"><path id="hp" d="M256 62C270 62 272 78 280 80C340 90 384 140 384 210C384 245 374 270 362 282L366 312L336 302L326 336L300 316L278 350L260 322L234 346L222 318L190 336L182 304L148 312L152 284C136 264 128 240 128 210C128 140 172 90 232 80C242 76 244 62 256 62Z" /></clipPath>
+</defs>
+
+<path d="M180 280C140 330 122 390 130 440L140 468L158 454L170 482L196 466H316L342 482L354 454L372 468L382 440C390 390 372 330 332 280Z" fill="#c98a4b" />
+<path d="M340 295C372 340 388 394 382 440L372 468L354 454L342 482L320 468C352 420 362 360 340 295Z" fill="#a06530" />
+<path d="M214 320Q256 345 298 320Q308 385 280 425L268 405L256 436L244 405L232 425Q204 385 214 320Z" fill="#f4d3a6" />
+
+<path d="M214 394V456M298 394V456" stroke="#a06530" stroke-width="10" stroke-linecap="round" fill="none" />
+<ellipse cx="204" cy="466" rx="44" ry="28" fill="#e8b47a" />
+<ellipse cx="308" cy="466" rx="44" ry="28" fill="#e8b47a" />
+<path d="M192 474V488M214 474V488M298 474V488M320 474V488" stroke="#a06530" stroke-width="7" stroke-linecap="round" />
+
+<use href="#hp" fill="#c98a4b" />
+<g clip-path="url(#h)"><path d="M350 100C400 180 390 290 290 320C270 330 200 330 140 300V370H400V100Z" fill="#a06530" /><path d="M350 130C374 200 362 270 300 292C230 320 160 296 130 250L120 70H330Z" fill="#c98a4b" /></g>
+<path d="M188 126Q205 104 232 99" stroke="#e8b47a" stroke-width="14" stroke-linecap="round" fill="none" />
+
+<path d="M174 108C118 108 84 170 76 250C72 290 80 316 88 338L103 312L112 344C142 316 154 270 160 220C166 180 184 150 196 130C196 116 188 108 174 108Z" fill="#8a5226" />
+<path d="M338 108C394 108 428 170 436 250C440 290 432 316 424 338L409 312L400 344C370 316 358 270 352 220C346 180 328 150 316 130C316 116 324 108 338 108Z" fill="#8a5226" />
+<path d="M106 210Q116 156 156 130M356 130Q376 142 390 162" stroke="#c98a4b" stroke-width="11" stroke-linecap="round" fill="none" />
+
+<ellipse cx="256" cy="260" rx="70" ry="52" fill="#f4d3a6" />
+<ellipse cx="210" cy="199" rx="18" ry="23" fill="#3e2723" /><ellipse cx="302" cy="199" rx="18" ry="23" fill="#3e2723" />
+<circle cx="204" cy="190" r="7" fill="#fff" /><circle cx="296" cy="190" r="7" fill="#fff" />
+<path d="M188 170Q202 156 226 160M324 170Q310 156 286 160" stroke="#8a5226" stroke-width="9" stroke-linecap="round" fill="none" />
+<path d="M229 236C229 219 283 219 283 236C283 248 266 262 256 262C246 262 229 248 229 236Z" fill="#3e2723" />
+<path d="M241 232Q250 227 260 229" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" />
+<path d="M256 260V278M229 279Q243 292 256 278Q269 292 283 279" stroke="#8a5226" stroke-width="7" stroke-linecap="round" fill="none" />
+
+<use href="#drop" transform="translate(92 378)" />
+<use href="#drop" transform="translate(420 378)" />
+<use href="#drop" transform="translate(96 446) scale(1.15)" />
+<use href="#drop" transform="translate(416 446) scale(1.15)" />
+<use href="#drop" transform="translate(256 370) scale(.85)" />
+<use href="#drop" transform="translate(256 126) scale(.8)" />
+<use href="#drop" transform="translate(154 242) scale(.65)" />
+<use href="#drop" transform="translate(358 236) scale(.65)" />
+<use href="#drop" transform="translate(70 100) rotate(130) scale(1.3)" />
+<use href="#drop" transform="translate(442 100) rotate(-130) scale(1.3)" />
+<use href="#drop" transform="translate(130 48) rotate(150)" />
+<use href="#drop" transform="translate(382 48) rotate(-150)" />
+<use href="#drop" transform="translate(42 184) rotate(100) scale(.9)" />
+<use href="#drop" transform="translate(470 184) rotate(-100) scale(.9)" />
+</svg>

@@ -1,0 +1,2564 @@
+[
+ {
+  "name": "head",
+  "ref": "made:head",
+  "category": "body",
+  "svg": "pictures/head.svg"
+ },
+ {
+  "name": "eye",
+  "ref": "made:eye",
+  "category": "body",
+  "svg": "pictures/eye.svg"
+ },
+ {
+  "name": "hand",
+  "ref": "made:hand",
+  "category": "body",
+  "svg": "pictures/hand.svg"
+ },
+ {
+  "name": "foot",
+  "ref": "made:foot",
+  "category": "body",
+  "svg": "pictures/foot.svg"
+ },
+ {
+  "name": "nose",
+  "ref": "made:nose",
+  "category": "body",
+  "svg": "pictures/nose.svg"
+ },
+ {
+  "name": "leg",
+  "ref": "made:leg",
+  "category": "body",
+  "svg": "pictures/leg.svg"
+ },
+ {
+  "name": "mouth",
+  "ref": "made:mouth",
+  "category": "body",
+  "svg": "pictures/mouth.svg"
+ },
+ {
+  "name": "hair",
+  "ref": "made:hair",
+  "category": "body",
+  "svg": "pictures/hair.svg"
+ },
+ {
+  "name": "ear",
+  "ref": "made:ear",
+  "category": "body",
+  "svg": "pictures/ear.svg"
+ },
+ {
+  "name": "arm",
+  "ref": "made:arm",
+  "category": "body",
+  "svg": "pictures/arm.svg"
+ },
+ {
+  "name": "heart",
+  "ref": "made:heart",
+  "category": "body",
+  "svg": "pictures/heart.svg"
+ },
+ {
+  "name": "finger",
+  "ref": "made:finger",
+  "category": "body",
+  "svg": "pictures/finger.svg"
+ },
+ {
+  "name": "shoulder",
+  "ref": "made:shoulder",
+  "category": "body",
+  "svg": "pictures/shoulder.svg"
+ },
+ {
+  "name": "neck",
+  "ref": "made:neck",
+  "category": "body",
+  "svg": "pictures/neck.svg"
+ },
+ {
+  "name": "chest",
+  "ref": "made:chest",
+  "category": "body",
+  "svg": "pictures/chest.svg"
+ },
+ {
+  "name": "knee",
+  "ref": "made:knee",
+  "category": "body",
+  "svg": "pictures/knee.svg"
+ },
+ {
+  "name": "skin",
+  "ref": "made:skin",
+  "category": "body",
+  "svg": "pictures/skin.svg"
+ },
+ {
+  "name": "lip",
+  "ref": "made:lip",
+  "category": "body",
+  "svg": "pictures/lip.svg"
+ },
+ {
+  "name": "friend",
+  "ref": "made:friend",
+  "category": "people",
+  "svg": "pictures/friend.svg"
+ },
+ {
+  "name": "family",
+  "ref": "made:family",
+  "category": "people",
+  "svg": "pictures/family.svg"
+ },
+ {
+  "name": "mum",
+  "ref": "made:mum",
+  "category": "people",
+  "svg": "pictures/mum.svg"
+ },
+ {
+  "name": "girl",
+  "ref": "made:girl",
+  "category": "people",
+  "svg": "pictures/girl.svg"
+ },
+ {
+  "name": "child",
+  "ref": "made:child",
+  "category": "people",
+  "svg": "pictures/child.svg"
+ },
+ {
+  "name": "baby",
+  "ref": "made:baby",
+  "category": "people",
+  "svg": "pictures/baby.svg"
+ },
+ {
+  "name": "dad",
+  "ref": "made:dad",
+  "category": "people",
+  "svg": "pictures/dad.svg"
+ },
+ {
+  "name": "giant",
+  "ref": "made:giant",
+  "category": "people",
+  "svg": "pictures/giant.svg"
+ },
+ {
+  "name": "brother",
+  "ref": "made:brother",
+  "category": "people",
+  "svg": "pictures/brother.svg"
+ },
+ {
+  "name": "sister",
+  "ref": "made:sister",
+  "category": "people",
+  "svg": "pictures/sister.svg"
+ },
+ {
+  "name": "tail",
+  "ref": "made:tail",
+  "category": "animals",
+  "svg": "pictures/tail.svg"
+ },
+ {
+  "name": "dinner",
+  "ref": "made:dinner",
+  "category": "food",
+  "svg": "pictures/dinner.svg"
+ },
+ {
+  "name": "lunch",
+  "ref": "made:lunch",
+  "category": "food",
+  "svg": "pictures/lunch.svg"
+ },
+ {
+  "name": "breakfast",
+  "ref": "made:breakfast",
+  "category": "food",
+  "svg": "pictures/breakfast.svg"
+ },
+ {
+  "name": "table",
+  "ref": "made:table",
+  "category": "home",
+  "svg": "pictures/table.svg"
+ },
+ {
+  "name": "glass",
+  "ref": "made:glass",
+  "category": "home",
+  "svg": "pictures/glass.svg"
+ },
+ {
+  "name": "clothes",
+  "ref": "made:clothes",
+  "category": "clothes",
+  "svg": "pictures/clothes.svg"
+ },
+ {
+  "name": "pocket",
+  "ref": "made:pocket",
+  "category": "clothes",
+  "svg": "pictures/pocket.svg"
+ },
+ {
+  "name": "room",
+  "ref": "made:room",
+  "category": "places",
+  "svg": "pictures/room.svg"
+ },
+ {
+  "name": "floor",
+  "ref": "made:floor",
+  "category": "places",
+  "svg": "pictures/floor.svg"
+ },
+ {
+  "name": "wall",
+  "ref": "made:wall",
+  "category": "places",
+  "svg": "pictures/wall.svg"
+ },
+ {
+  "name": "kitchen",
+  "ref": "made:kitchen",
+  "category": "places",
+  "svg": "pictures/kitchen.svg"
+ },
+ {
+  "name": "garden",
+  "ref": "made:garden",
+  "category": "places",
+  "svg": "pictures/garden.svg"
+ },
+ {
+  "name": "town",
+  "ref": "made:town",
+  "category": "places",
+  "svg": "pictures/town.svg"
+ },
+ {
+  "name": "street",
+  "ref": "made:street",
+  "category": "places",
+  "svg": "pictures/street.svg"
+ },
+ {
+  "name": "road",
+  "ref": "made:road",
+  "category": "places",
+  "svg": "pictures/road.svg"
+ },
+ {
+  "name": "path",
+  "ref": "made:path",
+  "category": "places",
+  "svg": "pictures/path.svg"
+ },
+ {
+  "name": "shop",
+  "ref": "made:shop",
+  "category": "places",
+  "svg": "pictures/shop.svg"
+ },
+ {
+  "name": "ball",
+  "ref": "made:ball",
+  "category": "toys and music",
+  "svg": "pictures/ball.svg"
+ },
+ {
+  "name": "sky",
+  "ref": "made:sky",
+  "category": "nature",
+  "svg": "pictures/sky.svg"
+ },
+ {
+  "name": "stick",
+  "ref": "made:stick",
+  "category": "nature",
+  "svg": "pictures/stick.svg"
+ },
+ {
+  "name": "earth",
+  "ref": "made:earth",
+  "category": "nature",
+  "svg": "pictures/earth.svg"
+ },
+ {
+  "name": "sea",
+  "ref": "made:sea",
+  "category": "nature",
+  "svg": "pictures/sea.svg"
+ },
+ {
+  "name": "hole",
+  "ref": "made:hole",
+  "category": "nature",
+  "svg": "pictures/hole.svg"
+ },
+ {
+  "name": "grass",
+  "ref": "made:grass",
+  "category": "nature",
+  "svg": "pictures/grass.svg"
+ },
+ {
+  "name": "line",
+  "ref": "made:line",
+  "category": "shapes",
+  "svg": "pictures/line.svg"
+ },
+ {
+  "name": "paper",
+  "ref": "made:paper",
+  "category": "materials",
+  "svg": "pictures/paper.svg"
+ },
+ {
+  "name": "eat",
+  "ref": "made:eat",
+  "category": "actions",
+  "svg": "pictures/eat.svg"
+ },
+ {
+  "name": "run",
+  "ref": "made:run",
+  "category": "actions",
+  "svg": "pictures/run.svg"
+ },
+ {
+  "name": "read",
+  "ref": "made:read",
+  "category": "actions",
+  "svg": "pictures/read.svg"
+ },
+ {
+  "name": "catch",
+  "ref": "made:catch",
+  "category": "actions",
+  "svg": "pictures/catch.svg"
+ },
+ {
+  "name": "sleep",
+  "ref": "made:sleep",
+  "category": "actions",
+  "svg": "pictures/sleep.svg"
+ },
+ {
+  "name": "fall",
+  "ref": "made:fall",
+  "category": "actions",
+  "svg": "pictures/fall.svg"
+ },
+ {
+  "name": "sit",
+  "ref": "made:sit",
+  "category": "actions",
+  "svg": "pictures/sit.svg"
+ },
+ {
+  "name": "walk",
+  "ref": "made:walk",
+  "category": "actions",
+  "svg": "pictures/walk.svg"
+ },
+ {
+  "name": "talk",
+  "ref": "made:talk",
+  "category": "actions",
+  "svg": "pictures/talk.svg"
+ },
+ {
+  "name": "stand",
+  "ref": "made:stand",
+  "category": "actions",
+  "svg": "pictures/stand.svg"
+ },
+ {
+  "name": "pull",
+  "ref": "made:pull",
+  "category": "actions",
+  "svg": "pictures/pull.svg"
+ },
+ {
+  "name": "jump",
+  "ref": "made:jump",
+  "category": "actions",
+  "svg": "pictures/jump.svg"
+ },
+ {
+  "name": "laugh",
+  "ref": "made:laugh",
+  "category": "actions",
+  "svg": "pictures/laugh.svg"
+ },
+ {
+  "name": "cry",
+  "ref": "made:cry",
+  "category": "actions",
+  "svg": "pictures/cry.svg"
+ },
+ {
+  "name": "cut",
+  "ref": "made:cut",
+  "category": "actions",
+  "svg": "pictures/cut.svg"
+ },
+ {
+  "name": "shout",
+  "ref": "made:shout",
+  "category": "actions",
+  "svg": "pictures/shout.svg"
+ },
+ {
+  "name": "whisper",
+  "ref": "made:whisper",
+  "category": "actions",
+  "svg": "pictures/whisper.svg"
+ },
+ {
+  "name": "carry",
+  "ref": "made:carry",
+  "category": "actions",
+  "svg": "pictures/carry.svg"
+ },
+ {
+  "name": "throw",
+  "ref": "made:throw",
+  "category": "actions",
+  "svg": "pictures/throw.svg"
+ },
+ {
+  "name": "climb",
+  "ref": "made:climb",
+  "category": "actions",
+  "svg": "pictures/climb.svg"
+ },
+ {
+  "name": "push",
+  "ref": "made:push",
+  "category": "actions",
+  "svg": "pictures/push.svg"
+ },
+ {
+  "name": "roll",
+  "ref": "made:roll",
+  "category": "actions",
+  "svg": "pictures/roll.svg"
+ },
+ {
+  "name": "write",
+  "ref": "made:write",
+  "category": "actions",
+  "svg": "pictures/write.svg"
+ },
+ {
+  "name": "drink",
+  "ref": "made:drink",
+  "category": "actions",
+  "svg": "pictures/drink.svg"
+ },
+ {
+  "name": "knock",
+  "ref": "made:knock",
+  "category": "actions",
+  "svg": "pictures/knock.svg"
+ },
+ {
+  "name": "dance",
+  "ref": "made:dance",
+  "category": "actions",
+  "svg": "pictures/dance.svg"
+ },
+ {
+  "name": "sing",
+  "ref": "made:sing",
+  "category": "actions",
+  "svg": "pictures/sing.svg"
+ },
+ {
+  "name": "wave",
+  "ref": "made:wave",
+  "category": "actions",
+  "svg": "pictures/wave.svg"
+ },
+ {
+  "name": "blow",
+  "ref": "made:blow",
+  "category": "actions",
+  "svg": "pictures/blow.svg"
+ },
+ {
+  "name": "big",
+  "ref": "made:big",
+  "category": "describing",
+  "svg": "pictures/big.svg"
+ },
+ {
+  "name": "long",
+  "ref": "made:long",
+  "category": "describing",
+  "svg": "pictures/long.svg"
+ },
+ {
+  "name": "happy",
+  "ref": "made:happy",
+  "category": "describing",
+  "svg": "pictures/happy.svg"
+ },
+ {
+  "name": "small",
+  "ref": "made:small",
+  "category": "describing",
+  "svg": "pictures/small.svg"
+ },
+ {
+  "name": "fast",
+  "ref": "made:fast",
+  "category": "describing",
+  "svg": "pictures/fast.svg"
+ },
+ {
+  "name": "full",
+  "ref": "made:full",
+  "category": "describing",
+  "svg": "pictures/full.svg"
+ },
+ {
+  "name": "dark",
+  "ref": "made:dark",
+  "category": "describing",
+  "svg": "pictures/dark.svg"
+ },
+ {
+  "name": "hot",
+  "ref": "made:hot",
+  "category": "describing",
+  "svg": "pictures/hot.svg"
+ },
+ {
+  "name": "cold",
+  "ref": "made:cold",
+  "category": "describing",
+  "svg": "pictures/cold.svg"
+ },
+ {
+  "name": "tall",
+  "ref": "made:tall",
+  "category": "describing",
+  "svg": "pictures/tall.svg"
+ },
+ {
+  "name": "clean",
+  "ref": "made:clean",
+  "category": "describing",
+  "svg": "pictures/clean.svg"
+ },
+ {
+  "name": "sad",
+  "ref": "made:sad",
+  "category": "describing",
+  "svg": "pictures/sad.svg"
+ },
+ {
+  "name": "tired",
+  "ref": "made:tired",
+  "category": "describing",
+  "svg": "pictures/tired.svg"
+ },
+ {
+  "name": "short",
+  "ref": "made:short",
+  "category": "describing",
+  "svg": "pictures/short.svg"
+ },
+ {
+  "name": "surprised",
+  "ref": "made:surprised",
+  "category": "describing",
+  "svg": "pictures/surprised.svg"
+ },
+ {
+  "name": "empty",
+  "ref": "made:empty",
+  "category": "describing",
+  "svg": "pictures/empty.svg"
+ },
+ {
+  "name": "broken",
+  "ref": "made:broken",
+  "category": "describing",
+  "svg": "pictures/broken.svg"
+ },
+ {
+  "name": "heavy",
+  "ref": "made:heavy",
+  "category": "describing",
+  "svg": "pictures/heavy.svg"
+ },
+ {
+  "name": "wet",
+  "ref": "made:wet",
+  "category": "describing",
+  "svg": "pictures/wet.svg"
+ },
+ {
+  "name": "slow",
+  "ref": "made:slow",
+  "category": "describing",
+  "svg": "pictures/slow.svg"
+ },
+ {
+  "name": "scared",
+  "ref": "made:scared",
+  "category": "describing",
+  "svg": "pictures/scared.svg"
+ },
+ {
+  "name": "dry",
+  "ref": "made:dry",
+  "category": "describing",
+  "svg": "pictures/dry.svg"
+ },
+ {
+  "name": "angry",
+  "ref": "made:angry",
+  "category": "describing",
+  "svg": "pictures/angry.svg"
+ },
+ {
+  "name": "thick",
+  "ref": "made:thick",
+  "category": "describing",
+  "svg": "pictures/thick.svg"
+ },
+ {
+  "name": "flat",
+  "ref": "made:flat",
+  "category": "describing",
+  "svg": "pictures/flat.svg"
+ },
+ {
+  "name": "thin",
+  "ref": "made:thin",
+  "category": "describing",
+  "svg": "pictures/thin.svg"
+ },
+ {
+  "name": "brain",
+  "ref": "made:brain",
+  "category": "body",
+  "svg": "pictures/brain.svg"
+ },
+ {
+  "name": "tongue",
+  "ref": "made:tongue",
+  "category": "body",
+  "svg": "pictures/tongue.svg"
+ },
+ {
+  "name": "chin",
+  "ref": "made:chin",
+  "category": "body",
+  "svg": "pictures/chin.svg"
+ },
+ {
+  "name": "toe",
+  "ref": "made:toe",
+  "category": "body",
+  "svg": "pictures/toe.svg"
+ },
+ {
+  "name": "forehead",
+  "ref": "made:forehead",
+  "category": "body",
+  "svg": "pictures/forehead.svg"
+ },
+ {
+  "name": "cheek",
+  "ref": "made:cheek",
+  "category": "body",
+  "svg": "pictures/cheek.svg"
+ },
+ {
+  "name": "eyebrow",
+  "ref": "made:eyebrow",
+  "category": "body",
+  "svg": "pictures/eyebrow.svg"
+ },
+ {
+  "name": "heel",
+  "ref": "made:heel",
+  "category": "body",
+  "svg": "pictures/heel.svg"
+ },
+ {
+  "name": "fist",
+  "ref": "made:fist",
+  "category": "body",
+  "svg": "pictures/fist.svg"
+ },
+ {
+  "name": "palm",
+  "ref": "made:palm",
+  "category": "body",
+  "svg": "pictures/palm.svg"
+ },
+ {
+  "name": "beard",
+  "ref": "made:beard",
+  "category": "body",
+  "svg": "pictures/beard.svg"
+ },
+ {
+  "name": "tummy",
+  "ref": "made:tummy",
+  "category": "body",
+  "svg": "pictures/tummy.svg"
+ },
+ {
+  "name": "jaw",
+  "ref": "made:jaw",
+  "category": "body",
+  "svg": "pictures/jaw.svg"
+ },
+ {
+  "name": "thumb",
+  "ref": "made:thumb",
+  "category": "body",
+  "svg": "pictures/thumb.svg"
+ },
+ {
+  "name": "muscle",
+  "ref": "made:muscle",
+  "category": "body",
+  "svg": "pictures/muscle.svg"
+ },
+ {
+  "name": "teacher",
+  "ref": "made:teacher",
+  "category": "people",
+  "svg": "pictures/teacher.svg"
+ },
+ {
+  "name": "monster",
+  "ref": "made:monster",
+  "category": "people",
+  "svg": "pictures/monster.svg"
+ },
+ {
+  "name": "hero",
+  "ref": "made:hero",
+  "category": "people",
+  "svg": "pictures/hero.svg"
+ },
+ {
+  "name": "doctor",
+  "ref": "made:doctor",
+  "category": "people",
+  "svg": "pictures/doctor.svg"
+ },
+ {
+  "name": "uncle",
+  "ref": "made:uncle",
+  "category": "people",
+  "svg": "pictures/uncle.svg"
+ },
+ {
+  "name": "captain",
+  "ref": "made:captain",
+  "category": "people",
+  "svg": "pictures/captain.svg"
+ },
+ {
+  "name": "fairy",
+  "ref": "made:fairy",
+  "category": "people",
+  "svg": "pictures/fairy.svg"
+ },
+ {
+  "name": "ghost",
+  "ref": "made:ghost",
+  "category": "people",
+  "svg": "pictures/ghost.svg"
+ },
+ {
+  "name": "queen",
+  "ref": "made:queen",
+  "category": "people",
+  "svg": "pictures/queen.svg"
+ },
+ {
+  "name": "fur",
+  "ref": "made:fur",
+  "category": "animals",
+  "svg": "pictures/fur.svg"
+ },
+ {
+  "name": "pet",
+  "ref": "made:pet",
+  "category": "animals",
+  "svg": "pictures/pet.svg"
+ },
+ {
+  "name": "claw",
+  "ref": "made:claw",
+  "category": "animals",
+  "svg": "pictures/claw.svg"
+ },
+ {
+  "name": "trunk",
+  "ref": "made:trunk",
+  "category": "animals",
+  "svg": "pictures/trunk.svg"
+ },
+ {
+  "name": "horn",
+  "ref": "made:horn",
+  "category": "animals",
+  "svg": "pictures/horn.svg"
+ },
+ {
+  "name": "sheep",
+  "ref": "made:sheep",
+  "category": "animals",
+  "svg": "pictures/sheep.svg"
+ },
+ {
+  "name": "cream",
+  "ref": "made:cream",
+  "category": "food",
+  "svg": "pictures/cream.svg"
+ },
+ {
+  "name": "sugar",
+  "ref": "made:sugar",
+  "category": "food",
+  "svg": "pictures/sugar.svg"
+ },
+ {
+  "name": "juice",
+  "ref": "made:juice",
+  "category": "food",
+  "svg": "pictures/juice.svg"
+ },
+ {
+  "name": "jam",
+  "ref": "made:jam",
+  "category": "food",
+  "svg": "pictures/jam.svg"
+ },
+ {
+  "name": "toast",
+  "ref": "made:toast",
+  "category": "food",
+  "svg": "pictures/toast.svg"
+ },
+ {
+  "name": "nut",
+  "ref": "made:nut",
+  "category": "food",
+  "svg": "pictures/nut.svg"
+ },
+ {
+  "name": "jelly",
+  "ref": "made:jelly",
+  "category": "food",
+  "svg": "pictures/jelly.svg"
+ },
+ {
+  "name": "desk",
+  "ref": "made:desk",
+  "category": "home",
+  "svg": "pictures/desk.svg"
+ },
+ {
+  "name": "button",
+  "ref": "made:button",
+  "category": "home",
+  "svg": "pictures/button.svg"
+ },
+ {
+  "name": "rope",
+  "ref": "made:rope",
+  "category": "home",
+  "svg": "pictures/rope.svg"
+ },
+ {
+  "name": "brush",
+  "ref": "made:brush",
+  "category": "home",
+  "svg": "pictures/brush.svg"
+ },
+ {
+  "name": "string",
+  "ref": "made:string",
+  "category": "home",
+  "svg": "pictures/string.svg"
+ },
+ {
+  "name": "card",
+  "ref": "made:card",
+  "category": "home",
+  "svg": "pictures/card.svg"
+ },
+ {
+  "name": "tap",
+  "ref": "made:tap",
+  "category": "home",
+  "svg": "pictures/tap.svg"
+ },
+ {
+  "name": "blanket",
+  "ref": "made:blanket",
+  "category": "home",
+  "svg": "pictures/blanket.svg"
+ },
+ {
+  "name": "lid",
+  "ref": "made:lid",
+  "category": "home",
+  "svg": "pictures/lid.svg"
+ },
+ {
+  "name": "sheet",
+  "ref": "made:sheet",
+  "category": "home",
+  "svg": "pictures/sheet.svg"
+ },
+ {
+  "name": "shelf",
+  "ref": "made:shelf",
+  "category": "home",
+  "svg": "pictures/shelf.svg"
+ },
+ {
+  "name": "pillow",
+  "ref": "made:pillow",
+  "category": "home",
+  "svg": "pictures/pillow.svg"
+ },
+ {
+  "name": "cupboard",
+  "ref": "made:cupboard",
+  "category": "home",
+  "svg": "pictures/cupboard.svg"
+ },
+ {
+  "name": "tin",
+  "ref": "made:tin",
+  "category": "home",
+  "svg": "pictures/tin.svg"
+ },
+ {
+  "name": "bench",
+  "ref": "made:bench",
+  "category": "home",
+  "svg": "pictures/bench.svg"
+ },
+ {
+  "name": "curtain",
+  "ref": "made:curtain",
+  "category": "home",
+  "svg": "pictures/curtain.svg"
+ },
+ {
+  "name": "drawer",
+  "ref": "made:drawer",
+  "category": "home",
+  "svg": "pictures/drawer.svg"
+ },
+ {
+  "name": "fan",
+  "ref": "made:fan",
+  "category": "home",
+  "svg": "pictures/fan.svg"
+ },
+ {
+  "name": "jacket",
+  "ref": "made:jacket",
+  "category": "clothes",
+  "svg": "pictures/jacket.svg"
+ },
+ {
+  "name": "sleeve",
+  "ref": "made:sleeve",
+  "category": "clothes",
+  "svg": "pictures/sleeve.svg"
+ },
+ {
+  "name": "belt",
+  "ref": "made:belt",
+  "category": "clothes",
+  "svg": "pictures/belt.svg"
+ },
+ {
+  "name": "collar",
+  "ref": "made:collar",
+  "category": "clothes",
+  "svg": "pictures/collar.svg"
+ },
+ {
+  "name": "park",
+  "ref": "made:park",
+  "category": "places",
+  "svg": "pictures/park.svg"
+ },
+ {
+  "name": "bedroom",
+  "ref": "made:bedroom",
+  "category": "places",
+  "svg": "pictures/bedroom.svg"
+ },
+ {
+  "name": "roof",
+  "ref": "made:roof",
+  "category": "places",
+  "svg": "pictures/roof.svg"
+ },
+ {
+  "name": "stairs",
+  "ref": "made:stairs",
+  "category": "places",
+  "svg": "pictures/stairs.svg"
+ },
+ {
+  "name": "ceiling",
+  "ref": "made:ceiling",
+  "category": "places",
+  "svg": "pictures/ceiling.svg"
+ },
+ {
+  "name": "pool",
+  "ref": "made:pool",
+  "category": "places",
+  "svg": "pictures/pool.svg"
+ },
+ {
+  "name": "gate",
+  "ref": "made:gate",
+  "category": "places",
+  "svg": "pictures/gate.svg"
+ },
+ {
+  "name": "library",
+  "ref": "made:library",
+  "category": "places",
+  "svg": "pictures/library.svg"
+ },
+ {
+  "name": "stage",
+  "ref": "made:stage",
+  "category": "places",
+  "svg": "pictures/stage.svg"
+ },
+ {
+  "name": "bathroom",
+  "ref": "made:bathroom",
+  "category": "places",
+  "svg": "pictures/bathroom.svg"
+ },
+ {
+  "name": "tower",
+  "ref": "made:tower",
+  "category": "places",
+  "svg": "pictures/tower.svg"
+ },
+ {
+  "name": "tunnel",
+  "ref": "made:tunnel",
+  "category": "places",
+  "svg": "pictures/tunnel.svg"
+ },
+ {
+  "name": "farm",
+  "ref": "made:farm",
+  "category": "places",
+  "svg": "pictures/farm.svg"
+ },
+ {
+  "name": "village",
+  "ref": "made:village",
+  "category": "places",
+  "svg": "pictures/village.svg"
+ },
+ {
+  "name": "fence",
+  "ref": "made:fence",
+  "category": "places",
+  "svg": "pictures/fence.svg"
+ },
+ {
+  "name": "engine",
+  "ref": "made:engine",
+  "category": "transport",
+  "svg": "pictures/engine.svg"
+ },
+ {
+  "name": "machine",
+  "ref": "made:machine",
+  "category": "tools",
+  "svg": "pictures/machine.svg"
+ },
+ {
+  "name": "paint",
+  "ref": "made:paint",
+  "category": "tools",
+  "svg": "pictures/paint.svg"
+ },
+ {
+  "name": "swing",
+  "ref": "made:swing",
+  "category": "toys and music",
+  "svg": "pictures/swing.svg"
+ },
+ {
+  "name": "river",
+  "ref": "made:river",
+  "category": "nature",
+  "svg": "pictures/river.svg"
+ },
+ {
+  "name": "hill",
+  "ref": "made:hill",
+  "category": "nature",
+  "svg": "pictures/hill.svg"
+ },
+ {
+  "name": "field",
+  "ref": "made:field",
+  "category": "nature",
+  "svg": "pictures/field.svg"
+ },
+ {
+  "name": "forest",
+  "ref": "made:forest",
+  "category": "nature",
+  "svg": "pictures/forest.svg"
+ },
+ {
+  "name": "mud",
+  "ref": "made:mud",
+  "category": "nature",
+  "svg": "pictures/mud.svg"
+ },
+ {
+  "name": "branch",
+  "ref": "made:branch",
+  "category": "nature",
+  "svg": "pictures/branch.svg"
+ },
+ {
+  "name": "sand",
+  "ref": "made:sand",
+  "category": "nature",
+  "svg": "pictures/sand.svg"
+ },
+ {
+  "name": "bush",
+  "ref": "made:bush",
+  "category": "nature",
+  "svg": "pictures/bush.svg"
+ },
+ {
+  "name": "stream",
+  "ref": "made:stream",
+  "category": "nature",
+  "svg": "pictures/stream.svg"
+ },
+ {
+  "name": "lake",
+  "ref": "made:lake",
+  "category": "nature",
+  "svg": "pictures/lake.svg"
+ },
+ {
+  "name": "cave",
+  "ref": "made:cave",
+  "category": "nature",
+  "svg": "pictures/cave.svg"
+ },
+ {
+  "name": "pond",
+  "ref": "made:pond",
+  "category": "nature",
+  "svg": "pictures/pond.svg"
+ },
+ {
+  "name": "storm",
+  "ref": "made:storm",
+  "category": "weather",
+  "svg": "pictures/storm.svg"
+ },
+ {
+  "name": "shadow",
+  "ref": "made:shadow",
+  "category": "weather",
+  "svg": "pictures/shadow.svg"
+ },
+ {
+  "name": "silver",
+  "ref": "made:silver",
+  "category": "materials",
+  "svg": "pictures/silver.svg"
+ },
+ {
+  "name": "metal",
+  "ref": "made:metal",
+  "category": "materials",
+  "svg": "pictures/metal.svg"
+ },
+ {
+  "name": "smoke",
+  "ref": "made:smoke",
+  "category": "materials",
+  "svg": "pictures/smoke.svg"
+ },
+ {
+  "name": "plastic",
+  "ref": "made:plastic",
+  "category": "materials",
+  "svg": "pictures/plastic.svg"
+ },
+ {
+  "name": "leather",
+  "ref": "made:leather",
+  "category": "materials",
+  "svg": "pictures/leather.svg"
+ },
+ {
+  "name": "steam",
+  "ref": "made:steam",
+  "category": "materials",
+  "svg": "pictures/steam.svg"
+ },
+ {
+  "name": "rubber",
+  "ref": "made:rubber",
+  "category": "materials",
+  "svg": "pictures/rubber.svg"
+ },
+ {
+  "name": "straw",
+  "ref": "made:straw",
+  "category": "materials",
+  "svg": "pictures/straw.svg"
+ },
+ {
+  "name": "wrap",
+  "ref": "made:wrap",
+  "category": "actions",
+  "svg": "pictures/wrap.svg"
+ },
+ {
+  "name": "draw",
+  "ref": "made:draw",
+  "category": "actions",
+  "svg": "pictures/draw.svg"
+ },
+ {
+  "name": "bite",
+  "ref": "made:bite",
+  "category": "actions",
+  "svg": "pictures/bite.svg"
+ },
+ {
+  "name": "swim",
+  "ref": "made:swim",
+  "category": "actions",
+  "svg": "pictures/swim.svg"
+ },
+ {
+  "name": "hug",
+  "ref": "made:hug",
+  "category": "actions",
+  "svg": "pictures/hug.svg"
+ },
+ {
+  "name": "wash",
+  "ref": "made:wash",
+  "category": "actions",
+  "svg": "pictures/wash.svg"
+ },
+ {
+  "name": "drag",
+  "ref": "made:drag",
+  "category": "actions",
+  "svg": "pictures/drag.svg"
+ },
+ {
+  "name": "spin",
+  "ref": "made:spin",
+  "category": "actions",
+  "svg": "pictures/spin.svg"
+ },
+ {
+  "name": "kick",
+  "ref": "made:kick",
+  "category": "actions",
+  "svg": "pictures/kick.svg"
+ },
+ {
+  "name": "feed",
+  "ref": "made:feed",
+  "category": "actions",
+  "svg": "pictures/feed.svg"
+ },
+ {
+  "name": "float",
+  "ref": "made:float",
+  "category": "actions",
+  "svg": "pictures/float.svg"
+ },
+ {
+  "name": "crawl",
+  "ref": "made:crawl",
+  "category": "actions",
+  "svg": "pictures/crawl.svg"
+ },
+ {
+  "name": "sweep",
+  "ref": "made:sweep",
+  "category": "actions",
+  "svg": "pictures/sweep.svg"
+ },
+ {
+  "name": "pour",
+  "ref": "made:pour",
+  "category": "actions",
+  "svg": "pictures/pour.svg"
+ },
+ {
+  "name": "scratch",
+  "ref": "made:scratch",
+  "category": "actions",
+  "svg": "pictures/scratch.svg"
+ },
+ {
+  "name": "frown",
+  "ref": "made:frown",
+  "category": "actions",
+  "svg": "pictures/frown.svg"
+ },
+ {
+  "name": "clap",
+  "ref": "made:clap",
+  "category": "actions",
+  "svg": "pictures/clap.svg"
+ },
+ {
+  "name": "fold",
+  "ref": "made:fold",
+  "category": "actions",
+  "svg": "pictures/fold.svg"
+ },
+ {
+  "name": "sniff",
+  "ref": "made:sniff",
+  "category": "actions",
+  "svg": "pictures/sniff.svg"
+ },
+ {
+  "name": "dig",
+  "ref": "made:dig",
+  "category": "actions",
+  "svg": "pictures/dig.svg"
+ },
+ {
+  "name": "whistle",
+  "ref": "made:whistle",
+  "category": "actions",
+  "svg": "pictures/whistle.svg"
+ },
+ {
+  "name": "cook",
+  "ref": "made:cook",
+  "category": "actions",
+  "svg": "pictures/cook.svg"
+ },
+ {
+  "name": "crouch",
+  "ref": "made:crouch",
+  "category": "actions",
+  "svg": "pictures/crouch.svg"
+ },
+ {
+  "name": "march",
+  "ref": "made:march",
+  "category": "actions",
+  "svg": "pictures/march.svg"
+ },
+ {
+  "name": "splash",
+  "ref": "made:splash",
+  "category": "actions",
+  "svg": "pictures/splash.svg"
+ },
+ {
+  "name": "lick",
+  "ref": "made:lick",
+  "category": "actions",
+  "svg": "pictures/lick.svg"
+ },
+ {
+  "name": "dive",
+  "ref": "made:dive",
+  "category": "actions",
+  "svg": "pictures/dive.svg"
+ },
+ {
+  "name": "melt",
+  "ref": "made:melt",
+  "category": "actions",
+  "svg": "pictures/melt.svg"
+ },
+ {
+  "name": "drip",
+  "ref": "made:drip",
+  "category": "actions",
+  "svg": "pictures/drip.svg"
+ },
+ {
+  "name": "skip",
+  "ref": "made:skip",
+  "category": "actions",
+  "svg": "pictures/skip.svg"
+ },
+ {
+  "name": "dirty",
+  "ref": "made:dirty",
+  "category": "describing",
+  "svg": "pictures/dirty.svg"
+ },
+ {
+  "name": "furry",
+  "ref": "made:furry",
+  "category": "describing",
+  "svg": "pictures/furry.svg"
+ },
+ {
+  "name": "sunny",
+  "ref": "made:sunny",
+  "category": "describing",
+  "svg": "pictures/sunny.svg"
+ },
+ {
+  "name": "muddy",
+  "ref": "made:muddy",
+  "category": "describing",
+  "svg": "pictures/muddy.svg"
+ },
+ {
+  "name": "wrist",
+  "ref": "made:wrist",
+  "category": "body",
+  "svg": "pictures/wrist.svg"
+ },
+ {
+  "name": "elbow",
+  "ref": "made:elbow",
+  "category": "body",
+  "svg": "pictures/elbow.svg"
+ },
+ {
+  "name": "lung",
+  "ref": "made:lung",
+  "category": "body",
+  "svg": "pictures/lung.svg"
+ },
+ {
+  "name": "ankle",
+  "ref": "made:ankle",
+  "category": "body",
+  "svg": "pictures/ankle.svg"
+ },
+ {
+  "name": "spine",
+  "ref": "made:spine",
+  "category": "body",
+  "svg": "pictures/spine.svg"
+ },
+ {
+  "name": "rib",
+  "ref": "made:rib",
+  "category": "body",
+  "svg": "pictures/rib.svg"
+ },
+ {
+  "name": "moustache",
+  "ref": "made:moustache",
+  "category": "body",
+  "svg": "pictures/moustache.svg"
+ },
+ {
+  "name": "eyelid",
+  "ref": "made:eyelid",
+  "category": "body",
+  "svg": "pictures/eyelid.svg"
+ },
+ {
+  "name": "skull",
+  "ref": "made:skull",
+  "category": "body",
+  "svg": "pictures/skull.svg"
+ },
+ {
+  "name": "skeleton",
+  "ref": "made:skeleton",
+  "category": "body",
+  "svg": "pictures/skeleton.svg"
+ },
+ {
+  "name": "fingernail",
+  "ref": "made:fingernail",
+  "category": "body",
+  "svg": "pictures/fingernail.svg"
+ },
+ {
+  "name": "aunt",
+  "ref": "made:aunt",
+  "category": "people",
+  "svg": "pictures/aunt.svg"
+ },
+ {
+  "name": "grandfather",
+  "ref": "made:grandfather",
+  "category": "people",
+  "svg": "pictures/grandfather.svg"
+ },
+ {
+  "name": "spy",
+  "ref": "made:spy",
+  "category": "people",
+  "svg": "pictures/spy.svg"
+ },
+ {
+  "name": "pirate",
+  "ref": "made:pirate",
+  "category": "people",
+  "svg": "pictures/pirate.svg"
+ },
+ {
+  "name": "grandmother",
+  "ref": "made:grandmother",
+  "category": "people",
+  "svg": "pictures/grandmother.svg"
+ },
+ {
+  "name": "thief",
+  "ref": "made:thief",
+  "category": "people",
+  "svg": "pictures/thief.svg"
+ },
+ {
+  "name": "soldier",
+  "ref": "made:soldier",
+  "category": "people",
+  "svg": "pictures/soldier.svg"
+ },
+ {
+  "name": "king",
+  "ref": "made:king",
+  "category": "people",
+  "svg": "pictures/king.svg"
+ },
+ {
+  "name": "artist",
+  "ref": "made:artist",
+  "category": "people",
+  "svg": "pictures/artist.svg"
+ },
+ {
+  "name": "judge",
+  "ref": "made:judge",
+  "category": "people",
+  "svg": "pictures/judge.svg"
+ },
+ {
+  "name": "scientist",
+  "ref": "made:scientist",
+  "category": "people",
+  "svg": "pictures/scientist.svg"
+ },
+ {
+  "name": "witch",
+  "ref": "made:witch",
+  "category": "people",
+  "svg": "pictures/witch.svg"
+ },
+ {
+  "name": "farmer",
+  "ref": "made:farmer",
+  "category": "people",
+  "svg": "pictures/farmer.svg"
+ },
+ {
+  "name": "twin",
+  "ref": "made:twin",
+  "category": "people",
+  "svg": "pictures/twin.svg"
+ },
+ {
+  "name": "nurse",
+  "ref": "made:nurse",
+  "category": "people",
+  "svg": "pictures/nurse.svg"
+ },
+ {
+  "name": "detective",
+  "ref": "made:detective",
+  "category": "people",
+  "svg": "pictures/detective.svg"
+ },
+ {
+  "name": "angel",
+  "ref": "made:angel",
+  "category": "people",
+  "svg": "pictures/angel.svg"
+ },
+ {
+  "name": "dancer",
+  "ref": "made:dancer",
+  "category": "people",
+  "svg": "pictures/dancer.svg"
+ },
+ {
+  "name": "policeman",
+  "ref": "made:policeman",
+  "category": "people",
+  "svg": "pictures/policeman.svg"
+ },
+ {
+  "name": "knight",
+  "ref": "made:knight",
+  "category": "people",
+  "svg": "pictures/knight.svg"
+ },
+ {
+  "name": "gnome",
+  "ref": "made:gnome",
+  "category": "people",
+  "svg": "pictures/gnome.svg"
+ },
+ {
+  "name": "son",
+  "ref": "made:son",
+  "category": "people",
+  "svg": "pictures/son.svg"
+ },
+ {
+  "name": "daughter",
+  "ref": "made:daughter",
+  "category": "people",
+  "svg": "pictures/daughter.svg"
+ },
+ {
+  "name": "prince",
+  "ref": "made:prince",
+  "category": "people",
+  "svg": "pictures/prince.svg"
+ },
+ {
+  "name": "princess",
+  "ref": "made:princess",
+  "category": "people",
+  "svg": "pictures/princess.svg"
+ },
+ {
+  "name": "driver",
+  "ref": "made:driver",
+  "category": "people",
+  "svg": "pictures/driver.svg"
+ },
+ {
+  "name": "whisker",
+  "ref": "made:whisker",
+  "category": "animals",
+  "svg": "pictures/whisker.svg"
+ },
+ {
+  "name": "beak",
+  "ref": "made:beak",
+  "category": "animals",
+  "svg": "pictures/beak.svg"
+ },
+ {
+  "name": "squirrel",
+  "ref": "made:squirrel",
+  "category": "animals",
+  "svg": "pictures/squirrel.svg"
+ },
+ {
+  "name": "hoof",
+  "ref": "made:hoof",
+  "category": "animals",
+  "svg": "pictures/hoof.svg"
+ },
+ {
+  "name": "fang",
+  "ref": "made:fang",
+  "category": "animals",
+  "svg": "pictures/fang.svg"
+ },
+ {
+  "name": "pigeon",
+  "ref": "made:pigeon",
+  "category": "animals",
+  "svg": "pictures/pigeon.svg"
+ },
+ {
+  "name": "mane",
+  "ref": "made:mane",
+  "category": "animals",
+  "svg": "pictures/mane.svg"
+ },
+ {
+  "name": "bull",
+  "ref": "made:bull",
+  "category": "animals",
+  "svg": "pictures/bull.svg"
+ },
+ {
+  "name": "lamb",
+  "ref": "made:lamb",
+  "category": "animals",
+  "svg": "pictures/lamb.svg"
+ },
+ {
+  "name": "wasp",
+  "ref": "made:wasp",
+  "category": "animals",
+  "svg": "pictures/wasp.svg"
+ },
+ {
+  "name": "gnat",
+  "ref": "made:gnat",
+  "category": "animals",
+  "svg": "pictures/gnat.svg"
+ },
+ {
+  "name": "wren",
+  "ref": "made:wren",
+  "category": "animals",
+  "svg": "pictures/wren.svg"
+ },
+ {
+  "name": "vegetable",
+  "ref": "made:vegetable",
+  "category": "food",
+  "svg": "pictures/vegetable.svg"
+ },
+ {
+  "name": "picnic",
+  "ref": "made:picnic",
+  "category": "food",
+  "svg": "pictures/picnic.svg"
+ },
+ {
+  "name": "crumb",
+  "ref": "made:crumb",
+  "category": "food",
+  "svg": "pictures/crumb.svg"
+ },
+ {
+  "name": "crisp",
+  "ref": "made:crisp",
+  "category": "food",
+  "svg": "pictures/crisp.svg"
+ },
+ {
+  "name": "peel",
+  "ref": "made:peel",
+  "category": "food",
+  "svg": "pictures/peel.svg"
+ },
+ {
+  "name": "sauce",
+  "ref": "made:sauce",
+  "category": "food",
+  "svg": "pictures/sauce.svg"
+ },
+ {
+  "name": "lemonade",
+  "ref": "made:lemonade",
+  "category": "food",
+  "svg": "pictures/lemonade.svg"
+ },
+ {
+  "name": "pudding",
+  "ref": "made:pudding",
+  "category": "food",
+  "svg": "pictures/pudding.svg"
+ },
+ {
+  "name": "cereal",
+  "ref": "made:cereal",
+  "category": "food",
+  "svg": "pictures/cereal.svg"
+ },
+ {
+  "name": "flour",
+  "ref": "made:flour",
+  "category": "food",
+  "svg": "pictures/flour.svg"
+ },
+ {
+  "name": "bun",
+  "ref": "made:bun",
+  "category": "food",
+  "svg": "pictures/bun.svg"
+ },
+ {
+  "name": "fudge",
+  "ref": "made:fudge",
+  "category": "food",
+  "svg": "pictures/fudge.svg"
+ },
+ {
+  "name": "bin",
+  "ref": "made:bin",
+  "category": "home",
+  "svg": "pictures/bin.svg"
+ },
+ {
+  "name": "cup",
+  "ref": "made:cup",
+  "category": "home",
+  "svg": "pictures/cup.svg"
+ },
+ {
+  "name": "cage",
+  "ref": "made:cage",
+  "category": "home",
+  "svg": "pictures/cage.svg"
+ },
+ {
+  "name": "towel",
+  "ref": "made:towel",
+  "category": "home",
+  "svg": "pictures/towel.svg"
+ },
+ {
+  "name": "sack",
+  "ref": "made:sack",
+  "category": "home",
+  "svg": "pictures/sack.svg"
+ },
+ {
+  "name": "tape",
+  "ref": "made:tape",
+  "category": "home",
+  "svg": "pictures/tape.svg"
+ },
+ {
+  "name": "pan",
+  "ref": "made:pan",
+  "category": "home",
+  "svg": "pictures/pan.svg"
+ },
+ {
+  "name": "stamp",
+  "ref": "made:stamp",
+  "category": "home",
+  "svg": "pictures/stamp.svg"
+ },
+ {
+  "name": "cushion",
+  "ref": "made:cushion",
+  "category": "home",
+  "svg": "pictures/cushion.svg"
+ },
+ {
+  "name": "oven",
+  "ref": "made:oven",
+  "category": "home",
+  "svg": "pictures/oven.svg"
+ },
+ {
+  "name": "glue",
+  "ref": "made:glue",
+  "category": "home",
+  "svg": "pictures/glue.svg"
+ },
+ {
+  "name": "rug",
+  "ref": "made:rug",
+  "category": "home",
+  "svg": "pictures/rug.svg"
+ },
+ {
+  "name": "kettle",
+  "ref": "made:kettle",
+  "category": "home",
+  "svg": "pictures/kettle.svg"
+ },
+ {
+  "name": "stool",
+  "ref": "made:stool",
+  "category": "home",
+  "svg": "pictures/stool.svg"
+ },
+ {
+  "name": "doorbell",
+  "ref": "made:doorbell",
+  "category": "home",
+  "svg": "pictures/doorbell.svg"
+ },
+ {
+  "name": "mug",
+  "ref": "made:mug",
+  "category": "home",
+  "svg": "pictures/mug.svg"
+ },
+ {
+  "name": "fridge",
+  "ref": "made:fridge",
+  "category": "home",
+  "svg": "pictures/fridge.svg"
+ },
+ {
+  "name": "barrel",
+  "ref": "made:barrel",
+  "category": "home",
+  "svg": "pictures/barrel.svg"
+ },
+ {
+  "name": "wardrobe",
+  "ref": "made:wardrobe",
+  "category": "home",
+  "svg": "pictures/wardrobe.svg"
+ },
+ {
+  "name": "magazine",
+  "ref": "made:magazine",
+  "category": "home",
+  "svg": "pictures/magazine.svg"
+ },
+ {
+  "name": "penny",
+  "ref": "made:penny",
+  "category": "home",
+  "svg": "pictures/penny.svg"
+ },
+ {
+  "name": "mattress",
+  "ref": "made:mattress",
+  "category": "home",
+  "svg": "pictures/mattress.svg"
+ },
+ {
+  "name": "badge",
+  "ref": "made:badge",
+  "category": "home",
+  "svg": "pictures/badge.svg"
+ },
+ {
+  "name": "comb",
+  "ref": "made:comb",
+  "category": "home",
+  "svg": "pictures/comb.svg"
+ },
+ {
+  "name": "mop",
+  "ref": "made:mop",
+  "category": "home",
+  "svg": "pictures/mop.svg"
+ },
+ {
+  "name": "vacuum",
+  "ref": "made:vacuum",
+  "category": "home",
+  "svg": "pictures/vacuum.svg"
+ },
+ {
+  "name": "menu",
+  "ref": "made:menu",
+  "category": "home",
+  "svg": "pictures/menu.svg"
+ },
+ {
+  "name": "wallet",
+  "ref": "made:wallet",
+  "category": "home",
+  "svg": "pictures/wallet.svg"
+ },
+ {
+  "name": "skirt",
+  "ref": "made:skirt",
+  "category": "clothes",
+  "svg": "pictures/skirt.svg"
+ },
+ {
+  "name": "mask",
+  "ref": "made:mask",
+  "category": "clothes",
+  "svg": "pictures/mask.svg"
+ },
+ {
+  "name": "costume",
+  "ref": "made:costume",
+  "category": "clothes",
+  "svg": "pictures/costume.svg"
+ },
+ {
+  "name": "pyjamas",
+  "ref": "made:pyjamas",
+  "category": "clothes",
+  "svg": "pictures/pyjamas.svg"
+ },
+ {
+  "name": "handkerchief",
+  "ref": "made:handkerchief",
+  "category": "clothes",
+  "svg": "pictures/handkerchief.svg"
+ },
+ {
+  "name": "jumper",
+  "ref": "made:jumper",
+  "category": "clothes",
+  "svg": "pictures/jumper.svg"
+ },
+ {
+  "name": "cloak",
+  "ref": "made:cloak",
+  "category": "clothes",
+  "svg": "pictures/cloak.svg"
+ },
+ {
+  "name": "apron",
+  "ref": "made:apron",
+  "category": "clothes",
+  "svg": "pictures/apron.svg"
+ },
+ {
+  "name": "slipper",
+  "ref": "made:slipper",
+  "category": "clothes",
+  "svg": "pictures/slipper.svg"
+ },
+ {
+  "name": "necklace",
+  "ref": "made:necklace",
+  "category": "clothes",
+  "svg": "pictures/necklace.svg"
+ },
+ {
+  "name": "wig",
+  "ref": "made:wig",
+  "category": "clothes",
+  "svg": "pictures/wig.svg"
+ },
+ {
+  "name": "market",
+  "ref": "made:market",
+  "category": "places",
+  "svg": "pictures/market.svg"
+ },
+ {
+  "name": "corridor",
+  "ref": "made:corridor",
+  "category": "places",
+  "svg": "pictures/corridor.svg"
+ },
+ {
+  "name": "pavement",
+  "ref": "made:pavement",
+  "category": "places",
+  "svg": "pictures/pavement.svg"
+ },
+ {
+  "name": "playground",
+  "ref": "made:playground",
+  "category": "places",
+  "svg": "pictures/playground.svg"
+ },
+ {
+  "name": "classroom",
+  "ref": "made:classroom",
+  "category": "places",
+  "svg": "pictures/classroom.svg"
+ },
+ {
+  "name": "zoo",
+  "ref": "made:zoo",
+  "category": "places",
+  "svg": "pictures/zoo.svg"
+ },
+ {
+  "name": "museum",
+  "ref": "made:museum",
+  "category": "places",
+  "svg": "pictures/museum.svg"
+ },
+ {
+  "name": "cabin",
+  "ref": "made:cabin",
+  "category": "places",
+  "svg": "pictures/cabin.svg"
+ },
+ {
+  "name": "garage",
+  "ref": "made:garage",
+  "category": "places",
+  "svg": "pictures/garage.svg"
+ },
+ {
+  "name": "restaurant",
+  "ref": "made:restaurant",
+  "category": "places",
+  "svg": "pictures/restaurant.svg"
+ },
+ {
+  "name": "hedge",
+  "ref": "made:hedge",
+  "category": "places",
+  "svg": "pictures/hedge.svg"
+ },
+ {
+  "name": "chimney",
+  "ref": "made:chimney",
+  "category": "places",
+  "svg": "pictures/chimney.svg"
+ },
+ {
+  "name": "fireplace",
+  "ref": "made:fireplace",
+  "category": "places",
+  "svg": "pictures/fireplace.svg"
+ },
+ {
+  "name": "barn",
+  "ref": "made:barn",
+  "category": "places",
+  "svg": "pictures/barn.svg"
+ },
+ {
+  "name": "basement",
+  "ref": "made:basement",
+  "category": "places",
+  "svg": "pictures/basement.svg"
+ },
+ {
+  "name": "cafe",
+  "ref": "made:cafe",
+  "category": "places",
+  "svg": "pictures/cafe.svg"
+ },
+ {
+  "name": "doorstep",
+  "ref": "made:doorstep",
+  "category": "places",
+  "svg": "pictures/doorstep.svg"
+ },
+ {
+  "name": "cottage",
+  "ref": "made:cottage",
+  "category": "places",
+  "svg": "pictures/cottage.svg"
+ },
+ {
+  "name": "van",
+  "ref": "made:van",
+  "category": "transport",
+  "svg": "pictures/van.svg"
+ },
+ {
+  "name": "sail",
+  "ref": "made:sail",
+  "category": "transport",
+  "svg": "pictures/sail.svg"
+ },
+ {
+  "name": "carriage",
+  "ref": "made:carriage",
+  "category": "transport",
+  "svg": "pictures/carriage.svg"
+ },
+ {
+  "name": "pipe",
+  "ref": "made:pipe",
+  "category": "tools",
+  "svg": "pictures/pipe.svg"
+ },
+ {
+  "name": "bolt",
+  "ref": "made:bolt",
+  "category": "tools",
+  "svg": "pictures/bolt.svg"
+ },
+ {
+  "name": "tool",
+  "ref": "made:tool",
+  "category": "tools",
+  "svg": "pictures/tool.svg"
+ },
+ {
+  "name": "nail",
+  "ref": "made:nail",
+  "category": "tools",
+  "svg": "pictures/nail.svg"
+ },
+ {
+  "name": "screw",
+  "ref": "made:screw",
+  "category": "tools",
+  "svg": "pictures/screw.svg"
+ },
+ {
+  "name": "lever",
+  "ref": "made:lever",
+  "category": "tools",
+  "svg": "pictures/lever.svg"
+ },
+ {
+  "name": "robot",
+  "ref": "made:robot",
+  "category": "tools",
+  "svg": "pictures/robot.svg"
+ },
+ {
+  "name": "hinge",
+  "ref": "made:hinge",
+  "category": "tools",
+  "svg": "pictures/hinge.svg"
+ },
+ {
+  "name": "pedal",
+  "ref": "made:pedal",
+  "category": "tools",
+  "svg": "pictures/pedal.svg"
+ },
+ {
+  "name": "net",
+  "ref": "made:net",
+  "category": "tools",
+  "svg": "pictures/net.svg"
+ },
+ {
+  "name": "wire",
+  "ref": "made:wire",
+  "category": "tools",
+  "svg": "pictures/wire.svg"
+ },
+ {
+  "name": "sling",
+  "ref": "made:sling",
+  "category": "toys and music",
+  "svg": "pictures/sling.svg"
+ },
+ {
+  "name": "marble",
+  "ref": "made:marble",
+  "category": "toys and music",
+  "svg": "pictures/marble.svg"
+ },
+ {
+  "name": "maze",
+  "ref": "made:maze",
+  "category": "toys and music",
+  "svg": "pictures/maze.svg"
+ },
+ {
+  "name": "jungle",
+  "ref": "made:jungle",
+  "category": "nature",
+  "svg": "pictures/jungle.svg"
+ },
+ {
+  "name": "root",
+  "ref": "made:root",
+  "category": "nature",
+  "svg": "pictures/root.svg"
+ },
+ {
+  "name": "seed",
+  "ref": "made:seed",
+  "category": "nature",
+  "svg": "pictures/seed.svg"
+ },
+ {
+  "name": "oak",
+  "ref": "made:oak",
+  "category": "nature",
+  "svg": "pictures/oak.svg"
+ },
+ {
+  "name": "log",
+  "ref": "made:log",
+  "category": "nature",
+  "svg": "pictures/log.svg"
+ },
+ {
+  "name": "soil",
+  "ref": "made:soil",
+  "category": "nature",
+  "svg": "pictures/soil.svg"
+ },
+ {
+  "name": "hay",
+  "ref": "made:hay",
+  "category": "nature",
+  "svg": "pictures/hay.svg"
+ },
+ {
+  "name": "puddle",
+  "ref": "made:puddle",
+  "category": "nature",
+  "svg": "pictures/puddle.svg"
+ },
+ {
+  "name": "twig",
+  "ref": "made:twig",
+  "category": "nature",
+  "svg": "pictures/twig.svg"
+ },
+ {
+  "name": "stalk",
+  "ref": "made:stalk",
+  "category": "nature",
+  "svg": "pictures/stalk.svg"
+ },
+ {
+  "name": "crystal",
+  "ref": "made:crystal",
+  "category": "nature",
+  "svg": "pictures/crystal.svg"
+ },
+ {
+  "name": "weed",
+  "ref": "made:weed",
+  "category": "nature",
+  "svg": "pictures/weed.svg"
+ },
+ {
+  "name": "cliff",
+  "ref": "made:cliff",
+  "category": "nature",
+  "svg": "pictures/cliff.svg"
+ },
+ {
+  "name": "petal",
+  "ref": "made:petal",
+  "category": "nature",
+  "svg": "pictures/petal.svg"
+ },
+ {
+  "name": "seaweed",
+  "ref": "made:seaweed",
+  "category": "nature",
+  "svg": "pictures/seaweed.svg"
+ },
+ {
+  "name": "valley",
+  "ref": "made:valley",
+  "category": "nature",
+  "svg": "pictures/valley.svg"
+ },
+ {
+  "name": "fossil",
+  "ref": "made:fossil",
+  "category": "nature",
+  "svg": "pictures/fossil.svg"
+ },
+ {
+  "name": "flood",
+  "ref": "made:flood",
+  "category": "weather",
+  "svg": "pictures/flood.svg"
+ },
+ {
+  "name": "frost",
+  "ref": "made:frost",
+  "category": "weather",
+  "svg": "pictures/frost.svg"
+ },
+ {
+  "name": "loop",
+  "ref": "made:loop",
+  "category": "shapes",
+  "svg": "pictures/loop.svg"
+ },
+ {
+  "name": "dot",
+  "ref": "made:dot",
+  "category": "shapes",
+  "svg": "pictures/dot.svg"
+ },
+ {
+  "name": "arrow",
+  "ref": "made:arrow",
+  "category": "shapes",
+  "svg": "pictures/arrow.svg"
+ },
+ {
+  "name": "stripe",
+  "ref": "made:stripe",
+  "category": "shapes",
+  "svg": "pictures/stripe.svg"
+ },
+ {
+  "name": "spiral",
+  "ref": "made:spiral",
+  "category": "shapes",
+  "svg": "pictures/spiral.svg"
+ },
+ {
+  "name": "triangle",
+  "ref": "made:triangle",
+  "category": "shapes",
+  "svg": "pictures/triangle.svg"
+ },
+ {
+  "name": "cube",
+  "ref": "made:cube",
+  "category": "shapes",
+  "svg": "pictures/cube.svg"
+ },
+ {
+  "name": "cardboard",
+  "ref": "made:cardboard",
+  "category": "materials",
+  "svg": "pictures/cardboard.svg"
+ },
+ {
+  "name": "cotton",
+  "ref": "made:cotton",
+  "category": "materials",
+  "svg": "pictures/cotton.svg"
+ },
+ {
+  "name": "wool",
+  "ref": "made:wool",
+  "category": "materials",
+  "svg": "pictures/wool.svg"
+ },
+ {
+  "name": "coal",
+  "ref": "made:coal",
+  "category": "materials",
+  "svg": "pictures/coal.svg"
+ },
+ {
+  "name": "chew",
+  "ref": "made:chew",
+  "category": "actions",
+  "svg": "pictures/chew.svg"
+ },
+ {
+  "name": "spill",
+  "ref": "made:spill",
+  "category": "actions",
+  "svg": "pictures/spill.svg"
+ },
+ {
+  "name": "kneel",
+  "ref": "made:kneel",
+  "category": "actions",
+  "svg": "pictures/kneel.svg"
+ },
+ {
+  "name": "snore",
+  "ref": "made:snore",
+  "category": "actions",
+  "svg": "pictures/snore.svg"
+ },
+ {
+  "name": "stir",
+  "ref": "made:stir",
+  "category": "actions",
+  "svg": "pictures/stir.svg"
+ },
+ {
+  "name": "bake",
+  "ref": "made:bake",
+  "category": "actions",
+  "svg": "pictures/bake.svg"
+ },
+ {
+  "name": "yawn",
+  "ref": "made:yawn",
+  "category": "actions",
+  "svg": "pictures/yawn.svg"
+ },
+ {
+  "name": "cough",
+  "ref": "made:cough",
+  "category": "actions",
+  "svg": "pictures/cough.svg"
+ },
+ {
+  "name": "pant",
+  "ref": "made:pant",
+  "category": "actions",
+  "svg": "pictures/pant.svg"
+ },
+ {
+  "name": "hatch",
+  "ref": "made:hatch",
+  "category": "actions",
+  "svg": "pictures/hatch.svg"
+ },
+ {
+  "name": "sneeze",
+  "ref": "made:sneeze",
+  "category": "actions",
+  "svg": "pictures/sneeze.svg"
+ },
+ {
+  "name": "chop",
+  "ref": "made:chop",
+  "category": "actions",
+  "svg": "pictures/chop.svg"
+ },
+ {
+  "name": "knit",
+  "ref": "made:knit",
+  "category": "actions",
+  "svg": "pictures/knit.svg"
+ },
+ {
+  "name": "curly",
+  "ref": "made:curly",
+  "category": "describing",
+  "svg": "pictures/curly.svg"
+ },
+ {
+  "name": "icy",
+  "ref": "made:icy",
+  "category": "describing",
+  "svg": "pictures/icy.svg"
+ },
+ {
+  "name": "bald",
+  "ref": "made:bald",
+  "category": "describing",
+  "svg": "pictures/bald.svg"
+ },
+ {
+  "name": "striped",
+  "ref": "made:striped",
+  "category": "describing",
+  "svg": "pictures/striped.svg"
+ },
+ {
+  "name": "rainy",
+  "ref": "made:rainy",
+  "category": "describing",
+  "svg": "pictures/rainy.svg"
+ }
+]

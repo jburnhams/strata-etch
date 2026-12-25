@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs><clipPath id="f"><path d="M104 180C140 140 220 132 290 148C355 163 408 190 438 232C458 270 440 310 415 345C385 390 385 415 382 448C374 505 195 512 170 448C154 405 165 365 132 310C102 260 90 215 104 180Z" /></clipPath></defs>
+<path fill="#ffca28" d="M104 180C140 140 220 132 290 148C355 163 408 190 438 232C458 270 440 310 415 345C385 390 385 415 382 448C374 505 195 512 170 448C154 405 165 365 132 310C102 260 90 215 104 180Z" />
+<g clip-path="url(#f)"><path fill="#f5a623" d="M460 200C445 300 350 360 355 440C357 475 330 490 290 497L300 520H470Z" /></g>
+<path d="M138 260C150 290 170 310 180 345" fill="none" stroke="#ffe082" stroke-width="16" stroke-linecap="round" />
+
+<ellipse cx="160" cy="132" rx="58" ry="78" fill="#f5a623" />
+<ellipse cx="154" cy="128" rx="51" ry="73" fill="#ffca28" />
+<ellipse cx="272" cy="112" rx="35" ry="56" fill="#f5a623" />
+<ellipse cx="268" cy="109" rx="30" ry="52" fill="#ffca28" />
+<ellipse cx="338" cy="138" rx="33" ry="50" fill="#f5a623" />
+<ellipse cx="334" cy="135" rx="28" ry="46" fill="#ffca28" />
+<ellipse cx="393" cy="175" rx="30" ry="44" fill="#f5a623" />
+<ellipse cx="389" cy="172" rx="25" ry="40" fill="#ffca28" />
+<ellipse cx="433" cy="224" rx="27" ry="38" fill="#f5a623" />
+<ellipse cx="429" cy="221" rx="22" ry="34" fill="#ffca28" />
+
+<g fill="#ffab91">
+<path d="M122 108C122 56 188 56 188 108C188 138 176 144 155 144C134 144 122 138 122 108Z" />
+<ellipse cx="269" cy="83" rx="18" ry="22" />
+<ellipse cx="335" cy="111" rx="16" ry="19" />
+<ellipse cx="390" cy="150" rx="14" ry="16" />
+<ellipse cx="430" cy="201" rx="12" ry="14" />
+</g>
+<g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round">
+<path d="M136 102Q138 82 153 76" /><path d="M259 80Q261 70 268 68" /><path d="M326 107Q328 100 333 98" />
+</g>
+<ellipse cx="160" cy="131" rx="78" ry="103" fill="none" stroke="#e53935" stroke-width="16" />
+</svg>

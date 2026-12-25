@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><path fill="#90caf9" d="M26 282V184Q26 174 34 169L256 42V150Z" />
+<path fill="#64b5f6" d="M256 42L478 169Q486 174 486 184V282L256 150Z" />
+<path fill="#e3f2fd" d="M26 260L256 128L486 260V282L256 150L26 282Z" />
+<path fill="#a9602c" d="M26 282L256 414V462Q251 462 244 458L38 340Q26 333 26 320Z" />
+<path fill="#85461f" d="M486 282L256 414V462Q261 462 268 458L474 340Q486 333 486 320Z" />
+<path fill="#f2b05e" d="M256 150L486 282L256 414L26 282Z" />
+<path fill="#e59a45" d="M294.3 172L332.7 194L102.7 326L64.3 304ZM371 216L409.3 238L179.3 370L141 348ZM447.7 260L486 282L256 414L217.7 392Z" />
+<g fill="none" stroke="#a9602c" stroke-width="6" stroke-linecap="round">
+<path d="M294.3 172L64.3 304M332.7 194L102.7 326M371 216L141 348M409.3 238L179.3 370M447.7 260L217.7 392" />
+<path d="M183 192L221 214M167 245L205 267M329 238L367 260M126 314L164 336M322 288L360 310M276 359L314 381" />
+</g>
+<path fill="none" stroke="#ffe0a8" stroke-width="10" stroke-linecap="round" d="M62 282L130 243M112 292L141 275" />
+<path fill="none" stroke="#e3f2fd" stroke-width="10" stroke-linecap="round" d="M50 220V182L112 146" />
+</svg>

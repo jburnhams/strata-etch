@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="g"><path d="M256 52C400 52 488 150 488 300C488 420 420 480 256 480C92 480 24 420 24 300C24 150 112 52 256 52Z" /></clipPath>
+<clipPath id="p"><path d="M236 50C232 100 340 130 338 196C336 264 164 270 140 342C122 398 118 440 100 490L384 490C366 440 298 420 302 376C308 320 422 288 418 206C414 128 280 100 276 50Z" /></clipPath>
+</defs>
+<g clip-path="url(#g)">
+<rect width="512" height="512" fill="#5fae3f" />
+<path d="M488 260C480 410 390 455 250 455C140 455 60 430 30 370L0 512H512Z" fill="#3f8a32" />
+<path d="M236 50C232 100 340 130 338 196C336 264 164 270 140 342C122 398 118 440 100 490L384 490C366 440 298 420 302 376C308 320 422 288 418 206C414 128 280 100 276 50Z" fill="#e8b96a" />
+<g clip-path="url(#p)">
+<path d="M276 50C280 100 414 128 418 206C422 288 308 320 302 376C298 420 366 440 384 490L350 490C330 440 272 420 276 370C284 308 394 278 392 208C388 134 266 104 262 50Z" fill="#c48a43" />
+<g fill="#f7d99c">
+<ellipse cx="222" cy="435" rx="42" ry="22" /><ellipse cx="228" cy="353" rx="34" ry="18" /><ellipse cx="317" cy="278" rx="28" ry="14" /><ellipse cx="371" cy="202" rx="19" ry="12" /><ellipse cx="306" cy="125" rx="13" ry="8" />
+</g>
+</g>
+</g>
+<path d="M62 242C76 164 126 108 192 82" fill="none" stroke="#a4dc6c" stroke-width="16" stroke-linecap="round" />
+<g fill="#2f7d32">
+<circle cx="120" cy="208" r="36" /><circle cx="164" cy="216" r="30" /><circle cx="142" cy="178" r="36" />
+</g>
+<g fill="none" stroke="#8fd05a" stroke-width="10" stroke-linecap="round"><path d="M122 172Q130 158 146 157" /></g>
+<g fill="#fff">
+<g id="f"><circle cx="90" cy="323" r="14" /><circle cx="108" cy="336" r="14" /><circle cx="101" cy="357" r="14" /><circle cx="79" cy="357" r="14" /><circle cx="72" cy="336" r="14" /></g>
+</g>
+<circle cx="90" cy="342" r="11" fill="#ffc928" />
+<g fill="#ff7096">
+<circle cx="412" cy="339" r="14" /><circle cx="430" cy="352" r="14" /><circle cx="423" cy="373" r="14" /><circle cx="401" cy="373" r="14" /><circle cx="394" cy="352" r="14" />
+</g>
+<circle cx="412" cy="358" r="11" fill="#ffdc4d" />
+<g fill="none" stroke="#2f7d32" stroke-width="9" stroke-linecap="round">
+<path d="M190 290l-10-20M194 290v-25M198 290l12-19M416 130l-9-17M421 130l3-22M426 130l13-15" />
+</g>
+</svg>

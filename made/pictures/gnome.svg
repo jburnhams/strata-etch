@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="h"><path d="M118 214C160 150 196 50 282 18C302 12 318 24 310 40C350 80 372 150 394 214Q256 250 118 214Z" /></clipPath>
+<clipPath id="t"><path d="M160 270Q256 240 352 270Q390 340 392 436Q256 466 120 436Q122 340 160 270Z" /></clipPath>
+<clipPath id="b"><path d="M148 232C130 300 160 350 196 362Q205 392 232 388Q240 410 256 418Q272 410 280 388Q307 392 316 362C352 350 382 300 364 232Q310 215 256 240Q202 215 148 232Z" /></clipPath>
+</defs>
+
+<path d="M160 428H248V478Q248 494 230 494H138Q112 494 114 474Q118 450 160 448Z" fill="#795548" />
+<path d="M352 428H264V478Q264 494 282 494H374Q400 494 398 474Q394 450 352 448Z" fill="#795548" />
+<path d="M115 478Q180 486 248 474V478Q248 494 230 494H138Q117 494 115 478ZM397 478Q332 486 264 474V478Q264 494 282 494H374Q395 494 397 478Z" fill="#4e342e" />
+<path d="M135 465Q145 457 162 457M377 465Q367 457 350 457" fill="none" stroke="#a1887f" stroke-width="9" stroke-linecap="round" />
+
+<path d="M160 270Q256 240 352 270Q390 340 392 436Q256 466 120 436Q122 340 160 270Z" fill="#2e9be6" />
+<g clip-path="url(#t)">
+<path d="M352 260Q390 360 390 470H320Q365 370 352 260ZM110 424Q256 450 400 424V480H110Z" fill="#1565c0" />
+<path d="M110 385Q256 410 400 385V421Q256 448 110 421Z" fill="#5d4037" />
+</g>
+<rect x="228" y="391" width="56" height="44" rx="10" fill="#ffca28" />
+<rect x="243" y="403" width="26" height="20" rx="4" fill="#5d4037" />
+<path d="M237 401Q240 397 248 397" fill="none" stroke="#fff59d" stroke-width="6" stroke-linecap="round" />
+
+<path d="M164 272Q108 292 92 368Q90 390 118 394Q146 398 154 374L188 310Z" fill="#2e9be6" />
+<path d="M348 272Q404 292 420 368Q422 390 394 394Q366 398 358 374L324 310Z" fill="#1565c0" />
+<path d="M150 290Q122 312 112 352" fill="none" stroke="#90caf9" stroke-width="11" stroke-linecap="round" />
+<circle cx="116" cy="401" r="29" fill="#ffc9a0" />
+<circle cx="396" cy="401" r="29" fill="#ffc9a0" />
+<path d="M89 410Q116 440 143 412Q128 424 89 410ZM369 412Q396 440 423 410Q384 424 369 412Z" fill="#e59a70" />
+
+<circle cx="138" cy="232" r="30" fill="#ffc9a0" />
+<circle cx="374" cy="232" r="30" fill="#e59a70" />
+<circle cx="140" cy="232" r="13" fill="#e59a70" />
+<path d="M146 200Q256 170 366 200V250Q340 310 256 310Q172 310 146 250Z" fill="#ffc9a0" />
+
+<path d="M148 232C130 300 160 350 196 362Q205 392 232 388Q240 410 256 418Q272 410 280 388Q307 392 316 362C352 350 382 300 364 232Q310 215 256 240Q202 215 148 232Z" fill="#f5f7fa" />
+<g clip-path="url(#b)"><path d="M370 225C390 370 300 390 256 430L390 430V225ZM175 340Q256 400 330 345Q300 395 256 418Q200 390 175 340Z" fill="#cfd8dc" /></g>
+<path d="M164 270Q170 310 192 330" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" />
+
+<path d="M234 297Q256 325 278 297Z" fill="#8d3b35" />
+<path d="M256 273C230 260 204 298 162 280C180 326 232 320 256 298C280 320 332 326 350 280C308 298 282 260 256 273Z" fill="#fff" />
+<path d="M180 301Q220 324 256 298Q292 324 332 301Q300 334 256 310Q212 334 180 301Z" fill="#cfd8dc" />
+<ellipse cx="208" cy="240" rx="12" ry="16" fill="#3e2723" />
+<ellipse cx="304" cy="240" rx="12" ry="16" fill="#3e2723" />
+<circle cx="212" cy="234" r="4.5" fill="#fff" /><circle cx="308" cy="234" r="4.5" fill="#fff" />
+<ellipse cx="256" cy="262" rx="33" ry="28" fill="#f8977f" />
+<path d="M240 254Q246 244 258 244" fill="none" stroke="#ffd0c2" stroke-width="8" stroke-linecap="round" />
+
+<path d="M118 214C160 150 196 50 282 18C302 12 318 24 310 40C350 80 372 150 394 214Q256 250 118 214Z" fill="#f44336" />
+<g clip-path="url(#h)"><path d="M300 30C330 90 350 170 340 260H420V100L320 10ZM100 195Q256 230 410 195V260H100Z" fill="#c62828" /></g>
+<path d="M170 178Q202 105 248 62" fill="none" stroke="#ff8a80" stroke-width="16" stroke-linecap="round" />
+<path d="M208 217Q216 206 236 208M276 208Q296 206 304 217" fill="none" stroke="#cfd8dc" stroke-width="12" stroke-linecap="round" />
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs><clipPath id="f"><path d="M160 80C165 180 175 250 152 300C130 335 100 350 102 392C104 432 137 450 180 448C222 446 245 420 288 420C330 420 345 448 405 448C445 448 482 440 483 413C484 386 455 376 425 366C370 346 318 310 292 260C275 225 278 150 282 80Z" /></clipPath></defs>
+<path fill="#ffc083" d="M160 80C165 180 175 250 152 300C130 335 100 350 102 392C104 432 137 450 180 448C222 446 245 420 288 420C330 420 345 448 405 448C445 448 482 440 483 413C484 386 455 376 425 366C370 346 318 310 292 260C275 225 278 150 282 80Z" />
+<g clip-path="url(#f)">
+<path fill="#e89a5f" d="M90 405C120 440 160 440 200 428C240 415 260 396 295 398C340 400 360 432 410 430C450 430 475 420 495 400V470H90Z" />
+<path fill="#e89a5f" d="M282 80C275 160 272 230 300 285L325 300C290 240 292 160 300 80Z" />
+<ellipse cx="147" cy="392" rx="68" ry="62" fill="#ff7f6e" />
+<path fill="#e85a55" d="M80 390C90 440 150 462 215 432C180 440 110 440 100 375Z" />
+<path fill="none" stroke="#ffc0b0" stroke-width="13" stroke-linecap="round" d="M122 381Q126 360 147 348" />
+</g>
+<path fill="none" stroke="#ffdcb5" stroke-width="15" stroke-linecap="round" d="M187 145C189 200 192 245 182 290" />
+<path fill="none" stroke="#d9874f" stroke-width="8" stroke-linecap="round" d="M425 446Q416 425 426 405M236 285Q258 300 254 326" />
+<path fill="#ffe3d3" d="M441 385C455 381 472 388 475 399C464 404 446 399 441 385Z" />
+<rect x="135" y="32" width="172" height="86" rx="36" fill="#4285f4" />
+<path fill="#2a66c8" d="M137 82C170 100 270 100 306 78C310 104 295 118 271 118H171C149 118 138 104 137 82Z" />
+<path fill="none" stroke="#93bbff" stroke-width="12" stroke-linecap="round" d="M160 63Q167 50 190 48" />
+<circle cx="153" cy="390" r="92" fill="none" stroke="#f4364c" stroke-width="16" />
+</svg>

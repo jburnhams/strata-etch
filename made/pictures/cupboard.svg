@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><rect x="146" y="432" width="52" height="54" rx="18" fill="#8a4b22" />
+<rect x="406" y="432" width="52" height="54" rx="18" fill="#8a4b22" />
+<rect x="128" y="64" width="348" height="390" rx="24" fill="#d98a3d" />
+<path d="M448 70Q476 70 476 96V430Q476 454 450 454H152Q132 454 130 438H440Q454 438 454 422V80Z" fill="#ad6328" />
+<rect x="114" y="30" width="376" height="56" rx="22" fill="#d98a3d" />
+<path d="M116 66Q122 70 140 70H464Q482 70 489 56Q493 86 464 86H140Q118 86 116 66Z" fill="#ad6328" />
+<path d="M140 47H250" stroke="#ffd08a" stroke-width="12" stroke-linecap="round" />
+
+<rect x="146" y="98" width="152" height="330" rx="10" fill="#6b3818" />
+<path d="M146 190H298V210H146ZM146 300H298V320H146Z" fill="#f0a956" />
+
+<path d="M250 149Q286 144 280 166Q272 182 248 174" fill="none" stroke="#d94a43" stroke-width="10" stroke-linecap="round" />
+<path d="M192 134H256V166Q256 190 232 190H216Q192 190 192 166Z" fill="#f26158" />
+<path d="M242 134H256V166Q256 190 232 190H222Q242 184 242 164Z" fill="#c93c38" />
+<path d="M204 147V164" stroke="#ffc1b8" stroke-width="8" stroke-linecap="round" />
+
+<g fill="#f4fbff">
+<rect x="172" y="282" width="112" height="18" rx="9" />
+<rect x="172" y="262" width="112" height="18" rx="9" />
+<rect x="172" y="242" width="112" height="18" rx="9" />
+</g>
+<path d="M184 256H272M184 276H272M184 296H272" stroke="#69b7e8" stroke-width="6" stroke-linecap="round" />
+
+<rect x="188" y="352" width="80" height="76" rx="22" fill="#58bd69" />
+<path d="M250 353Q268 358 268 376V406Q268 428 246 428H200Q246 420 250 390Z" fill="#35934a" />
+<rect x="196" y="336" width="64" height="24" rx="9" fill="#ffd34d" />
+<path d="M204 372V398" stroke="#c8f2c8" stroke-width="10" stroke-linecap="round" />
+
+<rect x="306" y="98" width="148" height="330" rx="14" fill="#eea04b" />
+<path d="M438 100Q454 102 454 116V412Q454 428 438 428H320Q308 428 306 418H434Q440 418 440 410Z" fill="#bd702f" />
+<rect x="328" y="124" width="100" height="126" rx="16" fill="#d98a3d" />
+<rect x="328" y="274" width="100" height="126" rx="16" fill="#d98a3d" />
+<path d="M322 122V220" stroke="#ffd08a" stroke-width="10" stroke-linecap="round" />
+<circle cx="326" cy="262" r="17" fill="#ffd34d" />
+<circle cx="321" cy="257" r="5" fill="#fffdf5" />
+
+<path d="M146 98L48 58Q36 54 36 70V456Q36 472 48 467L146 428Z" fill="#eea04b" />
+<path d="M146 98V428L48 467Q36 472 36 456V444L132 410V92Z" fill="#bd702f" />
+<path d="M58 104L118 126V240L58 236ZM58 278L118 276V388L58 408Z" fill="#d98a3d" stroke="#d98a3d" stroke-width="12" stroke-linejoin="round" />
+<path d="M49 82V180" stroke="#ffd08a" stroke-width="9" stroke-linecap="round" />
+<circle cx="112" cy="258" r="15" fill="#ffd34d" />
+<circle cx="107" cy="253" r="5" fill="#fffdf5" />
+</svg>

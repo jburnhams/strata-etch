@@ -1,0 +1,2138 @@
+[
+ {
+  "word": "head",
+  "group": "body",
+  "meaning": "the upper part of the human body or the front part of the body in animals; contains the face and brains"
+ },
+ {
+  "word": "eye",
+  "group": "body",
+  "meaning": "the organ of sight"
+ },
+ {
+  "word": "hand",
+  "group": "body",
+  "meaning": "the (prehensile) extremity of the superior limb"
+ },
+ {
+  "word": "foot",
+  "group": "body",
+  "meaning": "the part of the leg of a human being below the ankle joint"
+ },
+ {
+  "word": "nose",
+  "group": "body",
+  "meaning": "the organ of smell and entrance to the respiratory tract; the prominent part of the face of man or other mammals"
+ },
+ {
+  "word": "leg",
+  "group": "body",
+  "meaning": "a human limb; commonly used to refer to a whole limb but technically only the part of the limb between the knee and ankle"
+ },
+ {
+  "word": "mouth",
+  "group": "body",
+  "meaning": "the opening through which food is taken in and vocalizations emerge"
+ },
+ {
+  "word": "hair",
+  "group": "body",
+  "meaning": "a covering for the body (or parts of it) consisting of a dense growth of threadlike structures (as on the human head); helps to prevent heat loss"
+ },
+ {
+  "word": "ear",
+  "group": "body",
+  "meaning": "the sense organ for hearing and equilibrium"
+ },
+ {
+  "word": "arm",
+  "group": "body",
+  "meaning": "a human limb; technically the part of the superior limb between the shoulder and the elbow but commonly used to refer to the whole superior limb"
+ },
+ {
+  "word": "heart",
+  "group": "body",
+  "meaning": "the hollow muscular organ located behind the sternum and between the lungs; its rhythmic contractions move the blood through the body"
+ },
+ {
+  "word": "finger",
+  "group": "body",
+  "meaning": "any of the terminal members of the hand (sometimes excepting the thumb)"
+ },
+ {
+  "word": "shoulder",
+  "group": "body",
+  "meaning": "the part of the body between the neck and the upper arm"
+ },
+ {
+  "word": "neck",
+  "group": "body",
+  "meaning": "the part of an organism (human or animal) that connects the head to the rest of the body"
+ },
+ {
+  "word": "chest",
+  "group": "body",
+  "meaning": "the part of the human torso between the neck and the diaphragm or the corresponding part in other vertebrates"
+ },
+ {
+  "word": "knee",
+  "group": "body",
+  "meaning": "hinge joint in the human leg connecting the tibia and fibula with the femur and protected in front by the patella"
+ },
+ {
+  "word": "skin",
+  "group": "body",
+  "meaning": "a natural protective body covering and site of the sense of touch"
+ },
+ {
+  "word": "lip",
+  "group": "body",
+  "meaning": "either of two fleshy folds of tissue that surround the mouth and play a role in speaking"
+ },
+ {
+  "word": "friend",
+  "group": "people",
+  "meaning": "a person you know well and regard with affection and trust"
+ },
+ {
+  "word": "family",
+  "group": "people",
+  "meaning": "primary social group; parents and children"
+ },
+ {
+  "word": "mum",
+  "group": "people",
+  "meaning": "informal terms for a mother"
+ },
+ {
+  "word": "girl",
+  "group": "people",
+  "meaning": "a youthful female person"
+ },
+ {
+  "word": "child",
+  "group": "people",
+  "meaning": "a young person of either sex"
+ },
+ {
+  "word": "baby",
+  "group": "people",
+  "meaning": "a very young child (birth to 1 year) who has not yet begun to walk or talk"
+ },
+ {
+  "word": "dad",
+  "group": "people",
+  "meaning": "an informal term for a father; probably derived from baby talk"
+ },
+ {
+  "word": "giant",
+  "group": "people",
+  "meaning": "an imaginary figure of superhuman size and strength; appears in folklore and fairy tales"
+ },
+ {
+  "word": "brother",
+  "group": "people",
+  "meaning": "a male with the same parents as someone else"
+ },
+ {
+  "word": "sister",
+  "group": "people",
+  "meaning": "a female person who has the same parents as another person"
+ },
+ {
+  "word": "tail",
+  "group": "animals",
+  "meaning": "the posterior part of the body of a vertebrate especially when elongated and extending beyond the trunk or main part of the body"
+ },
+ {
+  "word": "dinner",
+  "group": "food",
+  "meaning": "the main meal of the day served in the evening or at midday"
+ },
+ {
+  "word": "lunch",
+  "group": "food",
+  "meaning": "a midday meal"
+ },
+ {
+  "word": "breakfast",
+  "group": "food",
+  "meaning": "the first meal of the day (usually in the morning)"
+ },
+ {
+  "word": "table",
+  "group": "home",
+  "meaning": "a piece of furniture having a smooth flat top that is usually supported by one or more vertical legs"
+ },
+ {
+  "word": "glass",
+  "group": "home",
+  "meaning": "a container made of glass for holding liquids while drinking"
+ },
+ {
+  "word": "clothes",
+  "group": "clothes",
+  "meaning": "clothing in general"
+ },
+ {
+  "word": "pocket",
+  "group": "clothes",
+  "meaning": "a small pouch inside a garment for carrying small articles"
+ },
+ {
+  "word": "room",
+  "group": "places",
+  "meaning": "an area within a building enclosed by walls and floor and ceiling"
+ },
+ {
+  "word": "floor",
+  "group": "places",
+  "meaning": "the inside lower horizontal surface (as of a room, hallway, tent, or other structure)"
+ },
+ {
+  "word": "wall",
+  "group": "places",
+  "meaning": "an architectural partition with a height and length greater than its thickness; used to divide or enclose an area or to support another structure"
+ },
+ {
+  "word": "kitchen",
+  "group": "places",
+  "meaning": "a room equipped for preparing meals"
+ },
+ {
+  "word": "garden",
+  "group": "places",
+  "meaning": "a yard or lawn adjoining a house"
+ },
+ {
+  "word": "town",
+  "group": "places",
+  "meaning": "an urban area with a fixed boundary that is smaller than a city"
+ },
+ {
+  "word": "street",
+  "group": "places",
+  "meaning": "a thoroughfare (usually including sidewalks) that is lined with buildings"
+ },
+ {
+  "word": "road",
+  "group": "places",
+  "meaning": "an open way (generally public) for travel or transportation"
+ },
+ {
+  "word": "path",
+  "group": "places",
+  "meaning": "a way especially designed for a particular use"
+ },
+ {
+  "word": "shop",
+  "group": "places",
+  "meaning": "a mercantile establishment for the retail sale of goods or services"
+ },
+ {
+  "word": "ball",
+  "group": "toys and music",
+  "meaning": "round object that is hit or thrown or kicked in games"
+ },
+ {
+  "word": "sky",
+  "group": "nature",
+  "meaning": "the atmosphere and outer space as viewed from the earth"
+ },
+ {
+  "word": "stick",
+  "group": "nature",
+  "meaning": "a small thin branch of a tree"
+ },
+ {
+  "word": "earth",
+  "group": "nature",
+  "meaning": "the 3rd planet from the sun; the planet we live on"
+ },
+ {
+  "word": "sea",
+  "group": "nature",
+  "meaning": "a division of an ocean or a large body of salt water partially enclosed by land"
+ },
+ {
+  "word": "hole",
+  "group": "nature",
+  "meaning": "an opening into or through something"
+ },
+ {
+  "word": "grass",
+  "group": "nature",
+  "meaning": "narrow-leaved green herbage: grown as lawns; used as pasture for grazing animals; cut and dried as hay"
+ },
+ {
+  "word": "line",
+  "group": "shapes",
+  "meaning": "a mark that is long relative to its width"
+ },
+ {
+  "word": "paper",
+  "group": "materials",
+  "meaning": "a material made of cellulose pulp derived mainly from wood or rags or certain grasses"
+ },
+ {
+  "word": "eat",
+  "group": "actions",
+  "meaning": "take in solid food"
+ },
+ {
+  "word": "run",
+  "group": "actions",
+  "meaning": "move fast by using one's feet, with one foot off the ground at any given time"
+ },
+ {
+  "word": "read",
+  "group": "actions",
+  "meaning": "interpret something that is written or printed"
+ },
+ {
+  "word": "catch",
+  "group": "actions",
+  "meaning": "take hold of so as to seize or restrain or stop the motion of"
+ },
+ {
+  "word": "sleep",
+  "group": "actions",
+  "meaning": "be asleep"
+ },
+ {
+  "word": "fall",
+  "group": "actions",
+  "meaning": "descend in free fall under the influence of gravity"
+ },
+ {
+  "word": "sit",
+  "group": "actions",
+  "meaning": "be in a position in which one's upper body is largely upright and supported by one's backside"
+ },
+ {
+  "word": "walk",
+  "group": "actions",
+  "meaning": "use one's feet to advance; advance by steps"
+ },
+ {
+  "word": "talk",
+  "group": "actions",
+  "meaning": "exchange thoughts; talk with"
+ },
+ {
+  "word": "stand",
+  "group": "actions",
+  "meaning": "be standing; be upright"
+ },
+ {
+  "word": "pull",
+  "group": "actions",
+  "meaning": "cause to move by pulling"
+ },
+ {
+  "word": "jump",
+  "group": "actions",
+  "meaning": "move forward by leaps and bounds"
+ },
+ {
+  "word": "laugh",
+  "group": "actions",
+  "meaning": "produce laughter"
+ },
+ {
+  "word": "cry",
+  "group": "actions",
+  "meaning": "shed tears because of sadness, rage, or pain"
+ },
+ {
+  "word": "cut",
+  "group": "actions",
+  "meaning": "separate with or as if with an instrument"
+ },
+ {
+  "word": "shout",
+  "group": "actions",
+  "meaning": "utter in a loud voice; talk in a loud voice (usually denoting characteristic manner of speaking)"
+ },
+ {
+  "word": "whisper",
+  "group": "actions",
+  "meaning": "speak softly; in a low voice"
+ },
+ {
+  "word": "carry",
+  "group": "actions",
+  "meaning": "move while supporting, either in a vehicle or in one's hands or on one's body"
+ },
+ {
+  "word": "throw",
+  "group": "actions",
+  "meaning": "propel through the air"
+ },
+ {
+  "word": "climb",
+  "group": "actions",
+  "meaning": "go upward with gradual or continuous progress"
+ },
+ {
+  "word": "push",
+  "group": "actions",
+  "meaning": "move with force"
+ },
+ {
+  "word": "roll",
+  "group": "actions",
+  "meaning": "move by turning over or rotating"
+ },
+ {
+  "word": "write",
+  "group": "actions",
+  "meaning": "mark or trace words or symbols on a surface"
+ },
+ {
+  "word": "drink",
+  "group": "actions",
+  "meaning": "take in liquids"
+ },
+ {
+  "word": "knock",
+  "group": "actions",
+  "meaning": "rap with the knuckles"
+ },
+ {
+  "word": "dance",
+  "group": "actions",
+  "meaning": "move in a graceful and rhythmical way"
+ },
+ {
+  "word": "sing",
+  "group": "actions",
+  "meaning": "produce tones with the voice"
+ },
+ {
+  "word": "wave",
+  "group": "actions",
+  "meaning": "signal with the hands or nod"
+ },
+ {
+  "word": "blow",
+  "group": "actions",
+  "meaning": "exhale hard"
+ },
+ {
+  "word": "big",
+  "group": "describing",
+  "meaning": "above average in size or number or quantity or magnitude or extent"
+ },
+ {
+  "word": "long",
+  "group": "describing",
+  "meaning": "primarily spatial sense; of relatively great or greater than average spatial extension or extension as specified"
+ },
+ {
+  "word": "happy",
+  "group": "describing",
+  "meaning": "enjoying or showing or marked by joy or pleasure"
+ },
+ {
+  "word": "small",
+  "group": "describing",
+  "meaning": "limited or below average in number or quantity or magnitude or extent"
+ },
+ {
+  "word": "fast",
+  "group": "describing",
+  "meaning": "acting or moving or capable of acting or moving quickly"
+ },
+ {
+  "word": "full",
+  "group": "describing",
+  "meaning": "containing as much or as many as is possible or normal"
+ },
+ {
+  "word": "dark",
+  "group": "describing",
+  "meaning": "devoid of or deficient in light or brightness; shadowed or black"
+ },
+ {
+  "word": "hot",
+  "group": "describing",
+  "meaning": "used of physical heat; having a high or higher than desirable temperature or giving off heat or feeling or causing a sensation of heat or burning"
+ },
+ {
+  "word": "cold",
+  "group": "describing",
+  "meaning": "having a low or inadequate temperature or feeling a sensation of coldness or having been made cold by e.g. ice or refrigeration"
+ },
+ {
+  "word": "tall",
+  "group": "describing",
+  "meaning": "great in vertical dimension; high in stature"
+ },
+ {
+  "word": "clean",
+  "group": "describing",
+  "meaning": "free from dirt or impurities; or having clean habits"
+ },
+ {
+  "word": "sad",
+  "group": "describing",
+  "meaning": "experiencing or showing sorrow or unhappiness"
+ },
+ {
+  "word": "tired",
+  "group": "describing",
+  "meaning": "depleted of strength or energy"
+ },
+ {
+  "word": "short",
+  "group": "describing",
+  "meaning": "(primarily spatial sense) having little length or lacking in length"
+ },
+ {
+  "word": "surprised",
+  "group": "describing",
+  "meaning": "taken unawares or suddenly and feeling wonder or astonishment"
+ },
+ {
+  "word": "empty",
+  "group": "describing",
+  "meaning": "holding or containing nothing"
+ },
+ {
+  "word": "broken",
+  "group": "describing",
+  "meaning": "physically and forcibly separated into pieces or cracked or split"
+ },
+ {
+  "word": "heavy",
+  "group": "describing",
+  "meaning": "of comparatively great physical weight or density"
+ },
+ {
+  "word": "wet",
+  "group": "describing",
+  "meaning": "covered or soaked with a liquid such as water"
+ },
+ {
+  "word": "slow",
+  "group": "describing",
+  "meaning": "not moving quickly; taking a comparatively long time"
+ },
+ {
+  "word": "scared",
+  "group": "describing",
+  "meaning": "made afraid"
+ },
+ {
+  "word": "dry",
+  "group": "describing",
+  "meaning": "free from liquid or moisture; lacking natural or normal moisture or depleted of water; or no longer wet"
+ },
+ {
+  "word": "angry",
+  "group": "describing",
+  "meaning": "feeling or showing anger"
+ },
+ {
+  "word": "thick",
+  "group": "describing",
+  "meaning": "not thin; of a specific thickness or of relatively great extent from one surface to the opposite usually in the smallest of the three solid dimensions"
+ },
+ {
+  "word": "flat",
+  "group": "describing",
+  "meaning": "having a surface without slope, tilt in which no part is higher or lower than another"
+ },
+ {
+  "word": "thin",
+  "group": "describing",
+  "meaning": "of relatively small extent from one surface to the opposite or in cross section"
+ },
+ {
+  "word": "brain",
+  "group": "body",
+  "meaning": "that part of the central nervous system that includes all the higher nervous centers; enclosed within the skull; continuous with the spinal cord"
+ },
+ {
+  "word": "tongue",
+  "group": "body",
+  "meaning": "a mobile mass of muscular tissue covered with mucous membrane and located in the oral cavity"
+ },
+ {
+  "word": "chin",
+  "group": "body",
+  "meaning": "the protruding part of the lower jaw"
+ },
+ {
+  "word": "toe",
+  "group": "body",
+  "meaning": "one of the digits of the foot"
+ },
+ {
+  "word": "forehead",
+  "group": "body",
+  "meaning": "the part of the face above the eyes"
+ },
+ {
+  "word": "cheek",
+  "group": "body",
+  "meaning": "either side of the face below the eyes"
+ },
+ {
+  "word": "eyebrow",
+  "group": "body",
+  "meaning": "the arch of hair above each eye"
+ },
+ {
+  "word": "heel",
+  "group": "body",
+  "meaning": "the back part of the human foot"
+ },
+ {
+  "word": "fist",
+  "group": "body",
+  "meaning": "a hand with the fingers clenched in the palm (as for hitting)"
+ },
+ {
+  "word": "palm",
+  "group": "body",
+  "meaning": "the inner surface of the hand from the wrist to the base of the fingers"
+ },
+ {
+  "word": "beard",
+  "group": "body",
+  "meaning": "the hair growing on the lower part of a man's face"
+ },
+ {
+  "word": "tummy",
+  "group": "body",
+  "meaning": "an enlarged and muscular saclike organ of the alimentary canal; the principal organ of digestion"
+ },
+ {
+  "word": "jaw",
+  "group": "body",
+  "meaning": "the part of the skull of a vertebrate that frames the mouth and holds the teeth"
+ },
+ {
+  "word": "thumb",
+  "group": "body",
+  "meaning": "the thick short innermost digit of the forelimb"
+ },
+ {
+  "word": "muscle",
+  "group": "body",
+  "meaning": "one of the contractile organs of the body"
+ },
+ {
+  "word": "teacher",
+  "group": "people",
+  "meaning": "a person whose occupation is teaching"
+ },
+ {
+  "word": "monster",
+  "group": "people",
+  "meaning": "an imaginary creature usually having various human and animal parts"
+ },
+ {
+  "word": "hero",
+  "group": "people",
+  "meaning": "a person distinguished by exceptional courage and nobility and strength"
+ },
+ {
+  "word": "doctor",
+  "group": "people",
+  "meaning": "a licensed medical practitioner"
+ },
+ {
+  "word": "uncle",
+  "group": "people",
+  "meaning": "the brother of your father or mother; the husband of your aunt"
+ },
+ {
+  "word": "captain",
+  "group": "people",
+  "meaning": "an officer who is licensed to command a merchant ship"
+ },
+ {
+  "word": "fairy",
+  "group": "people",
+  "meaning": "a small being, human in form, playful and having magical powers"
+ },
+ {
+  "word": "ghost",
+  "group": "people",
+  "meaning": "the visible disembodied soul of a dead person"
+ },
+ {
+  "word": "queen",
+  "group": "people",
+  "meaning": "a female sovereign ruler"
+ },
+ {
+  "word": "fur",
+  "group": "animals",
+  "meaning": "dense coat of fine silky hairs on mammals (e.g., cat or seal or weasel)"
+ },
+ {
+  "word": "pet",
+  "group": "animals",
+  "meaning": "a domesticated animal kept for companionship or amusement"
+ },
+ {
+  "word": "claw",
+  "group": "animals",
+  "meaning": "sharp curved horny process on the toe of a bird or some mammals or reptiles"
+ },
+ {
+  "word": "trunk",
+  "group": "animals",
+  "meaning": "a long flexible snout as of an elephant"
+ },
+ {
+  "word": "horn",
+  "group": "animals",
+  "meaning": "one of the bony outgrowths on the heads of certain ungulates"
+ },
+ {
+  "word": "sheep",
+  "group": "animals",
+  "meaning": "woolly usually horned ruminant mammal related to the goat"
+ },
+ {
+  "word": "cream",
+  "group": "food",
+  "meaning": "the part of milk containing the butterfat"
+ },
+ {
+  "word": "sugar",
+  "group": "food",
+  "meaning": "a white crystalline carbohydrate used as a sweetener and preservative"
+ },
+ {
+  "word": "juice",
+  "group": "food",
+  "meaning": "the liquid part that can be extracted from plant or animal tissue by squeezing or cooking"
+ },
+ {
+  "word": "jam",
+  "group": "food",
+  "meaning": "preserve of crushed fruit"
+ },
+ {
+  "word": "toast",
+  "group": "food",
+  "meaning": "slices of bread that have been toasted"
+ },
+ {
+  "word": "nut",
+  "group": "food",
+  "meaning": "usually large hard-shelled seed"
+ },
+ {
+  "word": "jelly",
+  "group": "food",
+  "meaning": "an edible jelly (sweet or pungent) made with gelatin and used as a dessert or salad base or a coating for foods"
+ },
+ {
+  "word": "desk",
+  "group": "home",
+  "meaning": "a piece of furniture with a writing surface and usually drawers or other compartments"
+ },
+ {
+  "word": "button",
+  "group": "home",
+  "meaning": "a round fastener sewn to shirts and coats etc. to fit through buttonholes"
+ },
+ {
+  "word": "rope",
+  "group": "home",
+  "meaning": "a strong line"
+ },
+ {
+  "word": "brush",
+  "group": "home",
+  "meaning": "an implement that has hairs or bristles firmly set into a handle"
+ },
+ {
+  "word": "string",
+  "group": "home",
+  "meaning": "a lightweight cord"
+ },
+ {
+  "word": "card",
+  "group": "home",
+  "meaning": "a rectangular piece of stiff paper used to send messages (may have printed greetings or pictures)"
+ },
+ {
+  "word": "tap",
+  "group": "home",
+  "meaning": "a faucet for drawing water from a pipe or cask"
+ },
+ {
+  "word": "blanket",
+  "group": "home",
+  "meaning": "bedding that keeps a person warm in bed"
+ },
+ {
+  "word": "lid",
+  "group": "home",
+  "meaning": "a movable top or cover (hinged or separate) for closing the opening at the top of a box, chest, jar, pan, etc."
+ },
+ {
+  "word": "sheet",
+  "group": "home",
+  "meaning": "bed linen consisting of a large rectangular piece of cotton or linen cloth; used in pairs"
+ },
+ {
+  "word": "shelf",
+  "group": "home",
+  "meaning": "a support that consists of a horizontal surface for holding objects"
+ },
+ {
+  "word": "pillow",
+  "group": "home",
+  "meaning": "a cushion to support the head of a sleeping person"
+ },
+ {
+  "word": "cupboard",
+  "group": "home",
+  "meaning": "a small room (or recess) or cabinet used for storage space"
+ },
+ {
+  "word": "tin",
+  "group": "home",
+  "meaning": "airtight sealed metal container for food or drink or paint etc."
+ },
+ {
+  "word": "bench",
+  "group": "home",
+  "meaning": "a long seat for more than one person"
+ },
+ {
+  "word": "curtain",
+  "group": "home",
+  "meaning": "hanging cloth used as a blind (especially for a window)"
+ },
+ {
+  "word": "drawer",
+  "group": "home",
+  "meaning": "a boxlike container in a piece of furniture; made so as to slide in and out"
+ },
+ {
+  "word": "fan",
+  "group": "home",
+  "meaning": "a device for creating a current of air by movement of a surface or surfaces"
+ },
+ {
+  "word": "jacket",
+  "group": "clothes",
+  "meaning": "a short coat"
+ },
+ {
+  "word": "sleeve",
+  "group": "clothes",
+  "meaning": "the part of a garment that is attached at the armhole and that provides a cloth covering for the arm"
+ },
+ {
+  "word": "belt",
+  "group": "clothes",
+  "meaning": "a band to tie or buckle around the body (usually at the waist)"
+ },
+ {
+  "word": "collar",
+  "group": "clothes",
+  "meaning": "a band that fits around the neck and is usually folded over"
+ },
+ {
+  "word": "park",
+  "group": "places",
+  "meaning": "a piece of open land for recreational use in an urban area"
+ },
+ {
+  "word": "bedroom",
+  "group": "places",
+  "meaning": "a room used primarily for sleeping"
+ },
+ {
+  "word": "roof",
+  "group": "places",
+  "meaning": "a protective covering that covers or forms the top of a building"
+ },
+ {
+  "word": "stairs",
+  "group": "places",
+  "meaning": "a flight of stairs or a flight of steps"
+ },
+ {
+  "word": "ceiling",
+  "group": "places",
+  "meaning": "the overhead upper surface of a covered space"
+ },
+ {
+  "word": "pool",
+  "group": "places",
+  "meaning": "an excavation that is (usually) filled with water"
+ },
+ {
+  "word": "gate",
+  "group": "places",
+  "meaning": "a movable barrier in a fence or wall"
+ },
+ {
+  "word": "library",
+  "group": "places",
+  "meaning": "a building that houses a collection of books and other materials"
+ },
+ {
+  "word": "stage",
+  "group": "places",
+  "meaning": "a large platform on which people can stand and can be seen by an audience"
+ },
+ {
+  "word": "bathroom",
+  "group": "places",
+  "meaning": "a room (as in a residence) containing a bathtub or shower and usually a washbasin and toilet"
+ },
+ {
+  "word": "tower",
+  "group": "places",
+  "meaning": "a structure taller than its diameter; can stand alone or be attached to a larger building"
+ },
+ {
+  "word": "tunnel",
+  "group": "places",
+  "meaning": "a passageway through or under something, usually underground (especially one for trains or cars)"
+ },
+ {
+  "word": "farm",
+  "group": "places",
+  "meaning": "workplace consisting of farm buildings and cultivated land as a unit"
+ },
+ {
+  "word": "village",
+  "group": "places",
+  "meaning": "a community of people smaller than a town"
+ },
+ {
+  "word": "fence",
+  "group": "places",
+  "meaning": "a barrier that serves to enclose an area"
+ },
+ {
+  "word": "engine",
+  "group": "transport",
+  "meaning": "motor that converts thermal energy to mechanical work"
+ },
+ {
+  "word": "machine",
+  "group": "tools",
+  "meaning": "any mechanical or electrical device that transmits or modifies energy to perform or assist in the performance of human tasks"
+ },
+ {
+  "word": "paint",
+  "group": "tools",
+  "meaning": "a substance used as a coating to protect or decorate a surface (especially a mixture of pigment suspended in a liquid); dries to form a hard coating"
+ },
+ {
+  "word": "swing",
+  "group": "toys and music",
+  "meaning": "mechanical device used as a plaything to support someone swinging back and forth"
+ },
+ {
+  "word": "river",
+  "group": "nature",
+  "meaning": "a large natural stream of water (larger than a creek)"
+ },
+ {
+  "word": "hill",
+  "group": "nature",
+  "meaning": "a local and well-defined elevation of the land"
+ },
+ {
+  "word": "field",
+  "group": "nature",
+  "meaning": "a piece of land cleared of trees and usually enclosed"
+ },
+ {
+  "word": "forest",
+  "group": "nature",
+  "meaning": "the trees and other plants in a large densely wooded area"
+ },
+ {
+  "word": "mud",
+  "group": "nature",
+  "meaning": "water soaked soil; soft wet earth"
+ },
+ {
+  "word": "branch",
+  "group": "nature",
+  "meaning": "a division of a stem, or secondary stem arising from the main stem of a plant"
+ },
+ {
+  "word": "sand",
+  "group": "nature",
+  "meaning": "a loose material consisting of grains of rock or coral"
+ },
+ {
+  "word": "bush",
+  "group": "nature",
+  "meaning": "a low woody perennial plant usually having several major stems"
+ },
+ {
+  "word": "stream",
+  "group": "nature",
+  "meaning": "a natural body of running water flowing on or under the earth"
+ },
+ {
+  "word": "lake",
+  "group": "nature",
+  "meaning": "a body of (usually fresh) water surrounded by land"
+ },
+ {
+  "word": "cave",
+  "group": "nature",
+  "meaning": "a geological formation consisting of an underground enclosure with access from the surface of the ground or from the sea"
+ },
+ {
+  "word": "pond",
+  "group": "nature",
+  "meaning": "a small lake"
+ },
+ {
+  "word": "storm",
+  "group": "weather",
+  "meaning": "a violent weather condition with winds 64-72 knots (11 on the Beaufort scale) and precipitation and thunder and lightning"
+ },
+ {
+  "word": "shadow",
+  "group": "weather",
+  "meaning": "shade within clear boundaries"
+ },
+ {
+  "word": "silver",
+  "group": "materials",
+  "meaning": "a soft white precious univalent metallic element having the highest electrical and thermal conductivity of any metal; occurs in argentite and in free form; used in coins and jewelry and tableware and photography"
+ },
+ {
+  "word": "metal",
+  "group": "materials",
+  "meaning": "any of several chemical elements that are usually shiny solids that conduct heat or electricity and can be formed into sheets etc."
+ },
+ {
+  "word": "smoke",
+  "group": "materials",
+  "meaning": "a hot vapor containing fine particles of carbon being produced by combustion"
+ },
+ {
+  "word": "plastic",
+  "group": "materials",
+  "meaning": "generic name for certain synthetic or semisynthetic materials that can be molded or extruded into objects or films or filaments or used for making e.g. coatings and adhesives"
+ },
+ {
+  "word": "leather",
+  "group": "materials",
+  "meaning": "an animal skin made smooth and flexible by removing the hair and then tanning"
+ },
+ {
+  "word": "steam",
+  "group": "materials",
+  "meaning": "water at boiling temperature diffused in the atmosphere"
+ },
+ {
+  "word": "rubber",
+  "group": "materials",
+  "meaning": "an eraser made of rubber (or of a synthetic material with properties similar to rubber); commonly mounted at one end of a pencil"
+ },
+ {
+  "word": "straw",
+  "group": "materials",
+  "meaning": "plant fiber used e.g. for making baskets and hats or as fodder"
+ },
+ {
+  "word": "wrap",
+  "group": "actions",
+  "meaning": "arrange or fold as a cover or protection"
+ },
+ {
+  "word": "draw",
+  "group": "actions",
+  "meaning": "represent by making a drawing of, as with a pencil, chalk, etc. on a surface"
+ },
+ {
+  "word": "bite",
+  "group": "actions",
+  "meaning": "to grip, cut off, or tear with or as if with the teeth or jaws"
+ },
+ {
+  "word": "swim",
+  "group": "actions",
+  "meaning": "travel through water"
+ },
+ {
+  "word": "hug",
+  "group": "actions",
+  "meaning": "hold (someone) tightly in your arms, usually with fondness"
+ },
+ {
+  "word": "wash",
+  "group": "actions",
+  "meaning": "cleanse (one's body) with soap and water"
+ },
+ {
+  "word": "drag",
+  "group": "actions",
+  "meaning": "pull, as against a resistance"
+ },
+ {
+  "word": "spin",
+  "group": "actions",
+  "meaning": "revolve quickly and repeatedly around one's own axis"
+ },
+ {
+  "word": "kick",
+  "group": "actions",
+  "meaning": "strike with the foot"
+ },
+ {
+  "word": "feed",
+  "group": "actions",
+  "meaning": "give food to"
+ },
+ {
+  "word": "float",
+  "group": "actions",
+  "meaning": "be afloat either on or below a liquid surface and not sink to the bottom"
+ },
+ {
+  "word": "crawl",
+  "group": "actions",
+  "meaning": "move slowly; in the case of people or animals with the body near the ground"
+ },
+ {
+  "word": "sweep",
+  "group": "actions",
+  "meaning": "sweep with a broom or as if with a broom"
+ },
+ {
+  "word": "pour",
+  "group": "actions",
+  "meaning": "cause to run"
+ },
+ {
+  "word": "scratch",
+  "group": "actions",
+  "meaning": "cut the surface of; wear away the surface of"
+ },
+ {
+  "word": "frown",
+  "group": "actions",
+  "meaning": "look angry or sullen, wrinkle one's forehead, as if to signal disapproval"
+ },
+ {
+  "word": "clap",
+  "group": "actions",
+  "meaning": "clap one's hands together"
+ },
+ {
+  "word": "fold",
+  "group": "actions",
+  "meaning": "bend or lay so that one part covers the other"
+ },
+ {
+  "word": "sniff",
+  "group": "actions",
+  "meaning": "perceive by inhaling through the nose"
+ },
+ {
+  "word": "dig",
+  "group": "actions",
+  "meaning": "turn up, loosen, or remove earth"
+ },
+ {
+  "word": "whistle",
+  "group": "actions",
+  "meaning": "make whistling sounds"
+ },
+ {
+  "word": "cook",
+  "group": "actions",
+  "meaning": "prepare for eating by applying heat"
+ },
+ {
+  "word": "crouch",
+  "group": "actions",
+  "meaning": "sit on one's heels"
+ },
+ {
+  "word": "march",
+  "group": "actions",
+  "meaning": "walk fast, with regular or measured steps; walk with a stride"
+ },
+ {
+  "word": "splash",
+  "group": "actions",
+  "meaning": "cause (a liquid) to spatter about, especially with force"
+ },
+ {
+  "word": "lick",
+  "group": "actions",
+  "meaning": "pass the tongue over"
+ },
+ {
+  "word": "dive",
+  "group": "actions",
+  "meaning": "plunge into water"
+ },
+ {
+  "word": "melt",
+  "group": "actions",
+  "meaning": "reduce or cause to be reduced from a solid to a liquid state, usually by heating"
+ },
+ {
+  "word": "drip",
+  "group": "actions",
+  "meaning": "fall in drops"
+ },
+ {
+  "word": "skip",
+  "group": "actions",
+  "meaning": "jump lightly"
+ },
+ {
+  "word": "dirty",
+  "group": "describing",
+  "meaning": "soiled or likely to soil with dirt or grime"
+ },
+ {
+  "word": "furry",
+  "group": "describing",
+  "meaning": "covered with a dense coat of fine silky hairs"
+ },
+ {
+  "word": "sunny",
+  "group": "describing",
+  "meaning": "associated with the presence of sunlight"
+ },
+ {
+  "word": "muddy",
+  "group": "describing",
+  "meaning": "dirty and messy; covered with mud or muck"
+ },
+ {
+  "word": "wrist",
+  "group": "body",
+  "meaning": "a joint between the distal end of the radius and the proximal row of carpal bones"
+ },
+ {
+  "word": "elbow",
+  "group": "body",
+  "meaning": "hinge joint between the forearm and upper arm and the corresponding joint in the forelimb of a quadruped"
+ },
+ {
+  "word": "lung",
+  "group": "body",
+  "meaning": "either of two saclike respiratory organs in the chest of vertebrates; serves to remove carbon dioxide and provide oxygen to the blood"
+ },
+ {
+  "word": "ankle",
+  "group": "body",
+  "meaning": "a gliding joint between the distal ends of the tibia and fibula and the proximal end of the talus"
+ },
+ {
+  "word": "spine",
+  "group": "body",
+  "meaning": "the series of vertebrae forming the axis of the skeleton and protecting the spinal cord"
+ },
+ {
+  "word": "rib",
+  "group": "body",
+  "meaning": "any of the 12 pairs of curved arches of bone extending from the spine to or toward the sternum in humans (and similar bones in most vertebrates)"
+ },
+ {
+  "word": "moustache",
+  "group": "body",
+  "meaning": "an unshaved growth of hair on the upper lip"
+ },
+ {
+  "word": "eyelid",
+  "group": "body",
+  "meaning": "either of two folds of skin that can be moved to cover or open the eye"
+ },
+ {
+  "word": "skull",
+  "group": "body",
+  "meaning": "the bony skeleton of the head of vertebrates"
+ },
+ {
+  "word": "skeleton",
+  "group": "body",
+  "meaning": "the hard structure (bones and cartilages) that provides a frame for the body of an animal"
+ },
+ {
+  "word": "fingernail",
+  "group": "body",
+  "meaning": "the nail at the end of a finger"
+ },
+ {
+  "word": "aunt",
+  "group": "people",
+  "meaning": "the sister of your father or mother; the wife of your uncle"
+ },
+ {
+  "word": "grandfather",
+  "group": "people",
+  "meaning": "the father of your father or mother"
+ },
+ {
+  "word": "spy",
+  "group": "people",
+  "meaning": "(military) a secret agent hired by a state to obtain information about its enemies or by a business to obtain industrial secrets from competitors"
+ },
+ {
+  "word": "pirate",
+  "group": "people",
+  "meaning": "someone who robs at sea or plunders the land from the sea without having a commission from any sovereign nation"
+ },
+ {
+  "word": "grandmother",
+  "group": "people",
+  "meaning": "the mother of your father or mother"
+ },
+ {
+  "word": "thief",
+  "group": "people",
+  "meaning": "a criminal who takes property belonging to someone else with the intention of keeping it or selling it"
+ },
+ {
+  "word": "soldier",
+  "group": "people",
+  "meaning": "an enlisted man or woman who serves in an army"
+ },
+ {
+  "word": "king",
+  "group": "people",
+  "meaning": "a male sovereign; ruler of a kingdom"
+ },
+ {
+  "word": "artist",
+  "group": "people",
+  "meaning": "a person whose creative work shows sensitivity and imagination"
+ },
+ {
+  "word": "judge",
+  "group": "people",
+  "meaning": "a public official authorized to decide questions brought before a court of justice"
+ },
+ {
+  "word": "scientist",
+  "group": "people",
+  "meaning": "a person with advanced knowledge of one or more sciences"
+ },
+ {
+  "word": "witch",
+  "group": "people",
+  "meaning": "a female sorcerer or magician"
+ },
+ {
+  "word": "farmer",
+  "group": "people",
+  "meaning": "a person who operates a farm"
+ },
+ {
+  "word": "twin",
+  "group": "people",
+  "meaning": "either of two offspring born at the same time from the same pregnancy"
+ },
+ {
+  "word": "nurse",
+  "group": "people",
+  "meaning": "one skilled in caring for young children or the sick (usually under the supervision of a physician)"
+ },
+ {
+  "word": "detective",
+  "group": "people",
+  "meaning": "a police officer who investigates crimes"
+ },
+ {
+  "word": "angel",
+  "group": "people",
+  "meaning": "spiritual being attendant upon God"
+ },
+ {
+  "word": "dancer",
+  "group": "people",
+  "meaning": "a performer who dances professionally"
+ },
+ {
+  "word": "policeman",
+  "group": "people",
+  "meaning": "a male member of a police force"
+ },
+ {
+  "word": "knight",
+  "group": "people",
+  "meaning": "originally a person of noble birth trained to arms and chivalry; today in Great Britain a person honored by the sovereign for personal merit"
+ },
+ {
+  "word": "gnome",
+  "group": "people",
+  "meaning": "a legendary creature resembling a tiny old man; lives in the depths of the earth and guards buried treasure"
+ },
+ {
+  "word": "son",
+  "group": "people",
+  "meaning": "a male human offspring"
+ },
+ {
+  "word": "daughter",
+  "group": "people",
+  "meaning": "a female human offspring"
+ },
+ {
+  "word": "prince",
+  "group": "people",
+  "meaning": "a male member of a royal family other than the sovereign (especially the son of a sovereign)"
+ },
+ {
+  "word": "princess",
+  "group": "people",
+  "meaning": "a female member of a royal family other than the queen (especially the daughter of a sovereign)"
+ },
+ {
+  "word": "driver",
+  "group": "people",
+  "meaning": "the operator of a motor vehicle"
+ },
+ {
+  "word": "whisker",
+  "group": "animals",
+  "meaning": "a long stiff hair growing from the snout or brow of most mammals as e.g. a cat"
+ },
+ {
+  "word": "beak",
+  "group": "animals",
+  "meaning": "horny projecting mouth of a bird"
+ },
+ {
+  "word": "squirrel",
+  "group": "animals",
+  "meaning": "a kind of arboreal rodent having a long bushy tail"
+ },
+ {
+  "word": "hoof",
+  "group": "animals",
+  "meaning": "the foot of an ungulate mammal"
+ },
+ {
+  "word": "fang",
+  "group": "animals",
+  "meaning": "canine tooth of a carnivorous animal; used to seize and tear its prey"
+ },
+ {
+  "word": "pigeon",
+  "group": "animals",
+  "meaning": "wild and domesticated birds having a heavy body and short legs"
+ },
+ {
+  "word": "mane",
+  "group": "animals",
+  "meaning": "long coarse hair growing from the crest of the animal's neck"
+ },
+ {
+  "word": "bull",
+  "group": "animals",
+  "meaning": "uncastrated adult male of domestic cattle"
+ },
+ {
+  "word": "lamb",
+  "group": "animals",
+  "meaning": "young sheep"
+ },
+ {
+  "word": "wasp",
+  "group": "animals",
+  "meaning": "social or solitary hymenopterans typically having a slender body with the abdomen attached by a narrow stalk and having a formidable sting"
+ },
+ {
+  "word": "gnat",
+  "group": "animals",
+  "meaning": "any of various small biting flies: midges; biting midges; black flies; sand flies"
+ },
+ {
+  "word": "wren",
+  "group": "animals",
+  "meaning": "any of several small active brown birds of the Northern Hemisphere with short upright tails; they feed on insects"
+ },
+ {
+  "word": "vegetable",
+  "group": "food",
+  "meaning": "edible seeds or roots or stems or leaves or bulbs or tubers or nonsweet fruits of any of numerous herbaceous plant"
+ },
+ {
+  "word": "picnic",
+  "group": "food",
+  "meaning": "any informal meal eaten outside or on an excursion"
+ },
+ {
+  "word": "crumb",
+  "group": "food",
+  "meaning": "small piece of e.g. bread or cake"
+ },
+ {
+  "word": "crisp",
+  "group": "food",
+  "meaning": "a thin crisp slice of potato fried in deep fat"
+ },
+ {
+  "word": "peel",
+  "group": "food",
+  "meaning": "the rind of a fruit or vegetable"
+ },
+ {
+  "word": "sauce",
+  "group": "food",
+  "meaning": "flavorful relish or dressing or topping served as an accompaniment to food"
+ },
+ {
+  "word": "lemonade",
+  "group": "food",
+  "meaning": "sweetened beverage of diluted lemon juice"
+ },
+ {
+  "word": "pudding",
+  "group": "food",
+  "meaning": "(British) the dessert course of a meal (\u2018pud\u2019 is used informally)"
+ },
+ {
+  "word": "cereal",
+  "group": "food",
+  "meaning": "a breakfast food prepared from grain"
+ },
+ {
+  "word": "flour",
+  "group": "food",
+  "meaning": "fine powdery foodstuff obtained by grinding and sifting the meal of a cereal grain"
+ },
+ {
+  "word": "bun",
+  "group": "food",
+  "meaning": "small rounded bread either plain or sweet"
+ },
+ {
+  "word": "fudge",
+  "group": "food",
+  "meaning": "soft creamy candy"
+ },
+ {
+  "word": "bin",
+  "group": "home",
+  "meaning": "a container; usually has a lid"
+ },
+ {
+  "word": "cup",
+  "group": "home",
+  "meaning": "a small open container usually used for drinking; usually has a handle"
+ },
+ {
+  "word": "cage",
+  "group": "home",
+  "meaning": "an enclosure made or wire or metal bars in which birds or animals can be kept"
+ },
+ {
+  "word": "towel",
+  "group": "home",
+  "meaning": "a rectangular piece of absorbent cloth (or paper) for drying or wiping"
+ },
+ {
+  "word": "sack",
+  "group": "home",
+  "meaning": "a bag made of paper or plastic for holding customer's purchases"
+ },
+ {
+  "word": "tape",
+  "group": "home",
+  "meaning": "a long thin piece of cloth or paper as used for binding or fastening"
+ },
+ {
+  "word": "pan",
+  "group": "home",
+  "meaning": "cooking utensil consisting of a wide metal vessel"
+ },
+ {
+  "word": "stamp",
+  "group": "home",
+  "meaning": "a small adhesive token stuck on a letter or package to indicate that postal fees have been paid"
+ },
+ {
+  "word": "cushion",
+  "group": "home",
+  "meaning": "a soft bag filled with air or a mass of padding such as feathers or foam rubber etc."
+ },
+ {
+  "word": "oven",
+  "group": "home",
+  "meaning": "kitchen appliance used for baking or roasting"
+ },
+ {
+  "word": "glue",
+  "group": "home",
+  "meaning": "cement consisting of a sticky substance that is used as an adhesive"
+ },
+ {
+  "word": "rug",
+  "group": "home",
+  "meaning": "floor covering consisting of a piece of thick heavy fabric (usually with nap or pile)"
+ },
+ {
+  "word": "kettle",
+  "group": "home",
+  "meaning": "a metal pot for stewing or boiling; usually has a lid"
+ },
+ {
+  "word": "stool",
+  "group": "home",
+  "meaning": "a simple seat without a back or arms"
+ },
+ {
+  "word": "doorbell",
+  "group": "home",
+  "meaning": "a push button at an outer door that gives a ringing or buzzing signal when pushed"
+ },
+ {
+  "word": "mug",
+  "group": "home",
+  "meaning": "with handle and usually cylindrical"
+ },
+ {
+  "word": "fridge",
+  "group": "home",
+  "meaning": "a refrigerator in which the coolant is pumped around by an electric motor"
+ },
+ {
+  "word": "barrel",
+  "group": "home",
+  "meaning": "a cylindrical container that holds liquids"
+ },
+ {
+  "word": "wardrobe",
+  "group": "home",
+  "meaning": "a tall piece of furniture that provides storage space for clothes; has a door and rails or hooks for hanging clothes"
+ },
+ {
+  "word": "magazine",
+  "group": "home",
+  "meaning": "a periodic publication containing pictures and stories and articles of interest to those who purchase it or subscribe to it"
+ },
+ {
+  "word": "penny",
+  "group": "home",
+  "meaning": "a fractional monetary unit of Ireland and the United Kingdom; equal to one hundredth of a pound"
+ },
+ {
+  "word": "mattress",
+  "group": "home",
+  "meaning": "a large thick pad filled with resilient material and often incorporating coiled springs, used as a bed or part of a bed"
+ },
+ {
+  "word": "badge",
+  "group": "home",
+  "meaning": "an emblem (a small piece of plastic or cloth or metal) that signifies your status (rank or membership or affiliation etc.)"
+ },
+ {
+  "word": "comb",
+  "group": "home",
+  "meaning": "a flat device with narrow pointed teeth on one edge; disentangles or arranges hair"
+ },
+ {
+  "word": "mop",
+  "group": "home",
+  "meaning": "cleaning implement consisting of absorbent material fastened to a handle; for cleaning floors"
+ },
+ {
+  "word": "vacuum",
+  "group": "home",
+  "meaning": "an electrical home appliance that cleans by suction"
+ },
+ {
+  "word": "menu",
+  "group": "home",
+  "meaning": "a list of dishes available at a restaurant"
+ },
+ {
+  "word": "wallet",
+  "group": "home",
+  "meaning": "a pocket-size case for holding papers and paper money"
+ },
+ {
+  "word": "skirt",
+  "group": "clothes",
+  "meaning": "a garment hanging from the waist; worn mainly by girls and women"
+ },
+ {
+  "word": "mask",
+  "group": "clothes",
+  "meaning": "a covering to disguise or conceal the face"
+ },
+ {
+  "word": "costume",
+  "group": "clothes",
+  "meaning": "the attire worn in a play or at a fancy dress ball"
+ },
+ {
+  "word": "pyjamas",
+  "group": "clothes",
+  "meaning": "(usually plural) loose-fitting nightclothes worn for sleeping or lounging; have a jacket top and trousers"
+ },
+ {
+  "word": "handkerchief",
+  "group": "clothes",
+  "meaning": "a square piece of cloth used for wiping the eyes or nose or as a costume accessory"
+ },
+ {
+  "word": "jumper",
+  "group": "clothes",
+  "meaning": "a crocheted or knitted garment covering the upper part of the body"
+ },
+ {
+  "word": "cloak",
+  "group": "clothes",
+  "meaning": "a loose outer garment"
+ },
+ {
+  "word": "apron",
+  "group": "clothes",
+  "meaning": "a garment of cloth or leather or plastic that is tied about the waist and worn to protect your clothing"
+ },
+ {
+  "word": "slipper",
+  "group": "clothes",
+  "meaning": "low footwear that can be slipped on and off easily; usually worn indoors"
+ },
+ {
+  "word": "necklace",
+  "group": "clothes",
+  "meaning": "jewelry consisting of a cord or chain (often bearing gems) worn about the neck as an ornament (especially by women)"
+ },
+ {
+  "word": "wig",
+  "group": "clothes",
+  "meaning": "hairpiece covering the head and made of real or synthetic hair"
+ },
+ {
+  "word": "market",
+  "group": "places",
+  "meaning": "an area in a town where a public mercantile establishment is set up"
+ },
+ {
+  "word": "corridor",
+  "group": "places",
+  "meaning": "an enclosed passageway; rooms usually open onto it"
+ },
+ {
+  "word": "pavement",
+  "group": "places",
+  "meaning": "walk consisting of a paved area for pedestrians; usually beside a street or roadway"
+ },
+ {
+  "word": "playground",
+  "group": "places",
+  "meaning": "yard consisting of an outdoor area for children's play"
+ },
+ {
+  "word": "classroom",
+  "group": "places",
+  "meaning": "a room in a school where lessons take place"
+ },
+ {
+  "word": "zoo",
+  "group": "places",
+  "meaning": "the facility where wild animals are housed for exhibition"
+ },
+ {
+  "word": "museum",
+  "group": "places",
+  "meaning": "a depository for collecting and displaying objects having scientific or historical or artistic value"
+ },
+ {
+  "word": "cabin",
+  "group": "places",
+  "meaning": "a small house built of wood; usually in a wooded area"
+ },
+ {
+  "word": "garage",
+  "group": "places",
+  "meaning": "an outbuilding (or part of a building) for housing automobiles"
+ },
+ {
+  "word": "restaurant",
+  "group": "places",
+  "meaning": "a building where people go to eat"
+ },
+ {
+  "word": "hedge",
+  "group": "places",
+  "meaning": "a fence formed by a row of closely planted shrubs or bushes"
+ },
+ {
+  "word": "chimney",
+  "group": "places",
+  "meaning": "a vertical flue that provides a path through which smoke from a fire is carried away through the wall or roof of a building"
+ },
+ {
+  "word": "fireplace",
+  "group": "places",
+  "meaning": "an open recess in a wall at the base of a chimney where a fire can be built"
+ },
+ {
+  "word": "barn",
+  "group": "places",
+  "meaning": "an outlying farm building for storing grain or animal feed and housing farm animals"
+ },
+ {
+  "word": "basement",
+  "group": "places",
+  "meaning": "the lowermost portion of a structure partly or wholly below ground level; often used for storage"
+ },
+ {
+  "word": "cafe",
+  "group": "places",
+  "meaning": "a small restaurant where drinks and snacks are sold"
+ },
+ {
+  "word": "doorstep",
+  "group": "places",
+  "meaning": "the sill of a door; a horizontal piece of wood or stone that forms the bottom of a doorway and offers support when passing through a doorway"
+ },
+ {
+  "word": "cottage",
+  "group": "places",
+  "meaning": "a small house with a single story"
+ },
+ {
+  "word": "van",
+  "group": "transport",
+  "meaning": "a truck with an enclosed cargo space"
+ },
+ {
+  "word": "sail",
+  "group": "transport",
+  "meaning": "a large piece of fabric (usually canvas fabric) by means of which wind is used to propel a sailing vessel"
+ },
+ {
+  "word": "carriage",
+  "group": "transport",
+  "meaning": "a vehicle with wheels drawn by one or more horses"
+ },
+ {
+  "word": "pipe",
+  "group": "tools",
+  "meaning": "a long tube made of metal or plastic that is used to carry water or oil or gas etc."
+ },
+ {
+  "word": "bolt",
+  "group": "tools",
+  "meaning": "a screw that screws into a nut to form a fastener"
+ },
+ {
+  "word": "tool",
+  "group": "tools",
+  "meaning": "an implement used in the practice of a vocation"
+ },
+ {
+  "word": "nail",
+  "group": "tools",
+  "meaning": "a thin pointed piece of metal that is hammered into materials as a fastener"
+ },
+ {
+  "word": "screw",
+  "group": "tools",
+  "meaning": "a fastener with a tapered threaded shank and a slotted head"
+ },
+ {
+  "word": "lever",
+  "group": "tools",
+  "meaning": "a rigid bar pivoted about a fulcrum"
+ },
+ {
+  "word": "robot",
+  "group": "tools",
+  "meaning": "a mechanism that can move automatically"
+ },
+ {
+  "word": "hinge",
+  "group": "tools",
+  "meaning": "a joint that holds two parts together so that one can swing relative to the other"
+ },
+ {
+  "word": "pedal",
+  "group": "tools",
+  "meaning": "a lever that is operated with the foot"
+ },
+ {
+  "word": "net",
+  "group": "tools",
+  "meaning": "an open fabric of string or rope or wire woven together at regular intervals"
+ },
+ {
+  "word": "wire",
+  "group": "tools",
+  "meaning": "ligament made of metal and used to fasten things or make cages or fences etc"
+ },
+ {
+  "word": "sling",
+  "group": "toys and music",
+  "meaning": "bandage to support an injured forearm; consisting of a wide triangular piece of cloth hanging from around the neck"
+ },
+ {
+  "word": "marble",
+  "group": "toys and music",
+  "meaning": "a small ball of glass that is used in various games"
+ },
+ {
+  "word": "maze",
+  "group": "toys and music",
+  "meaning": "complex system of paths or tunnels in which it is easy to get lost"
+ },
+ {
+  "word": "jungle",
+  "group": "nature",
+  "meaning": "an impenetrable equatorial forest"
+ },
+ {
+  "word": "root",
+  "group": "nature",
+  "meaning": "(botany) the usually underground organ that lacks buds or leaves or nodes; absorbs water and mineral salts; usually it anchors the plant to the ground"
+ },
+ {
+  "word": "seed",
+  "group": "nature",
+  "meaning": "a mature fertilized plant ovule consisting of an embryo and its food source and having a protective coat or testa"
+ },
+ {
+  "word": "oak",
+  "group": "nature",
+  "meaning": "a deciduous tree of the genus Quercus; has acorns and lobed leaves"
+ },
+ {
+  "word": "log",
+  "group": "nature",
+  "meaning": "a segment of the trunk of a tree when stripped of branches"
+ },
+ {
+  "word": "soil",
+  "group": "nature",
+  "meaning": "material in the top layer of the surface of the earth in which plants can grow (especially with reference to its quality or use)"
+ },
+ {
+  "word": "hay",
+  "group": "nature",
+  "meaning": "grass mowed and cured for use as fodder"
+ },
+ {
+  "word": "puddle",
+  "group": "nature",
+  "meaning": "a small body of standing water (rainwater) or other liquid"
+ },
+ {
+  "word": "twig",
+  "group": "nature",
+  "meaning": "a small branch or division of a branch (especially a terminal division); usually applied to branches of the current or preceding year"
+ },
+ {
+  "word": "stalk",
+  "group": "nature",
+  "meaning": "a slender or elongated structure that supports a plant or fungus or a plant part or plant organ"
+ },
+ {
+  "word": "crystal",
+  "group": "nature",
+  "meaning": "a rock formed by the solidification of a substance; has regularly repeating internal structure; external plane faces"
+ },
+ {
+  "word": "weed",
+  "group": "nature",
+  "meaning": "any plant that crowds out cultivated plants"
+ },
+ {
+  "word": "cliff",
+  "group": "nature",
+  "meaning": "a steep high face of rock"
+ },
+ {
+  "word": "petal",
+  "group": "nature",
+  "meaning": "part of the perianth that is usually brightly colored"
+ },
+ {
+  "word": "seaweed",
+  "group": "nature",
+  "meaning": "plant growing in the sea, especially marine algae"
+ },
+ {
+  "word": "valley",
+  "group": "nature",
+  "meaning": "a long depression in the surface of the land that usually contains a river"
+ },
+ {
+  "word": "fossil",
+  "group": "nature",
+  "meaning": "the remains (or an impression) of a plant or animal that existed in a past geological age and that has been excavated from the soil"
+ },
+ {
+  "word": "flood",
+  "group": "weather",
+  "meaning": "the rising of a body of water and its overflowing onto normally dry land"
+ },
+ {
+  "word": "frost",
+  "group": "weather",
+  "meaning": "ice crystals forming a white deposit (especially on objects outside)"
+ },
+ {
+  "word": "loop",
+  "group": "shapes",
+  "meaning": "anything with a round or oval shape (formed by a curve that is closed and does not intersect itself)"
+ },
+ {
+  "word": "dot",
+  "group": "shapes",
+  "meaning": "a very small circular shape"
+ },
+ {
+  "word": "arrow",
+  "group": "shapes",
+  "meaning": "a projectile with a straight thin shaft and an arrowhead on one end and stabilizing vanes on the other; intended to be shot from a bow"
+ },
+ {
+  "word": "stripe",
+  "group": "shapes",
+  "meaning": "a narrow marking of a different color or texture from the background"
+ },
+ {
+  "word": "spiral",
+  "group": "shapes",
+  "meaning": "a plane curve traced by a point circling about the center but at increasing distances from the center"
+ },
+ {
+  "word": "triangle",
+  "group": "shapes",
+  "meaning": "a three-sided polygon"
+ },
+ {
+  "word": "cube",
+  "group": "shapes",
+  "meaning": "a hexahedron with six equal squares as faces"
+ },
+ {
+  "word": "cardboard",
+  "group": "materials",
+  "meaning": "a stiff moderately thick paper"
+ },
+ {
+  "word": "cotton",
+  "group": "materials",
+  "meaning": "fabric woven from cotton fibers"
+ },
+ {
+  "word": "wool",
+  "group": "materials",
+  "meaning": "fiber sheared from animals (such as sheep) and twisted into yarn for weaving"
+ },
+ {
+  "word": "coal",
+  "group": "materials",
+  "meaning": "fossil fuel consisting of carbonized vegetable matter deposited in the Carboniferous period"
+ },
+ {
+  "word": "chew",
+  "group": "actions",
+  "meaning": "chew (food); to bite and grind with the teeth"
+ },
+ {
+  "word": "spill",
+  "group": "actions",
+  "meaning": "cause or allow (a liquid substance) to run or flow from a container"
+ },
+ {
+  "word": "kneel",
+  "group": "actions",
+  "meaning": "rest one's weight on one's knees"
+ },
+ {
+  "word": "snore",
+  "group": "actions",
+  "meaning": "breathe noisily during one's sleep"
+ },
+ {
+  "word": "stir",
+  "group": "actions",
+  "meaning": "move an implement through"
+ },
+ {
+  "word": "bake",
+  "group": "actions",
+  "meaning": "cook and make edible by putting in a hot oven"
+ },
+ {
+  "word": "yawn",
+  "group": "actions",
+  "meaning": "utter a yawn, as from lack of oxygen or when one is tired"
+ },
+ {
+  "word": "cough",
+  "group": "actions",
+  "meaning": "exhale abruptly, as when one has a chest cold or congestion"
+ },
+ {
+  "word": "pant",
+  "group": "actions",
+  "meaning": "breathe noisily, as when one is exhausted",
+  "note": "Show a hot, tired dog panting: mouth wide open, long tongue out, puffs of breath and a drop of sweat."
+ },
+ {
+  "word": "hatch",
+  "group": "actions",
+  "meaning": "emerge from the eggs"
+ },
+ {
+  "word": "sneeze",
+  "group": "actions",
+  "meaning": "exhale spasmodically, as when an irritant entered one's nose"
+ },
+ {
+  "word": "chop",
+  "group": "actions",
+  "meaning": "cut into pieces with repeated blows"
+ },
+ {
+  "word": "knit",
+  "group": "actions",
+  "meaning": "make (textiles) by knitting"
+ },
+ {
+  "word": "curly",
+  "group": "describing",
+  "meaning": "(of hair) having curls or waves"
+ },
+ {
+  "word": "icy",
+  "group": "describing",
+  "meaning": "covered with or containing or consisting of ice"
+ },
+ {
+  "word": "bald",
+  "group": "describing",
+  "meaning": "lacking hair on all or most of the scalp"
+ },
+ {
+  "word": "striped",
+  "group": "describing",
+  "meaning": "marked or decorated with stripes"
+ },
+ {
+  "word": "rainy",
+  "group": "describing",
+  "meaning": "(of weather) wet by periods of rain"
+ }
+]

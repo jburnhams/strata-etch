@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<path id="m" fill="none" stroke="#b9772f" stroke-width="9" stroke-linecap="round" d="M414-12L458 12M413-22M413 12M413 12M413 12" />
+<g id="twist" fill="none" stroke="#b9772f" stroke-width="9" stroke-linecap="round">
+<path d="M158-12Q184-4 202 12M157 12Q171 29 181 56M136 39Q143 58 140 89M95 62Q91 82 86 112M41 75Q32 92 21 121M-17 77Q-30 92-45 119M-72 70Q-87 80-108 104M-116 52Q-137 58-160 76M-144 32Q-166 30-194 36M-158 12Q-184 4-202-12M-149-26Q-153-48-163-74M-95-62Q-91-82-86-112M-12-78Q1-93 12-122M72-70Q87-80 108-104M132-43Q155-48 180-57" />
+</g>
+<g id="loop">
+<ellipse cx="256" cy="6" rx="180" ry="100" fill="none" stroke="#a86626" stroke-width="60" />
+<ellipse cx="256" cy="0" rx="180" ry="100" fill="none" stroke="#e5a94f" stroke-width="52" />
+<use href="#twist" x="256" />
+<path d="M70-18C77-61 120-95 179-110" fill="none" stroke="#ffe0a3" stroke-width="11" stroke-linecap="round" />
+</g>
+</defs>
+<use href="#loop" y="326" />
+<use href="#loop" y="280" />
+<use href="#loop" y="234" />
+<g fill="none" stroke-linecap="round">
+<path d="M434 250C478 188 454 130 404 120C356 108 356 82 388 62" stroke="#a86626" stroke-width="58" />
+<path d="M432 246C473 188 450 134 403 123C356 111 353 82 386 61" stroke="#e5a94f" stroke-width="47" />
+<path d="M428 223L468 221M433 186L471 166M414 144L432 106M370 134L392 100M350 89L392 93" stroke="#b9772f" stroke-width="9" />
+<path d="M399 55Q418 26 440 22M405 62Q434 43 462 46M407 70Q434 66 454 82" stroke="#e5a94f" stroke-width="14" />
+<path d="M382 45L409 82" stroke="#d94b3d" stroke-width="22" />
+<path d="M379 48L388 60" stroke="#ff9a86" stroke-width="7" />
+</g>
+</svg>

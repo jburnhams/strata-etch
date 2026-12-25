@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs><clipPath id="f"><path d="M38 214Q38 188 66 188L350 188Q374 188 374 214L372 414Q372 440 344 440L64 440Q40 440 40 414Z" /></clipPath></defs>
+
+<g fill="#F2C23E">
+<path d="M70 210L18 166Q56 172 96 196ZM60 240L14 236Q34 252 62 270ZM52 370L14 396Q42 396 64 394ZM80 424L44 476Q82 458 108 432ZM180 430L176 480Q196 458 212 432ZM290 430L322 478Q320 450 322 432ZM146 150L118 92Q156 112 176 140ZM180 140L190 82Q204 112 210 138ZM384 112L394 54Q406 88 414 108ZM440 110L492 70Q478 106 464 130ZM460 170L502 174Q480 190 462 204ZM456 320L498 350Q472 350 450 350Z" />
+</g>
+
+<path d="M44 206Q46 192 62 180L130 122Q142 110 164 110L446 100Q474 102 464 124L368 208L60 214Z" fill="#FFDA63" />
+
+<path d="M360 198L450 110Q474 98 474 130L468 330Q468 346 456 358L370 436Q352 448 352 420Z" fill="#C98F1E" />
+
+<g clip-path="url(#f)">
+<rect x="30" y="180" width="360" height="270" fill="#F2C23E" />
+<path d="M30 410Q200 424 342 404Q356 320 350 188L390 188L390 450L30 450Z" fill="#DDA52A" />
+</g>
+<g fill="none" stroke="#C98F1E" stroke-width="9" stroke-linecap="round">
+<path d="M62 250l36-8M66 310l30 10M60 362l38-12M76 400l34 4M162 232l42 8M170 284l38-14M160 338l44 6M178 390l34-14M214 310l24 2M298 240l36-10M294 300l40 8M300 356l34-12M270 408l40 2" />
+<path d="M150 160l40-8M222 134l42 4M316 164l36-12M350 126l36 2M220 176l30-6" />
+</g>
+<g fill="none" stroke="#A87415" stroke-width="9" stroke-linecap="round">
+<path d="M400 220l34-32M398 282l40-24M394 348l30-34M430 310l24-16M428 170l24-30" />
+</g>
+
+<g fill="none" stroke="#B5482A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+<path d="M124 434Q132 310 124 196L217 113" />
+<path d="M260 434Q268 310 260 196L353 109" />
+</g>
+<g fill="none" stroke="#FFF3BF" stroke-width="13" stroke-linecap="round">
+<path d="M58 230Q56 208 82 206L100 206" />
+<path d="M92 170L134 134Q142 128 156 127" />
+</g>
+</svg>

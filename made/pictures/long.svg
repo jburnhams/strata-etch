@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><path fill="#1e88e5" d="M22 104 L82 58 Q94 51 94 65 L94 84 L418 84 L418 65 Q418 51 430 58 L490 104 Q498 110 490 116 L430 162 Q418 169 418 155 L418 136 L94 136 L94 155 Q94 169 82 162 L22 116 Q14 110 22 104Z" />
+<path fill="#1565c0" d="M94 120 H418 V136 H94Z" />
+<path d="M104 96 H250" stroke="#90caf9" stroke-width="10" stroke-linecap="round" fill="none" />
+
+
+<g transform="translate(0 196)">
+<path fill="#f48fb1" d="M90 0 H46 Q18 0 18 28 V82 Q18 110 46 110 H90Z" />
+<path fill="#d81b60" opacity=".45" d="M18 78 H90 V110 H46 Q18 110 18 82Z" />
+<path fill="#ffca28" d="M112 0 H408 V110 H112Z" />
+<path fill="#ffe082" d="M112 0 H408 V34 H112Z" />
+<path fill="#f59f00" d="M112 76 H408 V110 H112Z" />
+<path fill="#ffcc99" d="M406 0 L488 45 Q502 55 488 65 L406 110 Q422 92 406 73 Q422 55 406 37 Q422 18 406 0Z" />
+<path fill="#455a64" d="M455 27 L488 45 Q502 55 488 65 L455 83 Q464 55 455 27Z" />
+<rect x="70" y="-3" width="46" height="116" rx="9" fill="#b0bec5" />
+<path fill="#78909c" d="M70 80 H116 V104 Q116 113 107 113 H79 Q70 113 70 104Z" />
+<path d="M85 10 V68 M101 10 V68" stroke="#78909c" stroke-width="6" stroke-linecap="round" />
+<path d="M32 36 Q32 16 54 15 M134 17 H270" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" />
+</g>
+
+
+<g transform="translate(0 362)">
+<path fill="#f48fb1" d="M90 0 H46 Q18 0 18 28 V82 Q18 110 46 110 H90Z" />
+<path fill="#d81b60" opacity=".45" d="M18 78 H90 V110 H46 Q18 110 18 82Z" />
+<path fill="#ffca28" d="M112 0 H166 V110 H112Z" />
+<path fill="#ffe082" d="M112 0 H166 V34 H112Z" />
+<path fill="#f59f00" d="M112 76 H166 V110 H112Z" />
+<path fill="#ffcc99" d="M164 0 L246 45 Q260 55 246 65 L164 110 Q180 92 164 73 Q180 55 164 37 Q180 18 164 0Z" />
+<path fill="#455a64" d="M213 27 L246 45 Q260 55 246 65 L213 83 Q222 55 213 27Z" />
+<rect x="70" y="-3" width="46" height="116" rx="9" fill="#b0bec5" />
+<path fill="#78909c" d="M70 80 H116 V104 Q116 113 107 113 H79 Q70 113 70 104Z" />
+<path d="M85 10 V68 M101 10 V68" stroke="#78909c" stroke-width="6" stroke-linecap="round" />
+<path d="M32 36 Q32 16 54 15 M132 17 H156" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" />
+</g>
+</svg>

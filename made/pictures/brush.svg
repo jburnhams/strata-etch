@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="b"><path id="body" d="M0-228C70-228 118-166 118-84C118-8 80 40 42 66C30 76 30 90 33 112L42 214C46 278-46 278-42 214L-33 112C-30 90-30 76-42 66C-80 40-118-8-118-84C-118-166-70-228 0-228Z" /></clipPath>
+</defs>
+<g transform="translate(256 256) rotate(45) scale(1.08)">
+<path d="M0-228C70-228 118-166 118-84C118-8 80 40 42 66C30 76 30 90 33 112L42 214C46 278-46 278-42 214L-33 112C-30 90-30 76-42 66C-80 40-118-8-118-84C-118-166-70-228 0-228Z" fill="#f0447a" />
+<g clip-path="url(#b)">
+<path d="M70-230C110-150 130-40 30 66C15 85 22 130 24 214Q26 245-5 275H140V-230Z" fill="#c42760" />
+</g>
+<path d="M-102-92C-102-130-92-160-72-182M-22 126L-28 212" fill="none" stroke="#ff9dbc" stroke-width="14" stroke-linecap="round" />
+<ellipse cx="0" cy="-88" rx="82" ry="112" fill="#5b4a78" />
+<ellipse cx="-5" cy="-94" rx="73" ry="102" fill="#7b68a0" />
+<g stroke="#3d3154" stroke-width="12" stroke-linecap="round" fill="none">
+<path d="M-44-138l-10-30M0-148v-34M44-138l10-30M-48-92l-22-22M-16-98l-6-32M16-98l6-32M48-92l22-22M-44-46l-24-16M0-52v-34M44-46l24-16M-24-10l-12-28M24-10l12-28" />
+</g>
+<g fill="#ffd54a">
+<circle cx="-54" cy="-168" r="11" /><circle cx="0" cy="-182" r="11" /><circle cx="54" cy="-168" r="11" /><circle cx="-70" cy="-114" r="11" /><circle cx="-22" cy="-130" r="11" /><circle cx="22" cy="-130" r="11" /><circle cx="70" cy="-114" r="11" /><circle cx="-68" cy="-62" r="11" /><circle cx="0" cy="-86" r="11" /><circle cx="68" cy="-62" r="11" /><circle cx="-36" cy="-38" r="11" /><circle cx="36" cy="-38" r="11" />
+</g>
+<ellipse cx="0" cy="222" rx="13" ry="18" fill="#8f1945" />
+</g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><g transform="translate(20 0) rotate(-25 140 260)">
+<path fill="#AEBBC8" d="M120 215 C128 270 122 350 106 440 C98 492 182 492 174 440 C158 350 152 270 160 215 Z" />
+<path fill="#7F8E9F" d="M160 215 C152 270 158 350 174 440 C180 475 158 480 142 477 C158 468 160 450 154 425 C142 350 138 270 144 215 Z" />
+<ellipse cx="140" cy="130" rx="84" ry="108" fill="#BCC8D3" />
+<path fill="#8695A6" d="M190 43 C240 90 238 180 190 220 C160 245 110 242 85 214 C150 228 204 185 208 125 C210 92 204 65 190 43 Z" />
+<ellipse cx="136" cy="128" rx="55" ry="78" fill="#9DACBB" />
+<ellipse cx="143" cy="136" rx="47" ry="68" fill="#CBD6DF" />
+<path fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" d="M77 122 C78 85 94 57 116 43 M131 270 C133 330 128 385 120 435" />
+</g>
+<circle cx="339" cy="172" r="145" fill="#8D9CAD" />
+<circle cx="333" cy="166" r="138" fill="#C3CED8" />
+<circle cx="337" cy="170" r="105" fill="#909FAF" />
+<circle cx="341" cy="174" r="100" fill="#AFBCC9" />
+<path fill="#E9F0F5" d="M337 98 L357 145 L408 149 L369 183 L381 233 L337 206 L293 233 L305 183 L266 149 L317 145 Z" />
+<path fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" d="M219 138 C232 91 268 57 310 46" />
+<path fill="#77879A" fill-rule="evenodd" d="M261 390 a112 103 0 1 0 224 0 a112 103 0 1 0 -224 0 Z M309 383 a64 54 0 1 0 128 0 a64 54 0 1 0 -128 0 Z" />
+<path fill="#A9B7C6" fill-rule="evenodd" d="M261 384 a108 98 0 1 0 216 0 a108 98 0 1 0 -216 0 Z M309 383 a64 54 0 1 0 128 0 a64 54 0 1 0 -128 0 Z" />
+<path fill="none" stroke="#E9F0F5" stroke-width="15" stroke-linecap="round" d="M284 383 C285 342 312 312 350 307" />
+<path fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" d="M434 439 C426 448 416 454 405 458" />
+<path fill="#FFFFFF" d="M449 55 Q456 88 489 95 Q456 102 449 135 Q442 102 409 95 Q442 88 449 55 Z M281 291 Q286 314 309 319 Q286 324 281 347 Q276 324 253 319 Q276 314 281 291 Z" />
+</svg>

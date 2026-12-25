@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><g transform="matrix(1 0 -0.85 -0.68 255 504)" fill="#4a5568">
+<circle cx="150" cy="100" r="70" />
+<path d="M112 164Q150 150 188 164L200 250H100Z" />
+<path d="M115 180Q85 195 74 232M185 180Q225 165 238 106" fill="none" stroke="#4a5568" stroke-width="34" stroke-linecap="round" />
+<path d="M108 240H144V294H108ZM156 240H192V294H156Z" />
+<ellipse cx="119" cy="292" rx="30" ry="15" /><ellipse cx="181" cy="292" rx="30" ry="15" />
+</g>
+<path d="M115 180Q85 195 74 232M185 180Q225 165 238 106" fill="none" stroke="#e53935" stroke-width="34" stroke-linecap="round" />
+<circle cx="73" cy="235" r="19" fill="#ffca6a" /><circle cx="239" cy="101" r="21" fill="#ffca6a" />
+<path d="M108 238H144V290H108ZM156 238H192V290H156Z" fill="#1e88e5" />
+<path d="M132 238H144V290H132ZM180 238H192V290H180Z" fill="#1565c0" />
+<ellipse cx="119" cy="292" rx="30" ry="15" fill="#8d5a3b" /><ellipse cx="181" cy="292" rx="30" ry="15" fill="#8d5a3b" />
+<path d="M90 295Q119 312 148 295Q142 308 119 307Q96 308 90 295ZM152 295Q181 312 210 295Q204 308 181 307Q158 308 152 295Z" fill="#5d3a26" />
+<path d="M112 164Q150 150 188 164L200 250Q150 262 100 250Z" fill="#e53935" />
+<path d="M174 160L188 164L200 250Q150 262 100 250L101 238Q145 248 184 236Z" fill="#b71c1c" />
+<path d="M119 182L114 222" stroke="#ff8a80" stroke-width="9" stroke-linecap="round" />
+<circle cx="150" cy="100" r="70" fill="#ffca6a" />
+<path d="M214 72Q235 140 180 164Q140 180 105 153Q180 165 214 72Z" fill="#f0a63c" />
+<path d="M80 108Q70 30 150 28Q232 30 220 108Q200 92 195 68Q160 92 92 82Q90 98 80 108Z" fill="#6d4027" />
+<path d="M105 60Q120 43 143 41" fill="none" stroke="#a66b45" stroke-width="10" stroke-linecap="round" />
+<ellipse cx="125" cy="111" rx="9" ry="13" fill="#3e2723" /><ellipse cx="175" cy="111" rx="9" ry="13" fill="#3e2723" />
+<circle cx="128" cy="106" r="3.5" fill="#fff" /><circle cx="178" cy="106" r="3.5" fill="#fff" />
+<path d="M128 135Q150 162 172 135Z" fill="#8e2f25" />
+</svg>

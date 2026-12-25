@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><g transform="translate(0 -14)">
+<path d="M330 290 Q344 290 352 304 L424 434 Q436 462 406 462 L254 462 Q224 462 236 434 L308 304 Q316 290 330 290Z" fill="#1e88e5" />
+<path d="M340 293 Q348 296 352 304 L424 434 Q436 462 406 462 L254 462 Q230 462 232 444 Q240 450 256 448 L386 444 Q408 442 398 422Z" fill="#1565c0" />
+<path d="M308 338 L266 414" fill="none" stroke="#90caf9" stroke-width="14" stroke-linecap="round" />
+<g transform="translate(330 283) rotate(-19.6)">
+<path d="M24 -36 Q10 -90 45 -133 Q68 -172 112 -166 Q158 -160 171 -112 Q186 -62 162 -32 Q150 -20 126 -21 L52 -21 Q30 -20 24 -36Z" fill="#90a4ae" />
+<path d="M145 -148 Q165 -134 171 -112 Q186 -62 162 -32 Q150 -20 126 -21 L52 -21 Q30 -20 24 -36 Q70 -42 112 -49 Q158 -62 145 -148Z" fill="#607d8b" />
+<path d="M50 -104 Q62 -138 98 -148" fill="none" stroke="#cfd8dc" stroke-width="15" stroke-linecap="round" />
+<rect x="-320" y="-23" width="492" height="46" rx="20" fill="#ffb300" />
+<path d="M-316 6 L168 6 Q166 23 150 23 L-300 23 Q-314 21 -316 6Z" fill="#ef8f00" />
+<path d="M-214 -9 L-50 -9 M-20 -9 L4 -9" fill="none" stroke="#ffe082" stroke-width="10" stroke-linecap="round" />
+<rect x="-326" y="-30" width="94" height="60" rx="28" fill="#f44336" />
+<path d="M-325 6 L-233 6 Q-238 30 -260 30 L-298 30 Q-320 28 -325 6Z" fill="#c62828" />
+<path d="M-305 -15 L-268 -15" stroke="#ffcdd2" stroke-width="10" stroke-linecap="round" />
+</g>
+</g>
+</svg>

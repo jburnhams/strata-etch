@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<g id="leaf">
+<path fill="#5cb338" d="M-10 0 C-16-30-24-48-58-52 Q-38-68-26-84 C-34-100-44-108-70-116 Q-42-128-30-146 C-34-164-40-172-54-186 Q-24-186-18-198 Q-14-230 4-248 Q18-222 22-200 Q32-188 56-186 C40-170 32-160 30-144 Q44-126 70-114 C44-108 34-100 28-82 Q40-64 60-50 C28-48 18-30 10 0Z" />
+<path fill="#38862a" d="M0 0 L4-248 Q18-222 22-200 Q32-188 56-186 C40-170 32-160 30-144 Q44-126 70-114 C44-108 34-100 28-82 Q40-64 60-50 C28-48 18-30 10 0Z" />
+<path fill="none" stroke="#a5de6a" stroke-width="9" stroke-linecap="round" d="M-2-40 Q-6-120 2-205" />
+</g>
+</defs>
+<g fill="none" stroke-linecap="round">
+<path stroke="#c99a62" stroke-width="28" d="M256 390 Q246 440 264 490" />
+<path stroke="#c99a62" stroke-width="16" d="M236 400 Q200 425 196 470 M276 405 Q316 425 318 465 M250 445 Q232 460 230 482" />
+<path stroke="#38862a" stroke-width="22" d="M248 370 Q244 230 164 140 M266 370 Q272 230 360 134" />
+</g>
+<use href="#leaf" transform="translate(245 372) rotate(-66) scale(1.02)" />
+<use href="#leaf" transform="translate(267 372) rotate(66) scale(1.02)" />
+<use href="#leaf" transform="translate(240 385) rotate(-100) scale(.88)" />
+<use href="#leaf" transform="translate(272 385) rotate(100) scale(.88)" />
+<use href="#leaf" transform="translate(250 375) rotate(-28) scale(.82)" />
+<use href="#leaf" transform="translate(264 375) rotate(24) scale(.9)" />
+<path fill="#8a5a34" d="M188 388 Q190 354 228 362 Q256 342 286 362 Q326 356 326 390 Q330 418 294 420 Q272 436 244 422 Q192 428 188 388Z" />
+<path fill="#633c22" d="M190 398 Q230 416 270 404 Q310 402 325 382 Q334 418 294 420 Q272 436 244 422 Q200 426 190 398Z" />
+<path fill="none" stroke="#b9824f" stroke-width="9" stroke-linecap="round" d="M205 381 Q212 370 226 374" />
+<g transform="translate(158 122)">
+<path fill="#ffc928" d="M0-100 L19-72 50-87 54-54 87-50 72-19 100 0 72 19 87 50 54 54 50 87 19 72 0 100-19 72-50 87-54 54-87 50-72 19-100 0-72-19-87-50-54-54-50-87-19-72Z" stroke="#ffc928" stroke-width="10" stroke-linejoin="round" />
+<circle r="56" fill="#f29a12" />
+<circle cx="-5" cy="-6" r="48" fill="#ffd83d" />
+<path fill="none" stroke="#fff3a8" stroke-width="11" stroke-linecap="round" d="M-35-14 Q-28-38-6-42" />
+</g>
+<g transform="translate(372 116)">
+<path fill="#ffc928" stroke="#ffc928" stroke-width="10" stroke-linejoin="round" d="M0-78 L15-56 39-68 42-42 68-39 56-15 78 0 56 15 68 39 42 42 39 68 15 56 0 78-15 56-39 68-42 42-68 39-56 15-78 0-56-15-68-39-42-42-39-68-15-56Z" />
+<circle r="43" fill="#f29a12" />
+<circle cx="-4" cy="-5" r="36" fill="#ffd83d" />
+<path fill="none" stroke="#fff3a8" stroke-width="9" stroke-linecap="round" d="M-27-11 Q-21-29-5-32" />
+</g>
+</svg>
