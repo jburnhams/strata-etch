@@ -670,6 +670,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Status */
+        post: operations["post_status_api_v1_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mcp": {
         parameters: {
             query?: never;
@@ -1900,6 +1917,16 @@ export interface components {
             /** State */
             state: ("whole" | "broken" | "lit" | "burnt" | "fallen" | "upright") | null;
         };
+        /** StatusIn */
+        StatusIn: {
+            /** Items */
+            items: components["schemas"]["Wanted"][];
+        };
+        /** StatusOut */
+        StatusOut: {
+            /** Available */
+            available: boolean[];
+        };
         /** TagsIn */
         TagsIn: {
             /** Tags */
@@ -1917,6 +1944,29 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * Wanted
+         * @description One picture an app means to show: by `picture_id`, by `concept_id` (with `look` and `tags`, as the concept route
+         *     takes them) or by `name`.
+         */
+        Wanted: {
+            /** Concept Id */
+            concept_id?: number | null;
+            /**
+             * Look
+             * @default
+             */
+            look: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Picture Id */
+            picture_id?: number | null;
+            /** Tags */
+            tags?: string[];
         };
     };
     responses: never;
@@ -3287,6 +3337,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PictureMeta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_status_api_v1_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
                 };
             };
             /** @description Validation Error */

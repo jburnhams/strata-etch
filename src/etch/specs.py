@@ -143,6 +143,25 @@ class PictureMeta(ApiModel):
     shows: Shows | None = None  # none until someone records it
 
 
+class Wanted(ApiModel):
+    """One picture an app means to show: by `picture_id`, by `concept_id` (with `look` and `tags`, as the concept route
+    takes them) or by `name`."""
+
+    picture_id: int | None = None
+    concept_id: int | None = None
+    name: str = ""
+    look: str = ""
+    tags: list[str] = Field(default_factory=lambda: list[str]())
+
+
+class StatusIn(ApiModel):
+    items: list[Wanted] = Field(max_length=500)
+
+
+class StatusOut(ApiModel):
+    available: list[bool]  # in the order asked: whether the route for that item would answer with a picture
+
+
 class ManifestItem(ApiModel):
     """One approved picture inside a content-addressed manifest snapshot."""
 

@@ -58,3 +58,18 @@ def test_a_tag_nothing_has_and_a_look_nobody_made_are_refused(library: Session, 
     concept = client.get("/api/v1/sources/noto:cat/meta").json()["concept_id"]
     for params in ({"tag": "flying"}, {"look": "nope"}):
         assert client.get(f"/api/v1/concepts/{concept}/picture", params=params).status_code == 404
+
+
+def test_status_says_which_would_be_served(library: Session, client: TestClient) -> None:
+    meta = client.get("/api/v1/sources/noto:cat/meta").json()
+    items = [
+        {"picture_id": meta["picture_id"]},
+        {"concept_id": meta["concept_id"], "look": "noto"},
+        {"name": "cat"},
+        {"concept_id": meta["concept_id"], "tags": ["flying"]},
+        {"concept_id": 999999},
+        {"picture_id": 999999},
+        {"name": "no such thing"},
+    ]
+    r = client.post("/api/v1/status", json={"items": items})
+    assert r.json() == {"available": [True, True, True, False, False, False, False]}

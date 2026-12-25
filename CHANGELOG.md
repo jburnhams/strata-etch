@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25 (which pictures are there)
+
+**An app can ask which pictures would be served before it shows them (branch `claude/picture-status`).** Jonathan: Flashtap checks a round's assets are all present before showing it.
+
+- `src/etch/specs.py`, `src/etch/library.py`, `src/etch/server/app.py`: `POST /api/v1/status`, up to 500 items by picture id, concept id or name.
+- `tests/unit/test_by_id.py`, `web/openapi.json`, `web/src/api.generated.ts`, `README.md`.
+
 ## 2026-12-25 (pictures by id)
 
 **Pictures can be asked for by concept id or picture id (branch `claude/picture-concept-ids`)**

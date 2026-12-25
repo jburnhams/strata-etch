@@ -42,6 +42,7 @@ from etch.specs import (
     PictureRegion,
     PictureSpec,
     Shows,
+    Wanted,
     parse_regions,
     regions_hash,
 )
@@ -354,6 +355,24 @@ def source_instance(db: Session, source_ref: str) -> tuple[Picture, Concept, Loo
     if found is None:
         raise KeyError(f"There is no approved picture imported as {source_ref!r}.")
     return _row(db, found)
+
+
+def available(db: Session, items: Sequence[Wanted]) -> list[bool]:
+    """Whether each picture would be served, so an app can leave out what it could not draw."""
+
+    def has(w: Wanted) -> bool:
+        try:
+            if w.picture_id is not None:
+                instance(db, w.picture_id)
+            elif w.concept_id is not None:
+                resolve_concept_picture(db, w.concept_id, w.look, w.tags)
+            else:
+                resolve_picture(db, w.name, w.look, w.tags)
+        except (KeyError, ValueError):
+            return False
+        return True
+
+    return [has(w) for w in items]
 
 
 def concept_meta(db: Session, concept_id: int, look: str | None = None, tags: Sequence[str] = ()) -> PictureMeta:
