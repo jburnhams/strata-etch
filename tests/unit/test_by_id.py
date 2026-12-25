@@ -73,3 +73,13 @@ def test_status_says_which_would_be_served(library: Session, client: TestClient)
     ]
     r = client.post("/api/v1/status", json={"items": items})
     assert r.json() == {"available": [True, True, True, False, False, False, False]}
+
+
+def test_status_wants_one_name_each_and_says_no_to_a_candidate(library: Session, client: TestClient) -> None:
+    for item in ({}, {"look": "noto"}, {"name": "cat", "concept_id": 1}):
+        assert client.post("/api/v1/status", json={"items": [item]}).status_code == 422, item
+    cat = _cat(library)
+    cat.status = "candidate"
+    library.commit()
+    r = client.post("/api/v1/status", json={"items": [{"picture_id": cat.id}]})
+    assert r.json() == {"available": [False]}

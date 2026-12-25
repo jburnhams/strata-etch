@@ -6,7 +6,7 @@ prefix (`"map:uk-countries"`, `"diagram:plant-parts"`). Calling apps store those
 import hashlib
 import json
 from collections.abc import Sequence
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
 from pydantic import ConfigDict, Field, model_validator
 from sqlalchemy import func, select
@@ -152,6 +152,13 @@ class Wanted(ApiModel):
     name: str = ""
     look: str = ""
     tags: list[str] = Field(default_factory=lambda: list[str]())
+
+    @model_validator(mode="after")
+    def _names_one(self) -> Self:
+        """An item naming nothing must not be answered as if it named something."""
+        if (self.picture_id is not None) + (self.concept_id is not None) + bool(self.name.strip()) != 1:
+            raise ValueError("Name each picture by exactly one of picture_id, concept_id or name.")
+        return self
 
 
 class StatusIn(ApiModel):
