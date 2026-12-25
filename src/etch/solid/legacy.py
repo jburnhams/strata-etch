@@ -13,7 +13,7 @@ from strata_python.db.web import DbSession
 from etch.models import Model
 
 # Where a path carries a model's old number, and what goes after the new one.
-_BY_NUMBER = re.compile(r"^(?P<before>models/|api/models/|api/v1/instances/)(?P<id>\d{1,9})(?P<after>(/.*)?)$")
+_BY_NUMBER = re.compile(r"^(?P<before>models/|compare/|api/models/|api/v1/instances/)(?P<id>\d{1,9})(?P<after>(/.*)?)$")
 
 
 def new_path(db: Session, path: str) -> str:
@@ -26,7 +26,11 @@ def new_path(db: Session, path: str) -> str:
         after = hit["after"]
         if hit["before"] == "api/v1/instances/" and after == "/meta":
             after = "/model/meta"
-        return f"{hit['before']}{found}{after}"
+        before = "models/compare/" if hit["before"] == "compare/" else hit["before"]
+        return f"{before}{found}{after}"
+    # Pages whose address is not the same here: the library was at the root, and comparing had no `models/` before it.
+    if path in ("", "compare"):
+        return f"models/{path}".rstrip("/")
     if re.match(r"^api/v1/concepts/\d{1,9}/meta$", path):
         return path.removesuffix("meta") + "model/meta"
     return path
