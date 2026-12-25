@@ -6,6 +6,8 @@ What it does today: the library of pictures (searched by descriptive name, taxon
 
 **Review without losing previous art.** Status is `candidate`, `approved`, `rejected` or `superseded`; the old SVG and source identity never change. Approving a candidate atomically selects it for that concept and look and archives the previous choice as superseded. A rejected candidate or failed replacement does not disturb the selected picture. Existing imports have no invented person decision. Subsequent decisions append `{status, reason, note, actor, created}` to a `decisions` table, with the operator role explicit rather than a guessed identity. If strata-agent drew the picture, approving or rejecting it is sent back there (`verdicts.py`), and the history says whether it has been told. A rejected candidate may be reopened as a candidate, and an operator can explicitly restore a previously approved identity. The UI shows the recorded brief, geometry, provenance, notes and dated decision history; an ordinary icon without a brief has no empty-spec clutter. Client metadata/manifests follow the approved identity; the archived picture remains readable by its original ID and any immutable export remains pinned to saved bytes.
 
+The web app's **Review** screen (`/review`) takes the waiting pictures one at a time, oldest first: the picture large, its details beside it, Approve and Reject under it (keys `a`, `r`, `s` to skip, `u` to undo). A decision shows the next picture at once and is sent after the Undo window or with the next decision; the next few pictures are fetched ahead.
+
 ## Quick start
 
 ```bash

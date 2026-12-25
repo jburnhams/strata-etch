@@ -1,12 +1,13 @@
 // The frame every screen shares: product name, side nav (a scrolling row on phones) and the main
 // region, from Strata's AppShell. Nav items are React Router NavLinks, so the current screen is
 // marked with aria-current. Each screen supplies its own PageHeader inside <Outlet />.
-import { GalleryHorizontal, Images, Inbox, Server, Settings } from 'lucide-react'
+import { ClipboardCheck, GalleryHorizontal, Images, Inbox, Server, Settings } from 'lucide-react'
 import { Outlet } from 'react-router'
 import { AppShell, type NavItem } from 'strata-react'
 
 export const nav: NavItem[] = [
   { to: '/', label: 'Library', icon: GalleryHorizontal, end: true },
+  { to: '/review', label: 'Review', icon: ClipboardCheck },
   { to: '/concepts', label: 'Concepts', icon: Images },
   { to: '/requests', label: 'Requests', icon: Inbox },
   { to: '/system', label: 'System', icon: Server },
