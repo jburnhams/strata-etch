@@ -3,6 +3,23 @@
 // regenerate with `strata-api-types <schema> -o <this file>`; CI runs it with --check.
 
 export interface paths {
+    "/api/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Compare */
+        get: operations["get_compare_api_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/concepts": {
         parameters: {
             query?: never;
@@ -63,6 +80,142 @@ export interface paths {
         };
         /** Get Health */
         get: operations["get_health_api_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Models */
+        get: operations["get_models_api_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model Facets */
+        get: operations["get_model_facets_api_models_facets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model */
+        get: operations["get_model_api_models__model_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/{model_id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Candidates */
+        get: operations["get_candidates_api_models__model_id__candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/{model_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Decision */
+        post: operations["post_decision_api_models__model_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/{model_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Export */
+        get: operations["get_export_api_models__model_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/{model_id}/model.glb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model Glb */
+        get: operations["get_model_glb_api_models__model_id__model_glb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/{model_id}/still.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model Still */
+        get: operations["get_model_still_api_models__model_id__still_png_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -362,6 +515,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sounds/{sound_id}.wav": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sound */
+        get: operations["get_sound_api_sounds__sound_id__wav_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/system": {
         parameters: {
             query?: never;
@@ -413,6 +583,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/concepts/{concept_id}/model.glb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Concept File */
+        get: operations["get_concept_file_api_v1_concepts__concept_id__model_glb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/concepts/{concept_id}/model/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model Concept Meta */
+        get: operations["get_model_concept_meta_api_v1_concepts__concept_id__model_meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/concepts/{concept_id}/picture": {
         parameters: {
             query?: never;
@@ -422,6 +626,23 @@ export interface paths {
         };
         /** Get Concept Picture */
         get: operations["get_concept_picture_api_v1_concepts__concept_id__picture_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/concepts/{concept_id}/still.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Concept Still */
+        get: operations["get_concept_still_api_v1_concepts__concept_id__still_png_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -474,6 +695,57 @@ export interface paths {
         };
         /** Get Flag Meta */
         get: operations["get_flag_meta_api_v1_flags__country__meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/instances/{model_id}/model.glb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Instance File */
+        get: operations["get_instance_file_api_v1_instances__model_id__model_glb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/instances/{model_id}/model/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model Instance Meta */
+        get: operations["get_model_instance_meta_api_v1_instances__model_id__model_meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/instances/{model_id}/still.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Instance Still */
+        get: operations["get_instance_still_api_v1_instances__model_id__still_png_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -579,6 +851,91 @@ export interface paths {
         put?: never;
         /** Locate Click */
         post: operations["locate_click_api_v1_maps_locate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Match */
+        get: operations["get_match_api_v1_match_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{name}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Named Export */
+        get: operations["get_named_export_api_v1_models__name__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{name}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Named */
+        get: operations["get_named_api_v1_models__name__meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{name}/model.glb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Named File */
+        get: operations["get_named_file_api_v1_models__name__model_glb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{name}/still.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Named Still */
+        get: operations["get_named_still_api_v1_models__name__still_png_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -742,6 +1099,47 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Candidate
+         * @description One of the models of a thing, with what tells it from the others.
+         */
+        Candidate: {
+            /** Answers */
+            answers: boolean;
+            /** Author */
+            author: string;
+            /** Category */
+            category: string;
+            /** Depth */
+            depth: number;
+            /** Height */
+            height: number;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Pack */
+            pack: string;
+            /** Pack Title */
+            pack_title: string;
+            /** Preferred */
+            preferred: boolean;
+            /** Real Size */
+            real_size: boolean;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "approved" | "rejected" | "superseded";
+            /** Triangles */
+            triangles: number;
+            /** Variant */
+            variant: string;
+            /** Width */
+            width: number;
+        };
         /** CheckOut */
         CheckOut: {
             /** Best Concept */
@@ -875,6 +1273,22 @@ export interface components {
             value: string;
         };
         /**
+         * Contested
+         * @description A thing with more than one model to choose between.
+         */
+        Contested: {
+            /** Category */
+            category: string;
+            /** Ids */
+            ids: number[];
+            /** Models */
+            models: number;
+            /** Name */
+            name: string;
+            /** Waiting */
+            waiting: number;
+        };
+        /**
          * Count
          * @description How many assets one value of a filter holds.
          */
@@ -883,38 +1297,6 @@ export interface components {
             count: number;
             /** Name */
             name: string;
-        };
-        /**
-         * DecisionOut
-         * @description One immutable review event; actor is recorded, never a claim about an unknown person.
-         */
-        DecisionOut: {
-            /** Actor */
-            actor: string;
-            /**
-             * Answer
-             * @default
-             */
-            answer: string;
-            /**
-             * Created
-             * Format: date-time
-             */
-            created: string;
-            /** Note */
-            note: string;
-            /** Picture Id */
-            picture_id: number;
-            /**
-             * Reason
-             * @default
-             * @enum {string}
-             */
-            reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
-            /** Status */
-            status: string;
-            /** Told */
-            told: ("waiting" | "sent" | "refused" | "replaced") | null;
         };
         /** DetectIn */
         DetectIn: {
@@ -995,6 +1377,10 @@ export interface components {
             default_look: string;
             /** Judge Model */
             judge_model: string;
+            /** Models Dir */
+            models_dir: string;
+            /** Quake2 Palette */
+            quake2_palette: string;
         };
         /** EtchSystemInfo */
         EtchSystemInfo: {
@@ -1006,6 +1392,8 @@ export interface components {
             folders: components["schemas"]["Folder"][];
             /** Home Bytes */
             home_bytes: number;
+            /** Models */
+            models: number;
             /** Pictures */
             pictures: number;
             /** Platform */
@@ -1025,20 +1413,6 @@ export interface components {
             version: string;
         } & {
             [key: string]: unknown;
-        };
-        /**
-         * Facets
-         * @description What the library holds, for its filters: pictures in each look, category and status.
-         */
-        Facets: {
-            /** Categories */
-            categories: components["schemas"]["Count"][];
-            /** Looks */
-            looks: components["schemas"]["Count"][];
-            /** Statuses */
-            statuses: components["schemas"]["Count"][];
-            /** Total */
-            total: number;
         };
         /** Flag */
         Flag: {
@@ -1089,6 +1463,21 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * LevelOut
+         * @description One level of detail a model can be had at.
+         */
+        LevelOut: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "full" | "medium" | "low";
+            /** Size Bytes */
+            size_bytes: number;
+            /** Triangles */
+            triangles: number;
         };
         /** LocateIn */
         LocateIn: {
@@ -1542,25 +1931,109 @@ export interface components {
              */
             size: number;
         };
+        /** ModelDecisionIn */
+        ModelDecisionIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "approve" | "reject" | "reopen" | "prefer";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /**
-         * Match
-         * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's
-         *     word on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look
-         *     in particular) would be answered with, if any.
+         * ModelDetail
+         * @description One model with where it came from and what is in it.
          */
-        Match: {
+        ModelDetail: {
+            /** Aliases */
+            aliases: string[];
+            /** Answers */
+            answers: boolean;
+            /** Author */
+            author: string;
             /** Category */
             category: string;
-            /** Close */
-            close: boolean;
             /** Concept Id */
             concept_id: number;
-            /** Distance */
-            distance: number | null;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Decisions */
+            decisions: components["schemas"]["strata_python__assets__store__DecisionOut"][];
+            /** Depth */
+            depth: number;
+            /** Height */
+            height: number;
+            /** Id */
+            id: number;
+            /** Levels */
+            levels: components["schemas"]["LevelOut"][];
+            /** Licence */
+            licence: string;
+            /** Meaning */
+            meaning: string;
             /** Name */
             name: string;
-            /** Picture Id */
-            picture_id: number | null;
+            /** Pack */
+            pack: string;
+            /** Pack Title */
+            pack_title: string;
+            /** Physics */
+            physics: boolean;
+            /** Preferred */
+            preferred: boolean;
+            /** Real Size */
+            real_size: boolean;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Sounds */
+            sounds: components["schemas"]["SoundOut"][];
+            /** Source */
+            source: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "approved" | "rejected" | "superseded";
+            /** Tags */
+            tags: string[];
+            /** Triangles */
+            triangles: number;
+            /** Variant */
+            variant: string;
+            /** Vehicle */
+            vehicle: string;
+            /** Width */
+            width: number;
+        };
+        /**
+         * ModelSummary
+         * @description A model in a list. Its file and its still are at `/api/models/{id}/model.glb` and `/api/models/{id}/still.png`.
+         */
+        ModelSummary: {
+            /** Category */
+            category: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Pack */
+            pack: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "approved" | "rejected" | "superseded";
+            /** Variant */
+            variant: string;
         };
         /** NearPlace */
         NearPlace: {
@@ -1589,10 +2062,34 @@ export interface components {
             /** Look */
             look: string;
         };
+        /** PackOut */
+        PackOut: {
+            /** Author */
+            author: string;
+            /** Home */
+            home: string;
+            /** Licence */
+            licence: string;
+            /** Models */
+            models: number;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+        };
         /** Page[ConceptSummary] */
         Page_ConceptSummary_: {
             /** Items */
             items: components["schemas"]["ConceptSummary"][];
+            /** Next */
+            next: string | null;
+            /** Total */
+            total: number | null;
+        };
+        /** Page[ModelSummary] */
+        Page_ModelSummary_: {
+            /** Items */
+            items: components["schemas"]["ModelSummary"][];
             /** Next */
             next: string | null;
             /** Total */
@@ -2120,6 +2617,24 @@ export interface components {
             /** State */
             state: ("whole" | "broken" | "lit" | "burnt" | "fallen" | "upright") | null;
         };
+        /**
+         * SoundOut
+         * @description One sound of a model's thing. Its file is at `/api/sounds/{id}.wav`.
+         */
+        SoundOut: {
+            /** Action */
+            action: string;
+            /** At */
+            at: number;
+            /** Clip */
+            clip: string;
+            /** Id */
+            id: number;
+            /** Licence */
+            licence: string;
+            /** Source */
+            source: string;
+        };
         /** StatusIn */
         StatusIn: {
             /** Items */
@@ -2171,6 +2686,127 @@ export interface components {
             /** Tags */
             tags?: string[];
         };
+        /**
+         * Match
+         * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's
+         *     word on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look
+         *     in particular) would be answered with, if any.
+         */
+        etch__embeddings__Match: {
+            /** Category */
+            category: string;
+            /** Close */
+            close: boolean;
+            /** Concept Id */
+            concept_id: number;
+            /** Distance */
+            distance: number | null;
+            /** Name */
+            name: string;
+            /** Picture Id */
+            picture_id: number | null;
+        };
+        /**
+         * DecisionOut
+         * @description One immutable review event; actor is recorded, never a claim about an unknown person.
+         */
+        etch__library__DecisionOut: {
+            /** Actor */
+            actor: string;
+            /**
+             * Answer
+             * @default
+             */
+            answer: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Note */
+            note: string;
+            /** Picture Id */
+            picture_id: number;
+            /**
+             * Reason
+             * @default
+             * @enum {string}
+             */
+            reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
+            /** Status */
+            status: string;
+            /** Told */
+            told: ("waiting" | "sent" | "refused" | "replaced") | null;
+        };
+        /**
+         * Facets
+         * @description What the library holds, for its filters: pictures in each look, category and status.
+         */
+        etch__library__Facets: {
+            /** Categories */
+            categories: components["schemas"]["Count"][];
+            /** Looks */
+            looks: components["schemas"]["Count"][];
+            /** Statuses */
+            statuses: components["schemas"]["Count"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * Facets
+         * @description What the library holds, for its filters. Counts are of approved models.
+         */
+        etch__solid__library__Facets: {
+            /** Categories */
+            categories: {
+                [key: string]: number;
+            };
+            /** Concepts */
+            concepts: number;
+            /** Models */
+            models: number;
+            /** Packs */
+            packs: components["schemas"]["PackOut"][];
+        };
+        /**
+         * Match
+         * @description A thing near a name in meaning. `distance` is cosine distance (0 the same, up to 2); `close` is strata-taxonomy's
+         *     word on whether it is near enough to count; `model_id` is the model a request for its name would be given.
+         */
+        etch__solid__library__Match: {
+            /** Category */
+            category: string;
+            /** Close */
+            close: boolean;
+            /** Concept Id */
+            concept_id: number;
+            /** Distance */
+            distance: number | null;
+            /** Model Id */
+            model_id: number;
+            /** Name */
+            name: string;
+        };
+        /**
+         * DecisionOut
+         * @description One decision. `actor` is the label recorded, never a claim about who a person is.
+         */
+        strata_python__assets__store__DecisionOut: {
+            /** Actor */
+            actor: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Note */
+            note: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "approved" | "rejected" | "superseded";
+        };
     };
     responses: never;
     parameters: never;
@@ -2180,6 +2816,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_compare_api_compare_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contested"][];
+                };
+            };
+        };
+    };
     get_concepts_api_concepts_get: {
         parameters: {
             query?: {
@@ -2232,7 +2888,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Match"][];
+                    "application/json": components["schemas"]["etch__embeddings__Match"][];
                 };
             };
             /** @description Validation Error */
@@ -2299,6 +2955,265 @@ export interface operations {
             };
         };
     };
+    get_models_api_models_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                category?: string;
+                pack?: string;
+                status?: "candidate" | "approved" | "rejected" | "superseded";
+                after?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ModelSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_model_facets_api_models_facets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["etch__solid__library__Facets"];
+                };
+            };
+        };
+    };
+    get_model_api_models__model_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_candidates_api_models__model_id__candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_decision_api_models__model_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_export_api_models__model_id__export_get: {
+        parameters: {
+            query?: {
+                format?: string;
+                kind?: "model" | "player" | "monster";
+                name?: string;
+                skin?: string;
+                height?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_model_glb_api_models__model_id__model_glb_get: {
+        parameters: {
+            query?: {
+                detail?: ("full" | "medium" | "low") | null;
+            };
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "model/gltf-binary": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_model_still_api_models__model_id__still_png_get: {
+        parameters: {
+            query?: {
+                look?: "realistic" | "standard" | "toon" | "flat";
+                size?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_pictures_api_pictures_get: {
         parameters: {
             query?: {
@@ -2350,7 +3265,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Facets"];
+                    "application/json": components["schemas"]["etch__library__Facets"];
                 };
             };
         };
@@ -2465,7 +3380,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DecisionOut"][];
+                    "application/json": components["schemas"]["etch__library__DecisionOut"][];
                 };
             };
             /** @description Validation Error */
@@ -2896,6 +3811,37 @@ export interface operations {
             };
         };
     };
+    get_sound_api_sounds__sound_id__wav_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_system_api_system_get: {
         parameters: {
             query?: never;
@@ -2984,6 +3930,73 @@ export interface operations {
             };
         };
     };
+    get_concept_file_api_v1_concepts__concept_id__model_glb_get: {
+        parameters: {
+            query?: {
+                variant?: string;
+                detail?: ("full" | "medium" | "low") | null;
+            };
+            header?: never;
+            path: {
+                concept_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "model/gltf-binary": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_model_concept_meta_api_v1_concepts__concept_id__model_meta_get: {
+        parameters: {
+            query?: {
+                variant?: string;
+            };
+            header?: never;
+            path: {
+                concept_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_concept_picture_api_v1_concepts__concept_id__picture_get: {
         parameters: {
             query?: {
@@ -3010,6 +4023,42 @@ export interface operations {
                 content: {
                     "image/png": unknown;
                     "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_concept_still_api_v1_concepts__concept_id__still_png_get: {
+        parameters: {
+            query?: {
+                variant?: string;
+                look?: "realistic" | "standard" | "toon" | "flat";
+                size?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                concept_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
                 };
             };
             /** @description Validation Error */
@@ -3129,6 +4178,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Flag"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_instance_file_api_v1_instances__model_id__model_glb_get: {
+        parameters: {
+            query?: {
+                detail?: ("full" | "medium" | "low") | null;
+            };
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "model/gltf-binary": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_model_instance_meta_api_v1_instances__model_id__model_meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_instance_still_api_v1_instances__model_id__still_png_get: {
+        parameters: {
+            query?: {
+                look?: "realistic" | "standard" | "toon" | "flat";
+                size?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
                 };
             };
             /** @description Validation Error */
@@ -3376,6 +4524,179 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Located"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_match_api_v1_match_get: {
+        parameters: {
+            query: {
+                name: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["etch__solid__library__Match"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_named_export_api_v1_models__name__export_get: {
+        parameters: {
+            query?: {
+                variant?: string;
+                format?: string;
+                kind?: "model" | "player" | "monster";
+                skin?: string;
+                height?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_named_api_v1_models__name__meta_get: {
+        parameters: {
+            query?: {
+                variant?: string;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_named_file_api_v1_models__name__model_glb_get: {
+        parameters: {
+            query?: {
+                variant?: string;
+                detail?: ("full" | "medium" | "low") | null;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "model/gltf-binary": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_named_still_api_v1_models__name__still_png_get: {
+        parameters: {
+            query?: {
+                variant?: string;
+                look?: "realistic" | "standard" | "toon" | "flat";
+                size?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
                 };
             };
             /** @description Validation Error */

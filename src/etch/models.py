@@ -1,11 +1,13 @@
 """The app's records: SQLAlchemy models, migrated by Alembic (`src/etch/migrations/`, declared in `src/etch/strata-db.toml`).
 
-Nine tables:
+Twelve tables:
 - `looks`: a visual family (`noto`, `lucide`, and future audience variants).
 - `concepts`: what a picture shows, as a reference to strata-taxonomy (`words.py`), which holds its names and variants.
 - `specs`: versioned, look-independent `PictureSpec` JSON briefs for complex diagrams, maps and scenes.
-- `assets`: one immutable asset of a concept; a picture is one SVG in a look, optionally linked to a `spec` and carrying normalised `regions`
+- `assets`: one immutable asset of a concept; a model is one GLB file (below, `packs` and `sounds`) and a picture is one SVG in a look, optionally linked to a `spec` and carrying normalised `regions`
   (`0..1` polygons/rects/circles for interactive `Hotspots`).
+- `packs`: a set of models published together by one maker under one licence (`solid/`).
+- `sounds`: a sound a thing makes when it does one of the game actions, for every asset of the thing.
 - `requests`: picture requests by name (and optionally look and structured `spec`).
 - `decisions`: append-only review history for assets, with status, note, operator and time. Never invented for old imports.
 - `drawing_jobs`: a drawing asked of strata-agent for one spec in one look, and what came back (`drawing.py`).
@@ -20,9 +22,11 @@ from typing import Any, ClassVar
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     String,
@@ -160,8 +164,9 @@ class Picture(Asset, kw_only=True):
 
     __mapper_args__ = {"polymorphic_identity": "picture"}  # noqa: RUF012 - SQLAlchemy reads it from the class
 
-    look_id: Mapped[int] = mapped_column(ForeignKey("looks.id"), index=True, nullable=False)
-    svg: Mapped[str] = mapped_column(Text, nullable=False)
+    # Every picture has these; the columns take no value in the database only because a model shares the table.
+    look_id: Mapped[int] = mapped_column(ForeignKey("looks.id"), index=True, nullable=True)
+    svg: Mapped[str] = mapped_column(Text, nullable=True)
     spec_id: Mapped[int | None] = mapped_column(ForeignKey("specs.id", ondelete="SET NULL"), default=None, index=True)
     regions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
     # What it can be seen to show (`specs.Shows`), the facts that are set only. None: nobody has recorded any.
@@ -176,6 +181,64 @@ _assets.append_constraint(
         _assets.c.concept_id, _assets.c.look_id, _assets.c.source_ref, name="uq_pictures_concept_look_source"
     )
 )
+
+
+class Model(Asset, kw_only=True):
+    """An asset that is one GLB file, from a pack. The file (`sha256` names it) and what was measured in it never change;
+    one version of a pack's file is in use at a time. The columns take no value in the database only because a picture
+    shares the table."""
+
+    __mapper_args__ = {"polymorphic_identity": "model"}  # noqa: RUF012 - SQLAlchemy reads it from the class
+
+    pack_id: Mapped[int] = mapped_column(ForeignKey("packs.id"), index=True, nullable=True)
+    author: Mapped[str] = mapped_column(String(120), nullable=True)
+    source: Mapped[str] = mapped_column(
+        String(300), nullable=True
+    )  # a page where a person can check where it came from
+    size_bytes: Mapped[int] = mapped_column(Integer, nullable=True)
+    triangles: Mapped[int] = mapped_column(Integer, nullable=True)
+    # In the file's units, which glTF calls metres; `real_size` says whether the maker meant it.
+    width: Mapped[float] = mapped_column(Float, nullable=True)
+    height: Mapped[float] = mapped_column(Float, nullable=True)
+    depth: Mapped[float] = mapped_column(Float, nullable=True)
+    real_size: Mapped[bool] = mapped_column(Boolean, nullable=True)
+    # The id strata-threedee gave it, so that a link or an app that holds the old number still finds it.
+    legacy_id: Mapped[int | None] = mapped_column(Integer, default=None, nullable=True)
+
+
+class Pack(Base):
+    """A set of models published together, at the revision last imported."""
+
+    __tablename__ = "packs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    slug: Mapped[str] = mapped_column(String(60), unique=True)
+    title: Mapped[str] = mapped_column(String(120))
+    author: Mapped[str] = mapped_column(String(120))
+    licence: Mapped[str] = mapped_column(String(40))  # an SPDX id: "CC0-1.0"
+    home: Mapped[str] = mapped_column(String(300))
+    revision: Mapped[str] = mapped_column(String(80))
+
+
+class Sound(Base, kw_only=True):
+    """A sound a thing makes when it does one of the game actions ("death": its groan). A person adds it, having
+    listened, so there is no candidate state. The file is named by its hash, like a model's."""
+
+    __tablename__ = "sounds"
+    __table_args__ = (UniqueConstraint("concept_id", "action", "at", "sha256", name="uq_sounds_use"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id"), index=True)
+    action: Mapped[str] = mapped_column(String(20))
+    at: Mapped[float] = mapped_column(Float)  # seconds into the movement
+    sha256: Mapped[str] = mapped_column(String(64))
+    source: Mapped[str] = mapped_column(String(300))  # the model and prompt, or the recording's page and author
+    licence: Mapped[str] = mapped_column(String(80))
+
+
+# Appended like the pictures' constraint: the columns join the table with `Model`.
+Index("uq_models_pack_source_sha", _assets.c.pack_id, _assets.c.source_ref, _assets.c.sha256, unique=True)
+Index("uq_models_legacy_id", _assets.c.legacy_id, unique=True)
 
 
 class PictureDecision(DecisionRow, Base):

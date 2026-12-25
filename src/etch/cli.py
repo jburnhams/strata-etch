@@ -25,7 +25,8 @@
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
     etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
-    etch taxonomy missing [--level N] [--group G]                              what a picture library should show and this one does not"""
+    etch taxonomy missing [--level N] [--group G]                              what a picture library should show and this one does not
+    etch models ...                                                            3D models (solid/cli.py)"""
 
 import argparse
 import json
@@ -70,6 +71,7 @@ from etch import (
 )
 from etch import requests as asks
 from etch.models import Picture
+from etch.solid.cli import add_commands as add_model_commands
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
@@ -914,6 +916,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     tn.add_argument("--json", action="store_true")
     tn.set_defaults(fn=cmd_taxonomy_missing)
 
+    add_model_commands(sub)
     shared.add_set(sub, settings.SETTINGS)
     shared.add_serve(sub, run_server, default_port=8376)
     shared.add_openapi(sub, create_app)

@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from sample import Sample, write_sample
+from shapes import a_pack, reader
 from sqlalchemy.orm import Session
 from strata_python.clients.taxonomy import Place
 from strata_python.clients.taxonomy_memory import MemoryTaxonomy
@@ -46,6 +47,26 @@ def client(db_env: str) -> Iterator[TestClient]:
 
     with TestClient(create_app()) as c:
         yield c
+
+
+@pytest.fixture
+def stocked(client: TestClient) -> TestClient:
+    """`client` over a library holding `shapes.a_pack()`: ids 1 to 4 are carrot, carrot (chopped), car and car (estate)."""
+    from etch import db
+    from etch.solid import importer
+
+    with db.session() as s:
+        assert importer.load(s, "shapes", a_pack(), reader()).skipped == []
+    return client
+
+
+@pytest.fixture
+def library_db(db_session: Session) -> Session:
+    """`db_session` holding the same four models."""
+    from etch.solid import importer
+
+    assert importer.load(db_session, "shapes", a_pack(), reader()).skipped == []
+    return db_session
 
 
 @pytest.fixture

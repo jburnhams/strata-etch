@@ -12,6 +12,16 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-25
 
+**3D models in Etch.** Asked: move strata-threedee into Etch and retire it; 2D or 3D is an attribute of an asset. This is its backend; the screens follow.
+
+- `src/etch/models.py`: **new** `Model`, an asset like `Picture` (same ids, statuses and decisions), with **new** `Pack` and `Sound`; `legacy_id` keeps the number strata-threedee gave a model.
+- **new** `src/etch/migrations/20261225_e2cefe99c98f_3d_models_their_packs_and_sounds.py`: the columns and tables; a picture's `look_id` and `svg` are no longer required by the database, since a model has neither.
+- **new** `src/etch/solid/`: the importer and packs, real sizes, sounds, exports, routes (`api.py`), commands (`etch models ...`) and old-link redirects (`legacy.py`, `/from-threedee/`). Drawing and reading GLB files is `strata_python.model3d`. Metadata by id is at `.../model/meta`, so it does not clash with the pictures'.
+- `src/etch/concepts.py`: merging two concepts moves their models and sounds, which removing the old concept would otherwise have deleted.
+- `src/etch/settings.py`: `models_dir`, `quake2_palette`; `ETCH_BLENDER_PYTHON` for realistic stills.
+- `pyproject.toml`: the `model3d` extra of strata-python 1.3.3.
+- `tests/`: strata-threedee's tests, ported. Of two equally good models the newest now answers, as for pictures.
+
 **One assets table, ready for 3D models.** Asked: Etch and strata-threedee become one asset library in which 2D or 3D is an attribute of an asset. First step: pictures move into it; nothing a caller sees changes.
 
 - `src/etch/models.py`: `pictures` is now `assets`, with a `kind` and a `parts` column (colour parts); `Picture` is its first kind, `svg_sha256` is `sha256`, and `decisions.picture_id` is `asset_id`.
