@@ -18,6 +18,7 @@ from typing import Literal, cast
 from pydantic import Field
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
+from strata_python.assets.names import parse_tags
 from strata_python.assets.store import STATUSES, Count, as_utc
 from strata_python.contracts import ApiModel, Page
 from strata_python.svg.render import render_svg_to_png
@@ -44,6 +45,7 @@ from etch.specs import (
     parse_regions,
     regions_hash,
 )
+from etch.words import VOCABULARY
 
 TRANSITIONS = ("candidate", "approved")
 MIN_SIZE, MAX_SIZE = 16, 1024
@@ -309,10 +311,70 @@ def resolve_picture(
 
 def meta_by_name(db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()) -> PictureMeta:
     """Metadata for an approved picture resolved by descriptive name."""
-    p, c, lk = resolve_picture(db, name, look, tags)
+    return _meta(db, *resolve_picture(db, name, look, tags))
+
+
+def resolve_concept_picture(
+    db: Session, concept_id: int, look: str | None = None, tags: Sequence[str] = ()
+) -> tuple[Picture, Concept, Look]:
+    """The approved picture a concept is answered with, by strata-taxonomy's id (one since merged into another still
+    works), in `look` where it has one, with all of `tags`."""
+    wanted = (look or "").strip()
+    if wanted and db.scalar(select(Look.id).where(Look.name == wanted)) is None:
+        raise KeyError(f"There is no look called {wanted!r}.")
+    said = VOCABULARY.get(concept_id)
+    row = db.scalars(select(Concept).where(Concept.ref.in_([said.id, *said.merged])).order_by(Concept.id)).first()
+    if row is None:
+        raise KeyError(f"There is no picture of {said.name!r}.")
+    first, then = by_look(db, wanted)
+    best = PICTURES.best(db, row, parse_tags(tags), first=first, then=then)
+    if best is None:
+        tagged = f" tagged {parse_tags(tags)}" if tags else ""
+        raise KeyError(f"There is no approved picture of {said.name!r}{tagged}.")
+    return _row(db, best.id)
+
+
+def instance(db: Session, picture_id: int) -> tuple[Picture, Concept, Look]:
+    """One exact drawing by its id, for a caller that means that one. It stays answerable once a newer one has replaced
+    it; a candidate or a rejected picture was never for use."""
+    row = _row(db, picture_id)
+    if row[0].status not in ("approved", "superseded"):
+        raise KeyError(f"Picture {picture_id} is not approved.")
+    return row
+
+
+def source_instance(db: Session, source_ref: str) -> tuple[Picture, Concept, Look]:
+    """The approved picture imported as `source_ref` ("noto:red-apple"), to move an app off ids like it."""
+    found = db.scalar(
+        select(Picture.id)
+        .where(Picture.source_ref == source_ref, Picture.status == "approved")
+        .order_by(Picture.id)
+        .limit(1)
+    )
+    if found is None:
+        raise KeyError(f"There is no approved picture imported as {source_ref!r}.")
+    return _row(db, found)
+
+
+def concept_meta(db: Session, concept_id: int, look: str | None = None, tags: Sequence[str] = ()) -> PictureMeta:
+    return _meta(db, *resolve_concept_picture(db, concept_id, look, tags))
+
+
+def instance_meta(db: Session, picture_id: int) -> PictureMeta:
+    return _meta(db, *instance(db, picture_id))
+
+
+def source_meta(db: Session, source_ref: str) -> PictureMeta:
+    return _meta(db, *source_instance(db, source_ref))
+
+
+def _meta(db: Session, p: Picture, c: Concept, lk: Look) -> PictureMeta:
     spec_version, spec = _spec_info(db, p.spec_id)
     return PictureMeta(
         picture_id=p.id,
+        concept_id=c.said.id,
+        source_ref=p.source_ref,
+        status=p.status,
         name=c.name,
         heading=c.heading,
         kind=c.kind,

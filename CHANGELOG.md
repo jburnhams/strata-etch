@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25 (pictures by id)
+
+**Pictures can be asked for by concept id or picture id (branch `claude/picture-concept-ids`)**
+Jonathan: Etch should expose ids, both for a concept and for specific instances, so an app such as Flashtap can name the concept and call Etch directly.
+
+- `src/etch/specs.py`, `src/etch/library.py`: metadata adds `concept_id` (strata-taxonomy's), `source_ref` and `status`.
+- `src/etch/server/app.py`: `/api/v1/concepts/{id}/picture`, `/api/v1/instances/{id}/picture` (each with `/meta`) and `/api/v1/sources/{ref}/meta`.
+- `tests/unit/test_by_id.py` (**new**), `web/openapi.json`, `web/src/api.generated.ts`, `README.md`.
+
 ## 2026-12-25 (what a picture shows)
 
 **A picture records what can be seen in it: its colour, its state, a broken part, what someone is doing (branch `claude/project-thread-iesqfr`)**

@@ -362,6 +362,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/concepts/{concept_id}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Concept Meta */
+        get: operations["get_concept_meta_api_v1_concepts__concept_id__meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/concepts/{concept_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Concept Picture */
+        get: operations["get_concept_picture_api_v1_concepts__concept_id__picture_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/drawings": {
         parameters: {
             query?: never;
@@ -406,6 +440,40 @@ export interface paths {
         };
         /** Get Flag Meta */
         get: operations["get_flag_meta_api_v1_flags__country__meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/instances/{picture_id}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Instance Meta */
+        get: operations["get_instance_meta_api_v1_instances__picture_id__meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/instances/{picture_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Instance Picture */
+        get: operations["get_instance_picture_api_v1_instances__picture_id__picture_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -579,6 +647,23 @@ export interface paths {
         put?: never;
         /** Post V1 Request */
         post: operations["post_v1_request_api_v1_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sources/{source_ref}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Source Meta */
+        get: operations["get_source_meta_api_v1_sources__source_ref__meta_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1523,6 +1608,8 @@ export interface components {
             alt: string;
             /** Attribution */
             attribution: string;
+            /** Concept Id */
+            concept_id: number;
             /** Heading */
             heading: string;
             /** Kind */
@@ -1538,8 +1625,12 @@ export interface components {
             /** Regions */
             regions: components["schemas"]["PictureRegion"][] | null;
             shows: components["schemas"]["Shows-Output"] | null;
+            /** Source Ref */
+            source_ref: string;
             /** Spec Version */
             spec_version: number | null;
+            /** Status */
+            status: string;
             /** Svg Sha256 */
             svg_sha256: string;
             /** Tags */
@@ -2537,6 +2628,77 @@ export interface operations {
             };
         };
     };
+    get_concept_meta_api_v1_concepts__concept_id__meta_get: {
+        parameters: {
+            query?: {
+                look?: string | null;
+                tag?: string[];
+            };
+            header?: never;
+            path: {
+                concept_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureMeta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_concept_picture_api_v1_concepts__concept_id__picture_get: {
+        parameters: {
+            query?: {
+                look?: string | null;
+                format?: "svg" | "png";
+                size?: number;
+                tag?: string[];
+            };
+            header?: never;
+            path: {
+                concept_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_drawings_api_v1_drawings_get: {
         parameters: {
             query?: never;
@@ -2643,6 +2805,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Flag"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_instance_meta_api_v1_instances__picture_id__meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureMeta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_instance_picture_api_v1_instances__picture_id__picture_get: {
+        parameters: {
+            query?: {
+                format?: "svg" | "png";
+                size?: number;
+            };
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                    "image/svg+xml": unknown;
                 };
             };
             /** @description Validation Error */
@@ -3028,6 +3256,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_source_meta_api_v1_sources__source_ref__meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureMeta"];
                 };
             };
             /** @description Validation Error */
