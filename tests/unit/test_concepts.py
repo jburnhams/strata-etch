@@ -174,6 +174,8 @@ def test_the_commands(db_env: str, sample: Sample, capsys: pytest.CaptureFixture
     assert "[dog] preferred" in capsys.readouterr().out
     assert cli.main(["shows", "2", "--colour", "brown", "--doing", "sitting"]) == 0
     assert "(shows: colour brown, doing sitting)" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="Only a broken thing has a broken part"):
+        cli.main(["shows", "2", "--part", "leg"])
     assert cli.main(["tag", "2", "puppy"]) == 0
     assert cli.main(["concepts", "show", "dog"]) == 0
     assert "[puppy]" in capsys.readouterr().out

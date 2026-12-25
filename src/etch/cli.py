@@ -623,7 +623,7 @@ def cmd_concept(args: argparse.Namespace) -> int:
                     raise KeyError(f"There is no concept called {args.name!r}.")
                 out = concepts.detail(s, c.id)
     except (KeyError, ValueError) as e:
-        sys.exit(str(e.args[0]))
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
     return _say_concept(args, out)
 
 
