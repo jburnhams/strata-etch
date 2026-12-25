@@ -141,7 +141,8 @@ def test_the_check_command_and_route(
     out = json.loads(capsys.readouterr().out)
     assert out[0]["picture_id"] == 1
     assert client.get("/api/pictures/1/check").json()["picture_id"] == 1
-    assert client.get("/api/pictures/2/check").status_code == 404
+    assert client.get("/api/pictures/2/check").json() is None
+    assert client.get("/api/pictures/999999/check").status_code == 404
     with pytest.raises(SystemExit, match="no picture 999"):
         cli.main(["check", "999"])
     with db.session() as s:

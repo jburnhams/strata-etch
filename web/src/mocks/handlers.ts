@@ -44,7 +44,7 @@ export const mock = {
   decisions: {} as Record<number, DecisionOut[]>,
   drawings: {} as Record<number, PictureDetail['drawing']>,
   others: {} as Record<number, PictureDetail['others']>,
-  /** A kept library check by picture; `null` is a picture with none (the answer is a 404). */
+  /** A kept library check by picture; `null` is a picture with none (the answer is null). */
   checks: {} as Record<number, CheckOut | null>,
 }
 
@@ -306,7 +306,7 @@ export const handlers = [
     const found = find(params.id)
     if (!found) return notFound(params.id)
     const kept = mock.checks[found.id] ?? unclearCheck(found.id)
-    return mock.checks[found.id] === null ? refused('This picture has no check yet.', 404) : HttpResponse.json(kept)
+    return HttpResponse.json(mock.checks[found.id] === null ? null : kept)
   }),
   http.post(at(paths.prefer), ({ params }) => {
     const found = find(params.id)

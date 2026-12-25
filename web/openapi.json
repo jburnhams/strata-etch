@@ -3766,7 +3766,15 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/CheckOut"
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/CheckOut"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Get Picture Check Api Pictures  Picture Id  Check Get"
         }
        }
       },

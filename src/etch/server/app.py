@@ -12,7 +12,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/pictures/{id}/png?size=                              the same as a PNG, 16 to 1024 px wide (image/png)
     GET    /api/pictures/{id}/decisions                            immutable review audit history
     POST   /api/pictures/{id}/approve | /unapprove | /reject        approve/reopen candidates or reject pending ones {note?, reason?}
-    GET    /api/pictures/{id}/check                                  what matching it against the library found (`etch check`)
+    GET    /api/pictures/{id}/check                                  what matching it against the library found (`etch check`), or null
     GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (needs `etch embed`)
     GET    /api/concepts?q=&show=several|waiting|gaps&after=&limit=       concepts by name, with how many pictures each has
     GET    /api/concepts/{id}                                        one concept with every picture it has
@@ -195,8 +195,8 @@ def create_app() -> FastAPI:
         return done
 
     @app.get("/api/pictures/{picture_id}/check")
-    def get_picture_check(picture_id: int, s: DbSession) -> picmatch.CheckOut:
-        return picmatch.out(s, picture_id)
+    def get_picture_check(picture_id: int, s: DbSession) -> picmatch.CheckOut | None:
+        return picmatch.kept(s, picture_id)
 
     @app.get("/api/concepts/match")
     def get_concept_matches(
