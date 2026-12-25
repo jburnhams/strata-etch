@@ -86,9 +86,29 @@ def test_status_wants_one_name_each_and_says_no_to_a_candidate(library: Session,
 
 
 def test_a_second_choice_of_look_is_taken_when_the_first_has_no_picture(library: Session, client: TestClient) -> None:
-    add_look(library, "child-vivid", "Child vivid", licence="CC0", attribution="nobody")
+    cat = _cat(library)
     concept = client.get("/api/v1/sources/noto:cat/meta").json()["concept_id"]
-    r = client.get(f"/api/v1/concepts/{concept}/meta", params={"look": "child-vivid", "fallback": "noto"})
-    assert (r.status_code, r.json()["source_ref"]) == (200, "noto:cat")
-    picture = client.get(f"/api/v1/concepts/{concept}/picture", params={"look": "child-vivid", "fallback": "noto"})
-    assert picture.text == _cat(library).svg
+    first = add_look(library, "first", "First")
+    other = add_look(library, "other", "Other")
+    theirs = Picture(
+        concept_id=cat.concept_id, look_id=other.id, svg=cat.svg, svg_sha256=cat.svg_sha256, origin=cat.origin
+    )
+    theirs.status = "approved"
+    library.add(theirs)
+    library.commit()
+
+    def answered(**params: str) -> int:
+        r = client.get(f"/api/v1/concepts/{concept}/meta", params=params)
+        assert r.status_code == 200, r.text
+        return r.json()["picture_id"]
+
+    assert answered(look="first") == cat.id  # the default look, with no second choice
+    assert answered(look="first", fallback="other") == theirs.id
+    mine = Picture(
+        concept_id=cat.concept_id, look_id=first.id, svg=cat.svg, svg_sha256=cat.svg_sha256, origin=cat.origin
+    )
+    mine.status = "approved"
+    library.add(mine)
+    library.commit()
+    assert answered(look="first", fallback="other") == mine.id
+    assert client.get(f"/api/v1/concepts/{concept}/meta", params={"fallback": "nope"}).status_code == 404
