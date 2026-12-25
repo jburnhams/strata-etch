@@ -77,7 +77,7 @@ export function Brief({ p }: { p: PictureDetail }) {
             { term: 'Relations', value: full(p.spec.relations.join('\n')) },
             { term: 'Forbidden', value: full(p.spec.forbidden.join('\n')) },
             { term: 'Elements', value: full(p.spec.elements.map(element => JSON.stringify(element)).join('\n')) },
-            { term: 'Canvas', value: full(JSON.stringify(p.spec.canvas)) },
+            { term: 'Canvas', value: full(Object.keys(p.spec.canvas).length ? JSON.stringify(p.spec.canvas) : '') },
           ]}
         />
       ) : (
