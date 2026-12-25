@@ -6,6 +6,7 @@
 // page path with the app (src/etch/server/app.py), so a reload or a shared link opens that screen,
 // and anything a person would link to (sort, tab, page) lives in the URL's search.
 import type { RouteObject } from 'react-router'
+import { RouteError } from 'strata-react'
 import { ConceptScreen } from './screens/ConceptScreen'
 import { ConceptsScreen } from './screens/ConceptsScreen'
 import { Layout } from './screens/Layout'
@@ -20,6 +21,8 @@ import { SystemScreen } from './screens/SystemScreen'
 export const routes: RouteObject[] = [
   {
     element: <Layout />,
+    // a throw outside the shell's own boundaries shows Strata's page, not the router's
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <LibraryScreen /> },
       { path: 'pictures/:id', element: <PictureScreen /> },
