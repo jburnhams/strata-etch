@@ -8,6 +8,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 Jonathan asked for the most recent where several are approved.
 
 - `pyproject.toml`, `uv.lock`: strata-python 1.3.2, where the rule is.
+- `src/etch/importer.py`, `src/etch/maps.py`: comments. `tests/unit/test_concepts.py`: the newest answers until one is preferred.
 
 ## 2026-12-25 (a second-choice look)
 
