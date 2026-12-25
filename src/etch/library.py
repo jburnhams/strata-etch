@@ -316,10 +316,10 @@ def meta_by_name(db: Session, name: str, look: str | None = None, tags: Sequence
 
 
 def resolve_concept_picture(
-    db: Session, concept_id: int, look: str | None = None, tags: Sequence[str] = ()
+    db: Session, concept_id: int, look: str | None = None, tags: Sequence[str] = (), fallback: str | None = None
 ) -> tuple[Picture, Concept, Look]:
     """The approved picture a concept is answered with, by strata-taxonomy's id (one since merged into another still
-    works), in `look` where it has one, with all of `tags`."""
+    works), in `look` where it has one, else in `fallback`, with all of `tags`."""
     wanted = (look or "").strip()
     if wanted and db.scalar(select(Look.id).where(Look.name == wanted)) is None:
         raise KeyError(f"There is no look called {wanted!r}.")
@@ -327,7 +327,7 @@ def resolve_concept_picture(
     row = db.scalars(select(Concept).where(Concept.ref.in_([said.id, *said.merged])).order_by(Concept.id)).first()
     if row is None:
         raise KeyError(f"There is no picture of {said.name!r}.")
-    first, then = by_look(db, wanted)
+    first, then = by_look(db, wanted, (fallback or "").strip())
     best = PICTURES.best(db, row, parse_tags(tags), first=first, then=then)
     if best is None:
         tagged = f" tagged {parse_tags(tags)}" if tags else ""
@@ -375,8 +375,10 @@ def available(db: Session, items: Sequence[Wanted]) -> list[bool]:
     return [has(w) for w in items]
 
 
-def concept_meta(db: Session, concept_id: int, look: str | None = None, tags: Sequence[str] = ()) -> PictureMeta:
-    return _meta(db, *resolve_concept_picture(db, concept_id, look, tags))
+def concept_meta(
+    db: Session, concept_id: int, look: str | None = None, tags: Sequence[str] = (), fallback: str | None = None
+) -> PictureMeta:
+    return _meta(db, *resolve_concept_picture(db, concept_id, look, tags, fallback))
 
 
 def instance_meta(db: Session, picture_id: int) -> PictureMeta:

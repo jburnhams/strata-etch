@@ -318,8 +318,10 @@ def create_app() -> FastAPI:
     images: dict[int | str, dict[str, Any]] = {200: {"content": {"image/svg+xml": {}, "image/png": {}}}}
 
     @app.get("/api/v1/concepts/{concept_id}/meta")
-    def get_concept_meta(concept_id: int, s: DbSession, look: str | None = None, tag: Tags = ()) -> specs.PictureMeta:
-        return library.concept_meta(s, concept_id, look, tag)
+    def get_concept_meta(
+        concept_id: int, s: DbSession, look: str | None = None, tag: Tags = (), fallback: str | None = None
+    ) -> specs.PictureMeta:
+        return library.concept_meta(s, concept_id, look, tag, fallback)
 
     @app.get("/api/v1/concepts/{concept_id}/picture", response_class=Response, responses=images)
     def get_concept_picture(
@@ -329,8 +331,9 @@ def create_app() -> FastAPI:
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
         tag: Tags = (),
+        fallback: str | None = None,
     ) -> Response:
-        p = library.resolve_concept_picture(s, concept_id, look, tag)[0]
+        p = library.resolve_concept_picture(s, concept_id, look, tag, fallback)[0]
         return bytes_response(p, format, size, s, {"Cache-Control": BY_ID_CACHE})
 
     @app.get("/api/v1/instances/{picture_id}/meta")

@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import db
-from etch.importer import import_flashtap
+from etch.importer import add_look, import_flashtap
 from etch.models import Picture
 
 
@@ -83,3 +83,12 @@ def test_status_wants_one_name_each_and_says_no_to_a_candidate(library: Session,
     library.commit()
     r = client.post("/api/v1/status", json={"items": [{"picture_id": cat.id}]})
     assert r.json() == {"available": [False]}
+
+
+def test_a_second_choice_of_look_is_taken_when_the_first_has_no_picture(library: Session, client: TestClient) -> None:
+    add_look(library, "child-vivid", "Child vivid", licence="CC0", attribution="nobody")
+    concept = client.get("/api/v1/sources/noto:cat/meta").json()["concept_id"]
+    r = client.get(f"/api/v1/concepts/{concept}/meta", params={"look": "child-vivid", "fallback": "noto"})
+    assert (r.status_code, r.json()["source_ref"]) == (200, "noto:cat")
+    picture = client.get(f"/api/v1/concepts/{concept}/picture", params={"look": "child-vivid", "fallback": "noto"})
+    assert picture.text == _cat(library).svg

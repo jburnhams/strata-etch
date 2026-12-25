@@ -31,10 +31,12 @@ PICTURES = ReferencedLibrary(
 )
 
 
-def by_look(db: Session, look: str | None) -> tuple[Callable[[Picture], bool], Callable[[Picture], bool]]:
-    """What `PICTURES.best` and `find` prefer: a picture in the look asked for, and later one in the default look."""
+def by_look(
+    db: Session, look: str | None, fallback: str | None = None
+) -> tuple[Callable[[Picture], bool], Callable[[Picture], bool]]:
+    """What `PICTURES.best` and `find` prefer: a picture in the look asked for, and later one in `fallback`, or the default look."""
     ids = {name: i for i, name in db.execute(select(Look.id, Look.name))}
-    asked, default = ids.get(look or ""), ids.get(settings.default_look())
+    asked, default = ids.get(look or ""), ids.get(fallback or settings.default_look())
     return lambda p: p.look_id == asked, lambda p: p.look_id == default
 
 

@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25 (a second-choice look)
+
+**A concept can be asked for in one look, else another (branch `claude/fallback-look`)**
+Jonathan wants Flashtap to show child-vivid pictures where there are any, and what it shows now where there are not.
+
+- `src/etch/server/app.py`, `library.py`, `assets.py`: `?fallback=` on `/api/v1/concepts/{id}/picture` and `/meta`.
+- `tests/unit/test_by_id.py`, `README.md`.
+
 ## 2026-12-25 (unchecked pictures)
 
 **A picture with no library check is no longer a 404 (branch `claude/project-thread-738ib8`)**
