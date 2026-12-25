@@ -45,6 +45,12 @@ def model_files() -> BlobStore:
     return BlobStore(os.environ.get("ETCH_MODELS_DIR") or os.path.join(SETTINGS.home(), "models"))
 
 
+def sound_files() -> BlobStore:
+    """WAV sound blobs named by their SHA-256. Defaults to `model_files()` so existing sounds need no file move."""
+    override = os.environ.get("ETCH_SOUNDS_DIR")
+    return BlobStore(override) if override else model_files()
+
+
 def stills() -> str:
     """The folder of drawn stills and lighter copies of models: a cache, remade whenever a file is missing."""
     return os.path.join(SETTINGS.home(), "stills")

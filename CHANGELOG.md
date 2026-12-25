@@ -4,6 +4,17 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-25
 
+**First-class sounds library, separate from visual assets** (branch `feat/sounds-library`, stacked on PR 70).
+Asked: keep `assets` strictly for visual assets (`Picture` and `Model`), give `sounds` the same review workflow as visual assets, link sounds to assets/animations/variants, and govern sound actions from `strata-taxonomy` (AudioSet-backed `sound-actions` list).
+
+- `src/etch/models.py`, **new** `src/etch/migrations/20261225_758a4d10fdef_sounds_workflow_and_links.py`: `Sound` inherits `AssetRow` with `asset_id` (optional link to a picture or model), `action` (`String(60)`), `clip`, `at`, `duration_s`, `origin`; **new** `SoundDecision` (`sound_decisions`) and `SoundRequest` (`sound_requests`). Pre-existing rows backfill to `status = 'approved'`.
+- `src/etch/words.py`: loads and caches `sound-actions` from `strata-taxonomy` (`GET /api/v1/lists/sound-actions`) with alias resolution (`boing` → `bounce`, `ribbit` → `croak`) and graceful 404 fallback to the 8 animation actions.
+- `src/etch/settings.py`: `sound_files()` (`ETCH_SOUNDS_DIR`, defaulting to `model_files()` so existing WAV blobs need no move).
+- **new** `src/etch/sounds.py`, **new** `src/etch/sounds_api.py`, **new** `src/etch/sound_cli.py`: review workflow (`candidate`, `approved`, `rejected`, `reopen`, scoped `prefer` per `(concept, action, asset, clip)`), multiple approved takes per slot, specificity lookup (asset + clip + tag fallback), live `sound_requests`, `/api/sounds*` and `/api/v1/*` sound routes, and `etch sound ...` CLI commands.
+- `src/etch/solid/sounds.py`, `src/etch/solid/api.py`, `src/etch/server/app.py`, `src/etch/cli.py`: `solid/sounds.py` delegates to `etch.sounds`; removed duplicate `/api/sounds/{sound_id}.wav` from `solid/api.py`; registered sound routes and CLI commands.
+- `tests/conftest.py`, `tests/unit/test_solid_sounds.py`, **new** `tests/unit/test_sounds.py`: served `sound-actions` in `TestTaxonomy`, replaced `"moo"` with `"zorkblat"` in invalid-action tests, and added unit coverage for actions, review workflow, specificity, HTTP routes, requests, and CLI.
+- `web/openapi.json`, `web/src/api.generated.ts`: regenerated for the new sound routes. Web UI screens follow in a separate PR.
+
 **The model screens are in Etch's web app** (branch `claude/project-thread-fjdgd7`, PR 70). Next step of moving strata-threedee into Etch: its four screens, on the routes this library already had ported.
 
 - `web/src/screens/`: **new** `ModelsScreen` (`/models`), `ModelScreen` (`/models/:id`), `ContestedScreen` (`/models/compare`), `CompareScreen` (`/models/compare/:id`); **Models** added to the menu.

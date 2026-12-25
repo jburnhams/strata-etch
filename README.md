@@ -57,6 +57,20 @@ The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Ble
 
 In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
 
+## Sounds
+
+Sounds live in their own library (`sounds`, `sound_decisions`, `sound_requests`), separate from visual `assets` (pictures and 3D models). Each WAV sound belongs to a `strata-taxonomy` concept, a taxonomy-governed `action` (from `GET /api/v1/lists/sound-actions`, e.g. `moo`, `bounce`, `pop`, `merge`, `walk`, `death`), and optional `asset_id`, animation `clip`, timing offset `at`, and variant/style `tags`. Multiple approved takes can coexist; `prefer` chooses the default within the same `(concept, action, asset, clip)`.
+
+```bash
+uv run etch sound actions --family vocalisation
+uv run etch sound add cow moo moo.wav --source "field recording" --licence CC0-1.0
+uv run etch sound approve 1
+uv run etch sound prefer 1
+uv run etch sound request duck quack --note "friendly cartoon quack"
+```
+
+Over `/api/v1/`: `GET /api/v1/sound-actions`, `GET /api/v1/sounds?name=&action=&asset_id=&clip=&tag=`, `GET /api/v1/sounds/best.wav?...`, `GET /api/v1/sounds/{id}/meta`, `GET /api/v1/sounds/{id}.wav`, `GET /api/v1/concepts/{concept_id}/sounds`, `GET /api/v1/assets/{asset_id}/sounds`, and `POST /api/v1/sound-requests`. All operator routes are listed in `src/etch/sounds_api.py`.
+
 ## Flags
 
 `uv run etch import flags` fetches each UN member's official flag from Wikimedia Commons (`--observers`, `--all` or `--country NAME` for others) and files it for a person to approve, in the look `official`, with its source page, author and licence. It goes slowly, as Commons rate-limits, so allow about ten minutes for all of them; run it again to retry failures.
