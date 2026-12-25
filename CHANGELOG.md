@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25 (colours)
+
+**Pictures can be asked for in other colours.** Asked: elements that can be recoloured, requested by name or value, and filtering that includes what could be a colour.
+
+- **new** `src/etch/colours.py`: repainting on request, `offering` for filtering, setting a picture's parts.
+- `src/etch/server/app.py`, `library.py`, `specs.py`, `cli.py`: `?colour=` on the picture routes, `GET /api/v1/colours`, `PUT /api/pictures/{id}/parts`, `etch parts`, `parts` in a picture's metadata.
+- `pyproject.toml`: strata-python 1.3.4. **new** `tests/unit/test_colours.py`; `README.md`, `web/openapi.json` and types follow.
+
 ## 2026-12-25
 
 **One assets table, ready for 3D models.** Asked: Etch and strata-threedee become one asset library in which 2D or 3D is an attribute of an asset. First step: pictures move into it; nothing a caller sees changes.

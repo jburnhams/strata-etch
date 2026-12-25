@@ -14,6 +14,7 @@
     etch search [WORDS...] [--status candidate|approved|rejected|superseded] [--look NAME]        find pictures
     etch approve ID / etch unapprove ID / etch reject ID [--reason WHY] [--note TEXT]                                        set a picture's status
     etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
+    etch parts ID [FILE]                                                       show or set what can be recoloured
     etch decisions ID [--json]                                               show the picture's review audit history
     etch requests                                                              list requests and their answers
     etch manifest [--look NAME]                                                content-addressed approved manifest
@@ -37,6 +38,7 @@ from strata_python import cli as shared
 from strata_python.client import Rejected, Unavailable
 from strata_python.clients import models
 from strata_python.clients.taxonomy import TaxonomyClient
+from strata_python.colours import Part
 from strata_python.http import HttpError
 from strata_python.scene import Colour, State
 from strata_python.svg.render import render_svg_to_png
@@ -47,6 +49,7 @@ from etch import (
     briefs,
     coded,
     coded_saved,
+    colours,
     concepts,
     db,
     describe,
@@ -383,6 +386,21 @@ def cmd_decisions(args: argparse.Namespace) -> int:
         print("  (no recorded decisions)")
     for event in events:
         print(f"  {event.created.isoformat()} {event.status:<10} {event.actor}: {_why(event)}")
+    return 0
+
+
+def cmd_parts(args: argparse.Namespace) -> int:
+    """Show a picture's recolourable parts, or set them from a JSON file (a list; an empty one clears them)."""
+    try:
+        with db.session() as s:
+            if args.file:
+                declared = json.loads(Path(args.file).read_text(encoding="utf-8"))
+                found = colours.set_parts(s, args.id, [Part.model_validate(p) for p in declared])
+            else:
+                found = library.instance_meta(s, args.id).parts
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    print(json.dumps([p.model_dump(mode="json", exclude_defaults=True) for p in found], indent=1))
     return 0
 
 
@@ -768,6 +786,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     hd.add_argument("id", type=int)
     hd.add_argument("--json", action="store_true")
     hd.set_defaults(fn=cmd_decisions)
+
+    pa = sub.add_parser("parts", help="show or set what can be recoloured in a picture")
+    pa.add_argument("id", type=int)
+    pa.add_argument("file", nargs="?", help="JSON list of parts (strata_python.colours.Part)")
+    pa.set_defaults(fn=cmd_parts)
 
     rq = sub.add_parser("request", help="ask for a picture")
     rq.add_argument("name")

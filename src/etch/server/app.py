@@ -26,6 +26,9 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/v1/instances/{id}/picture?format=&size=               one exact drawing, never changes (and /meta)
     POST   /api/v1/status {items: [{picture_id|concept_id|name, look?, tags?}]}  which would be served
     GET    /api/v1/sources/{ref}/meta                                 the picture imported as "noto:cat"
+    (the picture routes take ?colour=red&colour.<part>=green; a colour a part cannot be is a 400 saying what it can)
+    GET    /api/v1/colours?colour=red[&concept=ID...][&part=NAME]     concepts that are or could be that colour
+    PUT    /api/pictures/{id}/parts                                    what can be recoloured in a picture
     GET    /api/v1/pictures/{name}/meta?look=&tag=                     metadata and regions resolved by name
     GET    /api/v1/pictures/{name}?look=&tag=&format=svg|png&size=     SVG or PNG resolved by descriptive name
     POST   /api/v1/requests {name, audience?, note?, spec?}          ask for an illustration, diagram or map
@@ -54,11 +57,12 @@ from collections.abc import AsyncGenerator, Sequence
 from contextlib import asynccontextmanager
 from typing import Annotated, Any, Literal
 
-from fastapi import FastAPI, Query, Response
+from fastapi import FastAPI, Query, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from strata_python import web
 from strata_python.client import Unavailable
+from strata_python.colours import ColourRequest, Part
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession, add_database
 from strata_python.tasks.ticker import Ticker
@@ -67,6 +71,7 @@ from etch import (
     __version__,
     coded,
     coded_saved,
+    colours,
     concepts,
     db,
     embeddings,
@@ -250,21 +255,18 @@ def create_app() -> FastAPI:
         return library.manifest(s, look)
 
     def picture_response(
-        name: str, s: Session, look: str | None, format: Literal["svg", "png"], size: int, tags: Sequence[str]
+        name: str,
+        s: Session,
+        look: str | None,
+        format: Literal["svg", "png"],
+        size: int,
+        tags: Sequence[str],
+        asked: ColourRequest,
     ) -> Response:
-        if format == "png":
-            data, sha = library.png_by_name(s, name, look, size, tags)
-            media = "image/png"
-        else:
-            svg_text, sha = library.svg_by_name(s, name, look, tags)
-            data = svg_text
-            media = "image/svg+xml"
-        # The hash identifies the immutable SVG master, not a particular PNG encoding.
-        return Response(
-            data,
-            media_type=media,
-            headers={"Cache-Control": BY_NAME_CACHE, "ETag": f'"{sha}"', "X-Etch-Sha256": sha},
-        )
+        p = library.resolve_picture(s, name, look, tags)[0]
+        response = bytes_response(p, format, size, s, {"Cache-Control": BY_NAME_CACHE}, asked)
+        response.headers["ETag"] = f'"{response.headers["X-Etch-Sha256"]}{response.headers.get("X-Etch-Colours", "")}"'
+        return response
 
     # Query forms avoid the ambiguity between a slash-bearing name ending `/meta` and the metadata suffix.
     @app.get("/api/v1/picture/meta")
@@ -281,12 +283,14 @@ def create_app() -> FastAPI:
     def get_picture_by_query(
         name: Annotated[str, Query(min_length=1)],
         s: DbSession,
+        http: Request,
         look: str | None = None,
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
         tag: Tags = (),
+        colour: str | None = None,
     ) -> Response:
-        return picture_response(name, s, look, format, size, tag)
+        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour))
 
     @app.get("/api/v1/pictures/{name:path}/meta")
     def get_picture_meta_by_name(name: str, s: DbSession, look: str | None = None, tag: Tags = ()) -> specs.PictureMeta:
@@ -300,19 +304,34 @@ def create_app() -> FastAPI:
     def get_picture_by_name(
         name: str,
         s: DbSession,
+        http: Request,
         look: str | None = None,
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
         tag: Tags = (),
+        colour: str | None = None,
     ) -> Response:
-        return picture_response(name, s, look, format, size, tag)
+        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour))
 
     # By id. A concept's answer changes when a picture is approved, so it is held only briefly; one drawing never does.
+    # `colour` is in each signature for the API's schema; `colour.<part>` cannot be, so both are read from the query.
+    def asked_colours(http: Request, colour: str | None) -> ColourRequest:
+        return colours.request({**http.query_params, **({"colour": colour} if colour else {})})
+
     def bytes_response(
-        p: library.Picture, format: Literal["svg", "png"], size: int, s: Session, headers: dict[str, str]
+        p: library.Picture,
+        format: Literal["svg", "png"],
+        size: int,
+        s: Session,
+        headers: dict[str, str],
+        asked: ColourRequest,
     ) -> Response:
-        data = library.png(s, p.id, size) if format == "png" else p.svg
+        svg_text, key = colours.paint(p, asked) if asked.asked() else (p.svg, "")
+        data = library.render(svg_text, size) if format == "png" else svg_text
         media = "image/png" if format == "png" else "image/svg+xml"
+        if asked.asked():
+            # A picture's parts can be corrected, so a repainted one is not for ever.
+            headers = {**headers, "Cache-Control": BY_ID_CACHE, "X-Etch-Colours": key}
         return Response(data, media_type=media, headers={**headers, "X-Etch-Sha256": p.sha256})
 
     images: dict[int | str, dict[str, Any]] = {200: {"content": {"image/svg+xml": {}, "image/png": {}}}}
@@ -327,14 +346,17 @@ def create_app() -> FastAPI:
     def get_concept_picture(
         concept_id: int,
         s: DbSession,
+        http: Request,
         look: str | None = None,
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
         tag: Tags = (),
         fallback: str | None = None,
+        colour: str | None = None,
     ) -> Response:
-        p = library.resolve_concept_picture(s, concept_id, look, tag, fallback)[0]
-        return bytes_response(p, format, size, s, {"Cache-Control": BY_ID_CACHE})
+        asked = asked_colours(http, colour)
+        p = library.resolve_concept_picture(s, concept_id, look, tag, fallback, asked)[0]
+        return bytes_response(p, format, size, s, {"Cache-Control": BY_ID_CACHE}, asked)
 
     @app.get("/api/v1/instances/{picture_id}/meta")
     def get_instance_meta(picture_id: int, s: DbSession) -> specs.PictureMeta:
@@ -344,10 +366,26 @@ def create_app() -> FastAPI:
     def get_instance_picture(
         picture_id: int,
         s: DbSession,
+        http: Request,
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
+        colour: str | None = None,
     ) -> Response:
-        return bytes_response(library.instance(s, picture_id)[0], format, size, s, FOREVER)
+        p = library.instance(s, picture_id)[0]
+        return bytes_response(p, format, size, s, FOREVER, asked_colours(http, colour))
+
+    @app.get("/api/v1/colours")
+    def get_coloured(
+        colour: str,
+        s: DbSession,
+        concept: Annotated[Sequence[int], Query()] = (),
+        part: str | None = None,
+    ) -> list[colours.Coloured]:
+        return colours.offering(s, colour, set(concept) if concept else None, part)
+
+    @app.put("/api/pictures/{picture_id}/parts")
+    def put_parts(picture_id: int, parts: list[Part], s: DbSession) -> list[Part]:
+        return colours.set_parts(s, picture_id, parts)
 
     @app.post("/api/v1/status")
     def post_status(b: specs.StatusIn, s: DbSession) -> specs.StatusOut:

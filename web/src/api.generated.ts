@@ -173,6 +173,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pictures/{picture_id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Parts */
+        put: operations["put_parts_api_pictures__picture_id__parts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pictures/{picture_id}/png": {
         parameters: {
             query?: never;
@@ -354,6 +371,23 @@ export interface paths {
         };
         /** Get System */
         get: operations["get_system_api_system_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/colours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Coloured */
+        get: operations["get_coloured_api_v1_colours_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -728,6 +762,32 @@ export interface components {
             picture_id: number;
             /** Verdict */
             verdict: string;
+        };
+        /**
+         * Colour
+         * @description A set colour: the word for it and its value.
+         */
+        Colour: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * Coloured
+         * @description A concept that is or can be the colour asked, and the picture to ask for it.
+         */
+        Coloured: {
+            /** As Drawn */
+            as_drawn: boolean;
+            /** Concept Id */
+            concept_id: number;
+            /** Part */
+            part: string;
+            /** Picture Id */
+            picture_id: number;
+            /** Value */
+            value: string;
         };
         /**
          * ConceptDetail
@@ -1557,6 +1617,70 @@ export interface components {
             total: number | null;
         };
         /**
+         * Part
+         * @description One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`
+         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may
+         *     be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
+         */
+        "Part-Input": {
+            /**
+             * Any Colour
+             * @default false
+             */
+            any_colour: boolean;
+            /** Colours */
+            colours?: components["schemas"]["Colour"][];
+            /** Default */
+            default: string;
+            /** Id */
+            id: string;
+            /**
+             * Main
+             * @default false
+             */
+            main: boolean;
+            /** Materials */
+            materials?: string[];
+            /** Ranges */
+            ranges?: components["schemas"]["Range-Input"][];
+            /** Shades */
+            shades?: string[];
+            /** Shapes */
+            shapes?: number[];
+        };
+        /**
+         * Part
+         * @description One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`
+         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may
+         *     be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
+         */
+        "Part-Output": {
+            /**
+             * Any Colour
+             * @default false
+             */
+            any_colour: boolean;
+            /** Colours */
+            colours: components["schemas"]["Colour"][];
+            /** Default */
+            default: string;
+            /** Id */
+            id: string;
+            /**
+             * Main
+             * @default false
+             */
+            main: boolean;
+            /** Materials */
+            materials: string[];
+            /** Ranges */
+            ranges: components["schemas"]["Range-Output"][];
+            /** Shades */
+            shades: string[];
+            /** Shapes */
+            shapes: number[];
+        };
+        /**
          * PictureDetail
          * @description One picture with where it came from. `decided` is when its status last changed, none if it never has.
          */
@@ -1636,6 +1760,8 @@ export interface components {
             look: string;
             /** Name */
             name: string;
+            /** Parts */
+            parts: components["schemas"]["Part-Output"][];
             /** Picture Id */
             picture_id: number;
             /** Regions */
@@ -1812,6 +1938,84 @@ export interface components {
         PlacesOut: {
             /** Items */
             items: components["schemas"]["PlaceOut"][];
+        };
+        /**
+         * Range
+         * @description A band of colours in OKLCh: lightness 0 to 1, chroma from 0 (grey) to about 0.37, hue in degrees. A hue band may
+         *     wrap through 0 (`(340, 20)` is reds). Greys pass any hue band: the chroma band says whether they are allowed.
+         */
+        "Range-Input": {
+            /**
+             * Chroma
+             * @default [
+             *       0,
+             *       0.4
+             *     ]
+             */
+            chroma: [
+                number,
+                number
+            ];
+            /** Hue */
+            hue?: [
+                number,
+                number
+            ] | null;
+            /**
+             * Lightness
+             * @default [
+             *       0,
+             *       1
+             *     ]
+             */
+            lightness: [
+                number,
+                number
+            ];
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+        };
+        /**
+         * Range
+         * @description A band of colours in OKLCh: lightness 0 to 1, chroma from 0 (grey) to about 0.37, hue in degrees. A hue band may
+         *     wrap through 0 (`(340, 20)` is reds). Greys pass any hue band: the chroma band says whether they are allowed.
+         */
+        "Range-Output": {
+            /**
+             * Chroma
+             * @default [
+             *       0,
+             *       0.4
+             *     ]
+             */
+            chroma: [
+                number,
+                number
+            ];
+            /** Hue */
+            hue: [
+                number,
+                number
+            ] | null;
+            /**
+             * Lightness
+             * @default [
+             *       0,
+             *       1
+             *     ]
+             */
+            lightness: [
+                number,
+                number
+            ];
+            /**
+             * Name
+             * @default
+             */
+            name: string;
         };
         /** RequestIn */
         RequestIn: {
@@ -2275,6 +2479,41 @@ export interface operations {
             };
         };
     };
+    put_parts_api_pictures__picture_id__parts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Part-Input"][];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Part-Output"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_picture_png_api_pictures__picture_id__png_get: {
         parameters: {
             query?: {
@@ -2677,6 +2916,39 @@ export interface operations {
             };
         };
     };
+    get_coloured_api_v1_colours_get: {
+        parameters: {
+            query: {
+                colour: string;
+                concept?: number[];
+                part?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Coloured"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_concept_meta_api_v1_concepts__concept_id__meta_get: {
         parameters: {
             query?: {
@@ -2720,6 +2992,7 @@ export interface operations {
                 size?: number;
                 tag?: string[];
                 fallback?: string | null;
+                colour?: string | null;
             };
             header?: never;
             path: {
@@ -2905,6 +3178,7 @@ export interface operations {
             query?: {
                 format?: "svg" | "png";
                 size?: number;
+                colour?: string | null;
             };
             header?: never;
             path: {
@@ -3123,6 +3397,7 @@ export interface operations {
                 format?: "svg" | "png";
                 size?: number;
                 tag?: string[];
+                colour?: string | null;
             };
             header?: never;
             path?: never;
@@ -3191,6 +3466,7 @@ export interface operations {
                 format?: "svg" | "png";
                 size?: number;
                 tag?: string[];
+                colour?: string | null;
             };
             header?: never;
             path: {
