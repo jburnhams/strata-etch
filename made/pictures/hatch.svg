@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="chick"><path d="M256 92C180 92 136 150 136 222C136 252 144 272 144 290C130 320 130 350 140 390L372 390C382 350 382 320 368 290C368 272 376 252 376 222C376 150 332 92 256 92Z" /></clipPath>
+<clipPath id="shell"><path d="M88 286L134 322L176 278L218 328L260 282L304 330L346 280L386 320L424 284C432 412 362 496 256 496C150 496 80 412 88 286Z" /></clipPath>
+<clipPath id="cap"><path d="M178 128C176 66 220 22 276 26C332 32 366 80 356 148L326 126L300 152L270 118L238 142L212 112Z" /></clipPath>
+</defs>
+
+<path d="M160 244C128 236 96 208 70 176C62 166 50 176 54 190C46 190 40 202 48 212C40 218 42 232 54 236C74 280 118 300 164 296Z" fill="#FFCA28" />
+<path d="M54 236C74 280 118 300 164 296L162 272C120 278 82 262 54 236Z" fill="#F5A000" />
+<path d="M352 244C384 236 416 208 442 176C450 166 462 176 458 190C466 190 472 202 464 212C472 218 470 232 458 236C438 280 394 300 348 296Z" fill="#FFCA28" />
+<path d="M458 236C438 280 394 300 348 296L350 272C392 278 430 262 458 236Z" fill="#F5A000" />
+
+<g clip-path="url(#chick)">
+<rect x="120" y="80" width="272" height="320" fill="#F5A000" />
+<ellipse cx="240" cy="220" rx="122" ry="150" fill="#FFCA28" />
+<path d="M162 210C164 172 182 148 208 136" fill="none" stroke="#FFE57F" stroke-width="18" stroke-linecap="round" />
+</g>
+
+<ellipse cx="208" cy="208" rx="18" ry="24" fill="#3A2A20" />
+<ellipse cx="304" cy="208" rx="18" ry="24" fill="#3A2A20" />
+<circle cx="202" cy="198" r="7" fill="#FFFFFF" />
+<circle cx="298" cy="198" r="7" fill="#FFFFFF" />
+<path d="M222 240Q256 216 290 240Q256 252 222 240Z" fill="#FF8F00" />
+<path d="M226 244Q256 254 286 244Q276 274 256 276Q236 274 226 244Z" fill="#E65100" />
+<ellipse cx="174" cy="248" rx="20" ry="12" fill="#FF8A65" opacity="0.7" />
+<ellipse cx="338" cy="248" rx="20" ry="12" fill="#FF8A65" opacity="0.7" />
+
+<g clip-path="url(#cap)">
+<rect x="160" y="10" width="220" height="160" fill="#DDBB85" />
+<ellipse cx="254" cy="104" rx="88" ry="90" fill="#FBE7C2" />
+<path d="M202 100C204 72 222 52 246 44" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" />
+</g>
+
+<g clip-path="url(#shell)">
+<rect x="70" y="260" width="380" height="250" fill="#DDBB85" />
+<ellipse cx="232" cy="330" rx="156" ry="146" fill="#FBE7C2" />
+<path d="M126 364C132 406 150 430 176 448" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" />
+</g>
+<path d="M304 330L292 364L316 382L304 412" fill="none" stroke="#B8915A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+
+<g fill="none" stroke="#F5A000" stroke-width="13" stroke-linecap="round">
+<path d="M136 100L106 72" /><path d="M160 64L148 32" /><path d="M112 140L76 128" />
+<path d="M388 100L418 72" /><path d="M372 62L386 32" /><path d="M406 140L442 128" />
+</g>
+</svg>

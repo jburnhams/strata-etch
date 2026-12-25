@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<path id="crown" d="M256 24C292 22 318 38 330 60C368 50 410 72 414 112C456 116 488 152 476 192C504 222 498 274 462 290C464 332 424 366 382 352C364 386 312 394 282 370C266 382 246 382 230 370C200 394 148 386 130 352C88 366 48 332 50 290C14 274 8 222 36 192C24 152 56 116 98 112C102 72 144 50 182 60C194 38 220 22 256 24Z" />
+<clipPath id="c"><use href="#crown" /></clipPath>
+<path id="leaf" d="M0 62C-8 52-12 46-10 38C-26 46-44 36-34 20C-54 18-54-6-34-10C-46-28-30-44-14-36C-20-56-6-66 0-66C6-66 20-56 14-36C30-44 46-28 34-10C54-6 54 18 34 20C44 36 26 46 10 38C12 46 8 52 0 62Z" />
+<g id="acorn">
+<path d="M-30-4C-32 30-18 50 0 60C18 50 32 30 30-4Z" fill="#f2a93b" />
+<path d="M14 0C18 24 10 44 0 60C18 50 32 30 30-4Z" fill="#c97a1e" />
+<path d="M-18 8C-19 22-14 32-8 38" fill="none" stroke="#ffe09a" stroke-width="8" stroke-linecap="round" />
+<path d="M0-30Q0-46 12-50" fill="none" stroke="#6b3f22" stroke-width="10" stroke-linecap="round" />
+<path d="M-38 2C-40-22-20-36 0-36C20-36 40-22 38 2C26 14-26 14-38 2Z" fill="#8d5524" />
+<path d="M38 2C26 14-26 14-38 2C-10 4 20-4 28-22C36-16 39-8 38 2Z" fill="#6b3f22" />
+<path d="M-24-14Q-14-27 2-27" fill="none" stroke="#c48a52" stroke-width="7" stroke-linecap="round" />
+</g>
+</defs>
+<path d="M214 320C222 390 214 446 164 476C152 490 166 496 190 492C212 488 224 480 236 492C248 502 264 502 276 492C288 480 300 488 322 492C346 496 360 490 348 476C298 446 290 390 298 320Z" fill="#96602f" />
+<path d="M270 330C272 400 280 456 276 492C288 480 300 488 322 492C346 496 360 490 348 476C298 446 290 390 298 320Z" fill="#6e4220" />
+<path d="M234 394C234 420 228 444 214 462" fill="none" stroke="#c08a52" stroke-width="12" stroke-linecap="round" />
+<use href="#crown" fill="#43a047" />
+<g clip-path="url(#c)">
+<path d="M520 120C480 300 360 350 256 344C170 340 90 330 30 290V420H520Z" fill="#2e7d32" />
+</g>
+<path d="M76 186C74 160 90 144 114 140M134 106C144 88 162 82 180 86" fill="none" stroke="#8bd46e" stroke-width="16" stroke-linecap="round" />
+<g fill="#8bd46e">
+<use href="#leaf" transform="translate(178 164) rotate(-38) scale(1.15)" />
+<use href="#leaf" transform="translate(344 154) rotate(40) scale(1.15)" />
+<use href="#leaf" transform="translate(253 254) rotate(4) scale(1.1)" />
+</g>
+<path d="M196 187L164 146M326 176L358 135M254 312L252 224" fill="none" stroke="#2e7d32" stroke-width="7" stroke-linecap="round" />
+<use href="#acorn" transform="translate(264 126) rotate(5) scale(1.1)" />
+<use href="#acorn" transform="translate(130 268) rotate(16) scale(1.1)" />
+<use href="#acorn" transform="translate(382 260) rotate(-16) scale(1.1)" />
+</svg>

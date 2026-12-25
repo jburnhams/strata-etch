@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+  <rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+    <clipPath id="face"><circle cx="256" cy="256" r="232" /></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="232" fill="#f29f05" />
+  <g clip-path="url(#face)">
+    <circle cx="236" cy="234" r="232" fill="#ffca28" />
+  </g>
+  <path d="M82 182 C102 122 148 82 204 66" fill="none" stroke="#fff0a8" stroke-width="22" stroke-linecap="round" />
+  
+  <path d="M106 181 Q166 172 204 130" fill="none" stroke="#8a4b12" stroke-width="21" stroke-linecap="round" />
+  <path d="M406 181 Q346 172 308 130" fill="none" stroke="#8a4b12" stroke-width="21" stroke-linecap="round" />
+  
+  <ellipse cx="169" cy="235" rx="31" ry="40" fill="#4a2a12" />
+  <ellipse cx="343" cy="235" rx="31" ry="40" fill="#4a2a12" />
+  <circle cx="159" cy="219" r="12" fill="#ffffff" />
+  <circle cx="333" cy="219" r="12" fill="#ffffff" />
+  <circle cx="180" cy="251" r="6" fill="#ffffff" />
+  <circle cx="354" cy="251" r="6" fill="#ffffff" />
+  
+  <path d="M164 396 C188 312 324 312 348 396" fill="none" stroke="#6d3510" stroke-width="28" stroke-linecap="round" />
+  
+  <path d="M363 272 C376 303 412 331 412 366 C412 395 390 415 363 415 C336 415 314 395 314 366 C314 331 350 303 363 272 Z" fill="#42a5f5" />
+  <path d="M405 348 C412 363 414 391 392 406 C377 417 350 417 334 405 C368 408 404 390 405 348 Z" fill="#1976d2" />
+  <path d="M335 368 Q335 348 348 332" fill="none" stroke="#d6efff" stroke-width="12" stroke-linecap="round" />
+</svg>

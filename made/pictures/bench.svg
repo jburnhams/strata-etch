@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><g fill="#37474f">
+<rect x="112" y="350" width="30" height="66" rx="14" />
+<rect x="370" y="350" width="30" height="66" rx="14" />
+</g>
+
+<g fill="#546e7a">
+<rect x="94" y="80" width="36" height="240" rx="17" />
+<rect x="382" y="80" width="36" height="240" rx="17" />
+</g>
+
+<g fill="#e08a2e">
+<rect x="50" y="98" width="412" height="70" rx="26" />
+<rect x="50" y="186" width="412" height="70" rx="26" />
+</g>
+<g fill="#b3611b">
+<path d="M52 147 Q60 150 76 150 H436 Q455 149 460 137 V142 Q460 168 436 168 H76 Q55 168 52 147Z" />
+<path d="M52 235 Q60 238 76 238 H436 Q455 237 460 225 V230 Q460 256 436 256 H76 Q55 256 52 235Z" />
+</g>
+<g fill="none" stroke="#ffc271" stroke-width="10" stroke-linecap="round">
+<path d="M70 125 Q72 114 86 114 H200" />
+<path d="M70 213 Q72 202 86 202 H200" />
+</g>
+<g fill="#37474f">
+<circle cx="112" cy="134" r="8" /><circle cx="400" cy="134" r="8" />
+<circle cx="112" cy="222" r="8" /><circle cx="400" cy="222" r="8" />
+</g>
+
+<g fill="#546e7a">
+<path d="M62 350 H108 L100 428 Q108 450 82 450 H60 Q40 450 48 426Z" />
+<path d="M404 350 H450 L464 426 Q472 450 452 450 H430 Q404 450 412 428Z" />
+</g>
+<g fill="#37474f">
+<path d="M90 362 H107 L100 428 Q108 450 82 450 H74 Q88 440 85 424Z" />
+<path d="M432 362 H449 L464 426 Q472 450 452 450 H444 Q450 440 446 424Z" />
+</g>
+
+<path d="M82 290 H430 Q450 290 458 304 L486 350 H26 L54 304 Q62 290 82 290Z" fill="#f2a03d" />
+<path d="M48 320 H464" stroke="#b3611b" stroke-width="7" stroke-linecap="round" />
+<path d="M80 305 H210" stroke="#ffd08a" stroke-width="10" stroke-linecap="round" />
+<rect x="24" y="340" width="464" height="44" rx="20" fill="#c97322" />
+<path d="M26 369 Q34 370 46 370 H466 Q480 369 486 358 Q490 384 468 384 H44 Q28 384 26 369Z" fill="#9c5214" />
+<path d="M46 354 H190" stroke="#ffc271" stroke-width="9" stroke-linecap="round" />
+
+<g fill="#546e7a">
+<rect x="44" y="250" width="32" height="96" rx="12" />
+<rect x="436" y="250" width="32" height="96" rx="12" />
+<rect x="24" y="236" width="106" height="36" rx="18" />
+<rect x="382" y="236" width="106" height="36" rx="18" />
+</g>
+<g fill="none" stroke="#37474f" stroke-width="10" stroke-linecap="round">
+<path d="M68 278 V332 M460 278 V332 M44 263 H112 M400 263 H468" />
+</g>
+<path d="M42 248 H82 M400 248 H440" stroke="#a7bbc5" stroke-width="9" stroke-linecap="round" />
+</svg>

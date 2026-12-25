@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<path id="t" d="M108 34 Q122 28 132 30 Q164 70 196 30 Q208 28 220 34 L300 76 Q312 84 306 96 L278 146 Q272 156 260 151 L246 144 L248 258 Q248 274 232 274 L96 274 Q80 274 80 258 L82 144 L68 151 Q56 156 50 146 L22 96 Q16 84 28 76 Z" />
+<path id="p" d="M326 94 L472 94 Q486 94 488 108 L502 460 Q503 478 486 478 L434 478 Q420 478 418 462 L399 236 L380 462 Q378 478 364 478 L312 478 Q295 478 296 460 L310 108 Q312 94 326 94 Z" />
+<path id="s" d="M66 306 L134 306 Q144 306 144 318 L144 410 Q144 432 130 446 L96 478 Q74 498 46 484 Q20 466 30 440 Q36 428 56 414 L56 318 Q56 306 66 306 Z" />
+<clipPath id="ct"><use href="#t" /></clipPath>
+<clipPath id="cp"><use href="#p" /></clipPath>
+<clipPath id="cs"><use href="#s" /></clipPath>
+</defs>
+<use href="#t" fill="#f44336" />
+<g clip-path="url(#ct)">
+<path d="M226 130 Q238 200 222 250 Q160 260 70 250 L70 290 L320 290 L320 70 L290 76 Q286 120 252 132 Z" fill="#c62828" />
+<path d="M128 24 Q164 86 200 24" fill="none" stroke="#c62828" stroke-width="22" />
+</g>
+<path d="M50 90 L100 62 M102 120 L102 180" fill="none" stroke="#ff8a80" stroke-width="13" stroke-linecap="round" />
+<use href="#p" fill="#2196f3" />
+<g clip-path="url(#cp)">
+<path d="M464 90 L510 90 L510 490 L472 490 Z M376 250 L399 225 L399 490 L352 490 Z" fill="#1565c0" />
+<path d="M290 90 H510 V130 H290 Z" fill="#1565c0" />
+<path d="M285 444 H510 V490 H285 Z" fill="#1565c0" />
+</g>
+<path d="M399 134 V234 M322 164 Q352 168 362 134 M476 164 Q446 168 436 134" fill="none" stroke="#0d47a1" stroke-width="8" stroke-linecap="round" />
+<circle cx="399" cy="112" r="10" fill="#ffca28" />
+<path d="M328 190 L319 340" stroke="#90caf9" stroke-width="13" stroke-linecap="round" />
+<g id="sock">
+<use href="#s" fill="#ffca28" />
+<g clip-path="url(#cs)">
+<path d="M126 300 H160 V500 H30 V480 Q90 490 126 420 Z" fill="#f9a825" />
+<path d="M40 300 H160 V338 H40 Z M40 366 H160 V388 H40 Z" fill="#43a047" />
+<circle cx="34" cy="482" r="40" fill="#43a047" />
+</g>
+<path d="M74 402 V418 Q70 430 58 438" fill="none" stroke="#fff59d" stroke-width="12" stroke-linecap="round" />
+</g>
+<g transform="translate(130 0)">
+<use href="#s" fill="#ffca28" />
+<g clip-path="url(#cs)">
+<path d="M126 300 H160 V500 H30 V480 Q90 490 126 420 Z" fill="#f9a825" />
+<path d="M40 300 H160 V338 H40 Z M40 366 H160 V388 H40 Z" fill="#43a047" />
+<circle cx="34" cy="482" r="40" fill="#43a047" />
+</g>
+<path d="M74 402 V418 Q70 430 58 438" fill="none" stroke="#fff59d" stroke-width="12" stroke-linecap="round" />
+</g>
+</svg>

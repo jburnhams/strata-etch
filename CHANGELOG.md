@@ -15,6 +15,17 @@ Asked (Jonathan): connect Etch and threedee to strata-taxonomy, which owns the w
 - `pyproject.toml`: strata-python 1.2.0, for `assets.referenced`.
 - Tests use an in-memory taxonomy (`MemoryTaxonomy`). `README.md`, `AGENTS.md`, `docs/`: say where the words are.
 
+## 2026-12-25
+
+**Our own pictures for the key concepts** — asked: see which other key concepts have no picture and add them, with
+scripts that generate them.
+
+- **new** `made/draw.py`, `words.py`, `words.json`, `manifest.py`, `pictures.json`, `README.md`: one reply from the
+  author model per word, kept as an SVG.
+- **new** `made/pictures/`: 427 drawings, to be loaded as candidates.
+- `ball` and `pant` drawn again and an empty path dropped from `restaurant`, after review.
+- **new** `made/other-names.json`: 48 words that already have a picture under another name.
+
 ## 2026-12-24 (what the library is missing)
 
 **`etch taxonomy missing`: the key things no approved picture shows** (branch `claude/project-thread-iesqfr`)

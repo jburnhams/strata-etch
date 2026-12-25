@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><path fill="#c9772f" d="M140 390H220V310H300V230H380V150H470V456Q470 472 454 472H156Q140 472 140 456Z" />
+<path fill="#a65a22" d="M444 150H470V456Q470 472 454 472H156Q140 472 140 456V444H444Z" />
+<g fill="#a65a22">
+<path d="M140 390V470L40 410V330Z" />
+<path d="M220 310V390L120 330V250Z" />
+<path d="M300 230V310L200 250V170Z" />
+<path d="M380 150V230L280 170V90Z" />
+</g>
+<g fill="#f6b85c">
+<path d="M40 330H120L220 390H140Z" />
+<path d="M120 250H200L300 310H220Z" />
+<path d="M200 170H280L380 230H300Z" />
+<path d="M280 90H370L470 150H380Z" />
+</g>
+<g fill="none" stroke="#ffe0a3" stroke-width="10" stroke-linecap="round">
+<path d="M142 396H212M222 316H292M302 236H372M382 156H460" />
+<path d="M52 350V392" />
+</g>
+<g fill="#c62828">
+<rect x="164" y="282" width="26" height="114" rx="10" />
+<rect x="294" y="162" width="26" height="74" rx="10" />
+<rect x="424" y="46" width="26" height="110" rx="10" />
+</g>
+<path fill="none" stroke="#e53935" stroke-width="36" stroke-linecap="round" d="M177 282L437 46" />
+<path fill="none" stroke="#ff8a80" stroke-width="9" stroke-linecap="round" d="M183 265L421 49" />
+</svg>

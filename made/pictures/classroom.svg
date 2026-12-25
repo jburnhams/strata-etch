@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<g id="desk">
+<path d="M-36-38v32a4 4 0 0 0 8 0v-28zM36-38v32a4 4 0 0 1-8 0v-28zM-4-22v32a4 4 0 0 0 8 0v-32z" fill="#455a64" />
+<path d="M-44-42V-34L0-12L44-34V-42L0-22Z" fill="#e65100" />
+<path d="M-41-45L-4-63Q0-65 4-63L41-45Q47-42 41-39L4-21Q0-19-4-21L-41-39Q-47-42-41-45Z" fill="#ffa726" />
+<path d="M-31-43L-5-56" fill="none" stroke="#ffe0b2" stroke-width="6" stroke-linecap="round" />
+<g transform="translate(34 18)">
+<path d="M-19-20V-2a3.5 3.5 0 0 0 7 0V-17zM-3-12V8a3.5 3.5 0 0 0 7 0V-12zM13-18V-1a3.5 3.5 0 0 0 7 0V-21z" fill="#455a64" />
+<path d="M-23-23L0-35L23-23L0-11Z" fill="#42a5f5" />
+<path d="M-23-23V-17L0-5L23-17V-23L0-11Z" fill="#1565c0" />
+<path d="M0-11V-40Q0-44 4-46L19-54Q24-56 24-50V-23Z" fill="#1e88e5" />
+<path d="M5-38L18-45" fill="none" stroke="#90caf9" stroke-width="5" stroke-linecap="round" />
+</g>
+</g>
+</defs>
+<path d="M26 365L256 480L486 365V382Q486 387 481 390L263 499Q256 502 249 499L31 390Q26 387 26 382Z" fill="#a1663a" />
+<path d="M26 365L256 250L486 365L256 480Z" fill="#e6b877" />
+<path d="M256 480L486 365L464 354L256 458Z" fill="#d49c59" />
+<path d="M26 365V163Q26 155 33 151L256 40V250Z" fill="#ffe082" />
+<path d="M256 250V40L479 151Q486 155 486 163V365Z" fill="#ffca58" />
+<path d="M26 155L256 40L486 155" fill="none" stroke="#f57c00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="matrix(1 -.5 0 1 26 365)">
+<rect x="20" y="-178" width="200" height="128" rx="10" fill="#a1663a" />
+<rect x="30" y="-168" width="180" height="106" rx="5" fill="#2e7d4f" />
+<path d="M30-74H198V-168H210V-62H30Z" fill="#1b5e38" />
+<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="70" cy="-128" r="16" />
+<path d="M70-156v-3M70-100v3M42-128h-2M98-128h2M50-148l-2-2M90-148l2-2M50-108l-2 2M90-108l2 2" />
+<path d="M120-138q10-10 20 0t20 0t20 0M120-108h66M120-88h45" />
+</g>
+<rect x="24" y="-58" width="192" height="10" rx="4" fill="#8d5524" />
+<rect x="138" y="-66" width="26" height="8" rx="4" fill="#fff" />
+</g>
+<g transform="matrix(1 .5 0 1 256 250)">
+<rect x="24" y="-170" width="116" height="112" rx="10" fill="#fff" />
+<rect x="34" y="-160" width="96" height="92" rx="4" fill="#4fc3f7" />
+<path d="M45-120L68-145" stroke="#e1f5fe" stroke-width="8" stroke-linecap="round" />
+<path d="M82-160V-68M34-114H130" stroke="#fff" stroke-width="10" />
+<rect x="18" y="-62" width="128" height="12" rx="5" fill="#f57c00" />
+<circle cx="186" cy="-133" r="33" fill="#e53935" />
+<circle cx="186" cy="-133" r="24" fill="#fff" />
+<path d="M186-150V-133L199-126" fill="none" stroke="#37474f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<use href="#desk" transform="translate(245 327)" />
+<use href="#desk" transform="translate(142 378)" />
+<use href="#desk" transform="translate(348 378)" />
+<use href="#desk" transform="translate(245 429)" />
+<g transform="translate(240 379)">
+<path d="M0-8C-8-16-21-8-17 4C-14 15-6 18 0 14C6 18 14 15 17 4C21-8 8-16 0-8Z" fill="#e53935" />
+<path d="M13-8C21 2 12 17 0 14C11 10 15 2 13-8Z" fill="#b71c1c" />
+<path d="M0-8Q0-16 4-19" fill="none" stroke="#6d4c41" stroke-width="4" stroke-linecap="round" />
+<path d="M3-15Q10-23 17-18Q11-10 3-15Z" fill="#66bb6a" />
+<path d="M-11 1Q-10-6-5-7" fill="none" stroke="#ffcdd2" stroke-width="4" stroke-linecap="round" />
+</g>
+</svg>

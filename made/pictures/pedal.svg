@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><circle cx="154" cy="352" r="124" fill="none" stroke="#78909c" stroke-width="28" stroke-dasharray="22 26.7" />
+<circle cx="154" cy="352" r="118" fill="#90a4ae" />
+<path d="M254 289C300 364 252 470 154 470C112 470 76 449 55 416C128 476 263 421 254 289Z" fill="#607d8b" />
+<g fill="#546e7a">
+<circle cx="90" cy="352" r="27" /><circle cx="218" cy="352" r="27" /><circle cx="154" cy="416" r="27" />
+</g>
+<path d="M66 312C77 281 100 260 126 251" fill="none" stroke="#cfd8dc" stroke-width="13" stroke-linecap="round" />
+
+<path d="M108 352L122 144C124 102 186 102 188 144L202 352C204 414 106 414 108 352Z" fill="#cfd8dc" />
+<path d="M170 119C182 124 188 133 188 144L202 352C204 390 170 404 146 397C170 388 181 374 179 352L170 154Z" fill="#a7b8c1" />
+<path d="M135 167L128 291" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" />
+<circle cx="155" cy="352" r="27" fill="#546e7a" /><circle cx="147" cy="344" r="8" fill="#cfd8dc" />
+
+<rect x="150" y="131" width="90" height="38" rx="10" fill="#78909c" />
+<circle cx="155" cy="150" r="24" fill="#546e7a" /><circle cx="148" cy="143" r="7" fill="#cfd8dc" />
+
+<rect x="204" y="70" width="286" height="170" rx="38" fill="#e53935" />
+<path d="M204 176H490V202C490 224 474 240 452 240H242C220 240 204 224 204 202Z" fill="#b71c1c" />
+<g fill="#7f1d1d">
+<rect x="236" y="100" width="64" height="48" rx="17" /><rect x="315" y="100" width="64" height="48" rx="17" /><rect x="394" y="100" width="64" height="48" rx="17" />
+</g>
+<rect x="260" y="190" width="174" height="32" rx="14" fill="#ffca28" />
+<path d="M274 216H420C428 216 434 211 434 204C434 216 428 222 420 222H274C266 222 260 216 260 206C262 212 266 216 274 216Z" fill="#ff8f00" />
+<path d="M276 199H318" stroke="#fff8e1" stroke-width="8" stroke-linecap="round" />
+<g fill="#ff7961"><rect x="233" y="58" width="46" height="24" rx="11" /><rect x="324" y="58" width="46" height="24" rx="11" /><rect x="415" y="58" width="46" height="24" rx="11" /></g>
+<path d="M222 130V106C222 95 228 88 238 85" fill="none" stroke="#ffab91" stroke-width="10" stroke-linecap="round" />
+</svg>

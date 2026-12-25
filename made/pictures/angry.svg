@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs><clipPath id="f"><circle cx="256" cy="256" r="232" /></clipPath></defs>
+<circle cx="256" cy="256" r="232" fill="#c9361f" />
+<g clip-path="url(#f)"><circle cx="238" cy="236" r="228" fill="#f4603a" /></g>
+<path d="M82 184C96 126 138 84 194 64" fill="none" stroke="#ff9a73" stroke-width="22" stroke-linecap="round" />
+<ellipse cx="166" cy="272" rx="34" ry="44" fill="#3b1c14" />
+<ellipse cx="346" cy="272" rx="34" ry="44" fill="#3b1c14" />
+<circle cx="177" cy="264" r="11" fill="#ffffff" />
+<circle cx="335" cy="264" r="11" fill="#ffffff" />
+<path d="M96 160C108 142 126 140 144 150L228 200C250 214 250 238 236 248C224 257 210 254 194 244L110 196C92 186 88 174 96 160Z" fill="#5a1f14" />
+<path d="M416 160C404 142 386 140 368 150L284 200C262 214 262 238 276 248C288 257 302 254 318 244L402 196C420 186 424 174 416 160Z" fill="#5a1f14" />
+<path d="M156 410C170 350 210 326 256 326C302 326 342 350 356 410C362 434 340 446 322 430C304 410 284 396 256 396C228 396 208 410 190 430C172 446 150 434 156 410Z" fill="#5a1f14" />
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="w"><path d="M-45 0Q0 34 45 0L75 10Q100 40 116 98Q119 109 108 113L89 119Q79 121 75 111L66 88L74 232Q76 255 56 250Q40 238 22 252Q4 268-14 250Q-30 236-48 253Q-74 266-74 236L-66 88L-75 111Q-79 121-89 119L-108 113Q-119 109-116 98Q-100 40-75 10Z" /></clipPath>
+<clipPath id="d"><path d="M-45 0Q0 34 45 0L76 10Q88 15 118 59Q124 68 116 75L94 95Q86 101 79 93L68 81L71 226Q71 244 53 244L-53 244Q-71 244-71 226L-68 81L-79 93Q-86 101-94 95L-116 75Q-124 68-118 59Q-88 15-76 10Z" /></clipPath>
+</defs>
+
+<g transform="translate(132 188)">
+<g clip-path="url(#w)">
+<rect x="-130" y="-10" width="260" height="290" fill="#8d6a63" />
+<path d="M40 40Q62 150 30 280L130 280L130 40Z" fill="#6d4c47" />
+<path d="M-35 75Q-48 140-36 205M10 100Q0 150 12 215" fill="none" stroke="#6d4c47" stroke-width="12" stroke-linecap="round" />
+</g>
+<path d="M-45 0Q0 34 45 0" fill="none" stroke="#6d4c47" stroke-width="12" stroke-linecap="round" />
+<path d="M-70 27Q-86 46-93 69" fill="none" stroke="#bca19b" stroke-width="10" stroke-linecap="round" />
+<g fill="#29b6f6">
+<path d="M-50 264Q-30 290-34 299Q-38 312-51 312Q-66 311-66 297Q-65 288-50 264Z" />
+<path d="M18 270Q38 296 34 305Q30 318 17 318Q2 317 2 303Q3 294 18 270Z" />
+<path d="M-102 130Q-86 152-89 160Q-92 170-103 170Q-115 169-115 158Q-114 150-102 130Z" />
+<path d="M98 135Q114 157 111 165Q108 175 97 175Q85 174 85 163Q86 155 98 135Z" />
+</g>
+<g fill="none" stroke="#e1f5fe" stroke-width="5" stroke-linecap="round"><path d="M-57 297Q-58 302-53 304M11 303Q10 308 15 310" /></g>
+</g>
+
+<g transform="translate(380 188)">
+<g clip-path="url(#d)">
+<rect x="-130" y="-10" width="260" height="270" fill="#ffca28" />
+<path d="M45 50Q65 180 20 225Q-20 235-80 225L-80 260L130 260L130 50Z" fill="#ffa000" />
+</g>
+<path d="M-45 0Q0 34 45 0" fill="none" stroke="#ffa000" stroke-width="12" stroke-linecap="round" />
+<path d="M-72 27Q-87 40-99 61M-49 90L-50 145" fill="none" stroke="#fff59d" stroke-width="12" stroke-linecap="round" />
+</g>
+
+<path d="M358 32Q358 20 370 20L390 20Q402 20 402 32L402 98L425 98Q443 99 432 113L391 162Q380 173 369 162L328 113Q317 99 335 98L358 98Z" fill="#43a047" />
+<path d="M402 98L425 98Q443 99 432 113L391 162Q380 173 369 162L364 156Q377 158 387 146L418 110L402 108Z" fill="#2e7d32" />
+<path d="M371 34L371 90" stroke="#a5d6a7" stroke-width="9" stroke-linecap="round" />
+</svg>

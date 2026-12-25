@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><path fill="#ffca28" d="M62 40Q62 24 80 23Q256 12 432 23Q450 24 450 40L476 320Q478 336 462 339L338 358Q326 360 321 348L256 176L191 348Q186 360 174 358L50 339Q34 336 36 320Z" />
+<path fill="#f29b12" d="M450 40L476 320Q478 336 462 339L338 358Q326 360 321 348L314 330L450 312L430 23Q450 24 450 40ZM36 320Q34 336 50 339L174 358Q186 360 191 348L198 330L38 306Z" />
+<path fill="none" stroke="#fff59d" stroke-width="14" stroke-linecap="round" d="M84 110L87 52Q88 45 96 44L160 40" />
+<path fill="none" stroke="#e07c00" stroke-width="10" stroke-linecap="round" stroke-dasharray="18 22" d="M256 40V160" />
+<path fill="#b0bec5" d="M186 82Q260 140 286 266L250 296Q190 200 186 82Z" />
+<path fill="#78909c" d="M186 82Q190 200 250 296L263 285Q205 190 186 82Z" />
+<path fill="#cfd8dc" d="M326 82Q252 140 226 266L262 296Q322 200 326 82Z" />
+<path fill="#90a4ae" d="M326 82Q322 200 262 296L249 285Q310 190 326 82Z" />
+<path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M311 116Q295 148 270 179M202 116Q214 134 224 148" />
+<path fill="#e53935" d="M226 266L264 294Q238 366 190 404L146 366Q212 336 226 266ZM286 266L248 294Q274 366 322 404L366 366Q300 336 286 266Z" />
+<path fill="#e53935" fill-rule="evenodd" d="M84 428a76 68 0 1 0 152 0a76 68 0 1 0-152 0ZM124 428a36 30 0 1 0 72 0a36 30 0 1 0-72 0ZM276 428a76 68 0 1 0 152 0a76 68 0 1 0-152 0ZM316 428a36 30 0 1 0 72 0a36 30 0 1 0-72 0Z" />
+<path fill="#b71c1c" d="M236 428C236 512 100 518 86 444C116 494 216 492 236 428ZM428 428C428 512 292 518 278 444C308 494 408 492 428 428Z" />
+<path fill="none" stroke="#ff8a80" stroke-width="12" stroke-linecap="round" d="M103 420Q108 385 144 374M295 420Q300 385 336 374" />
+<circle cx="256" cy="276" r="19" fill="#546e7a" />
+<circle cx="251" cy="271" r="6" fill="#fff" />
+<path fill="none" stroke="#1e88e5" stroke-width="12" stroke-linecap="round" d="M160 112L126 96M160 150L120 152M352 112L386 96M352 150L392 152" />
+</svg>

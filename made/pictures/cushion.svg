@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs><clipPath id="c"><path d="M74 76C90 64 150 92 256 92S422 64 438 76S420 150 420 256S450 420 438 436S362 420 256 420S90 448 74 436S92 362 92 256S62 88 74 76Z" /></clipPath></defs>
+<g fill="#ffca28">
+<circle cx="72" cy="76" r="20" /><path d="M64 62C44 50 22 48 20 56C14 66 30 70 32 78C36 86 44 90 58 86Z" />
+<circle cx="440" cy="76" r="20" /><path d="M448 62C468 50 490 48 492 56C498 66 482 70 480 78C476 86 468 90 454 86Z" />
+<circle cx="72" cy="436" r="20" /><path d="M64 450C44 462 22 464 20 456C14 446 30 442 32 434C36 426 44 422 58 426Z" />
+<circle cx="440" cy="436" r="20" /><path d="M448 450C468 462 490 464 492 456C498 446 482 442 480 434C476 426 468 422 454 426Z" />
+</g>
+<g clip-path="url(#c)">
+<rect width="512" height="512" fill="#c2304f" />
+<path d="M60 60C120 80 180 82 256 82C320 82 370 76 400 66C382 130 392 190 390 256C388 320 400 370 366 388C330 400 300 390 256 390C180 390 110 404 60 440Z" fill="#ef5366" />
+</g>
+<g fill="none" stroke="#c2304f" stroke-width="12" stroke-linecap="round">
+<path d="M226 226Q190 204 162 162" /><path d="M286 226Q322 204 350 162" /><path d="M226 286Q190 308 162 350" /><path d="M286 286Q322 308 350 350" />
+</g>
+<circle cx="256" cy="256" r="42" fill="#c2304f" />
+<circle cx="253" cy="252" r="32" fill="#ffca28" />
+<path d="M236 248Q239 236 251 233" fill="none" stroke="#fff3c4" stroke-width="9" stroke-linecap="round" />
+<path d="M126 228C126 170 122 138 132 130C142 120 172 126 222 126" fill="none" stroke="#ff9ca6" stroke-width="20" stroke-linecap="round" />
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><path fill="#ffca45" d="M48 190L256 70L464 190V456Q464 478 442 478H70Q48 478 48 456Z" />
+<path fill="#e59a1f" d="M434 172L464 190V456Q464 478 442 478H434Z" />
+<path fill="#e8463c" d="M238 34Q256 24 274 34L486 156Q504 168 495 187Q485 205 465 195L256 76L47 195Q27 205 17 187Q8 168 26 156Z" />
+<path fill="#b92b2f" d="M256 76L465 195Q485 205 495 187L497 180Q486 190 470 181L256 58L42 181Q26 190 15 180L17 187Q27 205 47 195Z" />
+<path fill="none" stroke="#ff8a75" stroke-width="12" stroke-linecap="round" d="M50 156L220 58" />
+<path fill="none" stroke="#ffe595" stroke-width="12" stroke-linecap="round" d="M66 220V300" />
+<path fill="#e59a1f" d="M82 478V214Q82 188 108 188H404Q430 188 430 214V478Z" />
+<path fill="#434a60" d="M98 478V218Q98 204 112 204H400Q414 204 414 218V478Z" />
+<path fill="#c5d3df" d="M98 218Q98 204 112 204H400Q414 204 414 218V282H98Z" />
+<path fill="none" stroke="#8fa3b8" stroke-width="7" stroke-linecap="round" d="M104 230H408M104 255H408" />
+<rect x="98" y="272" width="316" height="18" rx="7" fill="#8fa3b8" />
+<rect x="232" y="276" width="48" height="10" rx="5" fill="#53627a" />
+<g fill="#202532">
+<rect x="134" y="420" width="54" height="58" rx="18" />
+<rect x="324" y="420" width="54" height="58" rx="18" />
+</g>
+<path fill="#2f9df0" d="M160 374L179 320Q186 304 204 304H308Q326 304 333 320L352 374Z" />
+<path fill="#c9f0ff" d="M180 370L195 328Q198 320 208 320H304Q314 320 317 328L332 370Z" />
+<path fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" d="M200 355L209 333" />
+<g fill="#2f9df0">
+<ellipse cx="146" cy="366" rx="22" ry="14" />
+<ellipse cx="366" cy="366" rx="22" ry="14" />
+<rect x="122" y="362" width="268" height="90" rx="34" />
+</g>
+<path fill="#1c6fc4" d="M122 415Q130 430 160 430H352Q382 430 390 415V418Q390 452 356 452H156Q122 452 122 418Z" />
+<path fill="none" stroke="#8ed0ff" stroke-width="9" stroke-linecap="round" d="M140 390Q143 377 162 375" />
+<g fill="#fff3a8">
+<circle cx="164" cy="400" r="19" />
+<circle cx="348" cy="400" r="19" />
+</g>
+<rect x="208" y="392" width="96" height="28" rx="14" fill="#1b4f8f" />
+<path fill="none" stroke="#c5d3df" stroke-width="6" stroke-linecap="round" d="M224 406H288" />
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="shirt"><path d="M-118 462C-118 370-76 318 0 318S118 370 118 462Q118 482 98 482H-98Q-118 482-118 462Z" /></clipPath>
+<clipPath id="head"><ellipse cx="0" cy="206" rx="107" ry="128" /></clipPath>
+<g id="kid">
+<path d="M-118 462C-118 370-76 318 0 318S118 370 118 462Q118 482 98 482H-98Q-118 482-118 462Z" fill="#2f9be8" />
+<g clip-path="url(#shirt)">
+<path d="M-130 388H130V418H-130ZM-130 446H130V476H-130Z" fill="#ffd23f" />
+<path d="M70 320C110 360 122 420 116 490H140V320Z" fill="#0d3f78" opacity=".35" />
+</g>
+<path d="M-90 386Q-76 355-48 342" fill="none" stroke="#a9dcff" stroke-width="12" stroke-linecap="round" />
+<path d="M-34 290H34V326Q0 358-34 326Z" fill="#e5a06a" />
+<circle cx="-99" cy="224" r="22" fill="#f6bd87" />
+<circle cx="99" cy="224" r="22" fill="#e5a06a" />
+<ellipse cx="0" cy="212" rx="102" ry="108" fill="#ffcf9c" />
+<g clip-path="url(#head)"><path d="M82 140C112 222 76 304-30 316C20 350 130 330 120 190Z" fill="#eeac76" /></g>
+<path d="M-106 206C-122 112-66 70-12 76C-10 52 16 36 42 46C24 54 22 66 30 78C82 88 118 134 106 208Q92 198 86 158Q44 162 8 126Q-28 166-84 164Q-94 180-106 206Z" fill="#8a4b25" />
+<path d="M30 78C82 88 118 134 106 208Q92 198 86 158Q92 112 30 78Z" fill="#663318" />
+<path d="M-77 135Q-61 103-28 95" fill="none" stroke="#c98552" stroke-width="12" stroke-linecap="round" />
+<ellipse cx="-38" cy="220" rx="13" ry="19" fill="#3b2418" />
+<ellipse cx="38" cy="220" rx="13" ry="19" fill="#3b2418" />
+<circle cx="-42" cy="212" r="5.5" fill="#fff" />
+<circle cx="34" cy="212" r="5.5" fill="#fff" />
+<ellipse cx="-65" cy="253" rx="18" ry="11" fill="#ff8f86" opacity=".7" />
+<ellipse cx="65" cy="253" rx="18" ry="11" fill="#ff8f86" opacity=".7" />
+<ellipse cx="0" cy="244" rx="10" ry="7" fill="#e5a06a" />
+<path d="M-34 264Q0 274 34 264Q28 300 0 300T-34 264Z" fill="#8c2f2b" />
+<path d="M-18 290Q0 278 18 290Q10 300 0 300T-18 290Z" fill="#ff7d7d" />
+</g>
+</defs>
+<use href="#kid" transform="translate(134 0)" />
+<use href="#kid" transform="translate(378 0)" />
+</svg>

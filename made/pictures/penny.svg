@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs><clipPath id="f"><circle cx="248" cy="248" r="218" /></clipPath></defs>
+<circle cx="266" cy="266" r="218" fill="#8c4418" />
+<circle cx="248" cy="248" r="218" fill="#d9823f" />
+<g clip-path="url(#f)"><path d="M466 190C500 350 380 480 230 466C360 440 454 340 466 190Z" fill="#b8652a" /></g>
+<circle cx="248" cy="248" r="174" fill="#b8652a" />
+<circle cx="252" cy="252" r="165" fill="#e0904c" />
+<path id="head" d="M178 392C194 362 198 340 192 318C154 292 136 252 142 210C150 142 206 112 262 120C310 126 340 160 342 204C343 216 348 226 364 250C372 262 364 270 344 272C346 282 344 288 336 292C344 300 340 308 333 312C338 342 318 356 280 348C278 364 286 378 304 390C270 412 214 414 178 392Z" fill="#a9561f" />
+<path d="M142 214C136 146 198 108 262 120C306 128 334 154 340 188C310 180 288 170 274 156C260 186 236 196 222 200C232 224 230 252 214 262C200 250 184 256 186 274C188 288 196 296 206 296C204 308 198 314 192 318C160 296 144 260 142 214Z" fill="#8c4418" />
+<circle cx="307" cy="222" r="9" fill="#70340f" />
+<g fill="none" stroke="#f6b678" stroke-linecap="round">
+<path d="M66 224C74 148 130 82 204 62" stroke-width="22" />
+<path d="M172 196C184 162 208 146 236 142" stroke-width="12" />
+<path d="M148 390C214 442 312 438 372 378" stroke-width="10" />
+</g>
+<circle cx="62" cy="270" r="11" fill="#f6b678" />
+</svg>

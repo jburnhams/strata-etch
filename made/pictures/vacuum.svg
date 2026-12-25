@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="body"><path d="M160 200C160 158 195 142 246 142S332 158 332 200L322 380Q320 410 290 410H202Q172 410 170 380Z" /></clipPath>
+<clipPath id="head"><path d="M80 446C84 404 130 386 246 386S408 404 412 446L414 462Q414 482 392 482H100Q78 482 78 462Z" /></clipPath>
+</defs>
+
+<path d="M246 170V92" fill="none" stroke="#90a4ae" stroke-width="34" stroke-linecap="round" />
+<path d="M255 100V150" fill="none" stroke="#607d8b" stroke-width="12" stroke-linecap="round" />
+<path fill="#455a64" fill-rule="evenodd" d="M246 20C304 20 326 38 322 70C318 106 286 122 246 122S174 106 170 70C166 38 188 20 246 20ZM246 52C216 52 204 58 206 70Q210 90 246 90T286 70C288 58 276 52 246 52Z" />
+<path d="M192 50Q204 36 232 34" fill="none" stroke="#90a4ae" stroke-width="10" stroke-linecap="round" />
+
+<path d="M300 180C370 120 440 170 436 250C432 320 400 390 330 390" fill="none" stroke="#546e7a" stroke-width="40" stroke-linecap="round" />
+<path d="M356 154l14 34M400 170l-20 30M421 218l-35 14M418 270l35 7M404 319l33 16M374 362l20 32" fill="none" stroke="#37474f" stroke-width="8" stroke-linecap="round" />
+
+<path d="M210 390H282V430H210Z" fill="#455a64" />
+
+<g clip-path="url(#body)">
+<path fill="#e53935" d="M150 130H350V420H150Z" />
+<path fill="#b71c1c" d="M310 140Q340 280 290 385Q240 400 165 385V420H350V140Z" />
+</g>
+<path d="M182 210Q184 172 222 164" fill="none" stroke="#ff8a80" stroke-width="15" stroke-linecap="round" />
+
+<rect x="188" y="208" width="112" height="152" rx="48" fill="#b3e5fc" />
+<path d="M192 312Q220 292 248 310T296 308Q294 360 248 360H240Q192 358 192 312Z" fill="#a1887f" />
+<g fill="#8d6e63"><circle cx="227" cy="276" r="9" /><circle cx="264" cy="258" r="7" /><circle cx="260" cy="291" r="5" /><circle cx="232" cy="333" r="10" /><circle cx="270" cy="330" r="8" /></g>
+<path d="M208 270V246Q210 228 228 222" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" />
+<circle cx="246" cy="182" r="14" fill="#ffca28" />
+<circle cx="241" cy="177" r="4" fill="#fff8e1" />
+
+<g clip-path="url(#head)">
+<path fill="#e53935" d="M70 370H430V490H70Z" />
+<path fill="#b71c1c" d="M386 392Q410 444 360 450H70V490H430V392Z" />
+<path fill="#455a64" d="M70 458H430V490H70Z" />
+</g>
+<path d="M108 436Q118 408 172 402" fill="none" stroke="#ff8a80" stroke-width="13" stroke-linecap="round" />
+<rect x="196" y="410" width="100" height="24" rx="12" fill="#b71c1c" />
+</svg>

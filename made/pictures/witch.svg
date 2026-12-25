@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="f"><ellipse cx="222" cy="262" rx="92" ry="94" /></clipPath>
+<clipPath id="h"><path d="M126 196C136 130 180 100 212 62C240 26 292 10 348 34C372 46 382 74 370 98C354 76 326 70 304 84C304 120 314 160 326 196Z" /></clipPath>
+</defs>
+<path d="M130 190C80 240 98 300 66 354C50 384 62 414 98 420C130 440 170 420 180 390L270 390C290 430 340 434 366 406C396 390 392 356 374 336C350 290 362 230 314 190Z" fill="#f4761f" />
+<path d="M352 260C354 300 356 320 374 336C392 356 396 390 366 406C344 428 312 430 290 410C340 400 362 380 346 340C332 310 350 290 352 260Z" fill="#cc5512" />
+<path d="M126 260C118 310 108 336 92 366" fill="none" stroke="#ffad55" stroke-width="12" stroke-linecap="round" />
+<path d="M76 496C76 410 130 348 222 348C314 348 368 410 368 496Q222 512 76 496Z" fill="#7b3fb5" />
+<path d="M310 373C348 400 368 444 368 496Q340 501 310 502C326 456 328 410 310 373Z" fill="#582887" />
+<path d="M108 456C114 424 130 400 152 383" fill="none" stroke="#a877da" stroke-width="12" stroke-linecap="round" />
+<path d="M174 356L222 420L270 356Q222 336 174 356Z" fill="#582887" />
+<ellipse cx="222" cy="262" rx="92" ry="94" fill="#8fce45" />
+<g clip-path="url(#f)"><path d="M310 200C326 300 270 362 170 344L180 390L340 380L340 200Z" fill="#69a82e" /></g>
+<path d="M130 242C126 208 146 186 170 186L280 186C304 194 318 216 314 248C276 242 244 222 230 202C208 228 170 244 130 242Z" fill="#f4761f" />
+<ellipse cx="188" cy="268" rx="13" ry="18" fill="#2f2420" />
+<ellipse cx="258" cy="268" rx="13" ry="18" fill="#2f2420" />
+<circle cx="184" cy="261" r="5" fill="#fff" /><circle cx="254" cy="261" r="5" fill="#fff" />
+<path d="M220 272Q218 296 204 304Q218 318 236 304Q232 290 220 272Z" fill="#69a82e" />
+<path d="M186 322Q222 354 262 320Q224 332 186 322Z" fill="#7a2433" stroke="#7a2433" stroke-width="7" stroke-linejoin="round" />
+<ellipse cx="160" cy="304" rx="15" ry="9" fill="#f28c7a" /><ellipse cx="288" cy="302" rx="15" ry="9" fill="#f28c7a" />
+<ellipse cx="224" cy="192" rx="176" ry="38" fill="#582887" />
+<ellipse cx="220" cy="184" rx="172" ry="31" fill="#7b3fb5" />
+<path d="M126 196C136 130 180 100 212 62C240 26 292 10 348 34C372 46 382 74 370 98C354 76 326 70 304 84C304 120 314 160 326 196Q226 216 126 196Z" fill="#7b3fb5" />
+<g clip-path="url(#h)"><path d="M284 50C260 110 290 160 290 220L350 220L304 84C330 60 356 70 380 110L390 40L330 20Z" fill="#582887" /><path d="M110 150Q226 180 340 150L340 188Q226 220 110 188Z" fill="#3b2356" /></g>
+<rect x="196" y="160" width="54" height="42" rx="9" fill="#ffc928" />
+<rect x="210" y="171" width="26" height="20" rx="4" fill="#3b2356" />
+<path d="M164 130C180 100 204 84 228 56" fill="none" stroke="#a877da" stroke-width="12" stroke-linecap="round" />
+<path d="M74 184Q92 170 122 165" fill="none" stroke="#a877da" stroke-width="10" stroke-linecap="round" />
+<rect x="424" y="72" width="26" height="300" rx="13" fill="#a96a34" />
+<rect x="439" y="86" width="11" height="270" rx="5" fill="#7d4822" />
+<path d="M416 356C404 396 382 440 378 482Q394 500 408 484Q422 506 438 488Q456 506 468 484Q486 498 498 478C492 434 470 394 458 356Z" fill="#f5bd3d" />
+<path d="M458 356C470 394 492 434 498 478Q486 498 468 484C466 442 456 400 444 360Z" fill="#cf8c20" />
+<path d="M420 390L402 464M436 394L434 470M452 390L464 460" fill="none" stroke="#cf8c20" stroke-width="7" stroke-linecap="round" />
+<rect x="408" y="346" width="58" height="28" rx="12" fill="#d9453b" />
+<path d="M300 384C340 386 370 340 420 292L454 332C420 376 376 446 322 444Z" fill="#7b3fb5" />
+<path d="M454 332C420 376 376 446 322 444L320 420C368 420 404 364 440 316Z" fill="#582887" />
+<circle cx="437" cy="302" r="31" fill="#8fce45" />
+<path d="M466 292C478 322 446 344 418 326C446 330 462 316 466 292Z" fill="#69a82e" />
+<path d="M420 294Q436 286 452 292M418 310Q434 304 450 310" fill="none" stroke="#69a82e" stroke-width="6" stroke-linecap="round" />
+</svg>

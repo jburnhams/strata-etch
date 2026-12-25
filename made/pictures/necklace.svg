@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="b"><circle r="27" /></clipPath>
+<g id="p">
+<circle r="27" fill="#ec407a" />
+<g clip-path="url(#b)"><circle r="27" fill="#c2185b" /><circle cx="-5" cy="-6" r="27" fill="#f06292" /></g>
+<path d="M-15 -3Q-13 -14 -2 -16" fill="none" stroke="#fce4ec" stroke-width="7" stroke-linecap="round" />
+</g>
+</defs>
+<path d="M256 55C390 55 460 130 440 215C420 300 340 360 256 360C172 360 92 300 72 215C52 130 122 55 256 55Z" fill="none" stroke="#f9a825" stroke-width="12" />
+<use href="#p" x="303" y="61" /><use href="#p" x="209" y="61" />
+<use href="#p" x="351" y="72" /><use href="#p" x="161" y="72" />
+<use href="#p" x="393" y="96" /><use href="#p" x="119" y="96" />
+<use href="#p" x="424" y="132" /><use href="#p" x="88" y="132" />
+<use href="#p" x="440" y="176" /><use href="#p" x="72" y="176" />
+<use href="#p" x="436" y="223" /><use href="#p" x="76" y="223" />
+<use href="#p" x="417" y="268" /><use href="#p" x="95" y="268" />
+<use href="#p" x="386" y="305" /><use href="#p" x="126" y="305" />
+<use href="#p" x="348" y="335" /><use href="#p" x="164" y="335" />
+<use href="#p" x="303" y="353" /><use href="#p" x="209" y="353" />
+<rect x="232" y="39" width="48" height="32" rx="15" fill="#fbc02d" />
+<path d="M237 62Q256 69 275 62" fill="none" stroke="#f57f17" stroke-width="8" stroke-linecap="round" />
+<path d="M243 48H257" fill="none" stroke="#fff59d" stroke-width="7" stroke-linecap="round" />
+<path d="M256 373C279 396 328 420 328 446C328 480 296 500 256 500C216 500 184 480 184 446C184 420 233 396 256 373Z" fill="#fbc02d" />
+<path d="M328 446C328 480 296 500 256 500C216 500 184 480 184 446C196 472 222 482 256 482C292 482 318 470 328 446Z" fill="#f57f17" />
+<path d="M256 400C273 417 305 431 305 450C305 471 284 480 256 480C228 480 207 471 207 450C207 431 239 417 256 400Z" fill="#29b6f6" />
+<path d="M305 450C305 471 284 480 256 480C228 480 207 471 207 450C220 463 236 465 256 465C280 465 296 461 305 450Z" fill="#0277bd" />
+<path d="M225 448Q227 435 244 424" fill="none" stroke="#e1f5fe" stroke-width="10" stroke-linecap="round" />
+<rect x="241" y="345" width="30" height="40" rx="14" fill="#fbc02d" />
+<path d="M249 355V368" fill="none" stroke="#fff59d" stroke-width="7" stroke-linecap="round" />
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><g fill="none" stroke="#E0A21E" stroke-width="11" stroke-linecap="round">
+<path d="M70 200L30 168M62 240L24 232M66 320L26 334M70 390L32 418M130 170L112 122M200 130L188 84M290 120L302 74M390 118L418 76M450 150L490 126M452 230L492 226M448 310L488 330M300 405L318 450M190 405L180 446" />
+</g>
+
+<path d="M52 196Q50 180 64 170L134 118Q146 108 164 110L440 108Q466 110 456 130L372 204Z" fill="#FFDF6B" />
+
+<path d="M360 196L448 118Q466 112 464 138L462 326Q462 340 450 350L372 424Q360 432 360 414Z" fill="#D99A1C" />
+
+<path d="M48 206Q46 184 70 186L356 184Q380 184 378 208L382 400Q382 426 356 424L74 428Q48 428 50 404Z" fill="#F7C233" />
+<path d="M50 376Q200 406 381 370L382 400Q382 426 356 424L74 428Q48 428 50 404Z" fill="#E0A21E" />
+
+<g fill="none" stroke="#D99A1C" stroke-width="8" stroke-linecap="round">
+<path d="M70 236L108 228M78 290L106 302M72 352L112 340M170 224L222 232M160 272L218 264M178 322L230 330M162 372L206 362M234 210L266 204M322 238L360 230M318 290L356 300M326 350L362 340M236 388L268 396" />
+<path d="M112 162L164 158M188 136L238 142M226 172L284 164M330 134L380 140" />
+</g>
+<path d="M392 220L432 190M396 280L444 244M390 350L428 322M420 370L446 344" fill="none" stroke="#B87A10" stroke-width="8" stroke-linecap="round" />
+
+<g fill="none" stroke="#B5522B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+<path d="M128 420L124 190L220 114" />
+<path d="M288 418L286 190L372 114" />
+</g>
+<path d="M76 208Q110 200 108 206M70 214L69 260" fill="none" stroke="#FFF3B8" stroke-width="12" stroke-linecap="round" />
+
+<g fill="none" stroke-linecap="round">
+<path d="M208 466Q320 440 478 392" stroke="#D99A1C" stroke-width="20" />
+<path d="M230 424Q340 450 470 464" stroke="#F7C233" stroke-width="20" />
+<path d="M254 478Q340 434 438 366" stroke="#FFD34D" stroke-width="18" />
+<path d="M262 472Q300 453 330 434M250 427Q290 435 320 439" stroke="#FFF3B8" stroke-width="6" />
+</g>
+</svg>

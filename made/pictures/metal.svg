@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><g transform="translate(256 256) scale(1.04) translate(-256 -263)">
+
+<path fill="#d3e1ea" d="M78 174 L140 77 Q148 66 162 66 L394 66 Q408 66 414 77 L440 130 L382 188 Z" />
+<path fill="#647d8d" d="M366 174 L414 77 Q424 76 429 90 L488 272 Q492 286 482 295 L420 340 Z" />
+<path fill="#9fb5c4" d="M80 174 Q86 160 102 160 L356 160 Q372 160 377 174 L432 322 Q439 344 416 344 L40 344 Q17 344 24 322 Z" />
+<path fill="#819aab" d="M400 236 L432 322 Q439 344 416 344 L40 344 Q17 344 24 322 L29 308 L390 308 Q408 308 400 236 Z" />
+<path fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" d="M62 273 L94 192 M108 184 L170 184 M165 90 L260 90" />
+<path fill="#fff" d="M307 72 Q314 112 354 120 Q314 128 307 168 Q300 128 260 120 Q300 112 307 72Z" />
+
+<path fill="#566e7e" d="M31 355 L91 283 L206 283 L266 355 L266 387 L206 459 Q200 467 190 467 L107 467 Q97 467 91 459 L31 387 Z" />
+<path fill="#b7cad6" stroke="#b7cad6" stroke-width="18" stroke-linejoin="round" d="M40 355 L94 290 L203 290 L257 355 L203 430 L94 430 Z" />
+<ellipse cx="149" cy="359" rx="55" ry="45" fill="#526979" />
+<path fill="#344a59" d="M96 369 C94 298 204 298 202 369 C180 330 118 330 96 369Z" />
+<path fill="none" stroke="#f2f8fb" stroke-width="12" stroke-linecap="round" d="M54 349 L96 299 L140 298" />
+
+<g transform="rotate(-35 360 360)">
+<path fill="#8da6b7" d="M326 290 H394 V446 Q394 470 360 470 Q326 470 326 446 Z" />
+<path fill="#647d8d" d="M373 290 H394 V446 Q394 466 373 469 Z" />
+<path fill="none" stroke="#4d6575" stroke-width="10" stroke-linecap="round" d="M329 355 Q360 369 391 350 M329 387 Q360 401 391 382 M329 419 Q360 433 391 414 M332 449 Q360 461 388 445" />
+<path fill="#b7cad6" d="M289 250 Q289 236 304 232 Q360 218 416 232 Q431 236 431 250 V296 Q431 308 418 312 Q360 330 302 312 Q289 308 289 296 Z" />
+<path fill="#718a9b" d="M394 228 L416 232 Q431 236 431 250 V296 Q431 308 418 312 L394 318 Z" />
+<path fill="none" stroke="#f2f8fb" stroke-width="12" stroke-linecap="round" d="M309 290 V256 Q326 245 366 243" />
+</g>
+</g>
+</svg>
