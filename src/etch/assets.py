@@ -1,5 +1,5 @@
 """Etch's pictures as a library of assets: finding one by name, searching, and deciding are strata-python's
-(`strata_python.assets`), shared with strata-threedee's 3D models, so the same word means the same thing in both. Change the
+(`strata_python.assets`), shared with the 3D models (`solid/`), so the same word means the same thing in both. Change the
 rules there. What is Etch's own is here: a picture is in a look, and strata-agent hears what a person made of its drawing."""
 
 from collections.abc import Callable

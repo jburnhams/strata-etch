@@ -1,0 +1,40 @@
+# What the library takes from this pack, and what each file is called here. `etch models import` reads the files at the
+# pinned revision. A name's first plain line is what a request for that name gets; `variant` is how another one differs.
+title = "KayKit Furniture Bits"
+author = "Kay Lousberg"
+licence = "CC0-1.0"
+home = "https://www.kaylousberg.com"
+repo = "KayKit-Game-Assets/KayKit-Furniture-Bits-1.0"
+revision = "96d5930a8dbdb363409bbc2d3341718b00e17c9c"
+folder = "addons/kaykit_furniture_bits/Assets/gltf"
+ext = ".gltf"
+
+models = [
+    { name = "armchair", file = "armchair", category = "furniture", tags = "seat" },
+    { name = "armchair", variant = "with cushions", file = "armchair_pillows", category = "furniture", tags = "seat" },
+    { name = "sofa", file = "couch", category = "furniture", aliases = ["couch", "settee"], tags = "seat" },
+    { name = "sofa", variant = "with cushions", file = "couch_pillows", category = "furniture", tags = "seat" },
+    { name = "chair", file = "chair_A_wood", category = "furniture", tags = "seat" },
+    { name = "chair", variant = "with cushion", file = "chair_A", category = "furniture", tags = "seat" },
+    { name = "stool", variant = "with cushion", file = "chair_stool", category = "furniture", tags = "seat" },
+    { name = "bed", file = "bed_single_A", category = "furniture", aliases = ["single bed"], tags = "bedroom" },
+    { name = "bed", variant = "double", file = "bed_double_A", category = "furniture", aliases = ["double bed"], tags = "bedroom" },
+    { name = "book", file = "book_single", category = "household", tags = "reading" },
+    { name = "book", variant = "set", file = "book_set", category = "household", aliases = ["books"], tags = "reading" },
+    { name = "cabinet", file = "cabinet_medium", category = "furniture", aliases = ["cupboard"], tags = "storage" },
+    { name = "cabinet", variant = "small", file = "cabinet_small", category = "furniture", tags = "storage" },
+    { name = "cactus", file = "cactus_medium_A", category = "plant" },
+    { name = "cactus", variant = "small", file = "cactus_small_A", category = "plant" },
+    { name = "floor lamp", file = "lamp_standing", category = "furniture", aliases = ["standard lamp", "standing lamp"], tags = "light" },
+    { name = "table lamp", file = "lamp_table", category = "furniture", aliases = ["lamp", "bedside lamp"], tags = "light" },
+    { name = "picture frame", file = "pictureframe_standing_A", category = "household", aliases = ["photo frame"] },
+    { name = "picture frame", variant = "hanging", file = "pictureframe_medium", category = "household" },
+    { name = "cushion", file = "pillow_A", category = "household", aliases = ["pillow"], tags = "bedroom" },
+    { name = "rug", file = "rug_rectangle_A", category = "household", aliases = ["carpet"] },
+    { name = "rug", variant = "oval", file = "rug_oval_A", category = "household" },
+    { name = "shelf", file = "shelf_A_big", category = "furniture", tags = "storage" },
+    { name = "shelf", variant = "with books", file = "shelf_B_large_decorated", category = "furniture", aliases = ["bookshelf"], tags = "storage" },
+    { name = "table", file = "table_medium", category = "furniture" },
+    { name = "table", variant = "long", file = "table_medium_long", category = "furniture" },
+    { name = "coffee table", file = "table_low", category = "furniture", aliases = ["low table"], tags = "table" },
+]

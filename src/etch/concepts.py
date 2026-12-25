@@ -20,9 +20,11 @@ from etch.models import (
     ConceptClipText,
     DrawingJob,
     Look,
+    Model,
     Picture,
     PictureCheck,
     PictureSpecRecord,
+    Sound,
 )
 from etch.requests import best_picture_id
 from etch.specs import Shows, add_words, named_concept
@@ -248,6 +250,23 @@ def rename(db: Session, name: str, new: str, tag: str = "") -> ConceptDetail:
     return detail(db, c.id)
 
 
+def _move_models(db: Session, kept: Concept, gone: Concept, extra: str) -> None:
+    """`gone`'s 3D models and sounds move to `kept`: removing the concept would take them with it. A model's slot is its
+    pack's file, which no merge brings into clash; a sound both have is kept once."""
+    has_preferred = db.scalar(select(Model.id).where(Model.concept_id == kept.id, Model.preferred).limit(1))
+    for m in db.scalars(select(Model).where(Model.concept_id == gone.id).order_by(Model.id)):
+        m.concept_id = kept.id
+        m.tags = parse_tags([*m.tags.split(), *extra.split()])
+        if has_preferred is not None:
+            m.preferred = False
+    held = {(x.action, x.at, x.sha256) for x in db.scalars(select(Sound).where(Sound.concept_id == kept.id))}
+    for x in db.scalars(select(Sound).where(Sound.concept_id == gone.id).order_by(Sound.id)):
+        if (x.action, x.at, x.sha256) in held:
+            db.delete(x)
+        else:
+            x.concept_id = kept.id
+
+
 def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
     """Make `other` the same thing as `keep`, in strata-taxonomy and here: its pictures move, its names stay. `tag` is
     added to the moved pictures, for a merge of two views of one thing (cat and cat face). Without it, where both have
@@ -288,6 +307,7 @@ def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
             PICTURES.record(db, p, "superseded", f"{gone.name} was merged into {kept.name}.")
         elif p.status == "approved":
             slots.add((p.look_id, p.tags))  # the tag may have made two of the moved pictures alike
+    _move_models(db, kept, gone, extra)
     for model in (PictureSpecRecord, DrawingJob):
         db.execute(update(model).where(model.concept_id == gone.id).values(concept_id=kept.id))
     db.execute(update(PictureCheck).where(PictureCheck.best_concept_id == gone.id).values(best_concept_id=kept.id))

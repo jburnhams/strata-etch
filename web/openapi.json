@@ -1,6 +1,101 @@
 {
  "components": {
   "schemas": {
+   "Candidate": {
+    "description": "One of the models of a thing, with what tells it from the others.",
+    "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "boolean"
+     },
+     "author": {
+      "title": "Author",
+      "type": "string"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "depth": {
+      "title": "Depth",
+      "type": "number"
+     },
+     "height": {
+      "title": "Height",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "pack": {
+      "title": "Pack",
+      "type": "string"
+     },
+     "pack_title": {
+      "title": "Pack Title",
+      "type": "string"
+     },
+     "preferred": {
+      "title": "Preferred",
+      "type": "boolean"
+     },
+     "real_size": {
+      "title": "Real Size",
+      "type": "boolean"
+     },
+     "size_bytes": {
+      "title": "Size Bytes",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "candidate",
+       "approved",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "triangles": {
+      "title": "Triangles",
+      "type": "integer"
+     },
+     "variant": {
+      "title": "Variant",
+      "type": "string"
+     },
+     "width": {
+      "title": "Width",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "variant",
+     "category",
+     "status",
+     "pack",
+     "preferred",
+     "answers",
+     "triangles",
+     "size_bytes",
+     "width",
+     "height",
+     "depth",
+     "real_size",
+     "author",
+     "pack_title"
+    ],
+    "title": "Candidate",
+    "type": "object"
+   },
    "CheckOut": {
     "properties": {
      "best_concept": {
@@ -340,6 +435,43 @@
     "title": "ConceptVariant",
     "type": "object"
    },
+   "Contested": {
+    "description": "A thing with more than one model to choose between.",
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "ids": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Ids",
+      "type": "array"
+     },
+     "models": {
+      "title": "Models",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "waiting": {
+      "title": "Waiting",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name",
+     "category",
+     "models",
+     "waiting",
+     "ids"
+    ],
+    "title": "Contested",
+    "type": "object"
+   },
    "Count": {
     "description": "How many assets one value of a filter holds.",
     "properties": {
@@ -357,82 +489,6 @@
      "count"
     ],
     "title": "Count",
-    "type": "object"
-   },
-   "DecisionOut": {
-    "description": "One immutable review event; actor is recorded, never a claim about an unknown person.",
-    "properties": {
-     "actor": {
-      "title": "Actor",
-      "type": "string"
-     },
-     "answer": {
-      "default": "",
-      "title": "Answer",
-      "type": "string"
-     },
-     "created": {
-      "format": "date-time",
-      "title": "Created",
-      "type": "string"
-     },
-     "note": {
-      "title": "Note",
-      "type": "string"
-     },
-     "picture_id": {
-      "title": "Picture Id",
-      "type": "integer"
-     },
-     "reason": {
-      "default": "",
-      "enum": [
-       "",
-       "incorrect",
-       "unclear",
-       "too_hard",
-       "too_easy",
-       "looks_wrong",
-       "off_brief",
-       "not_needed",
-       "other"
-      ],
-      "title": "Reason",
-      "type": "string"
-     },
-     "status": {
-      "title": "Status",
-      "type": "string"
-     },
-     "told": {
-      "anyOf": [
-       {
-        "enum": [
-         "waiting",
-         "sent",
-         "refused",
-         "replaced"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Told"
-     }
-    },
-    "required": [
-     "picture_id",
-     "status",
-     "note",
-     "actor",
-     "created",
-     "reason",
-     "told",
-     "answer"
-    ],
-    "title": "DecisionOut",
     "type": "object"
    },
    "DetectIn": {
@@ -643,6 +699,14 @@
      "judge_model": {
       "title": "Judge Model",
       "type": "string"
+     },
+     "models_dir": {
+      "title": "Models Dir",
+      "type": "string"
+     },
+     "quake2_palette": {
+      "title": "Quake2 Palette",
+      "type": "string"
      }
     },
     "required": [
@@ -650,7 +714,9 @@
      "agent_url",
      "agent_runs_url",
      "author_model",
-     "judge_model"
+     "judge_model",
+     "models_dir",
+     "quake2_palette"
     ],
     "title": "EtchSettings",
     "type": "object"
@@ -682,6 +748,10 @@
      },
      "home_bytes": {
       "title": "Home Bytes",
+      "type": "integer"
+     },
+     "models": {
+      "title": "Models",
       "type": "integer"
      },
      "pictures": {
@@ -721,6 +791,7 @@
      "pictures",
      "approved",
      "requests",
+     "models",
      "home_bytes",
      "version",
      "commit",
@@ -731,44 +802,6 @@
      "services"
     ],
     "title": "EtchSystemInfo",
-    "type": "object"
-   },
-   "Facets": {
-    "description": "What the library holds, for its filters: pictures in each look, category and status.",
-    "properties": {
-     "categories": {
-      "items": {
-       "$ref": "#/components/schemas/Count"
-      },
-      "title": "Categories",
-      "type": "array"
-     },
-     "looks": {
-      "items": {
-       "$ref": "#/components/schemas/Count"
-      },
-      "title": "Looks",
-      "type": "array"
-     },
-     "statuses": {
-      "items": {
-       "$ref": "#/components/schemas/Count"
-      },
-      "title": "Statuses",
-      "type": "array"
-     },
-     "total": {
-      "title": "Total",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "total",
-     "looks",
-     "categories",
-     "statuses"
-    ],
-    "title": "Facets",
     "type": "object"
    },
    "Flag": {
@@ -903,6 +936,35 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "LevelOut": {
+    "description": "One level of detail a model can be had at.",
+    "properties": {
+     "level": {
+      "enum": [
+       "full",
+       "medium",
+       "low"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "size_bytes": {
+      "title": "Size Bytes",
+      "type": "integer"
+     },
+     "triangles": {
+      "title": "Triangles",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "level",
+     "triangles",
+     "size_bytes"
+    ],
+    "title": "LevelOut",
     "type": "object"
    },
    "LocateIn": {
@@ -1869,57 +1931,249 @@
     "title": "Marker",
     "type": "object"
    },
-   "Match": {
-    "description": "A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's\nword on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look\nin particular) would be answered with, if any.",
+   "ModelDecisionIn": {
     "properties": {
+     "action": {
+      "enum": [
+       "approve",
+       "reject",
+       "reopen",
+       "prefer"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "title": "ModelDecisionIn",
+    "type": "object"
+   },
+   "ModelDetail": {
+    "description": "One model with where it came from and what is in it.",
+    "properties": {
+     "aliases": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Aliases",
+      "type": "array"
+     },
+     "answers": {
+      "title": "Answers",
+      "type": "boolean"
+     },
+     "author": {
+      "title": "Author",
+      "type": "string"
+     },
      "category": {
       "title": "Category",
       "type": "string"
-     },
-     "close": {
-      "title": "Close",
-      "type": "boolean"
      },
      "concept_id": {
       "title": "Concept Id",
       "type": "integer"
      },
-     "distance": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Distance"
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "decisions": {
+      "items": {
+       "$ref": "#/components/schemas/strata_python__assets__store__DecisionOut"
+      },
+      "title": "Decisions",
+      "type": "array"
+     },
+     "depth": {
+      "title": "Depth",
+      "type": "number"
+     },
+     "height": {
+      "title": "Height",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "levels": {
+      "items": {
+       "$ref": "#/components/schemas/LevelOut"
+      },
+      "title": "Levels",
+      "type": "array"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "meaning": {
+      "title": "Meaning",
+      "type": "string"
      },
      "name": {
       "title": "Name",
       "type": "string"
      },
-     "picture_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
+     "pack": {
+      "title": "Pack",
+      "type": "string"
+     },
+     "pack_title": {
+      "title": "Pack Title",
+      "type": "string"
+     },
+     "physics": {
+      "title": "Physics",
+      "type": "boolean"
+     },
+     "preferred": {
+      "title": "Preferred",
+      "type": "boolean"
+     },
+     "real_size": {
+      "title": "Real Size",
+      "type": "boolean"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "size_bytes": {
+      "title": "Size Bytes",
+      "type": "integer"
+     },
+     "sounds": {
+      "items": {
+       "$ref": "#/components/schemas/SoundOut"
+      },
+      "title": "Sounds",
+      "type": "array"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "candidate",
+       "approved",
+       "rejected",
+       "superseded"
       ],
-      "title": "Picture Id"
+      "title": "Status",
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     },
+     "triangles": {
+      "title": "Triangles",
+      "type": "integer"
+     },
+     "variant": {
+      "title": "Variant",
+      "type": "string"
+     },
+     "vehicle": {
+      "title": "Vehicle",
+      "type": "string"
+     },
+     "width": {
+      "title": "Width",
+      "type": "number"
      }
     },
     "required": [
-     "concept_id",
+     "id",
      "name",
+     "variant",
      "category",
-     "distance",
-     "close",
-     "picture_id"
+     "status",
+     "pack",
+     "concept_id",
+     "aliases",
+     "meaning",
+     "tags",
+     "preferred",
+     "answers",
+     "sha256",
+     "size_bytes",
+     "triangles",
+     "width",
+     "height",
+     "depth",
+     "real_size",
+     "physics",
+     "vehicle",
+     "author",
+     "source",
+     "pack_title",
+     "licence",
+     "created",
+     "decisions",
+     "sounds",
+     "levels"
     ],
-    "title": "Match",
+    "title": "ModelDetail",
+    "type": "object"
+   },
+   "ModelSummary": {
+    "description": "A model in a list. Its file and its still are at `/api/models/{id}/model.glb` and `/api/models/{id}/still.png`.",
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "pack": {
+      "title": "Pack",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "candidate",
+       "approved",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "variant": {
+      "title": "Variant",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "variant",
+     "category",
+     "status",
+     "pack"
+    ],
+    "title": "ModelSummary",
     "type": "object"
    },
    "NearPlace": {
@@ -1998,6 +2252,44 @@
     "title": "OtherPicture",
     "type": "object"
    },
+   "PackOut": {
+    "properties": {
+     "author": {
+      "title": "Author",
+      "type": "string"
+     },
+     "home": {
+      "title": "Home",
+      "type": "string"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "models": {
+      "title": "Models",
+      "type": "integer"
+     },
+     "slug": {
+      "title": "Slug",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "title",
+     "author",
+     "licence",
+     "home",
+     "models"
+    ],
+    "title": "PackOut",
+    "type": "object"
+   },
    "Page_ConceptSummary_": {
     "properties": {
      "items": {
@@ -2036,6 +2328,46 @@
      "total"
     ],
     "title": "Page[ConceptSummary]",
+    "type": "object"
+   },
+   "Page_ModelSummary_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ModelSummary"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "required": [
+     "items",
+     "next",
+     "total"
+    ],
+    "title": "Page[ModelSummary]",
     "type": "object"
    },
    "Page_PictureSummary_": {
@@ -3191,6 +3523,45 @@
     "title": "Shows",
     "type": "object"
    },
+   "SoundOut": {
+    "description": "One sound of a model's thing. Its file is at `/api/sounds/{id}.wav`.",
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "at": {
+      "title": "At",
+      "type": "number"
+     },
+     "clip": {
+      "title": "Clip",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "action",
+     "at",
+     "clip",
+     "source",
+     "licence"
+    ],
+    "title": "SoundOut",
+    "type": "object"
+   },
    "StatusIn": {
     "properties": {
      "items": {
@@ -3325,6 +3696,290 @@
     },
     "title": "Wanted",
     "type": "object"
+   },
+   "etch__embeddings__Match": {
+    "description": "A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's\nword on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look\nin particular) would be answered with, if any.",
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "close": {
+      "title": "Close",
+      "type": "boolean"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     }
+    },
+    "required": [
+     "concept_id",
+     "name",
+     "category",
+     "distance",
+     "close",
+     "picture_id"
+    ],
+    "title": "Match",
+    "type": "object"
+   },
+   "etch__library__DecisionOut": {
+    "description": "One immutable review event; actor is recorded, never a claim about an unknown person.",
+    "properties": {
+     "actor": {
+      "title": "Actor",
+      "type": "string"
+     },
+     "answer": {
+      "default": "",
+      "title": "Answer",
+      "type": "string"
+     },
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "reason": {
+      "default": "",
+      "enum": [
+       "",
+       "incorrect",
+       "unclear",
+       "too_hard",
+       "too_easy",
+       "looks_wrong",
+       "off_brief",
+       "not_needed",
+       "other"
+      ],
+      "title": "Reason",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "told": {
+      "anyOf": [
+       {
+        "enum": [
+         "waiting",
+         "sent",
+         "refused",
+         "replaced"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Told"
+     }
+    },
+    "required": [
+     "picture_id",
+     "status",
+     "note",
+     "actor",
+     "created",
+     "reason",
+     "told",
+     "answer"
+    ],
+    "title": "DecisionOut",
+    "type": "object"
+   },
+   "etch__library__Facets": {
+    "description": "What the library holds, for its filters: pictures in each look, category and status.",
+    "properties": {
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "looks": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Looks",
+      "type": "array"
+     },
+     "statuses": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Statuses",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "total",
+     "looks",
+     "categories",
+     "statuses"
+    ],
+    "title": "Facets",
+    "type": "object"
+   },
+   "etch__solid__library__Facets": {
+    "description": "What the library holds, for its filters. Counts are of approved models.",
+    "properties": {
+     "categories": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Categories",
+      "type": "object"
+     },
+     "concepts": {
+      "title": "Concepts",
+      "type": "integer"
+     },
+     "models": {
+      "title": "Models",
+      "type": "integer"
+     },
+     "packs": {
+      "items": {
+       "$ref": "#/components/schemas/PackOut"
+      },
+      "title": "Packs",
+      "type": "array"
+     }
+    },
+    "required": [
+     "models",
+     "concepts",
+     "categories",
+     "packs"
+    ],
+    "title": "Facets",
+    "type": "object"
+   },
+   "etch__solid__library__Match": {
+    "description": "A thing near a name in meaning. `distance` is cosine distance (0 the same, up to 2); `close` is strata-taxonomy's\nword on whether it is near enough to count; `model_id` is the model a request for its name would be given.",
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "close": {
+      "title": "Close",
+      "type": "boolean"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance"
+     },
+     "model_id": {
+      "title": "Model Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "name",
+     "category",
+     "distance",
+     "close",
+     "model_id"
+    ],
+    "title": "Match",
+    "type": "object"
+   },
+   "strata_python__assets__store__DecisionOut": {
+    "description": "One decision. `actor` is the label recorded, never a claim about who a person is.",
+    "properties": {
+     "actor": {
+      "title": "Actor",
+      "type": "string"
+     },
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "candidate",
+       "approved",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "note",
+     "actor",
+     "created"
+    ],
+    "title": "DecisionOut",
+    "type": "object"
    }
   }
  },
@@ -3334,6 +3989,28 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/compare": {
+   "get": {
+    "operationId": "get_compare_api_compare_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Contested"
+         },
+         "title": "Response Get Compare Api Compare Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Compare"
+   }
+  },
   "/api/concepts": {
    "get": {
     "operationId": "get_concepts_api_concepts_get",
@@ -3455,7 +4132,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/Match"
+          "$ref": "#/components/schemas/etch__embeddings__Match"
          },
          "title": "Response Get Concept Matches Api Concepts Match Get",
          "type": "array"
@@ -3535,6 +4212,523 @@
      }
     },
     "summary": "Get Health"
+   }
+  },
+  "/api/models": {
+   "get": {
+    "operationId": "get_models_api_models_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "category",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Category",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pack",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Pack",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": "approved",
+       "enum": [
+        "candidate",
+        "approved",
+        "rejected",
+        "superseded"
+       ],
+       "title": "Status",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 60,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_ModelSummary_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Models"
+   }
+  },
+  "/api/models/facets": {
+   "get": {
+    "operationId": "get_model_facets_api_models_facets_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/etch__solid__library__Facets"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Model Facets"
+   }
+  },
+  "/api/models/{model_id}": {
+   "get": {
+    "operationId": "get_model_api_models__model_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Model"
+   }
+  },
+  "/api/models/{model_id}/candidates": {
+   "get": {
+    "operationId": "get_candidates_api_models__model_id__candidates_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Candidate"
+         },
+         "title": "Response Get Candidates Api Models  Model Id  Candidates Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Candidates"
+   }
+  },
+  "/api/models/{model_id}/decision": {
+   "post": {
+    "operationId": "post_decision_api_models__model_id__decision_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ModelDecisionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Decision"
+   }
+  },
+  "/api/models/{model_id}/export": {
+   "get": {
+    "operationId": "get_export_api_models__model_id__export_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "md2",
+       "title": "Format",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "default": "model",
+       "enum": [
+        "model",
+        "player",
+        "monster"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "skin",
+      "required": false,
+      "schema": {
+       "default": "skin",
+       "title": "Skin",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "height",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Height"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/zip": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Export"
+   }
+  },
+  "/api/models/{model_id}/model.glb": {
+   "get": {
+    "operationId": "get_model_glb_api_models__model_id__model_glb_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "full",
+          "medium",
+          "low"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Detail"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "model/gltf-binary": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Model Glb"
+   }
+  },
+  "/api/models/{model_id}/still.png": {
+   "get": {
+    "operationId": "get_model_still_api_models__model_id__still_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "standard",
+       "enum": [
+        "realistic",
+        "standard",
+        "toon",
+        "flat"
+       ],
+       "title": "Look",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Model Still"
    }
   },
   "/api/pictures": {
@@ -3661,7 +4855,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Facets"
+         "$ref": "#/components/schemas/etch__library__Facets"
         }
        }
       },
@@ -3816,7 +5010,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/DecisionOut"
+          "$ref": "#/components/schemas/etch__library__DecisionOut"
          },
          "title": "Response Get Picture Decisions Api Pictures  Picture Id  Decisions Get",
          "type": "array"
@@ -4354,6 +5548,46 @@
     "summary": "Put Settings"
    }
   },
+  "/api/sounds/{sound_id}.wav": {
+   "get": {
+    "operationId": "get_sound_api_sounds__sound_id__wav_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "audio/wav": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sound"
+   }
+  },
   "/api/system": {
    "get": {
     "operationId": "get_system_api_system_get",
@@ -4454,6 +5688,126 @@
      }
     },
     "summary": "Get Concept Meta"
+   }
+  },
+  "/api/v1/concepts/{concept_id}/model.glb": {
+   "get": {
+    "operationId": "get_concept_file_api_v1_concepts__concept_id__model_glb_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "concept_id",
+      "required": true,
+      "schema": {
+       "title": "Concept Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "full",
+          "medium",
+          "low"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Detail"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "model/gltf-binary": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Concept File"
+   }
+  },
+  "/api/v1/concepts/{concept_id}/model/meta": {
+   "get": {
+    "operationId": "get_model_concept_meta_api_v1_concepts__concept_id__model_meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "concept_id",
+      "required": true,
+      "schema": {
+       "title": "Concept Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Model Concept Meta"
    }
   },
   "/api/v1/concepts/{concept_id}/picture": {
@@ -4559,6 +5913,103 @@
      }
     },
     "summary": "Get Concept Picture"
+   }
+  },
+  "/api/v1/concepts/{concept_id}/still.png": {
+   "get": {
+    "operationId": "get_concept_still_api_v1_concepts__concept_id__still_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "concept_id",
+      "required": true,
+      "schema": {
+       "title": "Concept Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "standard",
+       "enum": [
+        "realistic",
+        "standard",
+        "toon",
+        "flat"
+       ],
+       "title": "Look",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Concept Still"
    }
   },
   "/api/v1/drawings": {
@@ -4718,6 +6169,193 @@
      }
     },
     "summary": "Get Flag Meta"
+   }
+  },
+  "/api/v1/instances/{model_id}/model.glb": {
+   "get": {
+    "operationId": "get_instance_file_api_v1_instances__model_id__model_glb_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "full",
+          "medium",
+          "low"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Detail"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "model/gltf-binary": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Instance File"
+   }
+  },
+  "/api/v1/instances/{model_id}/model/meta": {
+   "get": {
+    "operationId": "get_model_instance_meta_api_v1_instances__model_id__model_meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Model Instance Meta"
+   }
+  },
+  "/api/v1/instances/{model_id}/still.png": {
+   "get": {
+    "operationId": "get_instance_still_api_v1_instances__model_id__still_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "standard",
+       "enum": [
+        "realistic",
+        "standard",
+        "toon",
+        "flat"
+       ],
+       "title": "Look",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Instance Still"
    }
   },
   "/api/v1/instances/{picture_id}/meta": {
@@ -5247,6 +6885,395 @@
      }
     },
     "summary": "Locate Click"
+   }
+  },
+  "/api/v1/match": {
+   "get": {
+    "operationId": "get_match_api_v1_match_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "maxLength": 120,
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 5,
+       "maximum": 20,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/etch__solid__library__Match"
+         },
+         "title": "Response Get Match Api V1 Match Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Match"
+   }
+  },
+  "/api/v1/models/{name}/export": {
+   "get": {
+    "operationId": "get_named_export_api_v1_models__name__export_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "md2",
+       "title": "Format",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "default": "model",
+       "enum": [
+        "model",
+        "player",
+        "monster"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "skin",
+      "required": false,
+      "schema": {
+       "default": "skin",
+       "title": "Skin",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "height",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Height"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/zip": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Export"
+   }
+  },
+  "/api/v1/models/{name}/meta": {
+   "get": {
+    "operationId": "get_named_api_v1_models__name__meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named"
+   }
+  },
+  "/api/v1/models/{name}/model.glb": {
+   "get": {
+    "operationId": "get_named_file_api_v1_models__name__model_glb_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "full",
+          "medium",
+          "low"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Detail"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "model/gltf-binary": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named File"
+   }
+  },
+  "/api/v1/models/{name}/still.png": {
+   "get": {
+    "operationId": "get_named_still_api_v1_models__name__still_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "standard",
+       "enum": [
+        "realistic",
+        "standard",
+        "toon",
+        "flat"
+       ],
+       "title": "Look",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Still"
    }
   },
   "/api/v1/picture": {

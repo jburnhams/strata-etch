@@ -1,0 +1,23 @@
+# Moving objects our own agent wrote as programs for the model kit (movers/). `python movers/build.py <out>`, then
+# `etch models import movers --folder <out>`. They wait for a person (`review`), and keep the joints and masses they were
+# written with (`own_physics`).
+title = "Moving models"
+author = "strata-threedee"
+licence = "CC0-1.0"
+home = "https://github.com/jburnhams/strata-threedee/tree/main/movers"
+ext = ".glb"
+review = true
+own_physics = true
+
+models = [
+    { name = "chest of drawers", file = "chest-of-drawers", category = "furniture" },
+    { name = "desk fan", file = "desk-fan", category = "home" },
+    { name = "door", file = "door", category = "home" },
+    { name = "laptop", file = "laptop", category = "tool device" },
+    { name = "office chair", file = "office-chair", category = "furniture" },
+    { name = "pedal bin", file = "pedal-bin", category = "home" },
+    { name = "scissors", file = "scissors", category = "tool device" },
+    { name = "stepladder", file = "stepladder", category = "tool device" },
+    { name = "toolbox", file = "toolbox", category = "tool device" },
+    { name = "wheelbarrow", file = "wheelbarrow", category = "tool device" },
+]

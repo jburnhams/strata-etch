@@ -1,0 +1,27 @@
+# What the library takes from this pack, and what each file is called here. `etch models import` reads the files at the
+# pinned revision. A name's first plain line is what a request for that name gets; `variant` is how another one differs.
+title = "KayKit City Builder Bits"
+author = "Kay Lousberg"
+licence = "CC0-1.0"
+home = "https://www.kaylousberg.com"
+repo = "KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0"
+revision = "63976910ca04d16f0fc531b9c614244be8128713"
+folder = "addons/kaykit_city_builder_bits/Assets/gltf"
+ext = ".gltf"
+
+models = [
+    { name = "car", file = "car_hatchback", category = "vehicle", aliases = ["hatchback"], tags = "road" },
+    { name = "car", variant = "saloon", file = "car_sedan", category = "vehicle", aliases = ["saloon car", "sedan"], tags = "road" },
+    { name = "car", variant = "estate", file = "car_stationwagon", category = "vehicle", aliases = ["estate car", "station wagon"], tags = "road" },
+    { name = "taxi", file = "car_taxi", category = "vehicle", aliases = ["cab"], tags = "road" },
+    { name = "police car", file = "car_police", category = "vehicle", tags = "road emergency" },
+    { name = "bench", file = "bench", category = "street", aliases = ["park bench"], tags = "seat" },
+    { name = "bush", file = "bush", category = "plant", aliases = ["shrub"] },
+    { name = "box", file = "box_A", category = "household", aliases = ["cardboard box"], tags = "container" },
+    { name = "skip", file = "dumpster", category = "street", aliases = ["dumpster"], tags = "rubbish" },
+    { name = "fire hydrant", file = "firehydrant", category = "street", tags = "emergency" },
+    { name = "street light", file = "streetlight", category = "street", aliases = ["lamp post", "streetlight"], tags = "light" },
+    { name = "traffic light", file = "trafficlight_A", category = "street", aliases = ["traffic lights"], tags = "road" },
+    { name = "water tower", file = "watertower", category = "building" },
+    { name = "shop", file = "building_A_withoutBase", category = "building", aliases = ["corner shop", "store"] },
+]
