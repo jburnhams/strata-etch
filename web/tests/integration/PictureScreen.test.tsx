@@ -53,7 +53,7 @@ describe('Picture', () => {
     mock.specs[5] = {
       kind: 'map',
       alt: 'UK country map',
-      elements: [{ shape: 'outline' }],
+      elements: [{ shape: 'outline' }, { shape: 'label' }],
       relations: ['Wales borders England'],
       labels: ['Wales'],
       forbidden: [],
@@ -114,6 +114,7 @@ describe('Picture', () => {
     expect(screen.getByText('Border: rect 0.1,0.2 to 0.4,0.7')).toBeInTheDocument()
     expect(screen.getByText('Hub: circle at 0.4,0.3, radius 0.05')).toBeInTheDocument()
     expect(screen.getByText('Wales borders England')).toBeInTheDocument()
+    expect(screen.getByText(/outline[\s\S]*label/)).toHaveTextContent('{"shape":"outline"} {"shape":"label"}')
     expect(await screen.findByText('No recorded decisions')).toBeInTheDocument()
   })
 

@@ -11,6 +11,14 @@ Jonathan wants Flashtap to show child-vivid pictures where there are any, and wh
 - `tests/unit/test_by_id.py`, `README.md`.
 - Pictures asked by name are now cached for 5 minutes, not an hour, so a newer approval shows as soon as by id.
 
+## 2026-12-25 (the brief first, in full)
+
+**The structured brief leads a picture's details and is never cut off (branch `claude/project-thread-738ib8`)**
+Jonathan: show the structure first and fully, it was truncated.
+
+- `web/src/screens/PictureDetails.tsx`: brief values wrap; one line per element, relation and forbidden item.
+- `web/src/screens/ReviewScreen.tsx`, `PictureScreen.tsx`: the brief comes first. Visual baselines.
+
 ## 2026-12-25 (unchecked pictures)
 
 **A picture with no library check is no longer a 404 (branch `claude/project-thread-738ib8`)**
