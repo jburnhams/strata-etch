@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><g transform="translate(256 256) scale(1.13) translate(-17 13) rotate(-37) translate(-256 -256)">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M400 200 L205 200 C165 202 145 304 100 304 C68 304 50 282 50 256 C50 230 68 208 100 208 C145 208 165 310 205 312 L400 312" stroke="#78909C" stroke-width="32" />
+    <path d="M400 197 L205 197 C165 199 145 301 100 301 C70 301 53 280 53 254 C53 229 70 206 100 206 C145 206 165 307 205 309 L400 309" stroke="#B0BEC5" stroke-width="23" />
+    <path d="M385 192 L210 192 M75 221 C83 210 95 206 108 209 M215 304 L370 304" stroke="#ECEFF1" stroke-width="8" />
+  </g>
+  <path d="M362 190 C362 170 378 162 402 164 C445 168 468 205 468 256 C468 310 444 346 405 346 C378 346 362 332 362 306 C362 290 378 286 390 294 C398 300 412 298 412 280 L412 232 C412 220 404 216 390 218 C372 220 362 208 362 190 Z" fill="#29B6F6" />
+  <path d="M453 198 C463 214 468 234 468 256 C468 310 444 346 405 346 C378 346 362 332 362 306 C368 320 386 326 405 324 C438 320 450 291 450 250 C450 230 450 214 453 198 Z" fill="#0288D1" />
+  <path d="M385 184 C412 177 434 196 443 222" fill="none" stroke="#B3E5FC" stroke-width="13" stroke-linecap="round" />
+</g>
+</svg>
