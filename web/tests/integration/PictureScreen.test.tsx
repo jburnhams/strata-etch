@@ -57,7 +57,8 @@ describe('Picture', () => {
       relations: ['Wales borders England'],
       labels: ['Wales'],
       forbidden: [],
-      canvas: { width: 640, height: 480 },
+      first_scene: "",
+    canvas: { width: 640, height: 480 },
     }
     mock.regions[5] = [
       {

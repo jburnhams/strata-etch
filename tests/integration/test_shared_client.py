@@ -77,6 +77,7 @@ def test_merged_client_answers_metadata_bytes_manifest_and_requests(
     assert (request.name, request.state, request.audience) == ("diagram:plant-parts", "open", "noto")
     assert request.raw["spec"] == {
         "kind": "diagram",
+        "first_scene": "",
         "elements": [],
         "relations": [],
         "labels": ["leaf", "stem"],
