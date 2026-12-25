@@ -10,6 +10,7 @@ scripts that generate them.
 - **new** `made/draw.py`, `words.py`, `words.json`, `manifest.py`, `pictures.json`, `README.md`: one reply from the
   author model per word, kept as an SVG.
 - **new** `made/pictures/`: 427 drawings, to be loaded as candidates.
+- `ball` and `pant` drawn again and an empty path dropped from `restaurant`, after review.
 - **new** `made/other-names.json`: 48 words that already have a picture under another name.
 
 ## 2026-12-24 (what the library is missing)

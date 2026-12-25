@@ -54,9 +54,6 @@
 <path d="M256 272H332Q330 306 294 306Q258 306 256 272Z" />
 <path d="M408 272H484Q482 306 446 306Q410 306 408 272Z" />
 </g>
-<g fill="#ef4444">
-<path d="M104 206H0Z" />
-</g>
 <path d="M28 272H484" stroke="#c92f35" stroke-width="6" stroke-linecap="round" />
 <path d="M72 220L55 255" stroke="#ff9a92" stroke-width="10" stroke-linecap="round" />
 </svg>

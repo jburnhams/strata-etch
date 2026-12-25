@@ -28,7 +28,7 @@ SYSTEM = (
     "It teaches a child one word, so a child seeing it small and without the word should say that word. "
     "Draw only the thing itself: no ground, scenery or background rectangle, a transparent canvas. "
     "Every part is joined to what it belongs to, nothing is cropped by the canvas edge, and no letters or numbers. "
-    "Use viewBox 0 0 512 512 and fill most of it."
+    "Use viewBox 0 0 512 512 and fill most of it. Write every colour as a hex value."
 )
 GUIDANCE = {
     "body": "A body part: show enough of the body to place it, and make that part unmistakable (crop-free close view, "
@@ -110,6 +110,7 @@ def main() -> None:
     client = clients.make_client(settings.models_url(), timeout=900)
     failures = 0
     stop = threading.Event()
+    counting = threading.Lock()
 
     def one(entry: dict[str, str]) -> None:
         nonlocal failures
@@ -117,12 +118,14 @@ def main() -> None:
             return
         try:
             print(draw(entry, client, args.model), flush=True)
-            failures = 0
+            with counting:
+                failures = 0
         except Exception as e:  # one bad reply must not end a long run; a run of them (a usage limit) does
-            failures += 1
+            with counting:
+                failures += 1
+                if failures >= 6:
+                    stop.set()
             print(f"FAILED {entry['word']}: {e}", flush=True)
-            if failures >= 6:
-                stop.set()
 
     with ThreadPoolExecutor(args.jobs) as ex:
         list(ex.map(one, todo))
