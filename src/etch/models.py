@@ -220,20 +220,51 @@ class Pack(Base):
     revision: Mapped[str] = mapped_column(String(80))
 
 
-class Sound(Base, kw_only=True):
-    """A sound a thing makes when it does one of the game actions ("death": its groan). A person adds it, having
-    listened, so there is no candidate state. The file is named by its hash, like a model's."""
+class Sound(AssetRow, Base, kw_only=True):
+    """A sound a thing makes for a taxonomy-governed `action` (e.g. "moo", "bounce", "walk", "death"). Kept in its own
+    library separate from visual `assets`: a sound applies to a concept and may optionally narrow to one visual `asset`
+    (picture or model), an animation `clip`, a timing offset `at`, and `tags` (variants or audio style). Multiple
+    approved takes may coexist; `preferred` picks the default for single-sound callers."""
 
     __tablename__ = "sounds"
-    __table_args__ = (UniqueConstraint("concept_id", "action", "at", "sha256", name="uq_sounds_use"),)
+    __table_args__ = {"sqlite_autoincrement": True}  # noqa: RUF012 - SQLAlchemy reads it from the class
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
-    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id"), index=True)
-    action: Mapped[str] = mapped_column(String(20))
-    at: Mapped[float] = mapped_column(Float)  # seconds into the movement
-    sha256: Mapped[str] = mapped_column(String(64))
+    asset_id: Mapped[int | None] = mapped_column(ForeignKey("assets.id", ondelete="SET NULL"), default=None, index=True)
+    action: Mapped[str] = mapped_column(String(60), index=True)
+    clip: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    at: Mapped[float] = mapped_column(Float, default=0.0, server_default="0")
+    sha256: Mapped[str] = mapped_column(String(64), index=True)
+    duration_s: Mapped[float] = mapped_column(Float, default=0.0, server_default="0")
+    origin: Mapped[str] = mapped_column(String(20), default="imported", server_default="imported")
     source: Mapped[str] = mapped_column(String(300))  # the model and prompt, or the recording's page and author
     licence: Mapped[str] = mapped_column(String(80))
+
+
+class SoundDecision(DecisionRow, Base):
+    """An append-only audit record of a review decision on a sound."""
+
+    __tablename__ = "sound_decisions"
+
+    asset_id: Mapped[int] = mapped_column("sound_id", ForeignKey("sounds.id", ondelete="CASCADE"), index=True)
+    reason: Mapped[str] = mapped_column(String(20), default="", server_default="")
+
+
+class SoundRequest(Base):
+    """Someone asked for a sound by concept name and action. State (`answered`, `unapproved`, `open`) is read live."""
+
+    __tablename__ = "sound_requests"
+    __table_args__ = {"sqlite_autoincrement": True}  # noqa: RUF012 - SQLAlchemy reads it from the class
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    name: Mapped[str] = mapped_column(String(120))
+    action: Mapped[str] = mapped_column(String(60))
+    asset_id: Mapped[int | None] = mapped_column(ForeignKey("assets.id", ondelete="SET NULL"), default=None, index=True)
+    clip: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    tags: Mapped[str] = mapped_column(String(400), default="", server_default="")
+    note: Mapped[str] = mapped_column(String(300), default="", server_default="")
+    created: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
+    )
 
 
 # Appended like the pictures' constraint: the columns join the table with `Model`.

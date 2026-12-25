@@ -10,7 +10,6 @@ its asset id, the old number being kept as `legacy_id` and answered at `/from-th
     GET  /api/models/{id}/model.glb         its file      (an id always means the same bytes, so both are kept for good)
     GET  /api/models/{id}/still.png?look=   its picture: standard (the thumbnail), toon, flat or realistic
     POST /api/models/{id}/decision {action, note}   approve, reject or reopen it, or prefer it for its name
-    GET  /api/sounds/{id}.wav               a sound of a model's thing (the model's record lists them)
     GET  /api/models/{id}/export?format=md2&kind=&name=&skin=&height=   a zip of it in another format
 
 For the other apps, by name (404 when there is none, so the caller can use a picture instead):
@@ -36,11 +35,11 @@ from strata_python.model3d.detail import Level
 from strata_python.model3d.export import Options
 from strata_python.model3d.quake2 import Kind
 
-from etch.solid import export, library, sounds
+from etch.solid import export, library
 
 FOREVER = "public, max-age=31536000, immutable"  # a model's id never comes to mean other bytes
 BY_NAME = "public, max-age=300"  # a name's answer can change when a person prefers another model
-GLB, PNG, ZIP, WAV = "model/gltf-binary", "image/png", "application/zip", "audio/wav"
+GLB, PNG, ZIP = "model/gltf-binary", "image/png", "application/zip"
 
 
 def _binary(media_type: str) -> dict[int | str, dict[str, Any]]:
@@ -114,10 +113,6 @@ def add_models(app: FastAPI) -> None:
     ) -> FileResponse:
         path = library.still_path(library.sha_of(s, model_id), look, size, detail)
         return FileResponse(path, media_type=PNG, headers={"Cache-Control": FOREVER})
-
-    @app.get("/api/sounds/{sound_id}.wav", response_class=FileResponse, responses=_binary(WAV))
-    def get_sound(sound_id: int, s: DbSession) -> FileResponse:
-        return FileResponse(sounds.path(s, sound_id), media_type=WAV)
 
     @app.post("/api/models/{model_id}/decision")
     def post_decision(model_id: int, b: ModelDecisionIn, s: DbSession) -> library.ModelDetail:

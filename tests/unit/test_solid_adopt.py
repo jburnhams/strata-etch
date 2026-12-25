@@ -109,7 +109,8 @@ def test_everything_comes_across_once_and_keeps_its_old_number(db_session, old: 
     assert db_session.get(Pack, m.pack_id).slug == "old"
     assert settings.model_files().read(m.sha256, ".glb") == b"a car"
     assert db_session.scalar(select(PictureDecision)).asset_id == m.id
-    assert db_session.scalar(select(Sound)).concept_id == m.concept_id
+    adopted_sound = db_session.scalar(select(Sound))
+    assert (adopted_sound.concept_id, adopted_sound.status) == (m.concept_id, "approved")
     again = adopt.adopt(db_session, old.url, old.files)
     assert (again.added, again.updated, again.decisions, again.sounds, again.files) == (0, 0, 0, 0, 0)
 

@@ -32,7 +32,7 @@ def test_a_sound_is_of_the_thing_and_goes_out_with_the_export(db_session, car: i
 @pytest.mark.parametrize(
     ("change", "why"),
     [
-        ({"action": "moo"}, "no action"),
+        ({"action": "zorkblat"}, "no sound action"),
         ({"at": -1}, "time"),
         ({"source": " "}, "where the sound came from"),
         ({"data": b"mp3"}, "not a WAV"),
@@ -79,7 +79,7 @@ def test_the_commands_add_list_and_remove(db_env, taxonomy, tmp_path, capsys):
     for bad in (
         ["models", "sound", "remove", "9"],
         ["models", "sound", "list", "nothing"],
-        [*add[:4], "moo", *add[5:]],
+        [*add[:4], "zorkblat", *add[5:]],
     ):
         with pytest.raises(SystemExit):
             cli.main(bad)
