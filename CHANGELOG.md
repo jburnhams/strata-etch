@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25 (a second-choice look)
+
+**A concept can be asked for in one look, else another (branch `claude/fallback-look`)**
+Jonathan wants Flashtap to show child-vivid pictures where there are any, and what it shows now where there are not.
+
+- `src/etch/server/app.py`, `library.py`, `assets.py`: `?fallback=` on `/api/v1/concepts/{id}/picture` and `/meta`.
+- `tests/unit/test_by_id.py`, `README.md`.
+- Pictures asked by name are now cached for 5 minutes, not an hour, so a newer approval shows as soon as by id.
+
 ## 2026-12-25 (the brief first, in full)
 
 **The structured brief leads a picture's details and is never cut off (branch `claude/project-thread-738ib8`)**
