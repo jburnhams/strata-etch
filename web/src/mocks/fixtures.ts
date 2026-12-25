@@ -9,6 +9,7 @@ export const defaultSettings: Settings = {
   agent_runs_url: '',
   author_model: '',
   judge_model: '',
+  quake2_palette: '',
 }
 
 const names: [string, string][] = [
@@ -142,6 +143,7 @@ export const systemStatus: SystemStatus = {
   pictures: initialPictures.length,
   approved: initialPictures.filter(p => p.status === 'approved').length,
   requests: initialRequests.length,
+  models: 0,
   home_bytes: 18_432,
 }
 

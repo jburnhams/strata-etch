@@ -43,7 +43,7 @@ Release-backed client interoperability uses strata-python>=1.0.16 from PyPI: its
 
 ## 3D models
 
-Models are assets like pictures, found by the same names and approved the same way. They come from packs (`src/etch/solid/packs/`, openly licensed: CC0-1.0, CC-BY-4.0 or Apache-2.0 only) as GLB files kept in `~/.etch/models` (setting `models_dir`), never in git.
+Models are assets like pictures, found by the same names and approved the same way. They come from packs (`src/etch/solid/packs/`, openly licensed: CC0-1.0, CC-BY-4.0 or Apache-2.0 only) as GLB files kept in `~/.etch/models` (`ETCH_MODELS_DIR` moves it), never in git.
 
 ```
 uv run etch models packs                    # what can be imported

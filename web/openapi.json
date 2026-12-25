@@ -491,6 +491,82 @@
     "title": "Count",
     "type": "object"
    },
+   "DecisionOut": {
+    "description": "One immutable review event; actor is recorded, never a claim about an unknown person.",
+    "properties": {
+     "actor": {
+      "title": "Actor",
+      "type": "string"
+     },
+     "answer": {
+      "default": "",
+      "title": "Answer",
+      "type": "string"
+     },
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "reason": {
+      "default": "",
+      "enum": [
+       "",
+       "incorrect",
+       "unclear",
+       "too_hard",
+       "too_easy",
+       "looks_wrong",
+       "off_brief",
+       "not_needed",
+       "other"
+      ],
+      "title": "Reason",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "told": {
+      "anyOf": [
+       {
+        "enum": [
+         "waiting",
+         "sent",
+         "refused",
+         "replaced"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Told"
+     }
+    },
+    "required": [
+     "picture_id",
+     "status",
+     "note",
+     "actor",
+     "created",
+     "reason",
+     "told",
+     "answer"
+    ],
+    "title": "DecisionOut",
+    "type": "object"
+   },
    "DetectIn": {
     "properties": {
      "text": {
@@ -700,10 +776,6 @@
       "title": "Judge Model",
       "type": "string"
      },
-     "models_dir": {
-      "title": "Models Dir",
-      "type": "string"
-     },
      "quake2_palette": {
       "title": "Quake2 Palette",
       "type": "string"
@@ -715,7 +787,6 @@
      "agent_runs_url",
      "author_model",
      "judge_model",
-     "models_dir",
      "quake2_palette"
     ],
     "title": "EtchSettings",
@@ -802,6 +873,44 @@
      "services"
     ],
     "title": "EtchSystemInfo",
+    "type": "object"
+   },
+   "Facets": {
+    "description": "What the library holds, for its filters: pictures in each look, category and status.",
+    "properties": {
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "looks": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Looks",
+      "type": "array"
+     },
+     "statuses": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Statuses",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "total",
+     "looks",
+     "categories",
+     "statuses"
+    ],
+    "title": "Facets",
     "type": "object"
    },
    "Flag": {
@@ -1931,6 +2040,59 @@
     "title": "Marker",
     "type": "object"
    },
+   "Match": {
+    "description": "A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's\nword on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look\nin particular) would be answered with, if any.",
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "close": {
+      "title": "Close",
+      "type": "boolean"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     }
+    },
+    "required": [
+     "concept_id",
+     "name",
+     "category",
+     "distance",
+     "close",
+     "picture_id"
+    ],
+    "title": "Match",
+    "type": "object"
+   },
    "ModelDecisionIn": {
     "properties": {
      "action": {
@@ -1953,6 +2115,42 @@
      "action"
     ],
     "title": "ModelDecisionIn",
+    "type": "object"
+   },
+   "ModelDecisionOut": {
+    "description": "A decision on a model: the shared shape, under its own name beside the pictures', which says more.",
+    "properties": {
+     "actor": {
+      "title": "Actor",
+      "type": "string"
+     },
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "candidate",
+       "approved",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "note",
+     "actor",
+     "created"
+    ],
+    "title": "ModelDecisionOut",
     "type": "object"
    },
    "ModelDetail": {
@@ -1988,7 +2186,7 @@
      },
      "decisions": {
       "items": {
-       "$ref": "#/components/schemas/strata_python__assets__store__DecisionOut"
+       "$ref": "#/components/schemas/ModelDecisionOut"
       },
       "title": "Decisions",
       "type": "array"
@@ -2129,6 +2327,87 @@
      "levels"
     ],
     "title": "ModelDetail",
+    "type": "object"
+   },
+   "ModelFacets": {
+    "description": "What the library holds, for its filters. Counts are of approved models.",
+    "properties": {
+     "categories": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Categories",
+      "type": "object"
+     },
+     "concepts": {
+      "title": "Concepts",
+      "type": "integer"
+     },
+     "models": {
+      "title": "Models",
+      "type": "integer"
+     },
+     "packs": {
+      "items": {
+       "$ref": "#/components/schemas/PackOut"
+      },
+      "title": "Packs",
+      "type": "array"
+     }
+    },
+    "required": [
+     "models",
+     "concepts",
+     "categories",
+     "packs"
+    ],
+    "title": "ModelFacets",
+    "type": "object"
+   },
+   "ModelMatch": {
+    "description": "A thing near a name in meaning. `distance` is cosine distance (0 the same, up to 2); `close` is strata-taxonomy's\nword on whether it is near enough to count; `model_id` is the model a request for its name would be given.",
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "close": {
+      "title": "Close",
+      "type": "boolean"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance"
+     },
+     "model_id": {
+      "title": "Model Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "name",
+     "category",
+     "distance",
+     "close",
+     "model_id"
+    ],
+    "title": "ModelMatch",
     "type": "object"
    },
    "ModelSummary": {
@@ -3696,290 +3975,6 @@
     },
     "title": "Wanted",
     "type": "object"
-   },
-   "etch__embeddings__Match": {
-    "description": "A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's\nword on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look\nin particular) would be answered with, if any.",
-    "properties": {
-     "category": {
-      "title": "Category",
-      "type": "string"
-     },
-     "close": {
-      "title": "Close",
-      "type": "boolean"
-     },
-     "concept_id": {
-      "title": "Concept Id",
-      "type": "integer"
-     },
-     "distance": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Distance"
-     },
-     "name": {
-      "title": "Name",
-      "type": "string"
-     },
-     "picture_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Picture Id"
-     }
-    },
-    "required": [
-     "concept_id",
-     "name",
-     "category",
-     "distance",
-     "close",
-     "picture_id"
-    ],
-    "title": "Match",
-    "type": "object"
-   },
-   "etch__library__DecisionOut": {
-    "description": "One immutable review event; actor is recorded, never a claim about an unknown person.",
-    "properties": {
-     "actor": {
-      "title": "Actor",
-      "type": "string"
-     },
-     "answer": {
-      "default": "",
-      "title": "Answer",
-      "type": "string"
-     },
-     "created": {
-      "format": "date-time",
-      "title": "Created",
-      "type": "string"
-     },
-     "note": {
-      "title": "Note",
-      "type": "string"
-     },
-     "picture_id": {
-      "title": "Picture Id",
-      "type": "integer"
-     },
-     "reason": {
-      "default": "",
-      "enum": [
-       "",
-       "incorrect",
-       "unclear",
-       "too_hard",
-       "too_easy",
-       "looks_wrong",
-       "off_brief",
-       "not_needed",
-       "other"
-      ],
-      "title": "Reason",
-      "type": "string"
-     },
-     "status": {
-      "title": "Status",
-      "type": "string"
-     },
-     "told": {
-      "anyOf": [
-       {
-        "enum": [
-         "waiting",
-         "sent",
-         "refused",
-         "replaced"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Told"
-     }
-    },
-    "required": [
-     "picture_id",
-     "status",
-     "note",
-     "actor",
-     "created",
-     "reason",
-     "told",
-     "answer"
-    ],
-    "title": "DecisionOut",
-    "type": "object"
-   },
-   "etch__library__Facets": {
-    "description": "What the library holds, for its filters: pictures in each look, category and status.",
-    "properties": {
-     "categories": {
-      "items": {
-       "$ref": "#/components/schemas/Count"
-      },
-      "title": "Categories",
-      "type": "array"
-     },
-     "looks": {
-      "items": {
-       "$ref": "#/components/schemas/Count"
-      },
-      "title": "Looks",
-      "type": "array"
-     },
-     "statuses": {
-      "items": {
-       "$ref": "#/components/schemas/Count"
-      },
-      "title": "Statuses",
-      "type": "array"
-     },
-     "total": {
-      "title": "Total",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "total",
-     "looks",
-     "categories",
-     "statuses"
-    ],
-    "title": "Facets",
-    "type": "object"
-   },
-   "etch__solid__library__Facets": {
-    "description": "What the library holds, for its filters. Counts are of approved models.",
-    "properties": {
-     "categories": {
-      "additionalProperties": {
-       "type": "integer"
-      },
-      "title": "Categories",
-      "type": "object"
-     },
-     "concepts": {
-      "title": "Concepts",
-      "type": "integer"
-     },
-     "models": {
-      "title": "Models",
-      "type": "integer"
-     },
-     "packs": {
-      "items": {
-       "$ref": "#/components/schemas/PackOut"
-      },
-      "title": "Packs",
-      "type": "array"
-     }
-    },
-    "required": [
-     "models",
-     "concepts",
-     "categories",
-     "packs"
-    ],
-    "title": "Facets",
-    "type": "object"
-   },
-   "etch__solid__library__Match": {
-    "description": "A thing near a name in meaning. `distance` is cosine distance (0 the same, up to 2); `close` is strata-taxonomy's\nword on whether it is near enough to count; `model_id` is the model a request for its name would be given.",
-    "properties": {
-     "category": {
-      "title": "Category",
-      "type": "string"
-     },
-     "close": {
-      "title": "Close",
-      "type": "boolean"
-     },
-     "concept_id": {
-      "title": "Concept Id",
-      "type": "integer"
-     },
-     "distance": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Distance"
-     },
-     "model_id": {
-      "title": "Model Id",
-      "type": "integer"
-     },
-     "name": {
-      "title": "Name",
-      "type": "string"
-     }
-    },
-    "required": [
-     "concept_id",
-     "name",
-     "category",
-     "distance",
-     "close",
-     "model_id"
-    ],
-    "title": "Match",
-    "type": "object"
-   },
-   "strata_python__assets__store__DecisionOut": {
-    "description": "One decision. `actor` is the label recorded, never a claim about who a person is.",
-    "properties": {
-     "actor": {
-      "title": "Actor",
-      "type": "string"
-     },
-     "created": {
-      "format": "date-time",
-      "title": "Created",
-      "type": "string"
-     },
-     "note": {
-      "title": "Note",
-      "type": "string"
-     },
-     "status": {
-      "enum": [
-       "candidate",
-       "approved",
-       "rejected",
-       "superseded"
-      ],
-      "title": "Status",
-      "type": "string"
-     }
-    },
-    "required": [
-     "status",
-     "note",
-     "actor",
-     "created"
-    ],
-    "title": "DecisionOut",
-    "type": "object"
    }
   }
  },
@@ -4132,7 +4127,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/etch__embeddings__Match"
+          "$ref": "#/components/schemas/Match"
          },
          "title": "Response Get Concept Matches Api Concepts Match Get",
          "type": "array"
@@ -4326,7 +4321,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/etch__solid__library__Facets"
+         "$ref": "#/components/schemas/ModelFacets"
         }
        }
       },
@@ -4855,7 +4850,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/etch__library__Facets"
+         "$ref": "#/components/schemas/Facets"
         }
        }
       },
@@ -5010,7 +5005,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/etch__library__DecisionOut"
+          "$ref": "#/components/schemas/DecisionOut"
          },
          "title": "Response Get Picture Decisions Api Pictures  Picture Id  Decisions Get",
          "type": "array"
@@ -6920,7 +6915,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/etch__solid__library__Match"
+          "$ref": "#/components/schemas/ModelMatch"
          },
          "title": "Response Get Match Api V1 Match Get",
          "type": "array"
