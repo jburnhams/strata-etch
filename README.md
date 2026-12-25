@@ -16,6 +16,7 @@ uv run etch doctor                   # check the environment
 uv run etch import flashtap path/to/catalogue.json --noto path/to/noto --lucide path/to/lucide
 uv run etch look add etch --title "Etch drawings"
 uv run etch import icons src/etch/seeds/missing-word-concepts.json --noto path/to/noto --look etch   # 11 bundled shapes + 6 Noto icons; add --look NAME (your own look) for the shapes
+uv run etch import icons src/etch/seeds/body-and-people.json --noto path/to/noto --for-review   # 43 Noto pictures of the body and people, waiting for approval
 uv run etch import maps --look etch                                                       # bundled map:uk + map:world with polygons & aliases
 uv run etch export maps -o maps.json --svg-dir maps-svg                                  # round-trippable export of approved maps
 uv run etch search pet               # find pictures; --status candidate lists those waiting for approval
@@ -25,6 +26,7 @@ uv run etch approve 12               # or unapprove 12; `etch reject 12 [--reaso
 uv run etch request unicorn          # ask for a picture; `etch requests` lists the asks and their answers
 uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is 0.35, from the picture-match eval)
 # Names, headings, variants and meanings are strata-taxonomy's, read from STRATA_TAXONOMY_URL: nothing to load
+uv run etch taxonomy missing --level 1    # the commonest things a picture library should show and this one does not
 uv run etch serve                    # the web app and API on http://127.0.0.1:8376/
 ```
 
@@ -60,7 +62,7 @@ The bundled `map:uk` and `map:world` seeds are drawn this way (`tools/build_map_
 
 ## Drawn from code
 
-Clocks (analogue and digital), fractions, number lines, ten frames, rekenreks, base-ten blocks, arrays, equal groups, number bonds, coins and notes, tally marks, thermometers, jugs, scales, length bars and fill levels are drawn by [strata-react](https://github.com/jburnhams/strata-react)'s own components, so they are exactly right. A request whose whole name is one of them ("a clock showing quarter past three", "3 by 4 array") is drawn and filed to approve. Also `uv run etch drawn "50p coin" -o coin.svg`, and `GET`/`POST /api/v1/drawings`.
+Clocks (analogue and digital), fractions, number lines, ten frames, rekenreks, base-ten blocks, arrays, equal groups, number bonds, coins and notes, tally marks, thermometers, jugs, scales, length bars, fill levels, rulers (cm or inches) and flat and 3-D shapes are drawn by [strata-react](https://github.com/jburnhams/strata-react)'s own components, so they are exactly right. Plain flags are too, only when asked for as a `flag` drawing with a `code` (`POST /api/v1/drawings`), not by name. A request whose whole name is one of them ("a clock showing quarter past three", "3 by 4 array") is drawn and filed to approve. Also `uv run etch drawn "50p coin" -o coin.svg`, `uv run etch drawn --switch` (file the drawing beside every ruler, clock face and shape whose only approved pictures are imported emoji or icons, to approve, leaving out a brief with labels or elements and taking up again a drawing approved but never preferred; add `--approve` to approve each and prefer it over the emoji), and `GET`/`POST /api/v1/drawings`.
 
 This needs `node` when serving (or `ETCH_NODE` set to it), and the renderer built: `cd web && npm ci && npm run build:render`.
 

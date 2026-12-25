@@ -5,9 +5,11 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sample import Sample
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from etch import cli, db, importer, specs
+from etch.models import Concept, Picture
 
 MAP_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#eee"/></svg>'
@@ -44,6 +46,36 @@ def test_infer_kind_uses_prefix_or_validates_explicit():
     assert specs.infer_kind("custom", "map") == "map"
     with pytest.raises(ValueError, match="Concept kind must be one of"):
         specs.infer_kind("cow", "photo")
+
+
+def test_icons_for_review_wait_and_leave_approved_pictures_alone(db_session: Session, sample: Sample, tmp_path: Path):
+    seed = Path(__file__).parents[2] / "src" / "etch" / "seeds" / "body-and-people.json"
+    entries = json.loads(seed.read_text(encoding="utf-8"))
+    refs = [(e["name"], e["ref"]) for e in entries]
+    assert len(refs) == len(set(refs)) == 43
+
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="{}"/></svg>'
+    (tmp_path / "eye.svg").write_text(svg.format(2), encoding="utf-8")
+    icons = tmp_path / "icons.json"
+    icons.write_text(
+        json.dumps([{"name": "eye", "svg": "eye.svg"}, {"name": "ear", "ref": "noto:cat"}]), encoding="utf-8"
+    )
+    own = importer.add_look(db_session, "own", "Own").name
+    importer.import_icons(db_session, icons, {"noto": sample.noto}, look=own)
+    (tmp_path / "eye.svg").write_text(svg.format(3), encoding="utf-8")
+    icons.write_text(
+        json.dumps([{"name": "eye", "svg": "eye.svg"}, {"name": "nose", "ref": "noto:dog"}]), encoding="utf-8"
+    )
+    importer.import_icons(db_session, icons, {"noto": sample.noto}, look=own, for_review=True)
+    rows = db_session.execute(
+        select(Concept, Picture.status).join(Picture, Picture.concept_id == Concept.id).order_by(Picture.id)
+    ).all()
+    assert [(c.name, status) for c, status in rows] == [
+        ("eye", "approved"),
+        ("ear", "approved"),
+        ("eye", "candidate"),
+        ("nose", "candidate"),
+    ]
 
 
 def test_import_icons_and_missing_word_concepts_seed(db_session: Session, sample: Sample, tmp_path: Path):

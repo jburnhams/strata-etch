@@ -136,6 +136,7 @@ def _import_entries(
     plural_key: str,
     base_dir: Path | None = None,
     default_look: str | None = None,
+    for_review: bool = False,
 ) -> ImportResult:
     # A set may be given as its `icons.json` or as the package folder that holds it (`node_modules/@iconify-json/noto`).
     sets = {name: _read(path / "icons.json" if path.is_dir() else path) for name, path in icon_sets.items()}
@@ -193,7 +194,7 @@ def _import_entries(
             existing += 1
             continue
         tags = name_tags(name)
-        if origin == "seeded":
+        if origin == "seeded" and not for_review:
             # Demote superseded seeded approvals so manifest/resolver (oldest approved wins) serve the edited SVG.
             now = datetime.datetime.now(datetime.UTC)
             for prev in db.scalars(
@@ -225,7 +226,7 @@ def _import_entries(
                 svg_sha256=svg_sha,
                 origin=origin,
                 source_ref=source_ref,
-                status="candidate" if taken else "approved",
+                status="candidate" if taken or for_review else "approved",
                 tags=tags,
             )
         )
@@ -249,11 +250,15 @@ def import_icons(
     icon_sets: dict[str, Path] | None = None,
     *,
     look: str | None = None,
+    for_review: bool = False,
 ) -> ImportResult:
     """Import standalone concepts listed as `[{"name", "ref", "plural"?, "category"?, "tags"?, "heading"?, "subject_group"?, "aliases"?, "svg"?}, ...]`.
 
     Entries with a local relative `"svg"` path load directly into `look` (default: `default_look` setting); entries
-    without `"svg"` load from the supplied iconify JSON `icon_sets` and are listed in `skipped` when absent."""
+    without `"svg"` load from the supplied iconify JSON `icon_sets` and are listed in `skipped` when absent.
+
+    With `for_review` every new picture waits as a candidate and nothing already approved changes: for icons a person
+    has not yet looked at, unlike Flashtap's, which learners were already shown."""
     try:
         entries = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -268,4 +273,5 @@ def import_icons(
         plural_key="plural",
         base_dir=manifest_path.parent,
         default_look=look,
+        for_review=for_review,
     )

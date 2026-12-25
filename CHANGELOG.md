@@ -11,9 +11,38 @@ Asked (Jonathan): connect Etch and threedee to strata-taxonomy, which owns the w
 - `models.py`: `concepts` is an id and a `ref`; the names, heading, category, description, variants and meaning are read-only properties from the taxonomy. The `aliases` table is gone.
 - **new** migration `f3a91c6d2b47`: hands every concept and alias to strata-taxonomy, then drops Etch's copies. It needs the service running and it cannot be undone without a backup.
 - `specs.py`, `assets.py`, `importer.py`, `maps.py`, `specwriter.py`, `flags.py`, `coded_saved.py`, `maps_saved.py`, `library.py`, `concepts.py`, `describe.py`, `server/app.py`: read and write words through the taxonomy.
-- `cli.py`: `etch taxonomy load` and `merge` are removed, and `taxonomy.py` with its tests.
-- `pyproject.toml`: strata-python at the commit that adds `assets.referenced` (to move to its release).
+- `cli.py`: `etch taxonomy load` and `merge` are removed with their tests. `taxonomy.py` now holds only `missing`, which reads the taxonomy's words (`tests/unit/test_missing.py`, **new**).
+- `pyproject.toml`: strata-python 1.2.0, for `assets.referenced`.
 - Tests use an in-memory taxonomy (`MemoryTaxonomy`). `README.md`, `AGENTS.md`, `docs/`: say where the words are.
+
+## 2026-12-24 (what the library is missing)
+
+**`etch taxonomy missing`: the key things no approved picture shows** (branch `claude/project-thread-iesqfr`)
+Asked (Jonathan): strata-taxonomy should serve a list of key concepts for pictures, and each app read it to check it has them.
+
+- `src/etch/taxonomy.py`, `cli.py`: `missing` compares strata-taxonomy's `key-concepts` (or `--list NAME`) with the approved pictures, by meaning first, so `ewe` answers for a sheep. `--level 1` is the commonest words only, `--group` one group. Nothing is changed.
+- `tests/unit/test_taxonomy.py`; `README.md`, `AGENTS.md`: the command.
+- `pyproject.toml`, `uv.lock`: strata-python 1.1.1, for `clients.taxonomy.missing`.
+
+**43 Noto pictures of the body and people, for a person to approve** (branch `claude/project-thread-iesqfr`)
+Asked (Jonathan): bring in the ready-made Noto pictures for body parts and people, the largest gap among the commonest key concepts.
+
+- **new** `src/etch/seeds/body-and-people.json`: 42 words, each icon looked at first; `heart` has two to choose from. Left out because Noto's icon would not be recognised: family (a grey sign), hair, head, king, friend and nurse, among others.
+- `importer.py`, `cli.py`: `etch import icons ... --for-review` adds every new picture as a candidate and changes no approved one. Without it an import still approves a concept's first picture.
+- `tests/unit/test_specs.py`; `README.md`, `AGENTS.md`: the option.
+
+## 2026-12-24 (rulers, shapes and flags from code)
+
+**Emoji rulers, clock faces and shapes can be swapped for exact drawings**
+Asked (Jonathan): draw what simple rules and maths can, with strata-react, and switch Etch over to those drawings.
+
+- `web/package.json`: strata-react 3.5.2. `web/render/render.tsx`: kinds `ruler` (cm or inches), `flat_shape`, `solid`
+  and `flag` (the plain national flags), and the primary ramp that shades solids.
+- `src/etch/coded.py`: reads the emoji names ("one o'clock", "twelve-thirty", "straight ruler") and unambiguous shape names.
+- `coded_saved.py`, `cli.py`: `etch drawn --switch` files the drawing of every such concept beside its imported emoji or icon, to approve;
+  `--approve` also approves each and makes it preferred, so it answers in place of the emoji.
+- `tests/unit/test_coded.py`: the new kinds and names.
+- Review fixes: `cli.py` leaves a rejected drawing rejected and reports it; `coded_saved.py` skips a descriptive brief and takes up a run that stopped before preferring; `drawing.py` checks the spec version asked for (`described` moved to `specs.py`); `README.md`: plain flags are not found by name; tests in `test_coded.py`.
 
 ## 2026-12-24: Python 3.13 or later
 

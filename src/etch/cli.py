@@ -24,7 +24,8 @@
     etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
-    etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart"""
+    etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
+    etch taxonomy missing [--level N] [--group G]                              what a picture library should show and this one does not"""
 
 import argparse
 import json
@@ -36,6 +37,7 @@ from typing import TYPE_CHECKING, Any, cast, get_args
 from strata_python import cli as shared
 from strata_python.client import Rejected, Unavailable
 from strata_python.clients import models
+from strata_python.clients.taxonomy import TaxonomyClient
 from strata_python.http import HttpError
 from strata_python.svg.render import render_svg_to_png
 
@@ -60,6 +62,7 @@ from etch import (
     settings,
     specs,
     specwriter,
+    taxonomy,
     verdicts,
 )
 from etch import requests as asks
@@ -131,7 +134,7 @@ def cmd_import_icons(args: argparse.Namespace) -> int:
             )
     try:
         with db.session() as s:
-            result = importer.import_icons(s, manifest_path, given, look=args.look)
+            result = importer.import_icons(s, manifest_path, given, look=args.look, for_review=args.for_review)
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
     return _say_import(args, result)
@@ -264,6 +267,37 @@ def cmd_map(args: argparse.Namespace) -> int:
 
 
 def cmd_drawn(args: argparse.Namespace) -> int:
+    if args.switch:
+        if args.words or args.look or args.save or args.output:
+            sys.exit("Use --switch on its own: it draws every emoji concept and files each to approve.")
+        with db.session() as s:
+            filed, skipped = coded_saved.switch(s)
+            if args.approve:
+                for d in filed:
+                    if d.picture_id is not None:  # save always files one
+                        status = library.detail(s, d.picture_id).status
+                        if status == "candidate":
+                            status = library.set_status(s, d.picture_id, "approved").status
+                        if status != "approved":  # someone rejected this drawing: that stands
+                            skipped[d.name] = f"its drawing (#{d.picture_id}) was {status}"
+                            continue
+                        # Preferred, so it answers a plain request instead of the emoji in its own look.
+                        concepts.prefer(s, d.picture_id)
+                _tell_agent(s)
+            else:  # a drawing someone has already decided on is not waiting to be approved
+                for d in filed:
+                    if d.picture_id is not None:
+                        status = library.detail(s, d.picture_id).status
+                        if status != "candidate":
+                            skipped[d.name] = f"its drawing (#{d.picture_id}) was already {status}"
+        filed = [d for d in filed if d.name not in skipped]
+        said = "".join(f"  #{d.picture_id:<5} {d.name}\n" for d in filed)
+        said += "".join(f"  left out: {name}: {why}\n" for name, why in skipped.items())
+        data = {"filed": [d.model_dump(mode="json", exclude={"svg"}) for d in filed], "skipped": skipped}
+        _say(args, data, f"{said}{len(filed)} drawn, {'approved and preferred' if args.approve else 'to approve'}")
+        return 0
+    if args.approve:
+        sys.exit("--approve goes with --switch.")
     req = coded.detect(" ".join(args.words))
     if req is None:
         kinds = ", ".join(k.kind for k in coded.kinds())
@@ -583,6 +617,22 @@ def cmd_concept(args: argparse.Namespace) -> int:
     return _say_concept(args, out)
 
 
+def cmd_taxonomy_missing(args: argparse.Namespace) -> int:
+    try:
+        wanted = TaxonomyClient(app="strata-etch").word_list(args.list)
+        with db.session() as s:
+            r = taxonomy.missing(s, wanted, group=args.group, level=args.level)
+    except (ValueError, Rejected, Unavailable) as e:
+        sys.exit(str(e))
+    groups: dict[str, list[str]] = {}
+    for m in r.missing:
+        groups.setdefault(m.group or "other", []).append(m.word)
+    lines = [f"{len(r.missing)} of the {r.wanted} on {r.word_list} have no approved picture."]
+    lines += [f"  {g} ({len(words)}): {', '.join(words)}" for g, words in groups.items()]
+    _say(args, r.model_dump(mode="json"), "\n".join(lines))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="etch")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -605,6 +655,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ic.add_argument("--noto", help="@iconify-json/noto's icons.json, or its folder")
     ic.add_argument("--lucide", help="@iconify-json/lucide's icons.json, or its folder")
     ic.add_argument("--look", help="look for local seed SVGs (default: the default_look setting)")
+    ic.add_argument(
+        "--for-review", action="store_true", help="add every new picture as a candidate for a person to approve"
+    )
     ic.add_argument("--json", action="store_true")
     ic.set_defaults(fn=cmd_import_icons)
     bf = imp_sub.add_parser(
@@ -677,9 +730,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     mp.set_defaults(fn=cmd_map)
 
     dr = sub.add_parser("drawn", help='draw from code: "clock showing half past three", "3 by 4 array", "50p coin"')
-    dr.add_argument("words", nargs="+")
+    dr.add_argument("words", nargs="*")
     dr.add_argument("--look", choices=list(coded.LOOKS))
     dr.add_argument("--save", action="store_true", help="file it in the library as a candidate")
+    dr.add_argument("--switch", action="store_true", help="draw every library concept whose name is a drawing")
+    dr.add_argument("--approve", action="store_true", help="with --switch: also approve each and make it preferred")
     dr.add_argument("-o", "--output", help="write the SVG here")
     dr.add_argument("--json", action="store_true")
     dr.set_defaults(fn=cmd_drawn)
@@ -823,6 +878,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     for changer in (cs, cm, cr, pf, tg):
         changer.add_argument("--json", action="store_true")
         changer.set_defaults(fn=cmd_concept)
+
+    tx = sub.add_parser("taxonomy", help="what the shared lists of words say")
+    tx_sub = tx.add_subparsers(dest="action", required=True)
+    tn = tx_sub.add_parser("missing", help="what strata-taxonomy says a picture library should show, and this does not")
+    tn.add_argument("--list", default=taxonomy.KEY_CONCEPTS, help="one of its lists (default: %(default)s)")
+    tn.add_argument("--group", default="", help="only one group, such as body or home")
+    tn.add_argument(
+        "--level", type=int, default=0, choices=(1, 2, 3), help="only words this common: 1 is the commonest"
+    )
+    tn.add_argument("--json", action="store_true")
+    tn.set_defaults(fn=cmd_taxonomy_missing)
 
     shared.add_set(sub, settings.SETTINGS)
     shared.add_serve(sub, run_server, default_port=8376)
