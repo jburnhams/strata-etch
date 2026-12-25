@@ -576,7 +576,9 @@ def cmd_match(args: argparse.Namespace) -> int:
         return 0
     for m in found:
         pic = f"picture #{m.picture_id}" if m.picture_id else "no approved picture"
-        print(f"  {'  -  ' if m.distance is None else format(m.distance, '.3f')} {'close' if m.close else '     '} {m.name:24} {m.category:12} {pic}")
+        print(
+            f"  {'  -  ' if m.distance is None else format(m.distance, '.3f')} {'close' if m.close else '     '} {m.name:24} {m.category:12} {pic}"
+        )
     return 0
 
 

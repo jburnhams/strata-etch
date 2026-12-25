@@ -35,6 +35,8 @@ uv run etch look add etch --title "Etch drawings"
 uv run etch import icons /home/ada/etch/src/etch/seeds/missing-word-concepts.json --noto /home/ada/iconify/noto --look etch
 ```
 
+Deploy strata-taxonomy first: Etch needs its `GET /api/v1/places` (flags and country names) and `POST /api/v1/understand` (matching by meaning), so check `curl -f <taxonomy url>/api/v1/places` answers before restarting Etch.
+
 Keep licence/attribution records and approved imports. Aliases, kinds, specs, regions and request specs must not invent canonical names. Accept a rollout only after its own checks:
 
 - `uv run strata-db check` passes fresh migration/model/downgrade checks on SQLite and Postgres with pgvector. A populated-copy rehearsal covers what an empty migration cannot.
