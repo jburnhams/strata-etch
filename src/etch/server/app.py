@@ -22,6 +22,9 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     POST   /api/requests {name, audience?, note?, spec?}             ask for a picture
     DELETE /api/requests/{id}                                        remove a request
     GET    /api/v1/manifest?look=                                    content-addressed approved manifest
+    GET    /api/v1/concepts/{id}/picture?look=&tag=&format=&size=     by strata-taxonomy's concept id (and /meta)
+    GET    /api/v1/instances/{id}/picture?format=&size=               one exact drawing, never changes (and /meta)
+    GET    /api/v1/sources/{ref}/meta                                 the picture imported as "noto:cat"
     GET    /api/v1/pictures/{name}/meta?look=&tag=                     metadata and regions resolved by name
     GET    /api/v1/pictures/{name}?look=&tag=&format=svg|png&size=     SVG or PNG resolved by descriptive name
     POST   /api/v1/requests {name, audience?, note?, spec?}          ask for an illustration, diagram or map
@@ -84,6 +87,7 @@ COMMIT = web.source_commit(__file__)  # None when installed from a wheel
 FOREVER = {"Cache-Control": "public, max-age=31536000, immutable"}  # a picture's drawn content never changes
 Tags = Annotated[Sequence[str], Query()]  # ?tag=flying&tag=side-view: the picture must have them all
 BY_NAME_CACHE = "public, max-age=3600"  # a concept name may gain a newer approved picture
+BY_ID_CACHE = "public, max-age=300"  # by concept id: an approval shows within five minutes
 
 
 class ReviewDecisionIn(BaseModel):
@@ -301,6 +305,49 @@ def create_app() -> FastAPI:
         tag: Tags = (),
     ) -> Response:
         return picture_response(name, s, look, format, size, tag)
+
+    # By id. A concept's answer changes when a picture is approved, so it is held only briefly; one drawing never does.
+    def bytes_response(
+        p: library.Picture, format: Literal["svg", "png"], size: int, s: Session, headers: dict[str, str]
+    ) -> Response:
+        data = library.png(s, p.id, size) if format == "png" else p.svg
+        media = "image/png" if format == "png" else "image/svg+xml"
+        return Response(data, media_type=media, headers={**headers, "X-Etch-Sha256": p.svg_sha256})
+
+    images: dict[int | str, dict[str, Any]] = {200: {"content": {"image/svg+xml": {}, "image/png": {}}}}
+
+    @app.get("/api/v1/concepts/{concept_id}/meta")
+    def get_concept_meta(concept_id: int, s: DbSession, look: str | None = None, tag: Tags = ()) -> specs.PictureMeta:
+        return library.concept_meta(s, concept_id, look, tag)
+
+    @app.get("/api/v1/concepts/{concept_id}/picture", response_class=Response, responses=images)
+    def get_concept_picture(
+        concept_id: int,
+        s: DbSession,
+        look: str | None = None,
+        format: Literal["svg", "png"] = "svg",
+        size: Annotated[int, Query()] = 256,
+        tag: Tags = (),
+    ) -> Response:
+        p = library.resolve_concept_picture(s, concept_id, look, tag)[0]
+        return bytes_response(p, format, size, s, {"Cache-Control": BY_ID_CACHE})
+
+    @app.get("/api/v1/instances/{picture_id}/meta")
+    def get_instance_meta(picture_id: int, s: DbSession) -> specs.PictureMeta:
+        return library.instance_meta(s, picture_id)
+
+    @app.get("/api/v1/instances/{picture_id}/picture", response_class=Response, responses=images)
+    def get_instance_picture(
+        picture_id: int,
+        s: DbSession,
+        format: Literal["svg", "png"] = "svg",
+        size: Annotated[int, Query()] = 256,
+    ) -> Response:
+        return bytes_response(library.instance(s, picture_id)[0], format, size, s, FOREVER)
+
+    @app.get("/api/v1/sources/{source_ref:path}/meta")
+    def get_source_meta(source_ref: str, s: DbSession) -> specs.PictureMeta:
+        return library.source_meta(s, source_ref)
 
     @app.post("/api/v1/requests")
     def post_v1_request(b: RequestIn, s: DbSession) -> asks.RequestOut:

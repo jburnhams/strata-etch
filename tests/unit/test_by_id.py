@@ -1,0 +1,60 @@
+from collections.abc import Iterator
+
+import pytest
+from fastapi.testclient import TestClient
+from sample import Sample
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from etch import db
+from etch.importer import import_flashtap
+from etch.models import Picture
+
+
+def _cat(library: Session) -> Picture:
+    return library.scalars(select(Picture).where(Picture.source_ref == "noto:cat")).one()
+
+
+@pytest.fixture
+def library(client: TestClient, sample: Sample) -> Iterator[Session]:
+    """The sample imported into the database the server reads."""
+    with db.session() as s:
+        import_flashtap(s, sample.catalogue, {"noto": sample.noto, "lucide": sample.lucide})
+        yield s
+
+
+def test_one_picture_is_reached_by_source_concept_and_instance(library: Session, client: TestClient) -> None:
+    r = client.get("/api/v1/sources/noto:cat/meta")
+    assert r.status_code == 200, r.text
+    meta = r.json()
+    assert (meta["picture_id"], meta["source_ref"], meta["status"]) == (_cat(library).id, "noto:cat", "approved")
+
+    by_concept = client.get(f"/api/v1/concepts/{meta['concept_id']}/picture", params={"look": "noto"})
+    by_instance = client.get(f"/api/v1/instances/{meta['picture_id']}/picture")
+    assert by_concept.text == by_instance.text == _cat(library).svg
+    assert "immutable" in by_instance.headers["cache-control"]
+    assert "max-age=300" in by_concept.headers["cache-control"]
+    assert client.get(f"/api/v1/concepts/{meta['concept_id']}/meta").json() == meta
+    png = client.get(f"/api/v1/instances/{meta['picture_id']}/picture", params={"format": "png", "size": 64})
+    assert png.headers["content-type"] == "image/png"
+
+
+def test_what_is_not_approved_is_not_served(library: Session, client: TestClient) -> None:
+    meta = client.get("/api/v1/sources/noto:cat/meta").json()
+    cat = _cat(library)
+    cat.status = "candidate"
+    library.commit()
+    for path in (
+        f"/api/v1/instances/{cat.id}/picture",
+        f"/api/v1/concepts/{meta['concept_id']}/picture",
+        "/api/v1/sources/noto:cat/meta",
+        "/api/v1/concepts/999999/picture",
+        "/api/v1/instances/999999/meta",
+    ):
+        assert client.get(path).status_code == 404, path
+
+
+def test_a_tag_nothing_has_and_a_look_nobody_made_are_refused(library: Session, client: TestClient) -> None:
+    concept = client.get("/api/v1/sources/noto:cat/meta").json()["concept_id"]
+    for params in ({"tag": "flying"}, {"look": "nope"}):
+        assert client.get(f"/api/v1/concepts/{concept}/picture", params=params).status_code == 404

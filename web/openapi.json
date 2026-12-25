@@ -2313,6 +2313,10 @@
       "title": "Attribution",
       "type": "string"
      },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
      "heading": {
       "title": "Heading",
       "type": "string"
@@ -2361,6 +2365,10 @@
        }
       ]
      },
+     "source_ref": {
+      "title": "Source Ref",
+      "type": "string"
+     },
      "spec_version": {
       "anyOf": [
        {
@@ -2371,6 +2379,10 @@
        }
       ],
       "title": "Spec Version"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
      },
      "svg_sha256": {
       "title": "Svg Sha256",
@@ -2386,6 +2398,9 @@
     },
     "required": [
      "picture_id",
+     "concept_id",
+     "source_ref",
+     "status",
      "name",
      "heading",
      "kind",
@@ -4268,6 +4283,163 @@
     "summary": "Get System"
    }
   },
+  "/api/v1/concepts/{concept_id}/meta": {
+   "get": {
+    "operationId": "get_concept_meta_api_v1_concepts__concept_id__meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "concept_id",
+      "required": true,
+      "schema": {
+       "title": "Concept Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Look"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureMeta"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Concept Meta"
+   }
+  },
+  "/api/v1/concepts/{concept_id}/picture": {
+   "get": {
+    "operationId": "get_concept_picture_api_v1_concepts__concept_id__picture_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "concept_id",
+      "required": true,
+      "schema": {
+       "title": "Concept Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Look"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "svg",
+       "enum": [
+        "svg",
+        "png"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "default": 256,
+       "title": "Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {},
+       "image/svg+xml": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Concept Picture"
+   }
+  },
   "/api/v1/drawings": {
    "get": {
     "operationId": "get_drawings_api_v1_drawings_get",
@@ -4425,6 +4597,105 @@
      }
     },
     "summary": "Get Flag Meta"
+   }
+  },
+  "/api/v1/instances/{picture_id}/meta": {
+   "get": {
+    "operationId": "get_instance_meta_api_v1_instances__picture_id__meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureMeta"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Instance Meta"
+   }
+  },
+  "/api/v1/instances/{picture_id}/picture": {
+   "get": {
+    "operationId": "get_instance_picture_api_v1_instances__picture_id__picture_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "svg",
+       "enum": [
+        "svg",
+        "png"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "default": 256,
+       "title": "Size",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {},
+       "image/svg+xml": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Instance Picture"
    }
   },
   "/api/v1/manifest": {
@@ -5260,6 +5531,45 @@
      }
     },
     "summary": "Post V1 Request"
+   }
+  },
+  "/api/v1/sources/{source_ref}/meta": {
+   "get": {
+    "operationId": "get_source_meta_api_v1_sources__source_ref__meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "source_ref",
+      "required": true,
+      "schema": {
+       "title": "Source Ref",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureMeta"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Source Meta"
    }
   },
   "/mcp": {

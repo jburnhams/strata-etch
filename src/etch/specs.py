@@ -126,6 +126,9 @@ class PictureMeta(ApiModel):
     """Metadata returned for a picture resolved by descriptive name."""
 
     picture_id: int
+    concept_id: int  # strata-taxonomy's, so it names the same thing in every app
+    source_ref: str  # where an import came from ("noto:cat"), "" or Etch's own record otherwise
+    status: str
     name: str
     heading: str
     kind: str
