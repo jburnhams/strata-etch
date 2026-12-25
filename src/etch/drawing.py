@@ -344,6 +344,11 @@ def cancel(db: Session, job_id: int, *, transport: Transport | None = None) -> J
     return _out(db, job)
 
 
+def under_way(db: Session) -> list[int]:
+    """Every drawing not yet finished, newest first: all of them, however many newer ones there are."""
+    return list(db.scalars(select(DrawingJob.id).where(DrawingJob.status.in_(ACTIVE)).order_by(DrawingJob.id.desc())))
+
+
 def jobs(db: Session, limit: int = 50) -> list[JobOut]:
     """Drawing jobs, newest first."""
     return [_out(db, j) for j in db.scalars(select(DrawingJob).order_by(DrawingJob.id.desc()).limit(limit))]
