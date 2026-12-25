@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import json
 from typing import Any
@@ -421,5 +422,30 @@ def test_every_drawing_under_way_is_listed_for_collecting(ready: Session):
     ids = [drawing.submit(ready, "cat", transport=Agent()).id]
     specs.save_spec(ready, "cow", SPEC)
     ids.append(drawing.submit(ready, "cow", transport=Agent()).id)
-    assert drawing.under_way(ready) == ids
+    assert drawing.under_way(ready) == ids[::-1]
+    done = ready.get_one(DrawingJob, ids[0])
+    done.status = "cancelled"
+    ready.commit()
+    assert drawing.under_way(ready) == ids[1:]
     assert [j.id for j in drawing.jobs(ready, limit=1)] == ids[1:]
+
+
+def test_refresh_reaches_old_drawings_and_goes_on_past_one_it_cannot_read(
+    ready: Session, monkeypatch: pytest.MonkeyPatch
+):
+    ids = []
+    for name in ["cat", *(f"thing {n}" for n in range(51))]:
+        specs.save_spec(ready, name, SPEC)
+        ids.append(drawing.submit(ready, name, transport=Agent()).id)
+    seen: list[int] = []
+
+    def refresh(db: Session, job_id: int) -> None:
+        seen.append(job_id)
+        if job_id == ids[-1]:
+            raise drawing.DrawingError("cannot be read")
+
+    monkeypatch.setattr(drawing, "refresh", refresh)
+    monkeypatch.setattr(cli.db, "session", lambda: contextlib.nullcontext(ready))
+    with pytest.raises(SystemExit, match="cannot be read"):
+        cli.main(["jobs", "--refresh"])
+    assert seen == ids[::-1]
