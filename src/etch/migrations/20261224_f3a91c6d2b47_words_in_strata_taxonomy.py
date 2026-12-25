@@ -42,10 +42,18 @@ def _hand_over() -> None:
             names.append(ConceptName(a["text"], a["tags"] or "", source))
         made = client.ensure_concept(c["name"], names=names, strict=True, **{f: c[f] or "" for f in FIELDS})
         ref = made.concept.id
+        if made.concept.kind != c["kind"]:  # ensure keeps what was there; a map must stay a map
+            client.change_concept(ref, kind=c["kind"])
+        if made.tags:  # the taxonomy folds this one into another, so say which of its pictures these are
+            conn.execute(
+                sa.text("UPDATE pictures SET tags = :tags WHERE concept_id = :id AND tags = ''"),
+                {"tags": made.tags, "id": c["id"]},
+            )
         if ref in held:
             raise RuntimeError(
-                f"strata-taxonomy takes {held[ref]!r} and {c['name']!r} for one thing (concept {ref}): merge them "
-                "first with `etch concepts merge`, or separate them there."
+                f"strata-taxonomy takes {held[ref]!r} and {c['name']!r} for one thing (concept {ref}). Nothing here "
+                "has changed: merge them with `etch concepts merge` from the release before this one, or separate "
+                "them there."
             )
         refs[c["id"]], held[ref] = ref, c["name"]
     # A name merged here may still be a concept of its own there ("airplane"), which would answer for it instead.

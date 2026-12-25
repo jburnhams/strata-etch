@@ -11,6 +11,7 @@ from typing import Any, Literal
 from pydantic import Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from strata_python.assets.store import NOT_NAMES
 from strata_python.clients.taxonomy import ConceptName
 from strata_python.contracts import ApiModel
 
@@ -188,13 +189,18 @@ def hold_concept(db: Session, clean: str, **fields: str) -> Concept:
 def add_words(concept: Concept, words: Sequence[tuple[str, str]], tags: str = "") -> int:
     """Give a thing other words, as (word, source) with the tags they stand for; those it has are left. Answers how
     many were new."""
-    have = {concept.name, concept.heading.lower(), *(n.text for n in concept.said.names)}
+    own = {concept.name, concept.heading.lower()}
+    named = own | {n.text for n in concept.said.names if n.source not in NOT_NAMES}
+    searched = own | {n.text for n in concept.said.names}
     added = 0
     for word, source in words:
         text = " ".join(word.split()).lower()
+        have = searched if source in NOT_NAMES else named  # a name outranks a search word of the same text
         if text and text not in have:
             VOCABULARY.learn(VOCABULARY.client.add_concept_name(concept.ref, ConceptName(text, tags, source)))
-            have.add(text)
+            searched.add(text)
+            if source not in NOT_NAMES:
+                named.add(text)
             added += 1
     return added
 
