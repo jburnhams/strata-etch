@@ -85,6 +85,8 @@ def test_merging_twice_carries_the_first_merge_along(planes: Session):
 
 def test_the_preferred_picture_answers_unless_a_look_is_asked_for(planes: Session):
     other = _put(planes, "aeroplane", 4, look="other")
+    assert library.meta_by_name(planes, "aeroplane").picture_id == other  # the newest of equals
+    concepts.prefer(planes, 1)
     assert library.meta_by_name(planes, "aeroplane").picture_id == 1
     out = concepts.prefer(planes, other)
     assert (out.answer_id, [p.id for p in out.pictures if p.preferred]) == (other, [other])

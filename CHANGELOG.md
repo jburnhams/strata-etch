@@ -9,6 +9,14 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - `embeddings.py`: matching by meaning asks strata-taxonomy; `models.py`, **new** migration drops `concept_embeddings`; `cli.py` loses `etch embed`; `settings.py` loses `close_distance`.
 - `places.py`, `geo.py`, `words.py`: country names come from `GET /api/v1/places`. `geodata/places.json` and `tools/build_places_data.py` moved to strata-taxonomy.
 
+## 2026-12-25 (newest approved picture)
+
+**Of equally good approved pictures, the newest answers (branch `claude/newest-wins`)**
+Jonathan asked for the most recent where several are approved.
+
+- `pyproject.toml`, `uv.lock`: strata-python 1.3.2, where the rule is.
+- `src/etch/importer.py`, `src/etch/maps.py`: comments. `tests/unit/test_concepts.py`: the newest answers until one is preferred.
+
 ## 2026-12-25 (errors stay where they happen)
 
 **Etch on strata-react 3.11.2 (branch `claude/project-thread-738ib8`)**

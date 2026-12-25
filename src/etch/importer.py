@@ -195,7 +195,7 @@ def _import_entries(
             continue
         tags = name_tags(name)
         if origin == "seeded" and not for_review:
-            # Demote superseded seeded approvals so manifest/resolver (oldest approved wins) serve the edited SVG.
+            # Demote superseded seeded approvals so manifest/resolver (one approval a slot) serve the edited SVG.
             now = datetime.datetime.now(datetime.UTC)
             for prev in db.scalars(
                 select(Picture).where(
