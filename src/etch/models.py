@@ -9,7 +9,6 @@ Nine tables:
 - `requests`: picture requests by name (and optionally look and structured `spec`).
 - `decisions`: append-only review history for pictures, with status, note, operator and time. Never invented for old imports.
 - `drawing_jobs`: a drawing asked of strata-agent for one spec in one look, and what came back (`drawing.py`).
-- `concept_embeddings`: text vector of each concept (matching by meaning, `embeddings.py`).
 
 Each model change comes with a reviewed revision: `uv run strata-db revision -m "..."` writes it from the difference
 between these models and the migrations (a rename reads as drop + add, so read it), and `uv run strata-db check` (CI)
@@ -186,23 +185,6 @@ class PictureRequest(Base):
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
     )
     spec: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
-
-
-class ConceptEmbedding(Base):
-    """The vector of a concept's text, for finding it by meaning (docs/design.md §4, §5). `text` is what was embedded, kept
-    so a concept whose words changed is found stale without calling the model; `model` is the one that made the vector,
-    because vectors of two models are not comparable and a query must be made by the model of the rows it searches.
-    The column has no fixed dimension (the model decides it, and a model change replaces the rows); with a few
-    thousand concepts Postgres scans them in the database without the HNSW index, which needs a dimension."""
-
-    __tablename__ = "concept_embeddings"
-    __table_args__ = (UniqueConstraint("concept_id", name="uq_concept_embeddings_concept"),)
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
-    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"))
-    model: Mapped[str] = mapped_column(String(120), index=True)
-    text: Mapped[str] = mapped_column(Text)
-    vector: Mapped[list[float]] = mapped_column(Vector())
 
 
 class PictureEmbedding(Base):

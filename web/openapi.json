@@ -636,10 +636,6 @@
       "title": "Author Model",
       "type": "string"
      },
-     "close_distance": {
-      "title": "Close Distance",
-      "type": "string"
-     },
      "default_look": {
       "title": "Default Look",
       "type": "string"
@@ -654,8 +650,7 @@
      "agent_url",
      "agent_runs_url",
      "author_model",
-     "judge_model",
-     "close_distance"
+     "judge_model"
     ],
     "title": "EtchSettings",
     "type": "object"
@@ -1875,7 +1870,7 @@
     "type": "object"
    },
    "Match": {
-    "description": "A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` says it is within the\n`close_distance` setting; `picture_id` is the approved picture a request for its name (in no look in particular) would be answered with, if any.",
+    "description": "A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's\nword on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look\nin particular) would be answered with, if any.",
     "properties": {
      "category": {
       "title": "Category",
@@ -1890,8 +1885,15 @@
       "type": "integer"
      },
      "distance": {
-      "title": "Distance",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance"
      },
      "name": {
       "title": "Name",

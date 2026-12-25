@@ -27,7 +27,7 @@ uv run etch prefer 12                # the picture a concept uses by default; `e
 uv run etch shows 12 --colour blue --state broken --part leg  # what can be seen in it, so an app knows what it may ask
 uv run etch approve 12               # or unapprove 12; `etch reject 12 [--reason unclear] [--note ...]`; `etch decisions 12` shows audit history
 uv run etch request unicorn          # ask for a picture; `etch requests` lists the asks and their answers
-uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is 0.35, from the picture-match eval)
+uv run etch match cats                        # concepts near a name in meaning (needs strata-taxonomy and strata-models)
 # Names, headings, variants and meanings are strata-taxonomy's, read from STRATA_TAXONOMY_URL: nothing to load
 uv run etch taxonomy missing --level 1    # the commonest things a picture library should show and this one does not
 uv run etch serve                    # the web app and API on http://127.0.0.1:8376/
@@ -45,7 +45,7 @@ Release-backed client interoperability uses strata-python>=1.0.16 from PyPI: its
 
 `uv run etch import flags` fetches each UN member's official flag from Wikimedia Commons (`--observers`, `--all` or `--country NAME` for others) and files it for a person to approve, in the look `official`, with its source page, author and licence. It goes slowly, as Commons rate-limits, so allow about ten minutes for all of them; run it again to retry failures.
 
-Approved flags are asked for by name, another spelling or ISO code: `GET /api/v1/flags/Holland?format=png&width=400`, `GET /api/v1/flags/NLD/meta`, `uv run etch flag Holland -o nl.svg`, or `get_flag` on `/mcp`. The names come from [taxonomies](https://github.com/jburnhams/taxonomies) `data/places/` (copied by `tools/build_places_data.py`; fix a name there).
+Approved flags are asked for by name, another spelling or ISO code: `GET /api/v1/flags/Holland?format=png&width=400`, `GET /api/v1/flags/NLD/meta`, `uv run etch flag Holland -o nl.svg`, or `get_flag` on `/mcp`. The names are strata-taxonomy's (`GET /api/v1/places`), which takes them from [taxonomies](https://github.com/jburnhams/taxonomies) `data/places/`; fix a name there.
 
 ## Maps and globes
 

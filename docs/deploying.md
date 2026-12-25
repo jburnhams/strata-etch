@@ -35,6 +35,8 @@ uv run etch look add etch --title "Etch drawings"
 uv run etch import icons /home/ada/etch/src/etch/seeds/missing-word-concepts.json --noto /home/ada/iconify/noto --look etch
 ```
 
+Deploy strata-taxonomy first: Etch needs its `GET /api/v1/places` (flags and country names) and `POST /api/v1/understand` (matching by meaning), so check `curl -f <taxonomy url>/api/v1/places` answers before restarting Etch.
+
 Keep licence/attribution records and approved imports. Aliases, kinds, specs, regions and request specs must not invent canonical names. Accept a rollout only after its own checks:
 
 - `uv run strata-db check` passes fresh migration/model/downgrade checks on SQLite and Postgres with pgvector. A populated-copy rehearsal covers what an empty migration cannot.
@@ -44,4 +46,4 @@ Keep licence/attribution records and approved imports. Aliases, kinds, specs, re
 - Use strata-python's real `EtchClient` (`available`, `meta`, `svg`, `png`, `manifest`, `request`) with `STRATA_ETCH_URL` pointing to the deployment. Its SVG/PNG methods return raw bytes.
 - Snapshot/export consumers retain pinned bytes, full regions/specs, manifest hash and licence metadata. Test that a later live approval does not change an old pinned export.
 
-Drawing and close matching remain disabled until their real-model evaluation and adapter checks are done. `close_distance` is 0.35 (the eval's fitted value, checked on the live library); it only marks a match as `close` and accepts nothing by itself.
+Drawing and close matching remain disabled until their real-model evaluation and adapter checks are done. Matching by meaning is strata-taxonomy's, with its `close_distance`; it only marks a match as `close` and accepts nothing by itself.

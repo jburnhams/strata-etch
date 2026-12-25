@@ -2,7 +2,7 @@
 
 strata-models' `picture-match` eval matched names to concepts on text that included such a description (two other names
 and one plain sentence on what the picture shows), and it is what made the name match usable; so Etch stores one per
-concept and embeds it with the rest of the concept's text (`embeddings.concept_text`). The group, not a model id, is
+concept, and strata-taxonomy embeds it with the rest of the concept's words. The group, not a model id, is
 asked for, so whichever free model is up answers. The wording is machine-written and not checked by a person."""
 
 import json
