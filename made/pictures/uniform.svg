@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><path d="M256 100V78C256 66 286 66 286 45C286 12 228 12 226 45" fill="none" stroke="#78909c" stroke-width="13" stroke-linecap="round" />
+<path d="M180 326H332L350 482Q351 497 336 497H286Q273 497 271 483L256 390L241 483Q239 497 226 497H176Q161 497 162 482Z" fill="#78909c" />
+<path d="M306 340H332L350 482Q351 497 336 497H312Z" fill="#546e7a" />
+<path d="M194 374L184 468" fill="none" stroke="#b0bec5" stroke-width="10" stroke-linecap="round" />
+<path d="M205 90Q256 76 307 90L391 126Q418 138 426 170L466 326Q470 342 454 347L414 358Q399 361 395 346L368 250L372 344Q373 362 354 362H158Q139 362 140 344L144 250L117 346Q113 361 98 358L58 347Q42 342 46 326L86 170Q94 138 121 126Z" fill="#2f5da8" />
+<path d="M391 126Q418 138 426 170L466 326Q470 342 454 347L432 353L390 180Z M338 196L368 250L372 344Q373 362 354 362H314Q346 354 344 320Z" fill="#21437d" />
+<path d="M144 340H368L372 344Q373 362 354 362H158Q139 362 140 344Z" fill="#21437d" />
+<path d="M112 154Q98 165 93 190L73 272" fill="none" stroke="#6f9ae0" stroke-width="13" stroke-linecap="round" />
+<path d="M144 250L151 192M368 250L361 192" fill="none" stroke="#21437d" stroke-width="7" stroke-linecap="round" />
+<path d="M205 90Q256 76 307 90L256 252Z" fill="#ffffff" />
+<path d="M205 90L237 98L256 120L232 140Z M307 90L275 98L256 120L280 140Z" fill="#dceaf5" />
+<path d="M243 118H269L263 140L278 218L256 246L234 218L249 140Z" fill="#e53935" />
+<path d="M256 140H263L278 218L256 246Z" fill="#b71c1c" />
+<path d="M247 172L268 160L270 173L244 188ZM241 207L274 189L277 203L245 221Z" fill="#ffca28" />
+<path d="M205 90L180 101L191 160L212 164L204 184L256 260V236ZM307 90L332 101L321 160L300 164L308 184L256 260V236Z" fill="#4a7ac7" />
+<circle cx="256" cy="286" r="14" fill="#ffca28" /><circle cx="256" cy="328" r="14" fill="#ffca28" />
+<circle cx="251" cy="282" r="4" fill="#fff3c4" /><circle cx="251" cy="324" r="4" fill="#fff3c4" />
+<path d="M292 201Q317 209 344 201V236Q342 260 318 272Q294 260 292 236Z" fill="#ffca28" />
+<path d="M318 214L324 227L338 229L328 238L331 252L318 245L305 252L308 238L298 229L312 227Z" fill="#c62828" />
+<path d="M170 298H216M296 298H342" fill="none" stroke="#21437d" stroke-width="10" stroke-linecap="round" />
+</svg>

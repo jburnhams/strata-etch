@@ -2560,5 +2560,239 @@
   "ref": "made:rainy",
   "category": "describing",
   "svg": "pictures/rainy.svg"
+ },
+ {
+  "name": "tea",
+  "ref": "made:tea",
+  "category": "food",
+  "svg": "pictures/tea.svg"
+ },
+ {
+  "name": "money",
+  "ref": "made:money",
+  "category": "home",
+  "svg": "pictures/money.svg"
+ },
+ {
+  "name": "bag",
+  "ref": "made:bag",
+  "category": "home",
+  "svg": "pictures/bag.svg"
+ },
+ {
+  "name": "wind",
+  "ref": "made:wind",
+  "category": "weather",
+  "svg": "pictures/wind.svg"
+ },
+ {
+  "name": "water",
+  "ref": "made:water",
+  "category": "materials",
+  "svg": "pictures/water.svg"
+ },
+ {
+  "name": "gold",
+  "ref": "made:gold",
+  "category": "materials",
+  "svg": "pictures/gold.svg"
+ },
+ {
+  "name": "chocolate",
+  "ref": "made:chocolate",
+  "category": "food",
+  "svg": "pictures/chocolate.svg"
+ },
+ {
+  "name": "coffee",
+  "ref": "made:coffee",
+  "category": "food",
+  "svg": "pictures/coffee.svg"
+ },
+ {
+  "name": "letter",
+  "ref": "made:letter",
+  "category": "home",
+  "svg": "pictures/letter.svg"
+ },
+ {
+  "name": "page",
+  "ref": "made:page",
+  "category": "home",
+  "svg": "pictures/page.svg"
+ },
+ {
+  "name": "pot",
+  "ref": "made:pot",
+  "category": "home",
+  "svg": "pictures/pot.svg"
+ },
+ {
+  "name": "knife",
+  "ref": "made:knife",
+  "category": "home",
+  "svg": "pictures/knife.svg"
+ },
+ {
+  "name": "tray",
+  "ref": "made:tray",
+  "category": "home",
+  "svg": "pictures/tray.svg"
+ },
+ {
+  "name": "trousers",
+  "ref": "made:trousers",
+  "category": "clothes",
+  "svg": "pictures/trousers.svg"
+ },
+ {
+  "name": "city",
+  "ref": "made:city",
+  "category": "places",
+  "svg": "pictures/city.svg"
+ },
+ {
+  "name": "computer",
+  "ref": "made:computer",
+  "category": "tools",
+  "svg": "pictures/computer.svg"
+ },
+ {
+  "name": "toy",
+  "ref": "made:toy",
+  "category": "toys and music",
+  "svg": "pictures/toy.svg"
+ },
+ {
+  "name": "island",
+  "ref": "made:island",
+  "category": "nature",
+  "svg": "pictures/island.svg"
+ },
+ {
+  "name": "planet",
+  "ref": "made:planet",
+  "category": "nature",
+  "svg": "pictures/planet.svg"
+ },
+ {
+  "name": "snow",
+  "ref": "made:snow",
+  "category": "weather",
+  "svg": "pictures/snow.svg"
+ },
+ {
+  "name": "lightning",
+  "ref": "made:lightning",
+  "category": "weather",
+  "svg": "pictures/lightning.svg"
+ },
+ {
+  "name": "circle",
+  "ref": "made:circle",
+  "category": "shapes",
+  "svg": "pictures/circle.svg"
+ },
+ {
+  "name": "square",
+  "ref": "made:square",
+  "category": "shapes",
+  "svg": "pictures/square.svg"
+ },
+ {
+  "name": "oil",
+  "ref": "made:oil",
+  "category": "materials",
+  "svg": "pictures/oil.svg"
+ },
+ {
+  "name": "insect",
+  "ref": "made:insect",
+  "category": "animals",
+  "svg": "pictures/insect.svg"
+ },
+ {
+  "name": "dinosaur",
+  "ref": "made:dinosaur",
+  "category": "animals",
+  "svg": "pictures/dinosaur.svg"
+ },
+ {
+  "name": "soup",
+  "ref": "made:soup",
+  "category": "food",
+  "svg": "pictures/soup.svg"
+ },
+ {
+  "name": "pea",
+  "ref": "made:pea",
+  "category": "food",
+  "svg": "pictures/pea.svg"
+ },
+ {
+  "name": "rice",
+  "ref": "made:rice",
+  "category": "food",
+  "svg": "pictures/rice.svg"
+ },
+ {
+  "name": "sausage",
+  "ref": "made:sausage",
+  "category": "food",
+  "svg": "pictures/sausage.svg"
+ },
+ {
+  "name": "pin",
+  "ref": "made:pin",
+  "category": "home",
+  "svg": "pictures/pin.svg"
+ },
+ {
+  "name": "suitcase",
+  "ref": "made:suitcase",
+  "category": "home",
+  "svg": "pictures/suitcase.svg"
+ },
+ {
+  "name": "uniform",
+  "ref": "made:uniform",
+  "category": "clothes",
+  "svg": "pictures/uniform.svg"
+ },
+ {
+  "name": "helmet",
+  "ref": "made:helmet",
+  "category": "clothes",
+  "svg": "pictures/helmet.svg"
+ },
+ {
+  "name": "underwear",
+  "ref": "made:underwear",
+  "category": "clothes",
+  "svg": "pictures/underwear.svg"
+ },
+ {
+  "name": "cart",
+  "ref": "made:cart",
+  "category": "transport",
+  "svg": "pictures/cart.svg"
+ },
+ {
+  "name": "puzzle",
+  "ref": "made:puzzle",
+  "category": "toys and music",
+  "svg": "pictures/puzzle.svg"
+ },
+ {
+  "name": "piano",
+  "ref": "made:piano",
+  "category": "toys and music",
+  "svg": "pictures/piano.svg"
+ },
+ {
+  "name": "doll",
+  "ref": "made:doll",
+  "category": "toys and music",
+  "svg": "pictures/doll.svg"
  }
 ]

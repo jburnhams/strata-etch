@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
+<clipPath id="w"><path d="M113 222 C160 200 210 244 270 224 C320 208 360 206 399 222 L377 440 C372 494 140 494 135 440 Z" /></clipPath>
+</defs>
+<path d="M96 128 C96 84 416 84 416 128 L386 446 C380 518 132 518 126 446 Z" fill="#cfeafa" />
+<path d="M416 128 L386 446 C382 480 340 496 300 499 C350 480 362 460 366 430 L392 156 Z" fill="#a9d5f0" />
+<ellipse cx="256" cy="128" rx="140" ry="28" fill="#e9f7ff" />
+<path d="M113 222 C160 200 210 244 270 224 C320 208 360 206 399 222 L377 440 C372 494 140 494 135 440 Z" fill="#29a9f4" />
+<g clip-path="url(#w)">
+<path d="M365 190 L420 190 L400 500 L130 500 L130 440 C190 482 334 484 346 420 Z" fill="#1580d0" />
+</g>
+<path d="M113 222 C130 192 382 190 399 222 C360 206 320 208 270 224 C210 244 160 200 113 222 Z" fill="#6fcbfa" />
+<path d="M168 214 C196 196 204 170 190 138 C180 120 148 112 146 86 C144 56 190 52 194 82 C196 102 218 112 234 144 C244 116 238 92 232 70 C220 14 296 12 286 68 C280 96 270 122 280 156 C292 128 316 116 326 100 C330 68 380 70 376 104 C372 132 342 128 326 150 C310 172 316 198 348 214 C300 244 214 244 168 214 Z" fill="#29a9f4" />
+<path d="M280 156 C292 128 316 116 326 100 C340 122 370 122 376 104 C372 132 342 128 326 150 C310 172 316 198 348 214 C320 233 282 238 252 235 C292 222 284 190 280 156 Z" fill="#1580d0" />
+<g fill="none" stroke="#c5ecff" stroke-linecap="round" stroke-width="11">
+<path d="M245 56 C245 45 252 39 261 38" />
+<path d="M160 82 Q162 72 171 70" />
+<path d="M340 97 Q344 89 353 89" />
+<path d="M206 200 Q215 185 215 170" />
+</g>
+<g fill="none" stroke-linecap="round">
+<path d="M96 128 C96 172 416 172 416 128" stroke="#8ec9ee" stroke-width="12" />
+<path d="M126 184 L152 434" stroke="#ffffff" stroke-width="20" />
+<path d="M157 466 L159 468" stroke="#ffffff" stroke-width="16" />
+</g>
+<circle cx="208" cy="330" r="13" fill="#9bdcff" />
+<circle cx="307" cy="382" r="18" fill="#9bdcff" />
+<circle cx="285" cy="292" r="9" fill="#9bdcff" />
+</svg>

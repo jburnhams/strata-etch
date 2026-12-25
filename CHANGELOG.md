@@ -17,6 +17,10 @@ Asked (Jonathan): connect Etch and threedee to strata-taxonomy, which owns the w
 
 ## 2026-12-25
 
+**Pictures for the new concepts** — strata-taxonomy gave more key-concept words a concept of their own.
+
+- **new** `made/pictures/`: 39 more drawings, made the same way, to be loaded as candidates.
+
 **Our own pictures for the key concepts** — asked: see which other key concepts have no picture and add them, with
 scripts that generate them.
 

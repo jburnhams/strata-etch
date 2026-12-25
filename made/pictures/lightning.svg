@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" />
+
+<path fill="#ffca28" stroke="#ffca28" stroke-width="16" stroke-linejoin="round" d="M210 30 L356 30 Q378 32 368 52 L300 190 L396 190 Q420 193 406 215 L170 486 Q150 502 156 478 L212 302 L126 302 Q104 300 112 278 L190 45 Q196 30 210 30 Z" />
+
+<path fill="#f59f00" d="M326 30 L356 30 Q378 32 368 52 L300 190 L282 224 L260 208 Z" />
+<path fill="#f59f00" d="M260 196 L300 190 L396 190 Q420 193 406 215 L170 486 Q150 502 156 478 L166 446 L360 222 L260 222 Z" />
+<path fill="#f59f00" d="M126 302 L212 302 L204 328 L220 274 L120 274 L112 278 Q104 300 126 302 Z" />
+
+<path fill="none" stroke="#fff59d" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" d="M216 58 L155 240" />
+<path fill="none" stroke="#fff59d" stroke-width="20" stroke-linecap="round" d="M239 57 L262 57" />
+</svg>

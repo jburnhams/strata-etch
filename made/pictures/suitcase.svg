@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
+<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs><clipPath id="body"><rect x="36" y="140" width="440" height="312" rx="56" /></clipPath></defs>
+<path fill="#5D4037" d="M164 164V100Q164 52 214 52H298Q348 52 348 100V164H306V108Q306 94 290 94H222Q206 94 206 108V164Z" />
+<path fill="none" stroke="#8D6E63" stroke-width="10" stroke-linecap="round" d="M180 120V102Q181 72 212 68H250" />
+<rect x="90" y="430" width="64" height="44" rx="18" fill="#4E342E" />
+<rect x="358" y="430" width="64" height="44" rx="18" fill="#4E342E" />
+<g clip-path="url(#body)">
+<rect x="36" y="140" width="440" height="312" fill="#F4773C" />
+<path fill="#D8551F" d="M476 140V452H36V398Q60 420 110 420H390Q442 420 442 368V140Z" />
+<rect x="106" y="140" width="48" height="312" fill="#8D5A3B" />
+<rect x="358" y="140" width="48" height="312" fill="#8D5A3B" />
+<rect x="138" y="140" width="16" height="312" fill="#6D4029" />
+<rect x="390" y="140" width="16" height="312" fill="#6D4029" />
+</g>
+<path fill="none" stroke="#FFB48A" stroke-width="16" stroke-linecap="round" d="M62 232V206Q64 170 90 166" />
+<path fill="none" stroke="#FFB48A" stroke-width="16" stroke-linecap="round" d="M180 166H240" />
+<g fill="#FFCA28">
+<rect x="100" y="202" width="60" height="48" rx="12" />
+<rect x="352" y="202" width="60" height="48" rx="12" />
+<rect x="152" y="134" width="66" height="34" rx="12" />
+<rect x="294" y="134" width="66" height="34" rx="12" />
+</g>
+<g fill="#C98F00">
+<rect x="112" y="228" width="36" height="12" rx="6" />
+<rect x="364" y="228" width="36" height="12" rx="6" />
+</g>
+<g fill="#FFF3B0">
+<rect x="110" y="209" width="24" height="9" rx="4.5" />
+<rect x="362" y="209" width="24" height="9" rx="4.5" />
+</g>
+<circle cx="256" cy="300" r="55" fill="#29B6F6" />
+<path fill="#0288D1" d="M295 261A55 55 0 0 1 217 339Q283 340 295 261Z" />
+<path fill="#FFFFFF" d="M256 266L266 289L291 292L272 309L278 334L256 321L234 334L240 309L221 292L246 289Z" />
+</svg>
