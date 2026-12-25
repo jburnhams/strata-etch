@@ -57,6 +57,9 @@ export function Others({ p }: { p: PictureDetail }) {
   )
 }
 
+/** A brief is read in full: a node, not a string, which the list would cut to one line. `null` prints as missing. */
+const full = (text: string) => (text.trim() ? <span className="whitespace-pre-wrap break-words">{text}</span> : null)
+
 export function Brief({ p }: { p: PictureDetail }) {
   return (
     <section aria-labelledby="structured-brief" className="grid gap-2">
@@ -69,12 +72,12 @@ export function Brief({ p }: { p: PictureDetail }) {
           items={[
             { term: 'Spec version', value: p.spec_version },
             { term: 'Kind', value: p.spec.kind },
-            { term: 'Description', value: orMissing(p.spec.alt) },
-            { term: 'Labels', value: orMissing(p.spec.labels.join(', ')) },
-            { term: 'Relations', value: orMissing(p.spec.relations.join(', ')) },
-            { term: 'Forbidden', value: orMissing(p.spec.forbidden.join(', ')) },
-            { term: 'Elements', value: JSON.stringify(p.spec.elements) },
-            { term: 'Canvas', value: JSON.stringify(p.spec.canvas) },
+            { term: 'Description', value: full(p.spec.alt) },
+            { term: 'Labels', value: full(p.spec.labels.join(', ')) },
+            { term: 'Relations', value: full(p.spec.relations.join('\n')) },
+            { term: 'Forbidden', value: full(p.spec.forbidden.join('\n')) },
+            { term: 'Elements', value: full(p.spec.elements.map(element => JSON.stringify(element)).join('\n')) },
+            { term: 'Canvas', value: full(JSON.stringify(p.spec.canvas)) },
           ]}
         />
       ) : (
