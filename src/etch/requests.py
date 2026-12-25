@@ -37,7 +37,7 @@ def best_picture_id(
     db: Session, concept: Concept, audience: str | None = None, tags: str = ""
 ) -> tuple[bool, int | None]:
     """`(has_pictures, id)`: whether the concept has any picture, and the approved one a request is answered with, by the
-    rules in `strata_python.assets` (`AssetLibrary.best`). Shared with `embeddings.match`, so both say the same picture."""
+    rules in `strata_python.assets` (`AssetLibrary.best`). Shared with matching by meaning (`embeddings.match`), so both say the same picture."""
     first, then = by_look(db, audience)
     best = PICTURES.best(db, concept, tags, first=first, then=then)
     if best is not None:

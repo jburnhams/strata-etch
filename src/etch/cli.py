@@ -21,7 +21,6 @@
     etch jobs [--refresh] / etch cancel JOB                                    list drawings, collect finished ones, stop one
     etch check [PICTURE ...]                                                   match pictures against the library (strata-models)
     etch describe [--all] [--limit N]                                          write a one-line description of each concept (strata-models free group)
-    etch embed [--all] [--model NAME]                                          embed the concepts' text (strata-models)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
     etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
@@ -36,6 +35,7 @@ from typing import TYPE_CHECKING, Any, cast, get_args
 
 from strata_python import cli as shared
 from strata_python.client import Rejected, Unavailable
+from strata_python.client import Unavailable as ServiceDown
 from strata_python.clients import models
 from strata_python.clients.taxonomy import TaxonomyClient
 from strata_python.http import HttpError
@@ -563,26 +563,14 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_embed(args: argparse.Namespace) -> int:
-    with db.session() as s:
-        try:
-            r = embeddings.build(s, everything=args.all, model=args.model)
-        except models.Unavailable as e:
-            sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
-    _say(
-        args, r.model_dump(mode="json"), f"{r.embedded} concepts embedded, {r.up_to_date} up to date (model {r.model})"
-    )
-    return 0
-
-
 def cmd_match(args: argparse.Namespace) -> int:
     with db.session() as s:
         try:
             found = embeddings.match(s, args.name, args.limit)
         except ValueError as e:
             sys.exit(str(e))
-        except models.Unavailable as e:
-            sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
+        except ServiceDown as e:
+            sys.exit(f"Matching by meaning is not available ({e}); start strata-taxonomy and strata-models.")
     if args.json:
         print(json.dumps([m.model_dump(mode="json") for m in found], indent=1))
         return 0
@@ -852,11 +840,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     sw.add_argument("--note", help="anything the writer should know: what it is for, what must be told apart")
     sw.add_argument("--json", action="store_true")
     sw.set_defaults(fn=cmd_spec_write)
-    em = sub.add_parser("embed", help="embed the concepts' text with strata-models, so names can be matched by meaning")
-    em.add_argument("--all", action="store_true", help="embed every concept again (adopting a new model)")
-    em.add_argument("--model", help="the text-embed model to pin (default: the service's)")
-    em.add_argument("--json", action="store_true")
-    em.set_defaults(fn=cmd_embed)
     mt = sub.add_parser("match", help="the concepts nearest a name in meaning, with their distance")
     mt.add_argument("name")
     mt.add_argument("--limit", type=int, default=5)

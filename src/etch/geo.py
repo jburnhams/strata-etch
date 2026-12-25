@@ -9,12 +9,15 @@ import json
 import math
 import re
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import Field
+from strata_python.clients import taxonomy
 from strata_python.contracts import ApiModel
+
+from etch import words as vocabulary
 
 DATA = Path(__file__).resolve().parent / "geodata" / "geodata.json.gz"
 Ring = list[list[float]]
@@ -32,16 +35,6 @@ WINDOWS: dict[str, tuple[float, float, float, float]] = {
     "South America": (-83, -57, -33, 14),
 }
 NATIONS = ("England", "Scotland", "Wales", "Northern Ireland")
-COUNTRY_ALIASES = {
-    "usa": "United States of America",
-    "us": "United States of America",
-    "america": "United States of America",
-    "united states": "United States of America",
-    "china": "People's Republic of China",
-    "britain": "United Kingdom",
-    "great britain": "United Kingdom",
-    "holland": "Netherlands",
-}
 # Natural Earth files a few capitals under their own language's spelling.
 CITY_NAMES = {"København": "Copenhagen"}
 UK_NAMES = {"uk", "united kingdom", "britain", "great britain", "british isles"}
@@ -134,7 +127,8 @@ def places() -> tuple[Place, ...]:
 
 
 @cache
-def _by_name() -> dict[str, list[Place]]:
+def _named() -> dict[str, list[Place]]:
+    """The gazetteer's own names."""
     index: dict[str, list[Place]] = {}
     for p in places():
         index.setdefault(fold(p.name), []).append(p)
@@ -142,9 +136,30 @@ def _by_name() -> dict[str, list[Place]]:
         short = fold(c["short"])
         if short not in index:
             index[short] = index[fold(c["name"])]
-    for alias, name in COUNTRY_ALIASES.items():
-        index.setdefault(alias, index[fold(name)])
     return index
+
+
+@lru_cache(maxsize=1)
+def _with_common(listed: tuple[taxonomy.Place, ...]) -> dict[str, list[Place]]:
+    """With the everyday words for a country ("America", "Holland"), which are strata-taxonomy's."""
+    index = dict(_named())
+    codes = {c["code"]: c["name"] for c in data()["countries"]}
+    for p in listed:
+        if not p.common:
+            continue
+        ours = next((fold(w) for w in (*p.preferred, *p.short, *p.official) if fold(w) in index), "")
+        ours = ours or fold(codes.get(p.iso3, ""))
+        if ours:
+            for word in p.common:
+                index.setdefault(fold(word), index[ours])
+    return index
+
+
+def _by_name() -> dict[str, list[Place]]:
+    try:
+        return _with_common(vocabulary.places())
+    except taxonomy.Unavailable:
+        return _named()  # a map can still be drawn by its proper names; ask again next time
 
 
 def find(name: str) -> Place:

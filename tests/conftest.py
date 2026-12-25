@@ -4,6 +4,7 @@ HTTP, the `fake_*` last-resort doubles, the `integration` marker under tests/int
 declares its database (`[tool.strata-db]`), `db_session`, `db_engine`, `db_url` and `db_env` on a freshly migrated
 SQLite copy (or a throwaway Postgres with `--pg`). The sample catalogue and icon sets are in tests/utils/sample.py."""
 
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -11,7 +12,15 @@ import pytest
 from fastapi.testclient import TestClient
 from sample import Sample, write_sample
 from sqlalchemy.orm import Session
+from strata_python.clients.taxonomy import Place
 from strata_python.clients.taxonomy_memory import MemoryTaxonomy
+
+# strata-taxonomy's places, as it serves them (a copy of its data).
+PLACES = tuple(
+    Place.from_json({"name": p["preferred"][0], **p})
+    for p in json.loads((Path(__file__).parent / "utils" / "places.json").read_text(encoding="utf-8"))["places"]
+    if p["preferred"]
+)
 
 
 @pytest.fixture(autouse=True)
@@ -20,6 +29,7 @@ def taxonomy(monkeypatch: pytest.MonkeyPatch) -> Iterator[MemoryTaxonomy]:
     from etch.words import VOCABULARY
 
     memory = MemoryTaxonomy()
+    memory.listed = PLACES
     before = VOCABULARY.client
     VOCABULARY.use(memory)
     with memory.serve() as url:

@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25
+
+**strata-taxonomy reads requests; Etch keeps the pictures.** Asked: taxonomy should own the understanding of a request.
+
+- `embeddings.py`: matching by meaning asks strata-taxonomy; `models.py`, **new** migration drops `concept_embeddings`; `cli.py` loses `etch embed`; `settings.py` loses `close_distance`.
+- `places.py`, `geo.py`, `words.py`: country names come from `GET /api/v1/places`. `geodata/places.json` and `tools/build_places_data.py` moved to strata-taxonomy.
+
 ## 2026-12-25 (unchecked pictures)
 
 **A picture with no library check is no longer a 404 (branch `claude/project-thread-738ib8`)**

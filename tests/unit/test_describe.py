@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.testing import FakeModels
 
-from etch import cli, describe, embeddings
+from etch import cli, describe
 from etch.models import Concept
 
 
@@ -50,11 +50,11 @@ def test_parse_ignores_what_is_not_a_json_object():
     assert describe._parse('{"a": " two   words ", "b": 3, "c": ""}') == {"a": "two words"}  # pyright: ignore[reportPrivateUsage]
 
 
-def test_the_description_is_part_of_the_embedded_text(library: Session):
+def test_the_description_is_told_to_strata_taxonomy_which_embeds_it(library: Session):
     cat = library.get(Concept, 1)
     assert cat is not None
     say(library, cat.name, description="A small furry pet.")
-    assert embeddings.concept_text(cat).endswith("A small furry pet.")
+    assert cat.description == "A small furry pet."
 
 
 def test_the_describe_command_reports_and_needs_the_service(

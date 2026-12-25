@@ -18,7 +18,6 @@ from etch.assets import PICTURES
 from etch.models import (
     Concept,
     ConceptClipText,
-    ConceptEmbedding,
     DrawingJob,
     Look,
     Picture,
@@ -294,8 +293,7 @@ def merge(db: Session, keep: str, other: str, tag: str = "") -> ConceptDetail:
     db.execute(update(PictureCheck).where(PictureCheck.best_concept_id == gone.id).values(best_concept_id=kept.id))
 
     db.flush()
-    for model in (ConceptEmbedding, ConceptClipText):
-        db.execute(delete(model).where(model.concept_id == gone.id))
+    db.execute(delete(ConceptClipText).where(ConceptClipText.concept_id == gone.id))
     refs_merged = kept.said.id, gone.said.id
     db.execute(delete(Concept).where(Concept.id == gone.id))
     # Last, so that a refusal there leaves both as they were here too.

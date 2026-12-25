@@ -931,8 +931,6 @@ export interface components {
             agent_url: string;
             /** Author Model */
             author_model: string;
-            /** Close Distance */
-            close_distance: string;
             /** Default Look */
             default_look: string;
             /** Judge Model */
@@ -1486,8 +1484,9 @@ export interface components {
         };
         /**
          * Match
-         * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` says it is within the
-         *     `close_distance` setting; `picture_id` is the approved picture a request for its name (in no look in particular) would be answered with, if any.
+         * @description A concept near a name. `distance` is cosine distance (0 the same direction, up to 2); `close` is strata-taxonomy's
+         *     word on whether it is near enough to count; `picture_id` is the approved picture a request for its name (in no look
+         *     in particular) would be answered with, if any.
          */
         Match: {
             /** Category */

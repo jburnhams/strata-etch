@@ -13,7 +13,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/pictures/{id}/decisions                            immutable review audit history
     POST   /api/pictures/{id}/approve | /unapprove | /reject        approve/reopen candidates or reject pending ones {note?, reason?}
     GET    /api/pictures/{id}/check                                  what matching it against the library found (`etch check`), or null
-    GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (needs `etch embed`)
+    GET    /api/concepts/match?name=&limit=                          concepts nearest a name in meaning (asks strata-taxonomy)
     GET    /api/concepts?q=&show=several|waiting|gaps&after=&limit=       concepts by name, with how many pictures each has
     GET    /api/concepts/{id}                                        one concept with every picture it has
     POST   /api/pictures/{id}/prefer                                 make it the concept's preferred picture

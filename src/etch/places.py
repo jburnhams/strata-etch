@@ -1,14 +1,13 @@
-"""Which country a word means: by name, former or other spelling, or ISO 3166 code. The data is taxonomies'
-(`geodata/places.json`, built by `tools/build_places_data.py`); nothing about a country's names is decided here."""
+"""Which country a word means: by name, former or other spelling, or ISO 3166 code. The names are strata-taxonomy's
+(`words.places`); nothing about a country's names is decided here."""
 
 import functools
-import json
 import unicodedata
-from pathlib import Path
 
+from strata_python.clients.taxonomy import Place
 from strata_python.contracts import ApiModel
 
-DATA = Path(__file__).parent / "geodata" / "places.json"
+from etch import words as vocabulary
 
 
 class Country(ApiModel):
@@ -35,17 +34,38 @@ def fold(text: str) -> str:
     return " ".join(words[1:] if words[:1] == ["the"] else words)
 
 
-@functools.cache
 def countries() -> tuple[Country, ...]:
-    data = json.loads(DATA.read_text(encoding="utf-8"))
-    return tuple(Country.model_validate(p) for p in data["places"] if p["preferred"])
+    return _countries(vocabulary.places())
 
 
-@functools.cache
+@functools.lru_cache(maxsize=1)
+def _countries(listed: tuple[Place, ...]) -> tuple[Country, ...]:
+    return tuple(
+        Country(
+            id=p.id,
+            iso2=p.iso2,
+            iso3=p.iso3,
+            type=p.type,
+            status=p.status,
+            preferred=list(p.preferred),
+            official=list(p.official),
+            short=list(p.short),
+            alias=list(p.alias),
+        )
+        for p in listed
+        if p.kind == "country"
+    )
+
+
 def _index() -> tuple[dict[str, list[Country]], ...]:
+    return _indexed(vocabulary.places())
+
+
+@functools.lru_cache(maxsize=1)
+def _indexed(listed: tuple[Place, ...]) -> tuple[dict[str, list[Country]], ...]:
     """One table per strength of match, strongest first: a preferred name beats a code, which beats an alias."""
     tables: tuple[dict[str, list[Country]], ...] = ({}, {}, {}, {})
-    for c in countries():
+    for c in _countries(listed):
         codes = [c.id, c.iso2, c.iso3]
         for table, words in zip(tables, (c.preferred, codes, c.official + c.short, c.alias), strict=True):
             # "Myanmar (Burma)" is found by either word too.
