@@ -9,6 +9,14 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - `embeddings.py`: matching by meaning asks strata-taxonomy; `models.py`, **new** migration drops `concept_embeddings`; `cli.py` loses `etch embed`; `settings.py` loses `close_distance`.
 - `places.py`, `geo.py`, `words.py`: country names come from `GET /api/v1/places`. `geodata/places.json` and `tools/build_places_data.py` moved to strata-taxonomy.
 
+## 2026-12-25 (the brief first, in full)
+
+**The structured brief leads a picture's details and is never cut off (branch `claude/project-thread-738ib8`)**
+Jonathan: show the structure first and fully, it was truncated.
+
+- `web/src/screens/PictureDetails.tsx`: brief values wrap; one line per element, relation and forbidden item.
+- `web/src/screens/ReviewScreen.tsx`, `PictureScreen.tsx`: the brief comes first. Visual baselines.
+
 ## 2026-12-25 (unchecked pictures)
 
 **A picture with no library check is no longer a 404 (branch `claude/project-thread-738ib8`)**

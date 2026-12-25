@@ -52,6 +52,25 @@ describe('Review screen', () => {
     await user.keyboard('u')
   })
 
+  it('shows the structured brief ahead of the decision fields', async () => {
+    const [first] = queueOfThree()
+    mock.specs[first.id] = {
+      kind: 'illustration',
+      alt: 'A ripe banana',
+      elements: [],
+      relations: ['stem joins the fruit', 'tip points down'],
+      labels: [],
+      forbidden: [],
+      first_scene: '',
+      canvas: {},
+    }
+    renderApp('/review')
+    const relations = await screen.findByText(/stem joins the fruit/)
+    expect(relations).toHaveTextContent('tip points down')
+    const reason = screen.getByRole('combobox', { name: 'Reason, if rejecting' })
+    expect(relations.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('brings a picture back when the server refuses', async () => {
     const [first] = queueOfThree()
     server.use(rejectFails)

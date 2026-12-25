@@ -165,6 +165,7 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
         height={256}
         className="size-64 rounded-surface border border-border bg-card object-contain p-4"
       />
+      <Brief p={p} />
       <Provenance p={p} />
       {p.drawing && <DrawingSection d={p.drawing} />}
       {p.status === 'candidate' && <CheckSection id={p.id} />}
@@ -181,7 +182,6 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
           onCancel={() => setShowReject(false)}
         />
       )}
-      <Brief p={p} />
       <Regions p={p} />
       <History id={p.id} />
       <div className="flex flex-wrap gap-3">
