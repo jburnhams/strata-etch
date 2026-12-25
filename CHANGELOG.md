@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25 (newest approved picture)
+
+**Of equally good approved pictures, the newest answers (branch `claude/newest-wins`)**
+Jonathan asked for the most recent where several are approved.
+
+- `pyproject.toml`, `uv.lock`: strata-python 1.3.2, where the rule is.
+
 ## 2026-12-25 (a second-choice look)
 
 **A concept can be asked for in one look, else another (branch `claude/fallback-look`)**
