@@ -40,6 +40,7 @@ from etch.specs import (
     PictureMeta,
     PictureRegion,
     PictureSpec,
+    Shows,
     parse_regions,
     regions_hash,
 )
@@ -323,6 +324,7 @@ def meta_by_name(db: Session, name: str, look: str | None = None, tags: Sequence
         licence=lk.licence,
         attribution=lk.attribution,
         tags=p.tags.split(),
+        shows=Shows.model_validate(p.shows) if p.shows else None,
     )
 
 

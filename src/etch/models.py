@@ -155,6 +155,8 @@ class Picture(AssetRow, Base, kw_only=True):
     source_ref: Mapped[str] = mapped_column(String(160), default="")  # where an import came from: "noto:cat"
     spec_id: Mapped[int | None] = mapped_column(ForeignKey("specs.id", ondelete="SET NULL"), default=None, index=True)
     regions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
+    # What it can be seen to show (`specs.Shows`), the facts that are set only. None: nobody has recorded any.
+    shows: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), default=None)
 
 
 class PictureDecision(DecisionRow, Base):

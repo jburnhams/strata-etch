@@ -225,6 +225,16 @@
       "title": "Preferred",
       "type": "boolean"
      },
+     "shows": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Shows-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "status": {
       "title": "Status",
       "type": "string"
@@ -237,7 +247,8 @@
      "status",
      "origin",
      "picture_tags",
-     "preferred"
+     "preferred",
+     "shows"
     ],
     "title": "ConceptPicture",
     "type": "object"
@@ -2340,6 +2351,16 @@
       ],
       "title": "Regions"
      },
+     "shows": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Shows-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "spec_version": {
       "anyOf": [
        {
@@ -2375,7 +2396,8 @@
      "alt",
      "licence",
      "attribution",
-     "tags"
+     "tags",
+     "shows"
     ],
     "title": "PictureMeta",
     "type": "object"
@@ -2990,6 +3012,166 @@
      "detail"
     ],
     "title": "ServiceStatus",
+    "type": "object"
+   },
+   "Shows-Input": {
+    "additionalProperties": false,
+    "description": "What a picture can be seen to show, so that a question about a scene is asked only when the picture answers it\n(`strata_python.scene_questions`). A fact left out is not known, never \"no\": a table of several colours, or one\nnobody has looked at, has no `colour`. What a thing is made of cannot be seen, so it has no place here.",
+    "properties": {
+     "colour": {
+      "anyOf": [
+       {
+        "enum": [
+         "red",
+         "orange",
+         "yellow",
+         "green",
+         "blue",
+         "purple",
+         "pink",
+         "brown",
+         "grey",
+         "black",
+         "white"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Colour"
+     },
+     "doing": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doing"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Part"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "enum": [
+         "whole",
+         "broken",
+         "lit",
+         "burnt",
+         "fallen",
+         "upright"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     }
+    },
+    "title": "Shows",
+    "type": "object"
+   },
+   "Shows-Output": {
+    "additionalProperties": false,
+    "description": "What a picture can be seen to show, so that a question about a scene is asked only when the picture answers it\n(`strata_python.scene_questions`). A fact left out is not known, never \"no\": a table of several colours, or one\nnobody has looked at, has no `colour`. What a thing is made of cannot be seen, so it has no place here.",
+    "properties": {
+     "colour": {
+      "anyOf": [
+       {
+        "enum": [
+         "red",
+         "orange",
+         "yellow",
+         "green",
+         "blue",
+         "purple",
+         "pink",
+         "brown",
+         "grey",
+         "black",
+         "white"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Colour"
+     },
+     "doing": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doing"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Part"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "enum": [
+         "whole",
+         "broken",
+         "lit",
+         "burnt",
+         "fallen",
+         "upright"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     }
+    },
+    "required": [
+     "colour",
+     "state",
+     "part",
+     "doing"
+    ],
+    "title": "Shows",
     "type": "object"
    },
    "TagsIn": {
@@ -3684,6 +3866,55 @@
      }
     },
     "summary": "Reject Picture"
+   }
+  },
+  "/api/pictures/{picture_id}/shows": {
+   "put": {
+    "operationId": "put_picture_shows_api_pictures__picture_id__shows_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Shows-Input"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConceptDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Picture Shows"
    }
   },
   "/api/pictures/{picture_id}/svg": {

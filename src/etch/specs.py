@@ -8,12 +8,13 @@ import json
 from collections.abc import Sequence
 from typing import Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.assets.store import NOT_NAMES
 from strata_python.clients.taxonomy import ConceptName
 from strata_python.contracts import ApiModel
+from strata_python.scene import Colour, State
 
 from etch.assets import resolve_concept
 from etch.iconsets import refuse_icon_set
@@ -102,6 +103,25 @@ class PictureSpec(ApiModel):
     first_scene: str = ""
 
 
+class Shows(ApiModel):
+    """What a picture can be seen to show, so that a question about a scene is asked only when the picture answers it
+    (`strata_python.scene_questions`). A fact left out is not known, never "no": a table of several colours, or one
+    nobody has looked at, has no `colour`. What a thing is made of cannot be seen, so it has no place here."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    colour: Colour | None = None  # the one colour a child would call it
+    state: State | None = None
+    part: str | None = Field(default=None, min_length=1, max_length=40)  # the broken part of a broken thing
+    doing: str | None = Field(default=None, min_length=1, max_length=20)  # what a person or animal is doing
+
+    @model_validator(mode="after")
+    def _broken(self) -> "Shows":
+        if self.part and self.state != "broken":
+            raise ValueError("Only a broken thing has a broken part.")
+        return self
+
+
 class PictureMeta(ApiModel):
     """Metadata returned for a picture resolved by descriptive name."""
 
@@ -117,6 +137,7 @@ class PictureMeta(ApiModel):
     licence: str
     attribution: str
     tags: list[str]
+    shows: Shows | None = None  # none until someone records it
 
 
 class ManifestItem(ApiModel):

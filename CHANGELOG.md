@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-25 (what a picture shows)
+
+**A picture records what can be seen in it: its colour, its state, a broken part, what someone is doing (branch `claude/project-thread-iesqfr`)**
+Jonathan: the test scene of strata-taxonomy's master plan. A scene that says "blue, broken" over a drawing of a brown, whole table would ask questions with the wrong answer, so an app needs to know what the drawing shows.
+
+- `src/etch/models.py`, **new** migration `937daf842c55`: `pictures.shows`, empty for every picture until it is recorded. A fact not recorded is not known, never "no".
+- `src/etch/specs.py`: `Shows`, in the words of `strata_python.scene`. What a thing is made of cannot be seen, so it is refused.
+- `src/etch/concepts.py`, `src/etch/library.py`, `src/etch/server/app.py`: `PUT /api/pictures/{id}/shows`, and `shows` in a picture's `/api/v1/` metadata and in its concept.
+- `src/etch/cli.py`: `etch shows 12 --colour blue --state broken --part leg`.
+- Tests, `web/openapi.json`, `web/src/api.generated.ts`, `web/src/mocks/handlers.ts`, `README.md`, `AGENTS.md`. The web app does not show it yet.
+
 ## 2026-12-24 (names live in strata-taxonomy)
 
 - **`etch jobs --refresh` collects every unfinished drawing.** Asked: add stories to Etch as they are drawn. It only looked at the 50 newest, so an older finished one was never stored.
