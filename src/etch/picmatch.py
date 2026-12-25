@@ -75,7 +75,7 @@ def build(db: Session) -> BuildResult:
     todo = [
         p
         for p in db.scalars(select(Picture).where(Picture.status.in_(("approved", "candidate"))).order_by(Picture.id))
-        if p.id not in held or held[p.id].svg_sha256 != p.svg_sha256 or held[p.id].model != MODEL
+        if p.id not in held or held[p.id].svg_sha256 != p.sha256 or held[p.id].model != MODEL
     ]
     for i in range(0, len(todo), PICTURE_BATCH):
         batch = todo[i : i + PICTURE_BATCH]
@@ -89,12 +89,10 @@ def build(db: Session) -> BuildResult:
         for p, vector in zip(batch, made.images, strict=True):
             row = held.get(p.id)
             if row is None:
-                held[p.id] = row = PictureEmbedding(
-                    picture_id=p.id, model=MODEL, svg_sha256=p.svg_sha256, vector=vector
-                )
+                held[p.id] = row = PictureEmbedding(picture_id=p.id, model=MODEL, svg_sha256=p.sha256, vector=vector)
                 db.add(row)
             else:
-                row.model, row.svg_sha256, row.vector = MODEL, p.svg_sha256, vector
+                row.model, row.svg_sha256, row.vector = MODEL, p.sha256, vector
         db.commit()
     texts = {t.concept_id: t for t in db.scalars(select(ConceptClipText))}
     stale = [
@@ -125,7 +123,7 @@ def check(db: Session, picture_id: int) -> PictureCheck:
     if pic is None:
         raise KeyError(f"There is no picture {picture_id}.")
     own = db.scalar(select(PictureEmbedding).where(PictureEmbedding.picture_id == pic.id))
-    if own is None or own.svg_sha256 != pic.svg_sha256:
+    if own is None or own.svg_sha256 != pic.sha256:
         raise ValueError(f"Picture {pic.id} has not been embedded: run `etch check` first.")
     text = db.scalar(select(ConceptClipText).where(ConceptClipText.concept_id == pic.concept_id))
     approved = {p.id: p for p in db.scalars(select(Picture).where(Picture.status == "approved", Picture.id != pic.id))}

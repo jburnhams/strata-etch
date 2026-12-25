@@ -343,7 +343,7 @@ def put_picture(
         concept_id=concept.id,
         look_id=look.id,
         svg=svg,
-        svg_sha256=sha,
+        sha256=sha,
         origin=origin,
         source_ref=source_ref or f"{origin}:{sha[:16]}",
         status=status,

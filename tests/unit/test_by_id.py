@@ -90,9 +90,7 @@ def test_a_second_choice_of_look_is_taken_when_the_first_has_no_picture(library:
     concept = client.get("/api/v1/sources/noto:cat/meta").json()["concept_id"]
     first = add_look(library, "first", "First")
     other = add_look(library, "other", "Other")
-    theirs = Picture(
-        concept_id=cat.concept_id, look_id=other.id, svg=cat.svg, svg_sha256=cat.svg_sha256, origin=cat.origin
-    )
+    theirs = Picture(concept_id=cat.concept_id, look_id=other.id, svg=cat.svg, sha256=cat.sha256, origin=cat.origin)
     theirs.status = "approved"
     library.add(theirs)
     library.commit()
@@ -104,9 +102,7 @@ def test_a_second_choice_of_look_is_taken_when_the_first_has_no_picture(library:
 
     assert answered(look="first") == cat.id  # the default look, with no second choice
     assert answered(look="first", fallback="other") == theirs.id
-    mine = Picture(
-        concept_id=cat.concept_id, look_id=first.id, svg=cat.svg, svg_sha256=cat.svg_sha256, origin=cat.origin
-    )
+    mine = Picture(concept_id=cat.concept_id, look_id=first.id, svg=cat.svg, sha256=cat.sha256, origin=cat.origin)
     mine.status = "approved"
     library.add(mine)
     library.commit()

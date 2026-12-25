@@ -61,9 +61,7 @@ def save(db: Session, req: DrawnRequest, concept_name: str | None = None) -> Dra
     if db.scalar(select(Look.id).where(Look.name == out.look)) is None:
         importer.add_look(db, out.look, out.look.replace("-", " ").capitalize(), "", ATTRIBUTION)
     digest = library.digest(out.svg)
-    same = db.scalar(
-        select(Picture).where(Picture.concept_id.in_(concept_ids(db, out.name)), Picture.svg_sha256 == digest)
-    )
+    same = db.scalar(select(Picture).where(Picture.concept_id.in_(concept_ids(db, out.name)), Picture.sha256 == digest))
     if same is None:
         canvas = {"drawn": {"kind": req.kind, "params": req.params}}
         spec = PictureSpec(kind="diagram", canvas=canvas, alt=out.alt)

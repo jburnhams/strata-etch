@@ -4,10 +4,10 @@ Nine tables:
 - `looks`: a visual family (`noto`, `lucide`, and future audience variants).
 - `concepts`: what a picture shows, as a reference to strata-taxonomy (`words.py`), which holds its names and variants.
 - `specs`: versioned, look-independent `PictureSpec` JSON briefs for complex diagrams, maps and scenes.
-- `pictures`: one immutable SVG of a concept in a look, optionally linked to a `spec` and carrying normalised `regions`
+- `assets`: one immutable asset of a concept; a picture is one SVG in a look, optionally linked to a `spec` and carrying normalised `regions`
   (`0..1` polygons/rects/circles for interactive `Hotspots`).
 - `requests`: picture requests by name (and optionally look and structured `spec`).
-- `decisions`: append-only review history for pictures, with status, note, operator and time. Never invented for old imports.
+- `decisions`: append-only review history for assets, with status, note, operator and time. Never invented for old imports.
 - `drawing_jobs`: a drawing asked of strata-agent for one spec in one look, and what came back (`drawing.py`).
 
 Each model change comes with a reviewed revision: `uv run strata-db revision -m "..."` writes it from the difference
@@ -133,29 +133,49 @@ class PictureSpecRecord(Base):
     )
 
 
-class Picture(AssetRow, Base, kw_only=True):
-    """One SVG of a concept in a look. The drawn content (`svg`, `svg_sha256`) never changes; only `status` does
-    (`candidate`, `approved`, `rejected` or `superseded`) and the time it last changed. Ids grow and are never reused,
-    so the library pages by `after=<id>`: hence AUTOINCREMENT on SQLite. `tags` are what sets it apart from the
-    concept's others ("flying side-view"): one is approved per concept, look and set of tags."""
+class Asset(AssetRow, Base, kw_only=True):
+    """One asset of a concept. Whether it is flat or solid is an attribute (`kind`), so what every asset has, approval,
+    tags, source and colour parts, is kept once; each kind's class adds what only it has and, queried, gives only its
+    own rows. The content never changes (`sha256` names it); only `status` does (`candidate`, `approved`, `rejected`
+    or `superseded`) and the time it last changed. Ids grow and are never reused, so the library pages by `after=<id>`:
+    hence AUTOINCREMENT on SQLite. `tags` are what sets it apart from the concept's others ("flying side-view")."""
 
-    __tablename__ = "pictures"
-    __table_args__ = (
-        UniqueConstraint("concept_id", "look_id", "source_ref", name="uq_pictures_concept_look_source"),
-        {"sqlite_autoincrement": True},
-    )
+    __tablename__ = "assets"
+    __table_args__ = {"sqlite_autoincrement": True}  # noqa: RUF012 - SQLAlchemy reads it from the class
 
+    kind: Mapped[str] = mapped_column(String(10), init=False, server_default="picture", index=True)
     concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), index=True)
-    look_id: Mapped[int] = mapped_column(ForeignKey("looks.id"), index=True)
-    svg: Mapped[str] = mapped_column(Text)
-    svg_sha256: Mapped[str] = mapped_column(String(64))
+    sha256: Mapped[str] = mapped_column(String(64))
     origin: Mapped[str] = mapped_column(String(20))  # "imported", "seeded", "drawn" or "generated"
     status: Mapped[str] = mapped_column(String(20), default="candidate", index=True)  # as made: no database default
     source_ref: Mapped[str] = mapped_column(String(160), default="")  # where an import came from: "noto:cat"
+    # The recolourable parts, when it has any: a list of {id, default, ...}, the same shape for every kind.
+    parts: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON(none_as_null=True), default=None)
+
+    __mapper_args__ = {"polymorphic_on": "kind"}  # noqa: RUF012 - SQLAlchemy reads it from the class
+
+
+class Picture(Asset, kw_only=True):
+    """An asset that is one SVG, in a look; one is approved per concept, look and set of tags."""
+
+    __mapper_args__ = {"polymorphic_identity": "picture"}  # noqa: RUF012 - SQLAlchemy reads it from the class
+
+    look_id: Mapped[int] = mapped_column(ForeignKey("looks.id"), index=True, nullable=False)
+    svg: Mapped[str] = mapped_column(Text, nullable=False)
     spec_id: Mapped[int | None] = mapped_column(ForeignKey("specs.id", ondelete="SET NULL"), default=None, index=True)
     regions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
     # What it can be seen to show (`specs.Shows`), the facts that are set only. None: nobody has recorded any.
     shows: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), default=None)
+
+
+# Here, not in `__table_args__`: `look_id` joins the shared table only when `Picture` is declared. The constraint
+# keeps its first name: SQLite can only rename one by rebuilding the table.
+_assets = Base.metadata.tables["assets"]
+_assets.append_constraint(
+    UniqueConstraint(
+        _assets.c.concept_id, _assets.c.look_id, _assets.c.source_ref, name="uq_pictures_concept_look_source"
+    )
+)
 
 
 class PictureDecision(DecisionRow, Base):
@@ -163,8 +183,7 @@ class PictureDecision(DecisionRow, Base):
 
     __tablename__ = "decisions"
 
-    # The shared code calls it an asset; the column keeps its name.
-    asset_id: Mapped[int] = mapped_column("picture_id", ForeignKey("pictures.id", ondelete="CASCADE"), index=True)
+    asset_id: Mapped[int] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"), index=True)
     reason: Mapped[str] = mapped_column(String(20), default="", server_default="")  # the quick one, `verdicts.Reason`
 
 
@@ -195,7 +214,7 @@ class PictureEmbedding(Base):
     __table_args__ = (UniqueConstraint("picture_id", name="uq_picture_embeddings_picture"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
-    picture_id: Mapped[int] = mapped_column(ForeignKey("pictures.id", ondelete="CASCADE"))
+    picture_id: Mapped[int] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
     model: Mapped[str] = mapped_column(String(120))
     svg_sha256: Mapped[str] = mapped_column(String(64))
     vector: Mapped[list[float]] = mapped_column(Vector())
@@ -224,14 +243,14 @@ class PictureCheck(Base):
     __table_args__ = (UniqueConstraint("picture_id", name="uq_picture_checks_picture"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
-    picture_id: Mapped[int] = mapped_column(ForeignKey("pictures.id", ondelete="CASCADE"))
+    picture_id: Mapped[int] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
     model: Mapped[str] = mapped_column(String(120))
     verdict: Mapped[str] = mapped_column(String(20))
     best_concept_id: Mapped[int | None] = mapped_column(ForeignKey("concepts.id", ondelete="SET NULL"), default=None)
     best_score: Mapped[float | None] = mapped_column(Float, default=None)
     own_score: Mapped[float | None] = mapped_column(Float, default=None)
     own_rank: Mapped[int | None] = mapped_column(Integer, default=None)
-    nearest_picture_id: Mapped[int | None] = mapped_column(ForeignKey("pictures.id", ondelete="SET NULL"), default=None)
+    nearest_picture_id: Mapped[int | None] = mapped_column(ForeignKey("assets.id", ondelete="SET NULL"), default=None)
     nearest_similarity: Mapped[float | None] = mapped_column(Float, default=None)
     checked: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
@@ -257,7 +276,7 @@ class DrawingJob(Base):
     remote_id: Mapped[str] = mapped_column(String(80), default="", server_default="")
     status: Mapped[str] = mapped_column(String(20), default="submitted", server_default="submitted", index=True)
     failure: Mapped[str] = mapped_column(String(400), default="", server_default="")
-    picture_id: Mapped[int | None] = mapped_column(ForeignKey("pictures.id", ondelete="SET NULL"), default=None)
+    picture_id: Mapped[int | None] = mapped_column(ForeignKey("assets.id", ondelete="SET NULL"), default=None)
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0, server_default="0")
     max_cost_usd: Mapped[float] = mapped_column(
         Float, default=0.0, server_default="0"

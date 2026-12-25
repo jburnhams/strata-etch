@@ -71,7 +71,7 @@ def deliver(db: Session, *, timeout_s: float = drawing.TIMEOUT_S) -> str:
     if not drawing.is_configured():
         return ""
     rows = db.execute(
-        select(DrawingVerdict, PictureDecision, DrawingJob.remote_id, Picture.svg_sha256)
+        select(DrawingVerdict, PictureDecision, DrawingJob.remote_id, Picture.sha256)
         .join(PictureDecision, PictureDecision.id == DrawingVerdict.decision_id)
         .join(DrawingJob, DrawingJob.id == DrawingVerdict.job_id)
         .join(Picture, Picture.id == PictureDecision.asset_id)

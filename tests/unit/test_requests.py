@@ -34,7 +34,7 @@ def test_the_look_asked_for_wins_then_the_default_look_then_any(library: Session
             concept_id=cat.id,
             look_id=2,
             svg="<svg/>",
-            svg_sha256="0" * 64,
+            sha256="0" * 64,
             origin="imported",
             source_ref="lucide:cat",
             status="approved",

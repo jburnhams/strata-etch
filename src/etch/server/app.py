@@ -313,7 +313,7 @@ def create_app() -> FastAPI:
     ) -> Response:
         data = library.png(s, p.id, size) if format == "png" else p.svg
         media = "image/png" if format == "png" else "image/svg+xml"
-        return Response(data, media_type=media, headers={**headers, "X-Etch-Sha256": p.svg_sha256})
+        return Response(data, media_type=media, headers={**headers, "X-Etch-Sha256": p.sha256})
 
     images: dict[int | str, dict[str, Any]] = {200: {"content": {"image/svg+xml": {}, "image/png": {}}}}
 

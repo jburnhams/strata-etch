@@ -54,7 +54,7 @@ def save(db: Session, req: MapRequest) -> SavedMap:
         raise ValueError("That is too many labels or highlights to file as one map; draw it without saving.")
     digest = library.digest(out.svg)
     same = db.scalar(
-        select(Picture).where(Picture.concept_id.in_(concept_ids(db, concept_name)), Picture.svg_sha256 == digest)
+        select(Picture).where(Picture.concept_id.in_(concept_ids(db, concept_name)), Picture.sha256 == digest)
     )
     if same is not None:
         return SavedMap(name=name, picture_id=same.id, map=out)

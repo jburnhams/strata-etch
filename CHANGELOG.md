@@ -4,6 +4,12 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-25
 
+**One assets table, ready for 3D models.** Asked: Etch and strata-threedee become one asset library in which 2D or 3D is an attribute of an asset. First step: pictures move into it; nothing a caller sees changes.
+
+- `src/etch/models.py`: `pictures` is now `assets`, with a `kind` and a `parts` column (colour parts); `Picture` is its first kind, `svg_sha256` is `sha256`, and `decisions.picture_id` is `asset_id`.
+- **new** `src/etch/migrations/20261225_b1a5e7c4d9f2_one_assets_table.py`: renames and adds only, so every id and decision is kept.
+- `src/etch/*.py`, `tests/unit/`: follow the names; a test carries a filled database across.
+
 **strata-taxonomy reads requests; Etch keeps the pictures.** Asked: taxonomy should own the understanding of a request.
 
 - `embeddings.py`: matching by meaning asks strata-taxonomy; `models.py`, **new** migration drops `concept_embeddings`; `cli.py` loses `etch embed`; `settings.py` loses `close_distance`.

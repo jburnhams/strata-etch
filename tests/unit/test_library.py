@@ -151,7 +151,7 @@ def test_sqlite_concurrent_reviews_serialize_before_the_first_read(tmp_path):
     assert accepted.svg_sha256 == lib.digest(SVG)
     with Session(engine) as db:
         assert db.get(lib.Picture, 1).svg == SVG
-        assert db.get(lib.Picture, 1).svg_sha256 == accepted.svg_sha256
+        assert db.get(lib.Picture, 1).sha256 == accepted.svg_sha256
         assert db.get(lib.Picture, 1).source_ref == "race:original"
         assert db.get(lib.Picture, 1).spec_id is None
         assert db.get(lib.Picture, 1).regions is None
@@ -217,7 +217,7 @@ def test_postgres_candidate_and_winner_reviews_share_group_first_admission(
     )
     db_session.commit()
     original = {
-        p.id: (p.svg, p.svg_sha256, p.concept_id, p.look_id, p.source_ref, p.spec_id, p.regions)
+        p.id: (p.svg, p.sha256, p.concept_id, p.look_id, p.source_ref, p.spec_id, p.regions)
         for p in (candidate, winner)
     }
     original_ids = (candidate.id, winner.id)
@@ -277,9 +277,9 @@ def test_postgres_candidate_and_winner_reviews_share_group_first_admission(
     for locked in statements.values():
         # The concept first, then the picture: an observed lock order, not an assumption about the planner.
         assert locked[0].startswith("SELECT concepts.")
-        assert "pictures" not in locked[0]
+        assert "assets" not in locked[0]
         assert locked[0].rstrip().endswith("FOR UPDATE")
-        assert locked[1].startswith("SELECT pictures.")
+        assert locked[1].startswith("SELECT assets.")
         assert locked[1].rstrip().endswith("FOR UPDATE")
 
     with Session(pg_engine) as db:
@@ -297,7 +297,7 @@ def test_postgres_candidate_and_winner_reviews_share_group_first_admission(
     assert returns[1] is not None
     assert [p.id for p in returns if p is not None] == list(original_ids)
     assert [p.status for p in returns if p is not None] == [candidate_status, "candidate"]
-    assert [p.svg_sha256 for p in returns if p is not None] == [original[p.id][1] for p in returns if p is not None]
+    assert [p.sha256 for p in returns if p is not None] == [original[p.id][1] for p in returns if p is not None]
     spec_id = original[original_ids[0]][5]
     assert spec_id == brief.id
     with Session(pg_engine) as db:
@@ -309,7 +309,7 @@ def test_postgres_candidate_and_winner_reviews_share_group_first_admission(
         for picture_id, expected in original.items():
             p = db.get(lib.Picture, picture_id)
             assert p is not None
-            assert (p.svg, p.svg_sha256, p.concept_id, p.look_id, p.source_ref, p.spec_id, p.regions) == expected
+            assert (p.svg, p.sha256, p.concept_id, p.look_id, p.source_ref, p.spec_id, p.regions) == expected
         assert db.get(lib.PictureSpecRecord, spec_id).body == original_brief
         assert [(row.status, row.note) for row in lib.decisions(db, original_ids[0])] == [
             (("approved", "") if candidate_status == "approved" else ("rejected", "Do not use"))
@@ -341,7 +341,7 @@ def _overlapping_reviews(tmp_path, *, reject: bool):
                 concept_id=1,
                 look_id=1,
                 svg=SVG,
-                svg_sha256=lib.digest(SVG),
+                sha256=lib.digest(SVG),
                 origin="generated",
                 source_ref="race:original",
             )
