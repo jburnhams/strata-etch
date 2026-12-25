@@ -16,6 +16,7 @@ uv run etch doctor                   # check the environment
 uv run etch import flashtap path/to/catalogue.json --noto path/to/noto --lucide path/to/lucide
 uv run etch look add etch --title "Etch drawings"
 uv run etch import icons src/etch/seeds/missing-word-concepts.json --noto path/to/noto --look etch   # 11 bundled shapes + 6 Noto icons; add --look NAME (your own look) for the shapes
+uv run etch import icons src/etch/seeds/body-and-people.json --noto path/to/noto --for-review   # 43 Noto pictures of the body and people, waiting for approval
 uv run etch import maps --look etch                                                       # bundled map:uk + map:world with polygons & aliases
 uv run etch export maps -o maps.json --svg-dir maps-svg                                  # round-trippable export of approved maps
 uv run etch search pet               # find pictures; --status candidate lists those waiting for approval
@@ -25,6 +26,7 @@ uv run etch approve 12               # or unapprove 12; `etch reject 12 [--reaso
 uv run etch request unicorn          # ask for a picture; `etch requests` lists the asks and their answers
 uv run etch embed && uv run etch match cats   # find concepts by meaning (needs strata-models; `close_distance` is 0.35, from the picture-match eval)
 uv run etch taxonomy load                 # headings, groups, variants, meanings and everyday words from strata-taxonomy (STRATA_TAXONOMY_URL); or name a concepts.csv
+uv run etch taxonomy missing --level 1    # the commonest things a picture library should show and this one does not
 uv run etch taxonomy merge                # join the names it gives to another concept (cat face is cat, tagged face)
 uv run etch serve                    # the web app and API on http://127.0.0.1:8376/
 ```
