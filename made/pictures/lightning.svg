@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" font-family="Instrument Sans">
-<rect data-bg="1" width="512" height="512" fill="#ffffff" /><defs>
-<clipPath id="bolt"><path d="M228 208 L400 208 Q426 210 412 232 L212 488 Q190 508 196 478 L232 326 L134 326 Q110 324 118 300 Z" /></clipPath>
-</defs>
+<rect data-bg="1" width="512" height="512" fill="#ffffff" />
 
 <path fill="#ffca28" stroke="#ffca28" stroke-width="16" stroke-linejoin="round" d="M210 30 L356 30 Q378 32 368 52 L300 190 L396 190 Q420 193 406 215 L170 486 Q150 502 156 478 L212 302 L126 302 Q104 300 112 278 L190 45 Q196 30 210 30 Z" />
 
