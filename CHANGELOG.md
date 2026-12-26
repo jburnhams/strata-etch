@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (proposals that repainted other things)
+
+Some of the first parts took in another thing of a near hue: toast with its toaster, a tree with its house.
+
+- `src/etch/propose.py`: nothing is offered when a shade of the main group is over 12 degrees of hue from the body's. Two things of the same hue still cannot be told apart, so the sheet is still looked over.
+- `tests/unit/test_propose.py`.
+
 ## 2026-12-26 (propose-parts on the live database)
 
 The first live run died with an idle-in-transaction timeout.
