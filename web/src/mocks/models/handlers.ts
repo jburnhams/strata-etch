@@ -30,7 +30,6 @@ export const paths = {
   glb: '/api/models/:id/model.glb',
   still: '/api/models/:id/still.png',
   decision: '/api/models/:id/decision',
-  sound: '/api/sounds/:id.wav',
   candidates: '/api/models/:id/candidates',
   compare: '/api/compare',
 } as const
@@ -104,7 +103,6 @@ const bytes = (base64: string) => Uint8Array.from(atob(base64), c => c.charCodeA
 const binary = (base64: string, type: string) => HttpResponse.arrayBuffer(bytes(base64).buffer, { headers: { 'Content-Type': type } })
 
 export const modelHandlers = [
-  http.get(at(paths.sound), () => new HttpResponse(new Uint8Array(), { headers: { 'Content-Type': 'audio/wav' } })),
   http.get(at(paths.facets), () => HttpResponse.json(facetsOf(modelMock.models))), // before :id, which it would match
   http.get(at(paths.models), ({ request }) => HttpResponse.json(modelPage(request.url, modelMock.models))),
   http.get(at(paths.compare), () => HttpResponse.json(contested(modelMock.models))),

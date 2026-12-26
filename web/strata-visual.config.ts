@@ -55,6 +55,11 @@ export default defineVisualConfig({
       },
       { name: 'contested', path: '/models/compare' },
       { name: 'compare', path: '/models/compare/1' },
+      { name: 'sounds', path: '/sounds' },
+      { name: 'sound', path: '/sounds/1' },
+      { name: 'sound-waiting', path: '/sounds/4' },
+      { name: 'sound-review', path: '/sounds/review' },
+      { name: 'sound-requests', path: '/sounds/requests' },
       { name: 'concepts', path: '/concepts' },
       {
         name: 'requests',
