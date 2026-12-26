@@ -166,3 +166,14 @@ def test_a_wheel_goes_the_way_it_says(turn, drawn):
     said.parts[1].turn = turn
     said.parts[2].turn = turn
     assert drawn in tags.animate(CART, tags._complete(said, 3))
+
+
+def test_a_drawing_says_which_way_its_wheel_goes():
+    drawing = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
+        '<circle id="w" data-moves="wheel" data-pivot="10 10" data-turn="anticlockwise" cx="10" cy="10" r="5"/></svg>'
+    )
+    said = tags.declared(drawing)
+    assert said is not None and said.parts[1].turn == "anticlockwise"
+    with pytest.raises(ValueError, match="clockwise"):
+        tags.declared(drawing.replace("anticlockwise", "Backwards"))
