@@ -400,6 +400,23 @@ class PhysicsLink(Base):
     physics_id: Mapped[int] = mapped_column(ForeignKey("physics.id", ondelete="CASCADE"), index=True)
 
 
+class PartTags(Base):
+    """Which elements of one picture move and how (`tags.Tags`), proposed and then approved or not. `pieces` is the version
+    of the rule that numbered the elements."""
+
+    __tablename__ = "part_tags"
+    __table_args__ = {"sqlite_autoincrement": True}  # noqa: RUF012 - SQLAlchemy reads it from the class
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    asset_id: Mapped[int] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"), index=True)
+    tags: Mapped[dict[str, Any]] = mapped_column(JSON)
+    pieces: Mapped[int] = mapped_column(Integer)
+    source: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(20), default="candidate", index=True)
+    note: Mapped[str] = mapped_column(Text, default="")
+    created: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), default_factory=_now)
+
+
 class Animation(Base):
     """One asset moving in a scene. Everything needed to draw it again is kept: the scene, the physics and rig it was
     baked with, and the baked motion, so later changes to either leave it as it was approved."""

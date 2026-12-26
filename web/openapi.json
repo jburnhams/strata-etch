@@ -886,6 +886,74 @@
     "title": "DrawnKind",
     "type": "object"
    },
+   "Element": {
+    "properties": {
+     "box": {
+      "anyOf": [
+       {
+        "maxItems": 4,
+        "minItems": 4,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Box"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     },
+     "tag": {
+      "title": "Tag",
+      "type": "string"
+     }
+    },
+    "required": [
+     "n",
+     "tag",
+     "box"
+    ],
+    "title": "Element",
+    "type": "object"
+   },
+   "Elements": {
+    "description": "A drawing's elements by number, for whoever is tagging it. `sheet` shows each one picked out.",
+    "properties": {
+     "elements": {
+      "items": {
+       "$ref": "#/components/schemas/Element"
+      },
+      "title": "Elements",
+      "type": "array"
+     },
+     "view_box": {
+      "title": "View Box",
+      "type": "string"
+     }
+    },
+    "required": [
+     "view_box",
+     "elements"
+    ],
+    "title": "Elements",
+    "type": "object"
+   },
    "EtchSettings": {
     "properties": {
      "agent_runs_url": {
@@ -3062,141 +3130,6 @@
     "title": "Page[RequestOut]",
     "type": "object"
    },
-   "Part-Input": {
-    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
-    "properties": {
-     "any_colour": {
-      "default": false,
-      "title": "Any Colour",
-      "type": "boolean"
-     },
-     "colours": {
-      "items": {
-       "$ref": "#/components/schemas/Colour"
-      },
-      "title": "Colours",
-      "type": "array"
-     },
-     "default": {
-      "title": "Default",
-      "type": "string"
-     },
-     "id": {
-      "title": "Id",
-      "type": "string"
-     },
-     "main": {
-      "default": false,
-      "title": "Main",
-      "type": "boolean"
-     },
-     "materials": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Materials",
-      "type": "array"
-     },
-     "ranges": {
-      "items": {
-       "$ref": "#/components/schemas/Range-Input"
-      },
-      "title": "Ranges",
-      "type": "array"
-     },
-     "shades": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Shades",
-      "type": "array"
-     },
-     "shapes": {
-      "items": {
-       "type": "integer"
-      },
-      "title": "Shapes",
-      "type": "array"
-     }
-    },
-    "required": [
-     "id",
-     "default"
-    ],
-    "title": "Part",
-    "type": "object"
-   },
-   "Part-Output": {
-    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
-    "properties": {
-     "any_colour": {
-      "default": false,
-      "title": "Any Colour",
-      "type": "boolean"
-     },
-     "colours": {
-      "items": {
-       "$ref": "#/components/schemas/Colour"
-      },
-      "title": "Colours",
-      "type": "array"
-     },
-     "default": {
-      "title": "Default",
-      "type": "string"
-     },
-     "id": {
-      "title": "Id",
-      "type": "string"
-     },
-     "main": {
-      "default": false,
-      "title": "Main",
-      "type": "boolean"
-     },
-     "materials": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Materials",
-      "type": "array"
-     },
-     "ranges": {
-      "items": {
-       "$ref": "#/components/schemas/Range-Output"
-      },
-      "title": "Ranges",
-      "type": "array"
-     },
-     "shades": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Shades",
-      "type": "array"
-     },
-     "shapes": {
-      "items": {
-       "type": "integer"
-      },
-      "title": "Shapes",
-      "type": "array"
-     }
-    },
-    "required": [
-     "id",
-     "default",
-     "main",
-     "colours",
-     "ranges",
-     "any_colour",
-     "shades",
-     "shapes",
-     "materials"
-    ],
-    "title": "Part",
-    "type": "object"
-   },
    "PhysicsBody-Input": {
     "properties": {
      "angular_damping": {
@@ -3226,6 +3159,14 @@
       ],
       "description": "metres from the pivot, of a hanging thing",
       "title": "Length"
+     },
+     "lift": {
+      "default": 0,
+      "description": "upward pull as a share of its weight: over 1 it rises",
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Lift",
+      "type": "number"
      },
      "linear_damping": {
       "default": 0.4,
@@ -3272,6 +3213,20 @@
         "type": "null"
        }
       ]
+     },
+     "width": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 200.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres across the real thing, to scale a scene",
+      "title": "Width"
      }
     },
     "required": [
@@ -3309,6 +3264,14 @@
       ],
       "description": "metres from the pivot, of a hanging thing",
       "title": "Length"
+     },
+     "lift": {
+      "default": 0,
+      "description": "upward pull as a share of its weight: over 1 it rises",
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Lift",
+      "type": "number"
      },
      "linear_damping": {
       "default": 0.4,
@@ -3355,12 +3318,28 @@
         "type": "null"
        }
       ]
+     },
+     "width": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 200.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres across the real thing, to scale a scene",
+      "title": "Width"
      }
     },
     "required": [
      "radius",
      "length",
      "mass",
+     "width",
+     "lift",
      "friction",
      "restitution",
      "linear_damping",
@@ -3593,7 +3572,7 @@
      },
      "parts": {
       "items": {
-       "$ref": "#/components/schemas/Part-Output"
+       "$ref": "#/components/schemas/strata_python__colours__Part-Output"
       },
       "title": "Parts",
       "type": "array"
@@ -5049,20 +5028,83 @@
     "title": "StatusOut",
     "type": "object"
    },
-   "TagsIn": {
+   "Tags-Input": {
     "properties": {
-     "tags": {
+     "parts": {
       "items": {
-       "type": "string"
+       "$ref": "#/components/schemas/etch__tags__Part-Input"
       },
-      "title": "Tags",
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Parts",
       "type": "array"
      }
     },
     "required": [
-     "tags"
+     "parts"
     ],
-    "title": "TagsIn",
+    "title": "Tags",
+    "type": "object"
+   },
+   "Tags-Output": {
+    "properties": {
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/etch__tags__Part-Output"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Parts",
+      "type": "array"
+     }
+    },
+    "required": [
+     "parts"
+    ],
+    "title": "Tags",
+    "type": "object"
+   },
+   "TagsOut": {
+    "properties": {
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "tags": {
+      "$ref": "#/components/schemas/Tags-Output"
+     }
+    },
+    "required": [
+     "id",
+     "picture_id",
+     "tags",
+     "status",
+     "source",
+     "note",
+     "created"
+    ],
+    "title": "TagsOut",
     "type": "object"
    },
    "ValidationError": {
@@ -5149,6 +5191,411 @@
      }
     },
     "title": "Wanted",
+    "type": "object"
+   },
+   "etch__server__app__TagsIn": {
+    "properties": {
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tags"
+    ],
+    "title": "TagsIn",
+    "type": "object"
+   },
+   "etch__tags__Part-Input": {
+    "properties": {
+     "elements": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 2000,
+      "title": "Elements",
+      "type": "array"
+     },
+     "limits": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "degrees from the drawn pose, hinge and soft",
+      "title": "Limits"
+     },
+     "moves": {
+      "enum": [
+       "body",
+       "attached",
+       "still",
+       "wheel",
+       "hinge",
+       "slider",
+       "chain",
+       "soft"
+      ],
+      "title": "Moves",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "parent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent"
+     },
+     "pivot": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "drawing units; where it turns about",
+      "title": "Pivot"
+     },
+     "travel": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "a slider's far end, from where it is drawn",
+      "title": "Travel"
+     }
+    },
+    "required": [
+     "name",
+     "moves"
+    ],
+    "title": "Part",
+    "type": "object"
+   },
+   "etch__tags__Part-Output": {
+    "properties": {
+     "elements": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 2000,
+      "title": "Elements",
+      "type": "array"
+     },
+     "limits": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "degrees from the drawn pose, hinge and soft",
+      "title": "Limits"
+     },
+     "moves": {
+      "enum": [
+       "body",
+       "attached",
+       "still",
+       "wheel",
+       "hinge",
+       "slider",
+       "chain",
+       "soft"
+      ],
+      "title": "Moves",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "parent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent"
+     },
+     "pivot": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "drawing units; where it turns about",
+      "title": "Pivot"
+     },
+     "travel": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "a slider's far end, from where it is drawn",
+      "title": "Travel"
+     }
+    },
+    "required": [
+     "name",
+     "moves",
+     "elements",
+     "parent",
+     "pivot",
+     "limits",
+     "travel"
+    ],
+    "title": "Part",
+    "type": "object"
+   },
+   "etch__tags__TagsIn": {
+    "properties": {
+     "source": {
+      "default": "person",
+      "description": "who says so: \"person\", a model, an agent run",
+      "maxLength": 120,
+      "title": "Source",
+      "type": "string"
+     },
+     "tags": {
+      "$ref": "#/components/schemas/Tags-Input"
+     }
+    },
+    "required": [
+     "tags"
+    ],
+    "title": "TagsIn",
+    "type": "object"
+   },
+   "strata_python__colours__Part-Input": {
+    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+    "properties": {
+     "any_colour": {
+      "default": false,
+      "title": "Any Colour",
+      "type": "boolean"
+     },
+     "colours": {
+      "items": {
+       "$ref": "#/components/schemas/Colour"
+      },
+      "title": "Colours",
+      "type": "array"
+     },
+     "default": {
+      "title": "Default",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "main": {
+      "default": false,
+      "title": "Main",
+      "type": "boolean"
+     },
+     "materials": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "ranges": {
+      "items": {
+       "$ref": "#/components/schemas/Range-Input"
+      },
+      "title": "Ranges",
+      "type": "array"
+     },
+     "shades": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shades",
+      "type": "array"
+     },
+     "shapes": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Shapes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "default"
+    ],
+    "title": "Part",
+    "type": "object"
+   },
+   "strata_python__colours__Part-Output": {
+    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+    "properties": {
+     "any_colour": {
+      "default": false,
+      "title": "Any Colour",
+      "type": "boolean"
+     },
+     "colours": {
+      "items": {
+       "$ref": "#/components/schemas/Colour"
+      },
+      "title": "Colours",
+      "type": "array"
+     },
+     "default": {
+      "title": "Default",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "main": {
+      "default": false,
+      "title": "Main",
+      "type": "boolean"
+     },
+     "materials": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "ranges": {
+      "items": {
+       "$ref": "#/components/schemas/Range-Output"
+      },
+      "title": "Ranges",
+      "type": "array"
+     },
+     "shades": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shades",
+      "type": "array"
+     },
+     "shapes": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Shapes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "default",
+     "main",
+     "colours",
+     "ranges",
+     "any_colour",
+     "shades",
+     "shapes",
+     "materials"
+    ],
+    "title": "Part",
     "type": "object"
    }
   }
@@ -6628,6 +7075,82 @@
     "summary": "Get Picture Decisions"
    }
   },
+  "/api/pictures/{picture_id}/elements": {
+   "get": {
+    "operationId": "get_elements_api_pictures__picture_id__elements_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Elements"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Elements"
+   }
+  },
+  "/api/pictures/{picture_id}/elements.svg": {
+   "get": {
+    "operationId": "get_element_sheet_api_pictures__picture_id__elements_svg_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Element Sheet"
+   }
+  },
   "/api/pictures/{picture_id}/parts": {
    "put": {
     "operationId": "put_parts_api_pictures__picture_id__parts_put",
@@ -6647,7 +7170,7 @@
       "application/json": {
        "schema": {
         "items": {
-         "$ref": "#/components/schemas/Part-Input"
+         "$ref": "#/components/schemas/strata_python__colours__Part-Input"
         },
         "title": "Parts",
         "type": "array"
@@ -6662,7 +7185,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/Part-Output"
+          "$ref": "#/components/schemas/strata_python__colours__Part-Output"
          },
          "title": "Response Put Parts Api Pictures  Picture Id  Parts Put",
          "type": "array"
@@ -6952,6 +7475,53 @@
    }
   },
   "/api/pictures/{picture_id}/tags": {
+   "post": {
+    "operationId": "post_tags_api_pictures__picture_id__tags_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/etch__tags__TagsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Tags"
+   },
    "put": {
     "operationId": "put_picture_tags_api_pictures__picture_id__tags_put",
     "parameters": [
@@ -6969,7 +7539,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/TagsIn"
+        "$ref": "#/components/schemas/etch__server__app__TagsIn"
        }
       }
      },
@@ -7305,6 +7875,187 @@
      }
     },
     "summary": "Get System"
+   }
+  },
+  "/api/tags": {
+   "get": {
+    "operationId": "get_tags_api_tags_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "picture_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Picture Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TagsOut"
+         },
+         "title": "Response Get Tags Api Tags Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Tags"
+   }
+  },
+  "/api/tags/{tags_id}/approve": {
+   "post": {
+    "operationId": "approve_tags_api_tags__tags_id__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tags_id",
+      "required": true,
+      "schema": {
+       "title": "Tags Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve Tags"
+   }
+  },
+  "/api/tags/{tags_id}/reject": {
+   "post": {
+    "operationId": "reject_tags_api_tags__tags_id__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tags_id",
+      "required": true,
+      "schema": {
+       "title": "Tags Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reject Tags"
+   }
+  },
+  "/api/tags/{tags_id}/svg": {
+   "get": {
+    "operationId": "get_tags_preview_api_tags__tags_id__svg_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tags_id",
+      "required": true,
+      "schema": {
+       "title": "Tags Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Tags Preview"
    }
   },
   "/api/v1/colours": {

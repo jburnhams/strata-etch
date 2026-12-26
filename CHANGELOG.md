@@ -2,6 +2,11 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (tags for moving parts)
+
+- `etch elements` and `etch tags`, with `/api/pictures/{id}/elements`, `/tags` and `/api/tags`: which elements of a drawing move, how and about which point. A migration adds `part_tags`.
+- Physics records can hold a real width and a lift.
+
 ## 2026-12-26
 
 **Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG, and as MP4 with a generated impact sound. A round thing bounces; part of a drawing swings from a hinge.

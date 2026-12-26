@@ -12,6 +12,17 @@ The web app's **Review** screen (`/review`) takes the waiting pictures one at a 
 
 A picture can declare parts that may be recoloured (`etch parts ID parts.json`, or `PUT /api/pictures/{id}/parts`; the format is `strata_python.colours.Part`). The picture routes then take `?colour=blue&colour.buttons=green`, as names or `#` values: a concept answers with a picture that can be them, and a colour a part cannot be is a 400 saying what it can. `GET /api/v1/colours?colour=red&concept=ID...` lists what is or could be red. The drawing itself never changes. The colour names are a short list in `colours.py` until strata-taxonomy serves them.
 
+## Tags for moving parts
+
+Which elements of a drawing move, and how. `etch elements ID --sheet sheet.png` numbers the elements (a path holding
+separate pieces is cut apart, without changing the stored drawing). A set of tags puts them into a tree of parts: the body,
+and parts that are `attached` to their parent, `still` against the stage, or a `wheel`, `hinge`, `slider`, `chain` or `soft`
+part moving on it about a pivot. Anything left out belongs to the body. `etch tags add tags.json --picture ID --source NAME`
+proposes a set, `etch tags svg N -o test.svg` writes a test motion to look at, and `etch tags approve N` accepts it. The same
+is at `/api/pictures/{id}/elements`, `/api/pictures/{id}/tags` and `/api/tags`.
+
+A thing's real `width` in metres and its `lift` belong with its physics. They are recorded; the baker does not use them yet.
+
 ## Animations
 
 A picture can be made to move. It takes two things, kept apart from the drawing, which never changes:

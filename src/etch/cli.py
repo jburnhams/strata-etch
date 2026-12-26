@@ -69,6 +69,7 @@ from etch import (
     settings,
     specs,
     specwriter,
+    tags,
     taxonomy,
     verdicts,
 )
@@ -406,6 +407,41 @@ def cmd_parts(args: argparse.Namespace) -> int:
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]))
     print(json.dumps([p.model_dump(mode="json", exclude_defaults=True) for p in found], indent=1))
+    return 0
+
+
+def cmd_elements(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            drawing = animation.drawing_of(s, args.id)
+        found = tags.elements(drawing)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    if args.sheet:
+        Path(args.sheet).write_bytes(render_svg_to_png(tags.sheet(drawing), font_files=library.FONTS))
+    print(found.model_dump_json())
+    return 0
+
+
+def cmd_tags(args: argparse.Namespace) -> int:
+    """List a picture's tags, propose a set from a file, or approve, reject or preview one set."""
+    try:
+        with db.session() as s:
+            if args.action == "add":
+                ask = tags.TagsIn(
+                    tags=tags.Tags.model_validate_json(Path(args.target).read_bytes()), source=args.source
+                )
+                print(tags.propose(s, args.picture, ask).model_dump_json(indent=1))
+            elif args.action == "list":
+                found = tags.every(s, args.picture)
+                print(json.dumps([t.model_dump(mode="json", exclude_defaults=True) for t in found], indent=1))
+            elif args.action == "svg":
+                Path(args.output).write_text(tags.preview(s, int(args.target)), encoding="utf-8")
+            else:
+                status = "approved" if args.action == "approve" else "rejected"
+                print(tags.set_status(s, int(args.target), status).model_dump_json(indent=1))
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
     return 0
 
 
@@ -868,6 +904,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     pa.add_argument("file", nargs="?", help="JSON list of parts (strata_python.colours.Part)")
     pa.set_defaults(fn=cmd_parts)
 
+    el = sub.add_parser("elements", help="number a drawing's elements, for tagging what moves")
+    el.add_argument("id", type=int)
+    el.add_argument("--sheet", help="also write a PNG picking out each element")
+    el.set_defaults(fn=cmd_elements)
+    tg = sub.add_parser("tags", help="which elements of a drawing move, and how")
+    tg.add_argument("action", choices=("list", "add", "approve", "reject", "svg"))
+    tg.add_argument("target", nargs="?", default="", help="add: the tags' JSON file; approve, reject, svg: the tags id")
+    tg.add_argument("--picture", type=int, help="list and add: the picture")
+    tg.add_argument("--source", default="person", help="add: who says so")
+    tg.add_argument("-o", "--output", default="tags.svg", help="svg: where to write")
+    tg.set_defaults(fn=cmd_tags)
     rg = sub.add_parser("rig", help="say where the moving body is in a picture's drawing")
     rg.add_argument("id", type=int)
     rg.add_argument("file", help="JSON: {x, y, radius, fixed?} (etch.animation.Rig)")
