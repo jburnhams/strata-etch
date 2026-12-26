@@ -23,7 +23,7 @@ from strata_python.model3d.export import FORMATS, Options
 from strata_python.model3d.quake2 import KINDS
 
 from etch import db
-from etch.solid import adopt, export, importer, library, sounds, taxonomy
+from etch.solid import adopt, export, importer, library, real, sounds, taxonomy
 
 
 def cmd_packs(_args: argparse.Namespace) -> int:
@@ -33,7 +33,7 @@ def cmd_packs(_args: argparse.Namespace) -> int:
 
 
 def cmd_import(args: argparse.Namespace) -> int:
-    known = importer.packs()
+    known = importer.packs(from_taxonomy=True)
     # With none named: every pack that can be fetched (one built here needs its build folder).
     chosen: list[str] = args.pack or [slug for slug, m in known.items() if m.repo]
     unknown = [slug for slug in chosen if slug not in known]
@@ -69,6 +69,25 @@ def cmd_adopt(args: argparse.Namespace) -> int:
     for path in r.missing:
         print(f"  missing {path}", file=sys.stderr)
     return 1 if r.missing else 0
+
+
+def cmd_seed_taxonomy(args: argparse.Namespace) -> int:
+    client = TaxonomyClient(app="etch")
+    try:
+        r = real.seed_taxonomy_sizes(
+            client,
+            source=args.source,
+            create_missing=args.create_missing,
+            apply=args.apply,
+        )
+    except (Unavailable, Rejected) as e:
+        sys.exit(f"strata-taxonomy at {client.url()} did not accept sizes: {e}")
+    verb = "seeded" if args.apply else "would seed"
+    print(
+        f"{verb} {r.seeded} world records ({r.matched} matched, {r.skipped_measured} measured kept, "
+        f"{r.skipped_wildcards} wildcards skipped, {len(r.missing)} missing)"
+    )
+    return 0
 
 
 def cmd_taxonomy_missing(args: argparse.Namespace) -> int:
@@ -217,6 +236,11 @@ def add_commands(commands: Any) -> None:
     tm = sub.add_parser("missing", help="what strata-taxonomy says a library should show, and no approved model does")
     tm.add_argument("--group", action="append", default=[], help="only this group, such as food or home (repeatable)")
     tm.set_defaults(fn=cmd_taxonomy_missing)
+    st = sub.add_parser("seed-taxonomy", help="seed sizes.txt world facts into strata-taxonomy")
+    st.add_argument("--apply", action="store_true", help="write records to strata-taxonomy (default: dry run)")
+    st.add_argument("--create-missing", action="store_true", help="create missing concepts in strata-taxonomy")
+    st.add_argument("--source", default="sizes.txt", help="source label stored on seeded records")
+    st.set_defaults(fn=cmd_seed_taxonomy)
     f = sub.add_parser("search", help="find approved models by words")
     f.add_argument("words", nargs="*")
     f.add_argument("--limit", type=int, default=60)

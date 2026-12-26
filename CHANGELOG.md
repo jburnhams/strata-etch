@@ -4,6 +4,14 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26
 
+**Live `strata-taxonomy` world-model overlay for 3D model sizes** (branch `feat/taxonomy-world-sizes`).
+Asked: migrate `sizes.txt` onto `strata-taxonomy` concept-level world facts while preserving offline fallback and wildcards.
+
+- `pyproject.toml`, `uv.lock`: upgraded `strata-python` to `>=1.5.0,<2` (bringing `WorldFacts` and `TaxonomyClient.world*`).
+- `src/etch/solid/real.py`: extended `Size` with optional `friction` / `restitution` overrides in `fit()`, added `sizes_from_concepts()`, `sizes_with_taxonomy()` (overlays live Taxonomy world facts onto `sizes.txt` with clean offline fallback), and `seed_taxonomy_sizes()` (dry-run by default, preserves `measured` records and existing `parts`).
+- `src/etch/solid/importer.py`, `src/etch/solid/cli.py`: added `from_taxonomy=False` on `packs()` (`cmd_import` passes `from_taxonomy=True`) and added `etch models seed-taxonomy [--apply] [--create-missing] [--source ...]`.
+- `tests/unit/test_solid_real.py`, `tests/unit/test_solid_cli.py`: unit coverage for custom material coefficients, Taxonomy overlay/fallback, seeding, and CLI.
+
 **Sounds screens and audio review UI** (branch `feat/sounds-ui`, PR 74).
 Asked: add operator web UI screens for the separate sounds library, keeping the same review workflow as visual assets and linking sounds to concepts, pictures, models, animation clips and tags.
 

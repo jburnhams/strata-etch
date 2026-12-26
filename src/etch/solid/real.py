@@ -5,10 +5,14 @@ Packs are drawn to look right beside each other, not to scale, so `sizes.txt` sa
 (KHR_physics_rigid_bodies over KHR_implicit_shapes, https://github.com/KhronosGroup/glTF/pull/2424; still a draft, so
 neither is listed as required and a reader that does not know them shows the model as before)."""
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, field
 from importlib import resources
 from typing import Any
 
+from strata_python.assets.referenced import Vocabulary
+from strata_python.client import Rejected, Unavailable
+from strata_python.clients.taxonomy import Concept, TaxonomyClient, WorldFacts
 from strata_python.model3d import gltf
 
 SHAPES, PHYSICS = "KHR_implicit_shapes", "KHR_physics_rigid_bodies"
@@ -23,6 +27,17 @@ class Size:
     measure: str
     metres: float
     kg: float  # 0: it never moves
+    friction: float | None = None
+    restitution: float | None = None
+
+
+@dataclass(frozen=True)
+class SeedReport:
+    matched: int = 0
+    seeded: int = 0
+    skipped_measured: int = 0
+    skipped_wildcards: int = 0
+    missing: list[str] = field(default_factory=list[str])
 
 
 def sizes(text: str | None = None) -> dict[tuple[str, str], Size]:
@@ -50,6 +65,134 @@ def size_of(table: dict[tuple[str, str], Size], name: str, variant: str) -> Size
     if name.startswith("flag:"):
         return table.get(("flag:*", ""))
     return table.get((name, variant))
+
+
+def sizes_from_concepts(concepts: Iterable[Concept]) -> dict[tuple[str, str], Size]:
+    """Extract valid `(name, variant) -> Size` entries from `strata-taxonomy` concepts' world facts."""
+    out: dict[tuple[str, str], Size] = {}
+    for concept in concepts:
+        records: list[tuple[str, WorldFacts]] = []
+        if concept.world is not None:
+            records.append(("", concept.world))
+        for variant, facts in concept.world_variants.items():
+            records.append((variant, facts))
+        for variant, facts in records:
+            if (
+                facts.measure in MEASURES
+                and facts.size_m is not None
+                and facts.size_m > 0
+                and facts.mass_kg is not None
+                and facts.mass_kg >= 0
+            ):
+                out[(concept.name, variant)] = Size(
+                    measure=facts.measure,
+                    metres=facts.size_m,
+                    kg=facts.mass_kg,
+                    friction=facts.friction,
+                    restitution=facts.restitution,
+                )
+    return out
+
+
+def sizes_with_taxonomy(
+    vocabulary: Vocabulary | None = None,
+    *,
+    text: str | None = None,
+) -> dict[tuple[str, str], Size]:
+    """Load `sizes.txt` (including wildcards like `flag:*`), then overlay live `strata-taxonomy` world facts.
+    Falls back cleanly to `sizes.txt` when Taxonomy is unavailable."""
+    table = sizes(text)
+    if vocabulary is None:
+        from etch.words import VOCABULARY
+
+        vocabulary = VOCABULARY
+    try:
+        overlay = sizes_from_concepts(vocabulary.all())
+    except (Unavailable, Rejected, OSError):
+        return table
+    return table | overlay
+
+
+def seed_taxonomy_sizes(
+    client: TaxonomyClient,
+    *,
+    text: str | None = None,
+    source: str = "sizes.txt",
+    create_missing: bool = False,
+    apply: bool = False,
+) -> SeedReport:
+    """Seed `sizes.txt` dimensions and masses into `strata-taxonomy`, preserving existing `measured` records."""
+    table = sizes(text)
+    book = client.concepts()
+    by_id = {c.id: c for c in book.concepts}
+    matched = seeded = skipped_measured = skipped_wildcards = 0
+    missing: list[str] = []
+
+    for (name, variant), size in table.items():
+        if "*" in name:
+            skipped_wildcards += 1
+            continue
+        label = f"{name}|{variant}" if variant else name
+        hit = book.called.get(name.strip().lower())
+        if hit is not None:
+            concept: Concept | None = by_id.get(hit[0])
+            resolved_tags = hit[1]
+        else:
+            concept = None
+            resolved_tags = ""
+        if concept is None:
+            if not create_missing:
+                missing.append(label)
+                continue
+            if apply:
+                ensured = client.ensure_concept(name)
+                concept = ensured.concept
+                resolved_tags = ensured.tags
+                by_id[concept.id] = concept
+            else:
+                seeded += 1
+                continue
+        matched += 1
+        effective_variant = " ".join(sorted({*resolved_tags.split(), *variant.split()})) if resolved_tags else variant
+        existing = concept.world if effective_variant == "" else concept.world_variants.get(effective_variant)
+        if existing is not None and existing.basis == "measured":
+            skipped_measured += 1
+            continue
+        facts = WorldFacts(
+            variant=effective_variant,
+            measure=size.measure,
+            size_m=size.metres,
+            mass_kg=size.kg,
+            shape_hint=existing.shape_hint
+            if existing and existing.shape_hint
+            else ("sphere" if size.measure == "d" else None),
+            restitution=size.restitution
+            if size.restitution is not None
+            else (
+                existing.restitution
+                if existing and existing.restitution is not None
+                else (0.7 if size.measure == "d" else None)
+            ),
+            friction=size.friction if size.friction is not None else (existing.friction if existing else None),
+            typical_materials=existing.typical_materials if existing else (),
+            affordances=tuple(
+                sorted({*(existing.affordances if existing else ()), *(("immovable",) if size.kg == 0 else ())})
+            ),
+            sound_actions=existing.sound_actions if existing else {},
+            basis="typical",
+            source=source,
+        )
+        if apply:
+            client.set_world(concept.id, facts, variant=effective_variant, parts=None)
+        seeded += 1
+
+    return SeedReport(
+        matched=matched,
+        seeded=seeded,
+        skipped_measured=skipped_measured,
+        skipped_wildcards=skipped_wildcards,
+        missing=missing,
+    )
 
 
 def _round(v: float) -> float:
@@ -110,6 +253,13 @@ def fit(data: bytes, size: Size) -> bytes:
     scene["nodes"] = [scaled + 2, *skinned]
     extensions = doc.setdefault("extensions", {})
     extensions[SHAPES] = {"shapes": [shape]}
-    extensions[PHYSICS] = {"physicsMaterials": [BOUNCY if size.measure == "d" else SURFACE]}
+    base_material = BOUNCY if size.measure == "d" else SURFACE
+    material = dict(base_material)
+    if size.friction is not None:
+        material["dynamicFriction"] = size.friction
+        material["staticFriction"] = size.friction
+    if size.restitution is not None:
+        material["restitution"] = size.restitution
+    extensions[PHYSICS] = {"physicsMaterials": [material]}
     doc["extensionsUsed"] = sorted({*doc.get("extensionsUsed", []), SHAPES, PHYSICS})
     return gltf.join_glb(doc, binary)

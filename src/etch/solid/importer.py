@@ -88,11 +88,12 @@ class ImportResult(ApiModel):
     skipped: list[str]
 
 
-def packs() -> dict[str, Manifest]:
+def packs(table: dict[tuple[str, str], real.Size] | None = None, *, from_taxonomy: bool = False) -> dict[str, Manifest]:
     """The packs the library knows, by slug."""
     folder = resources.files("etch.solid") / "packs"
     found = {p.name.removesuffix(".toml"): p for p in folder.iterdir() if p.name.endswith(".toml")}
-    table = real.sizes()
+    if table is None:
+        table = real.sizes_with_taxonomy() if from_taxonomy else real.sizes()
     out: dict[str, Manifest] = {}
     for slug in sorted(found):
         m = Manifest.model_validate(tomllib.loads(found[slug].read_text("utf-8")))
