@@ -4,6 +4,11 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26
 
+**A model an authoring run made can be handed in.** Asked after a run's letterbox had to be imported by hand.
+- `solid/api.py`: `POST /api/v1/models` takes a GLB with its name, category and source, and answers its number.
+- `solid/importer.py`: `submit` files it in the `authored` pack as a candidate, once per run; it is in metres with its own physics, so it is not resized.
+- `tests/unit/test_solid_server.py`, `web/openapi.json`, `web/src/api.generated.ts`: the same.
+
 **A pushed chair goes straight on the model page** (branch `claude/project-thread-db51p5`). The live office chair walked round in an arc when pushed forward or back.
 
 - `web/package.json`, `web/package-lock.json`: strata-react 3.16.1 (from ^3.12.0), which has the fix and the push and steer controls for anything on wheels that strata-threedee had (its PR 31). No code change here.

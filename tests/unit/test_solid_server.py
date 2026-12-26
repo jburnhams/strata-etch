@@ -1,3 +1,4 @@
+import base64
 from pathlib import Path
 
 import pytest
@@ -109,3 +110,25 @@ def test_match_over_http_gives_a_hit_and_refuses_what_it_cannot_take(stocked: Te
     assert stocked.get("/api/v1/match", params={"name": " "}).status_code == 400
     for bad in ({"name": "x" * 121}, {"name": "x", "limit": 21}, {"name": "x", "limit": 0}):
         assert stocked.get("/api/v1/match", params=bad).status_code == 422
+
+
+def test_a_run_hands_in_a_model_as_a_candidate_once(stocked: TestClient) -> None:
+    approved = stocked.get("/api/models").json()["items"][0]
+    glb = stocked.get(f"/api/models/{approved['id']}/model.glb?detail=full").content
+    body = {
+        "name": "letterbox",
+        "category": "home",
+        "source": "strata-agent run 7",
+        "key": "run-7",
+        "glb": base64.b64encode(glb).decode(),
+    }
+    first = stocked.post("/api/v1/models", json=body)
+    assert first.status_code == 200, first.text
+    assert stocked.post("/api/v1/models", json=body).json() == first.json()
+    made = stocked.get(f"/api/models/{first.json()['id']}").json()
+    assert (made["name"], made["status"], made["source"]) == ("letterbox", "candidate", "strata-agent run 7")
+
+
+def test_a_file_that_is_no_model_is_refused(client: TestClient) -> None:
+    body = {"name": "letterbox", "source": "x", "key": "run-8", "glb": base64.b64encode(b"nonsense").decode()}
+    assert client.post("/api/v1/models", json=body).status_code == 400
