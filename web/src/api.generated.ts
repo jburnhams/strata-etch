@@ -1132,6 +1132,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Model */
+        post: operations["post_model_api_v1_models_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/models/{name}/export": {
         parameters: {
             query?: never;
@@ -2494,6 +2511,35 @@ export interface components {
             model_id: number;
             /** Name */
             name: string;
+        };
+        /** ModelSubmitIn */
+        ModelSubmitIn: {
+            /**
+             * Category
+             * @default object
+             */
+            category: string;
+            /**
+             * Glb
+             * Format: base64
+             */
+            glb: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /**
+             * Variant
+             * @default
+             */
+            variant: string;
+        };
+        /** ModelSubmitted */
+        ModelSubmitted: {
+            /** Id */
+            id: number;
         };
         /**
          * ModelSummary
@@ -5827,6 +5873,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModelMatch"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_model_api_v1_models_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelSubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelSubmitted"];
                 };
             };
             /** @description Validation Error */
