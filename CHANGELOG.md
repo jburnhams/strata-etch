@@ -10,6 +10,19 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26
 
+**Transparent picture background option (`?background=transparent`).** Lets games and UI consumers request SVGs and RGBA PNGs without full-canvas backdrop rectangles while keeping the default opaque white RGB output unchanged.
+
+- `pyproject.toml`, `uv.lock`: `strata-python>=1.6.0,<2` (`strip_svg_background`, transparent `render_svg_to_png`).
+- `src/etch/library.py`: added `Background = Literal["white", "transparent"]`, `apply_background`, and `background: Background = "white"` on `svg`, `png`, `svg_by_name`, `png_by_name`, and `render`.
+- `src/etch/server/app.py`: added `background: Literal["white", "transparent"] = "white"` across `/api/pictures/{picture_id}/svg`, `/api/pictures/{picture_id}/png`, `/api/v1/picture`, `/api/v1/pictures/{name:path}`, `/api/v1/concepts/{concept_id}/picture`, and `/api/v1/instances/{picture_id}/picture`, and appended `:transparent` to `ETag` on transparent by-name responses so HTTP caches do not collide with `white`.
+- `web/openapi.json`, `web/src/api.generated.ts`: regenerated schema and client types.
+- `tests/unit/test_server.py`: added coverage for transparent RGBA PNGs, `<rect data-bg="1">` and unmarked full-canvas `<rect>` stripping, default white RGB output, ETag separation, and invalid `background` rejection across all 6 routes.
+
+**A model an authoring run made can be handed in.** Asked after a run's letterbox had to be imported by hand.
+- `solid/api.py`: `POST /api/v1/models` takes a GLB with its name, category and source, and answers its number.
+- `solid/importer.py`: `submit` files it in the `authored` pack as a candidate, once per run; it is in metres with its own physics, so it is not resized.
+- `tests/unit/test_solid_server.py`, `web/openapi.json`, `web/src/api.generated.ts`: the same.
+
 **A pushed chair goes straight on the model page** (branch `claude/project-thread-db51p5`). The live office chair walked round in an arc when pushed forward or back.
 
 - `web/package.json`, `web/package-lock.json`: strata-react 3.16.1 (from ^3.12.0), which has the fix and the push and steer controls for anything on wheels that strata-threedee had (its PR 31). No code change here.

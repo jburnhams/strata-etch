@@ -129,7 +129,8 @@ for (let step = 0; step * STEP <= scene.seconds; step++) {
     held += seconds
   }
   falling = v.y
-  still = Math.hypot(v.x, v.y) < 0.03 && Math.abs(ball.angvel()) * radius < 0.03 ? still + 1 : 0
+  // At rest means lying on the floor, not only slow: a fall in weak gravity starts slowly.
+  still = at.y < radius + 0.01 && Math.hypot(v.x, v.y) < 0.03 && Math.abs(ball.angvel()) * radius < 0.03 ? still + 1 : 0
   if (still > 60) break
   angle += ball.angvel() * STEP
   world.step()

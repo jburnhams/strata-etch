@@ -2774,6 +2774,69 @@
     "title": "ModelMatch",
     "type": "object"
    },
+   "ModelSubmitIn": {
+    "properties": {
+     "category": {
+      "default": "object",
+      "maxLength": 120,
+      "pattern": "^[^\\sA-Z/?#%\\\\.\\x00-\\x1f](?:[^A-Z/?#%\\\\\\x00-\\x1f]*[^\\sA-Z/?#%\\\\\\x00-\\x1f])?$",
+      "title": "Category",
+      "type": "string"
+     },
+     "glb": {
+      "contentMediaType": "application/octet-stream",
+      "format": "base64",
+      "maxLength": 40000000,
+      "title": "Glb",
+      "type": "string"
+     },
+     "key": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Key",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 120,
+      "pattern": "^[^\\sA-Z/?#%\\\\.\\x00-\\x1f](?:[^A-Z/?#%\\\\\\x00-\\x1f]*[^\\sA-Z/?#%\\\\\\x00-\\x1f])?$",
+      "title": "Name",
+      "type": "string"
+     },
+     "source": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+     },
+     "variant": {
+      "default": "",
+      "maxLength": 60,
+      "title": "Variant",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "source",
+     "key",
+     "glb"
+    ],
+    "title": "ModelSubmitIn",
+    "type": "object"
+   },
+   "ModelSubmitted": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "title": "ModelSubmitted",
+    "type": "object"
+   },
    "ModelSummary": {
     "description": "A model in a list. Its file and its still are at `/api/models/{id}/model.glb` and `/api/models/{id}/still.png`.",
     "properties": {
@@ -8087,6 +8150,20 @@
        "title": "Size",
        "type": "integer"
       }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -8307,6 +8384,20 @@
       "schema": {
        "title": "Picture Id",
        "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
       }
      }
     ],
@@ -10134,6 +10225,20 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -10800,6 +10905,20 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -11310,6 +11429,44 @@
     "summary": "Get Match"
    }
   },
+  "/api/v1/models": {
+   "post": {
+    "operationId": "post_model_api_v1_models_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ModelSubmitIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelSubmitted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Model"
+   }
+  },
   "/api/v1/models/{name}/export": {
    "get": {
     "operationId": "get_named_export_api_v1_models__name__export_get",
@@ -11741,6 +11898,20 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -11914,6 +12085,20 @@
         }
        ],
        "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
       }
      }
     ],

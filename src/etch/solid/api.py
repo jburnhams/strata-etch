@@ -9,6 +9,7 @@ its asset id, the old number being kept as `legacy_id` and answered at `/from-th
     GET  /api/compare                       the things with more than one model
     GET  /api/models/{id}/model.glb         its file      (an id always means the same bytes, so both are kept for good)
     GET  /api/models/{id}/still.png?look=   its picture: standard (the thumbnail), toon, flat or realistic
+    POST /api/v1/models {name, variant, category, source, key, glb}   a model an authoring run made, to be judged
     POST /api/models/{id}/decision {action, note}   approve, reject or reopen it, or prefer it for its name
     PUT  /api/models/{id}/parts            what can be recoloured: parts naming materials of its file
     GET  /api/models/{id}/export?format=md2&kind=&name=&skin=&height=   a zip of it in another format
@@ -28,10 +29,10 @@ from typing import Annotated, Any
 
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import FileResponse, Response
-from pydantic import BaseModel
+from pydantic import Base64Bytes, BaseModel, Field
 from sqlalchemy.orm import Session
 from strata_python.colours import ColourRequest, Part
-from strata_python.contracts import Page
+from strata_python.contracts import ApiModel, Page
 from strata_python.db.web import DbSession
 from strata_python.model3d import still as thumbs
 from strata_python.model3d.detail import Level
@@ -40,7 +41,7 @@ from strata_python.model3d.quake2 import Kind
 
 from etch import colours
 from etch.models import Model
-from etch.solid import export, library
+from etch.solid import export, importer, library
 
 FOREVER = "public, max-age=31536000, immutable"  # a model's id never comes to mean other bytes
 BY_NAME = "public, max-age=300"  # a name's answer can change when a person prefers another model
@@ -54,6 +55,19 @@ def _binary(media_type: str) -> dict[int | str, dict[str, Any]]:
 class ModelDecisionIn(BaseModel):
     action: library.Action
     note: str = ""
+
+
+class ModelSubmitIn(BaseModel):
+    name: importer.Name
+    variant: str = Field(default="", max_length=60)
+    category: importer.Name = "object"
+    source: str = Field(min_length=1, max_length=300)  # who made it, shown on its page
+    key: str = Field(min_length=1, max_length=160)  # the run that made it: sending it again changes nothing
+    glb: Base64Bytes = Field(max_length=40_000_000)
+
+
+class ModelSubmitted(ApiModel):
+    id: int
 
 
 def _zipped(s: Session, model_id: int, format: str, options: Options, level: Level) -> Response:
@@ -143,6 +157,11 @@ def add_models(app: FastAPI) -> None:
     ) -> FileResponse:
         path = library.still_path(library.sha_of(s, model_id), look, size, detail)
         return FileResponse(path, media_type=PNG, headers={"Cache-Control": FOREVER})
+
+    @app.post("/api/v1/models")
+    def post_model(b: ModelSubmitIn, s: DbSession) -> ModelSubmitted:
+        data = b.model_dump(exclude={"glb"})
+        return ModelSubmitted(id=importer.submit(s, glb=b.glb, **data))
 
     @app.post("/api/models/{model_id}/decision")
     def post_decision(model_id: int, b: ModelDecisionIn, s: DbSession) -> library.ModelDetail:
