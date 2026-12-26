@@ -1,0 +1,32 @@
+{
+ "picture_id": 473,
+ "name": "door",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "door",
+    "moves": "body",
+    "elements": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   }
+  ]
+ },
+ "problems": "One flat door with no frame or opening behind it, so it is kept as a single body. The knob is round and on the face, so turning it would not show.",
+ "width_metres": 0.9,
+ "mass_kg": 30
+}
