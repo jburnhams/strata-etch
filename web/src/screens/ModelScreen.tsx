@@ -251,6 +251,7 @@ function Sounds({ m }: { m: ModelDetail }) {
             <Button size="sm" variant="outline" onPress={() => void new Audio(soundUrl(s.id)).play()}>
               Play {s.action}
             </Button>
+            <TextLink to={`/sounds/${s.id}`}>Details</TextLink>
             <span className="text-muted-foreground">
               {s.source}, {s.licence}
             </span>

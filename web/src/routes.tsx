@@ -20,6 +20,10 @@ import { PictureScreen } from './screens/PictureScreen'
 import { RequestsScreen } from './screens/RequestsScreen'
 import { ReviewScreen } from './screens/ReviewScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { SoundRequestsScreen } from './screens/SoundRequestsScreen'
+import { SoundReviewScreen } from './screens/SoundReviewScreen'
+import { SoundScreen } from './screens/SoundScreen'
+import { SoundsScreen } from './screens/SoundsScreen'
 import { SystemScreen } from './screens/SystemScreen'
 
 export const routes: RouteObject[] = [
@@ -40,6 +44,10 @@ export const routes: RouteObject[] = [
       { path: 'models/compare', element: <ContestedScreen /> },
       { path: 'models/compare/:id', element: <CompareScreen /> },
       { path: 'models/:id', element: <ModelScreen /> },
+      { path: 'sounds', element: <SoundsScreen /> },
+      { path: 'sounds/review', element: <SoundReviewScreen /> },
+      { path: 'sounds/requests', element: <SoundRequestsScreen /> },
+      { path: 'sounds/:id', element: <SoundScreen /> },
       { path: '*', element: <NotFoundScreen /> },
     ],
   },

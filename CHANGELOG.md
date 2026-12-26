@@ -4,6 +4,15 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26
 
+**Sounds screens and audio review UI** (branch `feat/sounds-ui`, PR 74).
+Asked: add operator web UI screens for the separate sounds library, keeping the same review workflow as visual assets and linking sounds to concepts, pictures, models, animation clips and tags.
+
+- **new** `web/src/sounds.ts`: shared sound types from `api.generated.ts`, query keys, WAV URL helper, status/family labels, request validation matching backend limits, `/api/v1/sounds/best.wav` path helper, and linked-asset navigation helper.
+- **new** `web/src/screens/SoundsScreen.tsx` (`/sounds`), `SoundScreen.tsx` (`/sounds/:id`), `SoundReviewScreen.tsx` (`/sounds/review`), `SoundRequestsScreen.tsx` (`/sounds/requests`): URL-filtered library with inline playback, detail screen with `MediaPlayer` (`controls="strata"`), review decisions (approve/reject with reason and note/reopen/prefer/restore), tag editor, sibling takes, decision history, keyboard-driven review queue (`a`/`r`/`s`/`u` with undo), and live-answered sound requests.
+- `web/src/screens/Layout.tsx`, `web/src/routes.tsx`, `web/src/screens/ModelScreen.tsx`: added **Sounds** to the side nav, registered sound routes, and linked each sound on `ModelScreen` to `/sounds/:id`.
+- **new** `web/src/mocks/sounds/fixtures.ts`, **new** `web/src/mocks/sounds/handlers.ts`, `web/src/mocks/handlers.ts`, `web/src/mocks/models/handlers.ts`: deterministic silent WAV and stateful MSW handlers; removed the duplicate `/api/sounds/:id.wav` stub from `models/handlers.ts`.
+- **new** `web/tests/unit/sounds.test.ts`, **new** `web/tests/integration/Sound*Screen.test.tsx`, **new** `web/stories/sound*.stories.tsx`, `web/strata-visual.config.ts`: full unit/integration coverage (100% gate), Storybook stories, and light/dark visual baselines (including updated nav baselines).
+
 **First-class sounds library, separate from visual assets** (branch `feat/sounds-library`, PR 72).
 Asked: keep `assets` strictly for visual assets (`Picture` and `Model`), give `sounds` the same review workflow as visual assets, link sounds to assets/animations/variants, and govern sound actions from `strata-taxonomy` (AudioSet-backed `sound-actions` list).
 
