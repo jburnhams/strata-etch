@@ -1,0 +1,108 @@
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from strata_python.clients.taxonomy import Material
+from strata_python.colours import read_glb
+from strata_python.materials import Look
+
+from etch import cli, db, materials
+from etch.words import VOCABULARY
+from tests.conftest import TestTaxonomy
+from tests.unit.test_colours import BODY, _flat_cars
+
+OAK = Material(901, "oak", "wood")
+STEEL = Material(902, "steel", "metal")
+
+
+def _known(taxonomy: TestTaxonomy, tmp_path: Path) -> Path:
+    taxonomy.made_of = (OAK, STEEL)
+    VOCABULARY.client = taxonomy
+    file = tmp_path / "looks.json"
+    looks = [("oak", "#b58a55", 0, 0.6), ("steel", "#b4b8bc", 1, 0.35)]
+    file.write_text(json.dumps([{"name": n, "colour": c, "metallic": m, "roughness": r} for n, c, m, r in looks]))
+    return file
+
+
+def test_a_look_is_offered_once_approved_and_a_model_part_drawn_in_it(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path
+) -> None:
+    file = _known(taxonomy, tmp_path)
+    with db.session() as s:
+        added = materials.load(s, file)
+        assert materials.load(s, file) == []
+        assert materials.listed(s) == []
+        for look_id in added:
+            materials.set_status(s, look_id, "approved")
+        with pytest.raises(KeyError):
+            materials.set_status(s, 999, "approved")
+    offered = client.get("/api/v1/materials").json()
+    assert [(o["name"], o["family"]) for o in offered] == [("steel", "metal"), ("oak", "wood")]
+
+    _flat_cars(client)
+    assert client.put("/api/models/3/parts", json=BODY).status_code == 200
+
+    got = client.get("/api/models/3/model.glb?material=wood")
+    assert got.headers["X-Etch-Colours"] == "material.body=oak"
+    document, _ = read_glb(got.content)
+    assert "oak" in [m["name"] for m in document["materials"]]
+
+    both = client.get("/api/models/3/model.glb?material.body=steel&colour=red")
+    assert both.headers["X-Etch-Colours"] == "body=#d32f2f;material.body=steel"
+
+    for url in ("/api/v1/models/car/model.glb", "/api/v1/instances/3/model.glb"):
+        assert client.get(url, params={"material": "oak"}).headers["X-Etch-Colours"] == "material.body=oak"
+    concept = client.get("/api/models/3").json()["concept_id"]
+    by_concept = client.get(f"/api/v1/concepts/{concept}/model.glb?material=oak")
+    assert by_concept.headers["X-Etch-Colours"] == "material.body=oak"
+
+    refused = client.get("/api/models/3/model.glb?material=cheese")
+    assert refused.status_code == 400
+    assert "oak, steel" in refused.json()["detail"]
+    assert client.get("/api/models/3/model.glb?material.legs=oak").status_code == 400
+
+
+def test_a_look_for_no_known_material_is_refused(client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path) -> None:
+    file = _known(taxonomy, tmp_path)
+    taxonomy.made_of = (OAK,)
+    with db.session() as s, pytest.raises(ValueError, match="steel"):
+        materials.load(s, file)
+
+
+def test_looks_are_loaded_listed_and_decided_from_the_command_line(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    file = _known(taxonomy, tmp_path)
+    assert cli.main(["materials", "load", str(file)]) == 0
+    assert cli.main(["materials", "approve", "all"]) == 0
+    assert cli.main(["materials", "reject", "1"]) == 0
+    assert cli.main(["materials", "list"]) == 0
+    said = capsys.readouterr().out
+    assert "2 added" in said
+    assert "2 approved" in said
+    assert "rejected" in said
+    with pytest.raises(SystemExit):
+        cli.main(["materials", "approve", "999"])
+
+
+def test_a_candidate_look_waits_on_the_review_page_and_is_decided_there(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path
+) -> None:
+    file = _known(taxonomy, tmp_path)
+    with db.session() as s:
+        first, second = materials.load(s, file)
+    kinds = {k["kind"]: k["waiting"] for k in client.get("/api/review").json()}
+    assert kinds["materials"] == 2
+    items = client.get("/api/review/materials").json()["items"]
+    assert [i["title"] for i in items] == ["oak", "steel"]
+    assert client.get(items[0]["src"]).text.startswith("<svg")
+    assert client.get("/api/materials/999/swatch.svg").status_code == 404
+    client.post(f"/api/review/materials/{first}", json={"action": "approve"}).raise_for_status()
+    client.post(f"/api/review/materials/{second}", json={"action": "reject"}).raise_for_status()
+    assert [o["name"] for o in client.get("/api/v1/materials").json()] == ["oak"]
+
+
+def test_the_seed_looks_are_all_drawable() -> None:
+    rows = json.loads(materials.SEED.read_text(encoding="utf-8"))
+    assert len({Look.model_validate(r).name for r in rows}) == 23

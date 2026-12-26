@@ -69,6 +69,7 @@ from etch import (
     library,
     maps,
     maps_saved,
+    materials,
     picmatch,
     propose,
     settings,
@@ -398,6 +399,29 @@ def cmd_decisions(args: argparse.Namespace) -> int:
         print("  (no recorded decisions)")
     for event in events:
         print(f"  {event.created.isoformat()} {event.status:<10} {event.actor}: {_why(event)}")
+    return 0
+
+
+def cmd_materials(args: argparse.Namespace) -> int:
+    """Load, list, approve and reject material looks."""
+    try:
+        with db.session() as s:
+            if args.action == "load":
+                added = materials.load(s, Path(args.target[0]) if args.target else materials.SEED)
+                print(f"{len(added)} added as candidates.")
+            elif args.action == "list":
+                statuses: tuple[materials.Status, ...] = ("approved", "candidate", "rejected")
+                for status in statuses:
+                    for o in materials.listed(s, status):
+                        print(o.id, o.name, o.family, o.colour, o.status, sep="\t")
+            else:
+                ids = [o.id for o in materials.listed(s, "candidate")] if args.target == ["all"] else args.target
+                status: materials.Status = "approved" if args.action == "approve" else "rejected"
+                for look_id in ids:
+                    materials.set_status(s, int(look_id), status)
+                print(f"{len(ids)} {status}.")
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
     return 0
 
 
@@ -955,6 +979,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     pa.add_argument("id", type=int)
     pa.add_argument("file", nargs="?", help="JSON list of parts (strata_python.colours.Part)")
     pa.set_defaults(fn=cmd_parts)
+    mt = sub.add_parser("materials", help="the looks a model's part can be asked for in")
+    mt.add_argument("action", choices=("list", "load", "approve", "reject"))
+    mt.add_argument(
+        "target", nargs="*", help="load: a JSON file (default: the seed); approve, reject: look ids, or all"
+    )
+    mt.set_defaults(fn=cmd_materials)
     rn = sub.add_parser("regions", help="show or set normalised 0..1 regions/anchors on a picture")
     rn.add_argument("id", type=int)
     rn.add_argument("file", nargs="?", help="JSON list of PictureRegion objects")

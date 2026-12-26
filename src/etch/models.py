@@ -34,6 +34,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    func,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, MappedAsDataclass, mapped_column
 from strata_python.assets.referenced import RefRow
@@ -477,3 +478,18 @@ class AnimationDecision(Base):
     status: Mapped[str] = mapped_column(String(20))
     note: Mapped[str] = mapped_column(String(500), default="")
     created: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), default_factory=_now)
+
+
+class MaterialLook(Base):
+    __tablename__ = "material_looks"
+    __table_args__ = {"sqlite_autoincrement": True}  # noqa: RUF012 - SQLAlchemy reads it from the class
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    concept_id: Mapped[int] = mapped_column(Integer, index=True)  # strata-taxonomy's
+    colour: Mapped[str] = mapped_column(String(7))
+    metallic: Mapped[float] = mapped_column(Float)
+    roughness: Mapped[float] = mapped_column(Float)
+    status: Mapped[str] = mapped_column(String(20), default="candidate")
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), init=False
+    )
