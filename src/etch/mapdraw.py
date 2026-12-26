@@ -456,8 +456,13 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
     else:
         parts.append(f'<rect id="sea" width="{width}" height="{height}" fill="{style.sea}"/>')
     regions: list[PictureRegion] = []
-    if req.click_seas:  # under the land, so the coast wins and a click on water finds its sea
+    tapped = {geo.fold(n) for n in req.tap_seas}
+    if unknown := tapped - {geo.fold(sea["name"]) for sea in d["seas"]}:
+        raise ValueError(f"There is no sea called {', '.join(sorted(unknown))}.")
+    if req.click_seas or tapped:  # under the land, so the coast wins and a click on water finds its sea
         for sea in d["seas"]:
+            if tapped and geo.fold(sea["name"]) not in tapped:
+                continue
             shape = _shape(sea["rings"], proj, width, height, style)
             if not shape:
                 continue
@@ -493,7 +498,10 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
             f'<path id="{slug(name)}" d="{_path(shape)}" fill="{colour}" stroke="{line}" '
             f'stroke-width="{seam if merged else stroke * (1.4 if lit else 0.8):.2f}" stroke-linejoin="round"/>'
         )
-        regions.append(_region(slug(name), name, shape, width, height))
+        if not tapped:
+            regions.append(_region(slug(name), name, shape, width, height))
+    if tapped and len(regions) != len(tapped):
+        raise ValueError("Not every one of those seas is on this map.")
     if req.view == "globe":
         parts.append(
             f'<circle cx="{width / 2}" cy="{width / 2}" r="{width * 0.47:.1f}" fill="none" stroke="{style.ink}" '
