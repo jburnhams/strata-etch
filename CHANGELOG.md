@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (recolourable parts for all Silly Theatre cast SVGs)
+
+Asked: `crown?colour=blue` failed because only 6 of the 14 cast SVGs declared recolourable parts.
+
+- `src/etch/seeds/cast.json`: added `main: true, any_colour: true` `parts` to the 8 remaining entries (`bear`, `frog`, `duck`, `cat`, `elephant`, `crown`, `shortcake`, `apple`) so all 14 cast SVGs support `?colour=`.
+- `tests/unit/test_importer.py`: verified every entry in `cast.json` exposes a main `any_colour` part and returns `#1565c0` for `colour=blue` and `#d32f2f` for `colour=red`.
+
 ## 2026-12-26 (which way a wheel turns)
 
 Asked: the bicycle goes backwards; rotation needs a direction.

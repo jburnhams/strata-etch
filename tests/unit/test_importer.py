@@ -145,10 +145,10 @@ def test_cast_seed_imports_regions_and_recolourable_parts(client: object, tmp_pa
         for colour_resp in (blue_svg, red_svg):
             assert colour_resp.status_code == 200, (name, colour_resp.text)
             assert colour_resp.headers["content-type"].startswith("image/svg+xml"), (name, colour_resp.headers)
-        if name in ("glasses", "bicycle"):
-            assert red_svg.text != default_svg.text, name
-        else:
-            assert blue_svg.text != default_svg.text, name
+        assert "#1565c0" in blue_svg.text, name
+        assert "#d32f2f" in red_svg.text, name
+        assert blue_svg.text != default_svg.text, name
+        assert red_svg.text != default_svg.text, name
 
     # Invalid regions or parts types are rejected cleanly.
     bad_svg = tmp_path / "dot.svg"
