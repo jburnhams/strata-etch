@@ -39,6 +39,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_args
 
+from sqlalchemy import select
 from sqlalchemy.exc import NoResultFound
 from strata_python import cli as shared
 from strata_python.client import Rejected, Unavailable
@@ -77,10 +78,12 @@ from etch import (
     specwriter,
     tags,
     taxonomy,
+    textures,
     verdicts,
 )
 from etch import requests as asks
-from etch.models import Asset, Picture
+from etch.models import Asset, Model, Picture
+from etch.solid import library as solid
 from etch.solid.cli import add_commands as add_model_commands
 from etch.sound_cli import add_commands as add_sound_commands
 
@@ -414,6 +417,8 @@ def cmd_materials(args: argparse.Namespace) -> int:
                 for status in statuses:
                     for o in materials.listed(s, status):
                         print(o.id, o.name, o.family, o.colour, o.status, sep="\t")
+            elif args.action == "bake":
+                return _bake(s, [int(t) for t in args.target], tuple(args.size or textures.AHEAD))
             else:
                 ids = [o.id for o in materials.listed(s, "candidate")] if args.target == ["all"] else args.target
                 status: materials.Status = "approved" if args.action == "approve" else "rejected"
@@ -423,6 +428,19 @@ def cmd_materials(args: argparse.Namespace) -> int:
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]))
     return 0
+
+
+def _bake(s: "Session", ids: list[int], sizes: tuple[int, ...]) -> int:
+    """Bake ahead the models named, or else every approved one with parts, in every textured look."""
+    query = select(Model).where(Model.id.in_(ids) if ids else Model.status == "approved").order_by(Model.id)
+    models: list[tuple[Model, bytes]] = []
+    for m in s.scalars(query):
+        if colours.parts_of(m):
+            models.append((m, Path(solid.web_glb_path(m.sha256, None)).read_bytes()))
+    failed = materials.bake_ahead(s, models, sizes)
+    print(*failed, sep="\n") if failed else None
+    print(f"{len(models)} models looked at, {len(failed)} bakes refused.")
+    return 1 if failed else 0
 
 
 def cmd_parts(args: argparse.Namespace) -> int:
@@ -742,7 +760,6 @@ def cmd_spec_write(args: argparse.Namespace) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    from sqlalchemy import select
 
     with db.session() as s:
         try:
@@ -980,9 +997,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     pa.add_argument("file", nargs="?", help="JSON list of parts (strata_python.colours.Part)")
     pa.set_defaults(fn=cmd_parts)
     mt = sub.add_parser("materials", help="the looks a model's part can be asked for in")
-    mt.add_argument("action", choices=("list", "load", "approve", "reject"))
+    mt.add_argument("action", choices=("list", "load", "approve", "reject", "bake"))
     mt.add_argument(
-        "target", nargs="*", help="load: a JSON file (default: the seed); approve, reject: look ids, or all"
+        "--size", type=int, action="append", choices=textures.SIZES, help="bake: repeatable (default: 128 256 512)"
+    )
+    mt.add_argument(
+        "target",
+        nargs="*",
+        help="load: a JSON file (default: the seed); approve, reject: look ids, or all; bake: model ids",
     )
     mt.set_defaults(fn=cmd_materials)
     rn = sub.add_parser("regions", help="show or set normalised 0..1 regions/anchors on a picture")

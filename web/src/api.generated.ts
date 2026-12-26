@@ -3100,6 +3100,8 @@ export interface components {
             roughness: number;
             /** Status */
             status: string;
+            /** Textured */
+            textured: boolean;
         };
         /**
          * OtherPicture
@@ -5332,6 +5334,7 @@ export interface operations {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
                 material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -7059,6 +7062,7 @@ export interface operations {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
                 material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -7358,6 +7362,7 @@ export interface operations {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
                 material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -7865,6 +7870,7 @@ export interface operations {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
                 material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
