@@ -732,6 +732,29 @@
     "title": "DetectOut",
     "type": "object"
    },
+   "Drawing": {
+    "description": "A lamplit picture that is not drawn yet.",
+    "properties": {
+     "job": {
+      "title": "Job",
+      "type": "integer"
+     },
+     "state": {
+      "enum": [
+       "queued",
+       "drawing"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "state",
+     "job"
+    ],
+    "title": "Drawing",
+    "type": "object"
+   },
    "DrawingIn": {
     "properties": {
      "kind": {
@@ -4935,6 +4958,45 @@
     "title": "ServiceStatus",
     "type": "object"
    },
+   "Sheet": {
+    "description": "The frames of a move, once drawn: `sheet.png` holds them left to right, top to bottom, `columns` across.",
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "columns": {
+      "title": "Columns",
+      "type": "integer"
+     },
+     "frames": {
+      "title": "Frames",
+      "type": "integer"
+     },
+     "rows": {
+      "title": "Rows",
+      "type": "integer"
+     },
+     "seconds": {
+      "title": "Seconds",
+      "type": "number"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "action",
+     "seconds",
+     "frames",
+     "columns",
+     "rows",
+     "size"
+    ],
+    "title": "Sheet",
+    "type": "object"
+   },
    "Shows-Input": {
     "additionalProperties": false,
     "description": "What a picture can be seen to show, so that a question about a scene is asked only when the picture answers it\n(`strata_python.scene_questions`). A fact left out is not known, never \"no\": a table of several colours, or one\nnobody has looked at, has no `colour`. What a thing is made of cannot be seen, so it has no place here.",
@@ -7568,6 +7630,278 @@
     "summary": "Get Export"
    }
   },
+  "/api/models/{model_id}/frames": {
+   "get": {
+    "operationId": "get_frames_api_models__model_id__frames_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sheet"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Frames"
+   }
+  },
+  "/api/models/{model_id}/frames/{n}.png": {
+   "get": {
+    "operationId": "get_frame_api_models__model_id__frames__n__png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "n",
+      "required": true,
+      "schema": {
+       "title": "N",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Frame"
+   }
+  },
   "/api/models/{model_id}/model.glb": {
    "get": {
     "operationId": "get_model_glb_api_models__model_id__model_glb_get",
@@ -7702,6 +8036,138 @@
     "summary": "Put Model Parts"
    }
   },
+  "/api/models/{model_id}/sheet.png": {
+   "get": {
+    "operationId": "get_sheet_api_models__model_id__sheet_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sheet"
+   }
+  },
   "/api/models/{model_id}/still.png": {
    "get": {
     "operationId": "get_model_still_api_models__model_id__still_png_get",
@@ -7725,7 +8191,8 @@
         "realistic",
         "standard",
         "toon",
-        "flat"
+        "flat",
+        "lamplit"
        ],
        "title": "Look",
        "type": "string"
@@ -7760,6 +8227,58 @@
        ],
        "title": "Detail",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "title": "At",
+       "type": "number"
       }
      }
     ],
@@ -11692,6 +12211,298 @@
     "summary": "Get Named Export"
    }
   },
+  "/api/v1/models/{name}/frames": {
+   "get": {
+    "operationId": "get_named_frames_api_v1_models__name__frames_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sheet"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Frames"
+   }
+  },
+  "/api/v1/models/{name}/frames/{n}.png": {
+   "get": {
+    "operationId": "get_named_frame_api_v1_models__name__frames__n__png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "n",
+      "required": true,
+      "schema": {
+       "title": "N",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Frame"
+   }
+  },
   "/api/v1/models/{name}/meta": {
    "get": {
     "operationId": "get_named_api_v1_models__name__meta_get",
@@ -11828,6 +12639,148 @@
     "summary": "Get Named File"
    }
   },
+  "/api/v1/models/{name}/sheet.png": {
+   "get": {
+    "operationId": "get_named_sheet_api_v1_models__name__sheet_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Sheet"
+   }
+  },
   "/api/v1/models/{name}/still.png": {
    "get": {
     "operationId": "get_named_still_api_v1_models__name__still_png_get",
@@ -11861,7 +12814,8 @@
         "realistic",
         "standard",
         "toon",
-        "flat"
+        "flat",
+        "lamplit"
        ],
        "title": "Look",
        "type": "string"
@@ -11896,6 +12850,58 @@
        ],
        "title": "Detail",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "title": "At",
+       "type": "number"
       }
      }
     ],

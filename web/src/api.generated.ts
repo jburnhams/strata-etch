@@ -328,6 +328,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/models/{model_id}/frames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Frames */
+        get: operations["get_frames_api_models__model_id__frames_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/{model_id}/frames/{n}.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Frame */
+        get: operations["get_frame_api_models__model_id__frames__n__png_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/models/{model_id}/model.glb": {
         parameters: {
             query?: never;
@@ -355,6 +389,23 @@ export interface paths {
         get?: never;
         /** Put Model Parts */
         put: operations["put_model_parts_api_models__model_id__parts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/{model_id}/sheet.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sheet */
+        get: operations["get_sheet_api_models__model_id__sheet_png_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1424,6 +1475,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/models/{name}/frames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Named Frames */
+        get: operations["get_named_frames_api_v1_models__name__frames_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{name}/frames/{n}.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Named Frame */
+        get: operations["get_named_frame_api_v1_models__name__frames__n__png_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/models/{name}/meta": {
         parameters: {
             query?: never;
@@ -1450,6 +1535,23 @@ export interface paths {
         };
         /** Get Named File */
         get: operations["get_named_file_api_v1_models__name__model_glb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{name}/sheet.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Named Sheet */
+        get: operations["get_named_sheet_api_v1_models__name__sheet_png_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2006,6 +2108,19 @@ export interface components {
         /** DetectOut */
         DetectOut: {
             request: components["schemas"]["MapRequest-Output"] | null;
+        };
+        /**
+         * Drawing
+         * @description A lamplit picture that is not drawn yet.
+         */
+        Drawing: {
+            /** Job */
+            job: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "queued" | "drawing";
         };
         /** DrawingIn */
         DrawingIn: {
@@ -3778,6 +3893,24 @@ export interface components {
             version: string | null;
         };
         /**
+         * Sheet
+         * @description The frames of a move, once drawn: `sheet.png` holds them left to right, top to bottom, `columns` across.
+         */
+        Sheet: {
+            /** Action */
+            action: string;
+            /** Columns */
+            columns: number;
+            /** Frames */
+            frames: number;
+            /** Rows */
+            rows: number;
+            /** Seconds */
+            seconds: number;
+            /** Size */
+            size: number;
+        };
+        /**
          * Shows
          * @description What a picture can be seen to show, so that a question about a scene is asked only when the picture answers it
          *     (`strata_python.scene_questions`). A fact left out is not known, never "no": a table of several colours, or one
@@ -5080,6 +5213,101 @@ export interface operations {
             };
         };
     };
+    get_frames_api_models__model_id__frames_get: {
+        parameters: {
+            query: {
+                action: string;
+                frames?: number;
+                size?: number | null;
+                yaw?: number | null;
+                pitch?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sheet"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drawing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_frame_api_models__model_id__frames__n__png_get: {
+        parameters: {
+            query: {
+                action: string;
+                frames?: number;
+                size?: number | null;
+                yaw?: number | null;
+                pitch?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                model_id: number;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drawing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_model_glb_api_models__model_id__model_glb_get: {
         parameters: {
             query?: {
@@ -5149,12 +5377,63 @@ export interface operations {
             };
         };
     };
+    get_sheet_api_models__model_id__sheet_png_get: {
+        parameters: {
+            query: {
+                action: string;
+                frames?: number;
+                size?: number | null;
+                yaw?: number | null;
+                pitch?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drawing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_model_still_api_models__model_id__still_png_get: {
         parameters: {
             query?: {
-                look?: "realistic" | "standard" | "toon" | "flat";
+                look?: "realistic" | "standard" | "toon" | "flat" | "lamplit";
                 size?: number | null;
                 detail?: "full" | "medium" | "low";
+                yaw?: number | null;
+                pitch?: number | null;
+                action?: string;
+                at?: number;
             };
             header?: never;
             path: {
@@ -7428,6 +7707,103 @@ export interface operations {
             };
         };
     };
+    get_named_frames_api_v1_models__name__frames_get: {
+        parameters: {
+            query: {
+                action: string;
+                variant?: string;
+                frames?: number;
+                size?: number | null;
+                yaw?: number | null;
+                pitch?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sheet"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drawing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_named_frame_api_v1_models__name__frames__n__png_get: {
+        parameters: {
+            query: {
+                action: string;
+                variant?: string;
+                frames?: number;
+                size?: number | null;
+                yaw?: number | null;
+                pitch?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                name: string;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drawing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_named_api_v1_models__name__meta_get: {
         parameters: {
             query?: {
@@ -7496,13 +7872,65 @@ export interface operations {
             };
         };
     };
+    get_named_sheet_api_v1_models__name__sheet_png_get: {
+        parameters: {
+            query: {
+                action: string;
+                variant?: string;
+                frames?: number;
+                size?: number | null;
+                yaw?: number | null;
+                pitch?: number | null;
+                detail?: "full" | "medium" | "low";
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drawing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_named_still_api_v1_models__name__still_png_get: {
         parameters: {
             query?: {
                 variant?: string;
-                look?: "realistic" | "standard" | "toon" | "flat";
+                look?: "realistic" | "standard" | "toon" | "flat" | "lamplit";
                 size?: number | null;
                 detail?: "full" | "medium" | "low";
+                yaw?: number | null;
+                pitch?: number | null;
+                action?: string;
+                at?: number;
             };
             header?: never;
             path: {

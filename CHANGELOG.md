@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (lamplit pictures of 3D models)
+
+**Lamplit pictures of 3D models.** Asked: a named look beside realistic that paints any model to fit one scene, with size, angle, pose and animation frames, drawn by a queued job.
+- **New** `src/etch/solid/lamplit.py`: what may be asked, the cache files, the queue and its handler.
+- `src/etch/solid/api.py`: `still.png?look=lamplit` with `yaw`, `pitch`, `action`, `at`; `frames`, `sheet.png` and `frames/{n}.png`, by number and by name; 202 while drawing.
+- `src/etch/server/app.py`: a low-priority worker runs while the server does, where there is Blender.
+- `src/etch/models.py`, **new** migration `render_jobs`: the queue's table.
+- `pyproject.toml`, `uv.lock`: the `vision` extra of strata-python; a temporary git source until `model3d.painted` is released.
+- **New** `tests/unit/test_solid_lamplit.py`; `web/openapi.json` and the API types; README.
+
 ## 2026-12-26 (proposals that repainted other things)
 
 Some of the first parts took in another thing of a near hue: toast with its toaster, a tree with its house.

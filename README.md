@@ -84,7 +84,20 @@ uv run etch models still chair -o chair.png
 uv run etch models export chair --format obj -o out/
 ```
 
-The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
+The HTTP routes are listed in `src/etch/solid/api.py`.
+
+### Lamplit pictures
+
+The `lamplit` look paints any model to sit in a hand-painted, lamplit scene (`strata_python.model3d.painted`), so models from different packs can stand in one picture. It needs `ETCH_BLENDER_PYTHON`, as realistic does.
+
+```
+GET /api/v1/models/owl/still.png?look=lamplit&size=1024&yaw=-30&pitch=10
+GET /api/v1/models/fish/sheet.png?action=Fish_Armature|Swimming_Normal&frames=12&size=256&yaw=90&pitch=0
+GET /api/v1/models/fish/frames?...      {"action", "seconds", "frames", "columns", "rows", "size"}
+GET /api/v1/models/fish/frames/0.png?...
+```
+
+`size` is 16 to 1024 (512 when not given), `frames` 1 to 24, and a still of a move takes `action` with `at` in seconds. Nothing is drawn inside a request: a picture that is not there yet answers **202** `{"state": "queued" | "drawing", "job": n}` with `Retry-After`, and the same URL answers the PNG once one worker in `etch serve`, at low priority, has drawn it (a still takes seconds, 12 frames about a minute). All frames of a move are drawn together through one camera, so they line up. The same routes are under `/api/models/{id}/`. The web app's Look switch does not offer it yet. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
 
 In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
 

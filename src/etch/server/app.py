@@ -75,7 +75,7 @@ from strata_python import web
 from strata_python.client import Unavailable
 from strata_python.colours import ColourRequest, Part
 from strata_python.contracts import Page
-from strata_python.db.web import DbSession, add_database
+from strata_python.db.web import DbSession, add_database, database
 from strata_python.tasks.ticker import Ticker
 
 from etch import (
@@ -100,6 +100,7 @@ from etch import (
 from etch import requests as asks
 from etch.flags_api import add_flags
 from etch.maps_api import add_maps
+from etch.solid import lamplit
 from etch.solid.api import add_models
 from etch.solid.legacy import add_legacy
 from etch.solid.library import facets as model_facets
@@ -606,9 +607,28 @@ def run_deliveries(app: FastAPI) -> FastAPI:
     return app
 
 
+def run_renders(app: FastAPI) -> FastAPI:
+    """Draw the lamplit pictures that are asked for while `app` serves (`solid/lamplit.py`), one at a time at low
+    priority. Nothing is started where there is no Blender."""
+    inner = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def lifespan(a: Any) -> AsyncGenerator[Any]:
+        async with inner(a) as state:
+            worker = lamplit.worker(database(app).engine()).start() if settings.blender_python() else None
+            try:
+                yield state
+            finally:
+                if worker is not None:
+                    worker.stop()
+
+    app.router.lifespan_context = lifespan
+    return app
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     web.serve(
-        run_deliveries(create_app()),
+        run_renders(run_deliveries(create_app())),
         argv,
         default_port=8376,
         banner=f"settings and records: {settings.SETTINGS.home()}",
