@@ -3042,6 +3042,10 @@
      "status": {
       "title": "Status",
       "type": "string"
+     },
+     "textured": {
+      "title": "Textured",
+      "type": "boolean"
      }
     },
     "required": [
@@ -3052,7 +3056,8 @@
      "colour",
      "metallic",
      "roughness",
-     "status"
+     "status",
+     "textured"
     ],
     "title": "Offer",
     "type": "object"
@@ -8024,6 +8029,22 @@
        ],
        "title": "Material"
       }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
      }
     ],
     "responses": {
@@ -10867,6 +10888,22 @@
        ],
        "title": "Material"
       }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
      }
     ],
     "responses": {
@@ -11491,6 +11528,22 @@
         }
        ],
        "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
       }
      }
     ],
@@ -12573,6 +12626,22 @@
         }
        ],
        "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
       }
      }
     ],

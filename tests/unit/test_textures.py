@@ -1,0 +1,158 @@
+import json
+import os
+import struct
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from strata_python.colours import read_glb
+
+from etch import cli, db, materials, textures
+from tests.conftest import TestTaxonomy
+from tests.unit.test_colours import BODY, _flat_cars
+from tests.unit.test_materials import _known
+
+LEATHER = "base_materials.leather:leather_animal_preset"
+# Stands in for Infinigen, a 2 GB program this project's Python cannot load: a real process that copies the file and
+# notes what it was asked, so the arguments, the cache and the failures are tested for real.
+STAND_IN = """import shutil, sys
+src, out, size, *wanted = sys.argv[1:]
+with open(__file__ + ".log", "a") as log:
+    log.write(" ".join([size, *wanted]) + "\\n")
+if size == "1024":
+    sys.exit("out of memory")
+shutil.copy(src, out)
+"""
+
+
+@pytest.fixture
+def baker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    script = tmp_path / "stand_in.py"
+    script.write_text(STAND_IN)
+    monkeypatch.setattr(textures, "WORKER", script)
+    monkeypatch.setenv("ETCH_INFINIGEN_PYTHON", sys.executable)
+    return Path(f"{script}.log")
+
+
+def _car(client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path) -> None:
+    file = _known(taxonomy, tmp_path)
+    looks = json.loads(file.read_text())
+    looks[0]["recipe"] = LEATHER  # oak has a surface, steel has none
+    file.write_text(json.dumps(looks))
+    with db.session() as s:
+        for look_id in materials.load(s, file):
+            materials.set_status(s, look_id, "approved")
+    _flat_cars(client)
+    assert client.put("/api/models/3/parts", json=BODY).status_code == 200
+
+
+def test_a_texture_is_baked_once_and_then_served(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, baker: Path
+) -> None:
+    _car(client, taxonomy, tmp_path)
+    assert [o["textured"] for o in client.get("/api/v1/materials").json()] == [False, True]
+
+    url = "/api/models/3/model.glb?material=oak&texture=256"
+    got = client.get(url)
+    assert got.headers["X-Etch-Colours"] == "material.body=oak;texture=256"
+    assert "etch-bake-body" in [m["name"] for m in read_glb(got.content)[0]["materials"]]
+    assert client.get(url).content == got.content
+    assert baker.read_text().splitlines() == [f"256 etch-bake-body={LEATHER}"]
+
+    by_name = client.get("/api/v1/models/car/model.glb", params={"material": "oak", "texture": 128})
+    assert by_name.headers["X-Etch-Colours"] == "material.body=oak;texture=128"
+
+
+@pytest.mark.parametrize(
+    ("query", "why"),
+    [
+        ("material=oak&texture=200", "not 200"),
+        ("material=steel&texture=256", "None of those"),
+        ("texture=256", "None of those"),
+        ("material=oak&texture=0", "not 0"),
+        ("texture=0", "None of those"),
+        ("material=oak&texture=256&colour=red", "not both"),
+        ("material=oak&texture=1024", "out of memory"),
+    ],
+)
+def test_what_cannot_be_baked_is_said(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, baker: Path, query: str, why: str
+) -> None:
+    _car(client, taxonomy, tmp_path)
+    refused = client.get(f"/api/models/3/model.glb?{query}")
+    assert refused.status_code == 400
+    assert why in refused.json()["detail"]
+
+
+def test_without_infinigen_a_texture_is_refused(client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path) -> None:
+    _car(client, taxonomy, tmp_path)
+    refused = client.get("/api/models/3/model.glb?material=oak&texture=512")
+    assert "ETCH_INFINIGEN_PYTHON" in refused.json()["detail"]
+
+
+def test_only_a_shader_preset_is_a_recipe() -> None:
+    with pytest.raises(ValueError, match="not a shader preset"):
+        textures.check_recipe("os:system")
+    assert all(textures.check_recipe(r["recipe"]) for r in json.loads(materials.SEED.read_text()) if "recipe" in r)
+
+
+def test_small_sizes_are_baked_ahead(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, baker: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _car(client, taxonomy, tmp_path)
+    assert cli.main(["materials", "bake", "3"]) == 0
+    assert [line.split()[0] for line in baker.read_text().splitlines()] == ["128", "256", "512"]
+    assert cli.main(["materials", "bake", "3", "--size", "1024"]) == 1
+    assert "out of memory" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(
+    not os.environ.get("RUN_INFINIGEN"), reason="needs Infinigen (2 GB); set RUN_INFINIGEN=<its Python>"
+)
+def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ETCH_INFINIGEN_PYTHON", os.environ["RUN_INFINIGEN"])
+
+    def drawn(recipes: dict[str, str]) -> list[dict[str, Any]]:
+        """The material of each triangle in the baked file."""
+        document, _ = read_glb(Path(textures.bake(_box(), recipes, 128)).read_bytes())
+        return [document["materials"][p["material"]] for m in document["meshes"] for p in m["primitives"]]
+
+    top, side = drawn({"top": LEATHER})
+    assert "baseColorTexture" in top["pbrMetallicRoughness"]
+    assert "baseColorTexture" not in side.get("pbrMetallicRoughness", {})
+
+    # Both parts of one mesh: each is read with its own unwrap.
+    both = drawn({"top": LEATHER, "side": "base_materials.marble:marble_black_preset"})
+    unwraps = {m["pbrMetallicRoughness"]["baseColorTexture"].get("texCoord", 0) for m in both}
+    assert len(unwraps) == 2
+
+
+def _box() -> bytes:
+    """A square with two materials, one per triangle."""
+    points = struct.pack("<12f", 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1)
+    indices = struct.pack("<6H", 0, 1, 2, 0, 2, 3)
+    data = points + indices
+    document = {
+        "asset": {"version": "2.0"},
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"mesh": 0}],
+        "materials": [{"name": "top"}, {"name": "side"}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": i + 1, "material": i} for i in (0, 1)]}],
+        "buffers": [{"byteLength": len(data)}],
+        "bufferViews": [
+            {"buffer": 0, "byteOffset": 0, "byteLength": 48},
+            {"buffer": 0, "byteOffset": 48, "byteLength": 12},
+        ],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": 4, "type": "VEC3", "min": [0, 0, 0], "max": [1, 0, 1]},
+            {"bufferView": 1, "componentType": 5123, "count": 3, "type": "SCALAR"},
+            {"bufferView": 1, "byteOffset": 6, "componentType": 5123, "count": 3, "type": "SCALAR"},
+        ],
+    }
+    said = json.dumps(document).encode()
+    said += b" " * (-len(said) % 4)
+    body = struct.pack("<I4s", len(said), b"JSON") + said + struct.pack("<I4s", len(data), b"BIN\0") + data
+    return struct.pack("<4sII", b"glTF", 2, 12 + len(body)) + body
