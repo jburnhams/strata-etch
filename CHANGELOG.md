@@ -9,6 +9,24 @@ Asked: the bicycle goes backwards; rotation needs a direction.
 - `tags.py`: a part has `turn` (`clockwise`, `anticlockwise`, `either`, the default), read from `data-turn` too; the preview follows it, and `either` goes round and back.
 - `web/src/screens/PartsScreen.tsx`: a direction for each wheel.
 
+## 2026-12-26 (picture regions API/CLI and Silly Theatre child-vivid cast seeds)
+
+Asked to extend `strata-etch` with named `0..1` picture regions and full-body `child-vivid` character/prop SVG masters (with regions and recolourable parts) for The Silly Theatre.
+
+- `src/etch/concepts.py`, `src/etch/server/app.py`, `src/etch/cli.py`: added `set_regions()`, `PUT /api/pictures/{picture_id}/regions`, and `etch regions ID [FILE | --clear]`.
+- `src/etch/importer.py`: validated and stored optional `"regions"` and `"parts"` fields on seeded SVG entries in `import_icons`.
+- **new** `src/etch/seeds/cast.json` and 14 transparent-ready 512×512 SVGs under `src/etch/seeds/svg/cast/` (`bear`, `frog`, `duck`, `cat`, `elephant`, `top hat`, `crown`, `glasses`, `shortcake`, `apple`, `balloon`, `chair`, `bicycle`, `drum`), with `regions` anchors and live-recolourable `parts` on the 6 made props.
+- `src/etch/solid/sizes.txt`: corrected `balloon` from `h 0.6 0.2` to `h 0.3 0.01`.
+- `web/openapi.json`, `web/src/api.generated.ts`: regenerated schema and types.
+- `tests/unit/test_concepts.py`, `tests/unit/test_importer.py`, `README.md`, `AGENTS.md`: added tests and docs.
+
+## 2026-12-26 (a sound that is no movement)
+
+Asked: why an approved model answered 404. Its thing had a "beep" sound, and only movements such as walk and jump could be matched to a clip.
+
+- `src/etch/solid/sounds.py`: any other sound goes with a movement of its own name, or with none.
+- `tests/unit/test_solid_sounds.py`.
+
 ## 2026-12-26 (library filters and one review screen)
 
 **Filter the library by what a picture has, and review everything in one place**

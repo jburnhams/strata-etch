@@ -48,6 +48,15 @@ def test_a_movement_is_matched_by_its_name():
     assert sounds.animation.clip_for("walk", ["Armature|Cow_Walk"], {}) == 0
 
 
+def test_a_sound_that_is_no_movement_does_not_break_its_model(db_session, car: int):
+    sounds.add(db_session, car, "moo", a_wav(), "test", "CC0-1.0")
+    db_session.commit()
+    (heard,) = library.instance(db_session, car).sounds
+    assert (heard.action, heard.clip) == ("moo", "")
+    (matched,) = sounds.of_model(db_session, car, ["Walk", "Cow|Moo"])
+    assert matched.clip == "Cow|Moo"
+
+
 def test_the_server_serves_a_sound(stocked):
     from etch import db
 
