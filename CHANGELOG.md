@@ -10,6 +10,14 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - **new** `tests/unit/test_parts_files.py`: every file there is a sound list of parts.
 - `README.md`: textured parts.
 
+**Transparent picture background option (`?background=transparent`).** Lets games and UI consumers request SVGs and RGBA PNGs without full-canvas backdrop rectangles while keeping the default opaque white RGB output unchanged.
+
+- `pyproject.toml`, `uv.lock`: `strata-python>=1.6.0,<2` (`strip_svg_background`, transparent `render_svg_to_png`).
+- `src/etch/library.py`: added `Background = Literal["white", "transparent"]`, `apply_background`, and `background: Background = "white"` on `svg`, `png`, `svg_by_name`, `png_by_name`, and `render`.
+- `src/etch/server/app.py`: added `background: Literal["white", "transparent"] = "white"` across `/api/pictures/{picture_id}/svg`, `/api/pictures/{picture_id}/png`, `/api/v1/picture`, `/api/v1/pictures/{name:path}`, `/api/v1/concepts/{concept_id}/picture`, and `/api/v1/instances/{picture_id}/picture`, and appended `:transparent` to `ETag` on transparent by-name responses so HTTP caches do not collide with `white`.
+- `web/openapi.json`, `web/src/api.generated.ts`: regenerated schema and client types.
+- `tests/unit/test_server.py`: added coverage for transparent RGBA PNGs, `<rect data-bg="1">` and unmarked full-canvas `<rect>` stripping, default white RGB output, ETag separation, and invalid `background` rejection across all 6 routes.
+
 **A model an authoring run made can be handed in.** Asked after a run's letterbox had to be imported by hand.
 - `solid/api.py`: `POST /api/v1/models` takes a GLB with its name, category and source, and answers its number.
 - `solid/importer.py`: `submit` files it in the `authored` pack as a candidate, once per run; it is in metres with its own physics, so it is not resized.
@@ -18,6 +26,18 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 **A pushed chair goes straight on the model page** (branch `claude/project-thread-db51p5`). The live office chair walked round in an arc when pushed forward or back.
 
 - `web/package.json`, `web/package-lock.json`: strata-react 3.16.1 (from ^3.12.0), which has the fix and the push and steer controls for anything on wheels that strata-threedee had (its PR 31). No code change here.
+**Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG. Sound and MP4 are not in yet.
+**Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG, and as MP4 with a generated impact sound.
+**Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG, and as MP4 with a generated impact sound. A round thing bounces; part of a drawing swings from a hinge.
+
+- **new** `src/etch/animation.py`: physics records linked to assets and shared by a thing's assets, a picture's rig, baking a scene into keyframes and impact events, composing the moving SVG, approve and reject.
+- **new** `web/render/bake.ts` and `web/vite.bake.config.ts`: the Rapier 2D bake, built beside the picture renderer by `npm run build:render`. `web/package.json` adds `@dimforge/rapier2d-deterministic-compat`.
+- `src/etch/models.py` and **new** `src/etch/migrations/20261226_e2ac766e2291_animations_physics_and_rigs.py`: `physics`, `physics_links`, `animations`, `animation_decisions`, and `assets.rig`.
+- **new** `src/etch/animation_media.py`: the impact sound (generated through strata-models, kept in `sounds` with the action `impact`), the soundtrack timed from the impacts, and the MP4. `solid/sounds.py` leaves `impact` out of a model's game sounds.
+- `.github/workflows/ci.yml`, `extended.yml`: install ffmpeg. `docs/deploying.md`: what animations need.
+- `src/etch/server/app.py`, `cli.py`: the routes and `etch rig`, `physics`, `animate`, `animation`, `impact-sound`. **new** `tests/unit/test_animation.py`; `tests/integration/test_server_api.py` animates a picture over HTTP; `README.md`, `web/openapi.json` and types follow.
+
+## 2026-12-25 (colours)
 
 **Pictures and models can be asked for in other colours.** Asked: elements that can be recoloured, requested by name or value, and filtering that includes what could be a colour.
 

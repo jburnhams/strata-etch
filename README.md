@@ -12,6 +12,19 @@ The web app's **Review** screen (`/review`) takes the waiting pictures one at a 
 
 A picture can declare parts that may be recoloured (`etch parts ID parts.json`, or `PUT /api/pictures/{id}/parts`; the format is `strata_python.colours.Part`). The picture routes then take `?colour=blue&colour.buttons=green`, as names or `#` values: a concept answers with a picture that can be them, and a colour a part cannot be is a 400 saying what it can. `GET /api/v1/colours?colour=red&concept=ID...` lists what is or could be red. The drawing itself never changes. 3D models do the same: a part names materials of the GLB, or, where the colour is a patch of a texture atlas, those patches (`swatches`; [docs/parts/](docs/parts/) has the KayKit sofas), `PUT /api/models/{id}/parts` declares them, every `model.glb` route takes the same parameters, and `/api/v1/colours?kind=model` lists them. Stills and exports are as made. The colour names are a short list in `colours.py` until strata-taxonomy serves them.
 
+## Animations
+
+A picture can be made to move. It takes two things, kept apart from the drawing, which never changes:
+
+- **a rig** (`etch rig ID rig.json`): the moving body's circle in the drawing's units (`{"x": 256, "y": 256, "radius": 232}`), and in `fixed` the top-level shapes that stay with the light, such as a shine, by `id` or by position;
+- **physics** (`etch physics ID physics.json`): radius in metres, mass, friction, bounciness and how far it squashes (`animation.PhysicsBody`). The other assets of the same thing share it until they have their own.
+
+`etch animate ID "beach ball bounce" -o ball.svg` throws it onto a floor (`animation.Scene`), runs Rapier 2D once under Node and keeps the keyframes and impacts as a candidate; `etch animation N approve` accepts it. The SVG moves by itself, also in an `<img>`. `etch impact-sound ID "a single bounce of an inflatable beach ball"` generates the sound the thing makes when it hits something, through strata-models, and `etch animation N mp4 -o ball.mp4` renders the video with it: every impact plays that one take, quieter and duller the weaker it is (needs `ffmpeg`).
+
+**Something hung from a hinge** takes a `hinge` in place of the circle: `{"hinge": {"x": 256, "y": 94, "moving": [4, 5, 6], "depth": true}}`, with a `length` in its physics. With `depth` it swings towards and away from the viewer, as a swing seen from the front does, and is drawn shorter and a little bigger or smaller; without, it turns across the picture like a pendulum. The SVG keeps the picture's own canvas.
+
+Those are the two ways of moving that are baked today: one round body or one hinge. There is no review screen yet.
+
 ## Quick start
 
 ```bash
