@@ -207,11 +207,19 @@ def _import_entries(
         words = [(t, "keyword") for t in _tags(entry, idx).split()]
         words += [(t, "added") for t in _str_list(entry, "aliases", idx)]
         add_words(concept, words)
-        if db.scalar(
-            select(Picture.id).where(
+        existing_pic = db.scalar(
+            select(Picture).where(
                 Picture.concept_id == concept.id, Picture.look_id == look.id, Picture.source_ref == source_ref
             )
-        ):
+        )
+        if existing_pic is not None:
+            if (
+                origin == "seeded"
+                and not for_review
+                and (existing_pic.regions != regions_json or existing_pic.parts != parts_json)
+            ):
+                existing_pic.regions = regions_json
+                existing_pic.parts = parts_json
             existing += 1
             continue
         tags = name_tags(name)

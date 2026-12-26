@@ -130,6 +130,22 @@ def test_cast_seed_imports_regions_and_recolourable_parts(client: object, tmp_pa
     bad_svg.write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle r="4" fill="#ff0000"/></svg>'
     )
+    # Re-importing the same seeded SVG updates or clears metadata without skipping.
+    meta_manifest = tmp_path / "meta.json"
+    region = {"id": "head", "label": "head", "shape": "rect", "x0": 0.1, "y0": 0.1, "x1": 0.9, "y1": 0.5}
+    part = {"id": "body", "default": "#ff0000", "main": True, "any_colour": True}
+    meta_manifest.write_text(json.dumps([{"name": "dot", "ref": "seed:dot", "svg": "dot.svg", "regions": [region]}]))
+    with db.session() as s:
+        assert importer.import_icons(s, meta_manifest, look="child-vivid").pictures == 1
+        assert [r.id for r in library.meta_by_name(s, "dot", "child-vivid").regions or []] == ["head"]
+        meta_manifest.write_text(json.dumps([{"name": "dot", "ref": "seed:dot", "svg": "dot.svg", "parts": [part]}]))
+        updated = importer.import_icons(s, meta_manifest, look="child-vivid")
+        assert (updated.pictures, updated.already_there) == (0, 1)
+        dot_meta = library.meta_by_name(s, "dot", "child-vivid")
+        assert dot_meta.regions is None
+        assert dot_meta.parts is not None
+        assert [p.id for p in dot_meta.parts] == ["body"]
+
     bad_regions = tmp_path / "bad_regions.json"
     bad_regions.write_text(json.dumps([{"name": "dot", "ref": "seed:dot", "svg": "dot.svg", "regions": "nope"}]))
     with db.session() as s:
