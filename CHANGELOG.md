@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (which way a wheel turns)
+
+Asked: the bicycle goes backwards; rotation needs a direction.
+
+- `tags.py`: a part has `turn` (`clockwise`, `anticlockwise`, `either`, the default), read from `data-turn` too; the preview follows it, and `either` goes round and back.
+- `web/src/screens/PartsScreen.tsx`: a direction for each wheel.
+
 ## 2026-12-26 (textured materials, baked on request)
 
 **A model's part can be asked for in a material with a surface, without a repeating tile.** Asked for small sizes made ahead and high quality on demand.

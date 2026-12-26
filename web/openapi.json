@@ -6567,6 +6567,17 @@
       ],
       "description": "a slider's far end, from where it is drawn",
       "title": "Travel"
+     },
+     "turn": {
+      "default": "either",
+      "description": "which way a wheel goes round, as seen on screen",
+      "enum": [
+       "clockwise",
+       "anticlockwise",
+       "either"
+      ],
+      "title": "Turn",
+      "type": "string"
      }
     },
     "required": [
@@ -6682,6 +6693,17 @@
       ],
       "description": "a slider's far end, from where it is drawn",
       "title": "Travel"
+     },
+     "turn": {
+      "default": "either",
+      "description": "which way a wheel goes round, as seen on screen",
+      "enum": [
+       "clockwise",
+       "anticlockwise",
+       "either"
+      ],
+      "title": "Turn",
+      "type": "string"
      }
     },
     "required": [
@@ -6691,7 +6713,8 @@
      "parent",
      "pivot",
      "limits",
-     "travel"
+     "travel",
+     "turn"
     ],
     "title": "Part",
     "type": "object"

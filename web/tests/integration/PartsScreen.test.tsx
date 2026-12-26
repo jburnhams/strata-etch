@@ -53,6 +53,13 @@ describe('Moving parts', () => {
     await waitFor(() => expect(mock.tags[0]!.status).toBe('rejected'))
   })
 
+  it('saves which way a wheel turns', async () => {
+    const { user } = openApp('/pictures/1/parts')
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Which way front wheel turns' }), 'anticlockwise')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(mock.tags[0]!.tags.parts[1]!.turn).toBe('anticlockwise'))
+  })
+
   it('gives a slider somewhere to go', () => {
     const part = mock.tags[0]!.tags.parts[2]!
     expect(moving(part, 'slider', [0, 0, 100, 50]).travel).toEqual([10, 0])
