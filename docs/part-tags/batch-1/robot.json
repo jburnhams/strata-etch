@@ -1,0 +1,207 @@
+{
+ "picture_id": 1723,
+ "name": "robot",
+ "look": "child-vivid",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "torso",
+    "moves": "body",
+    "elements": [
+     6,
+     7,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "head",
+    "moves": "hinge",
+    "elements": [
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34
+    ],
+    "parent": "torso",
+    "pivot": [
+     256,
+     256
+    ],
+    "limits": [
+     -12,
+     12
+    ],
+    "travel": null
+   },
+   {
+    "name": "antenna",
+    "moves": "hinge",
+    "elements": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "parent": "head",
+    "pivot": [
+     256,
+     74
+    ],
+    "limits": [
+     -20,
+     20
+    ],
+    "travel": null
+   },
+   {
+    "name": "left ear",
+    "moves": "attached",
+    "elements": [
+     4
+    ],
+    "parent": "head",
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "right ear",
+    "moves": "attached",
+    "elements": [
+     5
+    ],
+    "parent": "head",
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "left arm",
+    "moves": "hinge",
+    "elements": [
+     8
+    ],
+    "parent": "torso",
+    "pivot": [
+     148,
+     308
+    ],
+    "limits": [
+     -25,
+     25
+    ],
+    "travel": null
+   },
+   {
+    "name": "left claw",
+    "moves": "hinge",
+    "elements": [
+     10
+    ],
+    "parent": "left arm",
+    "pivot": [
+     96,
+     368
+    ],
+    "limits": [
+     -30,
+     30
+    ],
+    "travel": null
+   },
+   {
+    "name": "right arm",
+    "moves": "hinge",
+    "elements": [
+     9
+    ],
+    "parent": "torso",
+    "pivot": [
+     364,
+     308
+    ],
+    "limits": [
+     -25,
+     25
+    ],
+    "travel": null
+   },
+   {
+    "name": "right claw",
+    "moves": "hinge",
+    "elements": [
+     11
+    ],
+    "parent": "right arm",
+    "pivot": [
+     416,
+     368
+    ],
+    "limits": [
+     -30,
+     30
+    ],
+    "travel": null
+   },
+   {
+    "name": "left leg",
+    "moves": "hinge",
+    "elements": [
+     12,
+     14,
+     16
+    ],
+    "parent": "torso",
+    "pivot": [
+     204,
+     414
+    ],
+    "limits": [
+     -8,
+     8
+    ],
+    "travel": null
+   },
+   {
+    "name": "right leg",
+    "moves": "hinge",
+    "elements": [
+     13,
+     15,
+     17
+    ],
+    "parent": "torso",
+    "pivot": [
+     308,
+     414
+    ],
+    "limits": [
+     -8,
+     8
+    ],
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Neck (6,7) stays with the torso. Keep arm, claw and leg swings small: the joints are only overlaps, and large angles may show gaps.",
+ "width_metres": 0.4,
+ "mass_kg": 3
+}

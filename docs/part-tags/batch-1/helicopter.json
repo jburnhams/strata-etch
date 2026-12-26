@@ -1,0 +1,53 @@
+{
+ "picture_id": 759,
+ "name": "helicopter",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "body",
+    "moves": "body",
+    "elements": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "tail_rotor",
+    "moves": "wheel",
+    "elements": [
+     13,
+     14,
+     15
+    ],
+    "parent": "body",
+    "pivot": [
+     111.9,
+     78.1
+    ],
+    "limits": null,
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Main rotor, mast and the dark housing behind the cabin are one element (1), seen edge-on, so the main rotor cannot be separated or spun. Tail rotor blades are foreshortened, so an in-plane spin is a cartoon approximation.",
+ "width_metres": 13,
+ "mass_kg": 2500
+}

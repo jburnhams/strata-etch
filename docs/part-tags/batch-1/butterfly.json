@@ -1,0 +1,99 @@
+{
+ "picture_id": 106,
+ "name": "butterfly",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "body",
+    "moves": "body",
+    "elements": [
+     0,
+     13,
+     14,
+     15,
+     16,
+     17
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "wings",
+    "moves": "soft",
+    "elements": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29
+    ],
+    "parent": "body",
+    "pivot": [
+     66,
+     62
+    ],
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "right antenna",
+    "moves": "hinge",
+    "elements": [
+     11
+    ],
+    "parent": "body",
+    "pivot": [
+     68,
+     39
+    ],
+    "limits": [
+     -12,
+     12
+    ],
+    "travel": null
+   },
+   {
+    "name": "left antenna",
+    "moves": "hinge",
+    "elements": [
+     12
+    ],
+    "parent": "body",
+    "pivot": [
+     60,
+     40
+    ],
+    "limits": [
+     -12,
+     12
+    ],
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Elements 6 (upper wing outline) and 1 (lower wing outline) each span both sides, so left and right wings cannot hinge separately; they are one soft part. Element 15 holds the body and the left eye.",
+ "width_metres": 0.08,
+ "mass_kg": 0.0005
+}

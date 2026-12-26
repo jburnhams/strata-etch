@@ -1,0 +1,81 @@
+{
+ "picture_id": 125,
+ "name": "dog",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "body",
+    "moves": "body",
+    "elements": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     7
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "right ear",
+    "moves": "hinge",
+    "elements": [
+     8,
+     9
+    ],
+    "parent": "body",
+    "pivot": [
+     80,
+     22
+    ],
+    "limits": [
+     -15,
+     15
+    ],
+    "travel": null
+   },
+   {
+    "name": "left ear",
+    "moves": "hinge",
+    "elements": [
+     10,
+     11
+    ],
+    "parent": "body",
+    "pivot": [
+     48,
+     22
+    ],
+    "limits": [
+     -15,
+     15
+    ],
+    "travel": null
+   },
+   {
+    "name": "tongue",
+    "moves": "soft",
+    "elements": [
+     5,
+     6
+    ],
+    "parent": "body",
+    "pivot": [
+     64,
+     105
+    ],
+    "limits": null,
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Right and left are as seen in the picture. The tongue top is tucked under the mouth, so keep its movement small. Head only, no body.",
+ "width_metres": 0.22,
+ "mass_kg": 3
+}
