@@ -19,6 +19,14 @@ A service file that names a launch command can go stale when the repo is restruc
 - After a restart, a port that answers is not proof the right app is running: compare `/api/health`'s `commit` with the checkout's (`git rev-parse HEAD`).
 - Records live outside the checkout (step 3), so redeploying never touches them; a new revision in `src/etch/migrations/` is applied on the first request after the restart. Additive migrations do not change stored SVG bytes. A by-name manifest may select a later approval; old template exports retain captured bytes rather than resolving a live name again. The additive `decisions` migration adds review audit rows only: no picture master, spec version or region body is rewritten.
 
+## Moving from strata-threedee
+
+`etch models adopt` copies strata-threedee's records and files into Etch and only reads the old ones. It finds the old database as strata-threedee did (`THREEDEE_DATABASE_URL`, `STRATA_DB_URL`, the shared Postgres, else `~/.threedee/threedee.db`; `--from` overrides) and the files in `~/.threedee/models` (`--files`). `--dry-run` only counts. It exits 1 if a file is missing.
+
+1. Back up both apps' data with the database owner's procedure.
+2. Rehearse on a copy of both, with `ETCH_HOME` or `ETCH_MODELS_DIR` set to a scratch folder, so nothing live is written.
+3. Deploy, let the migration run, then `etch models adopt`. Stop strata-threedee, or run the command again after it stops.
+
 ## v1 migration and acceptance
 
 Back up with the database owner's normal procedure before upgrading. Rehearse the additive revision on a copy, rather than treating an empty SQLite migration as a populated upgrade check. Keep the earlier SVG hashes/picture IDs and approved requests before migration, then compare them after starting with the new code. The schema check and unit suites cover SQLite and PostgreSQL, but they are not evidence about a private live deployment.

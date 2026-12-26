@@ -48,7 +48,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
 The two image routes answer bytes, not an `ApiModel`, so they are not in the generated types: the web app puts their
 URL (`api.url`) in an `<img>`. A picture's drawn content never changes, so they are cached for a year per id and size.
 
-3D models have their own routes, listed in `solid/api.py`.
+3D models have their own routes, listed in `solid/api.py`, and sounds have theirs in `sounds_api.py`.
 
 Every other path serves the web app (`src/etch/server/static/index.html` when built with `cd web && npm run build`,
 else the plain stand-in `landing.html`), so a reload or a shared link opens that screen. The routes are typed (response
@@ -90,6 +90,7 @@ from etch.maps_api import add_maps
 from etch.solid.api import add_models
 from etch.solid.legacy import add_legacy
 from etch.solid.library import facets as model_facets
+from etch.sounds_api import add_sounds
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
@@ -410,6 +411,7 @@ def create_app() -> FastAPI:
     add_maps(app, records, __version__)
     add_flags(app)
     add_models(app)
+    add_sounds(app)
     add_legacy(app)
 
     @app.get("/api/v1/drawings")

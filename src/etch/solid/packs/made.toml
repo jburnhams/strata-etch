@@ -1,9 +1,9 @@
 # Our own models, built by the scripts in made/ (made/README.md). Written by made/manifest.py from a full build;
 # `etch models import made --folder <build>` reads them from there.
 title = "Our own models"
-author = "strata-threedee"
+author = "strata-agent"
 licence = "CC0-1.0"
-home = "https://github.com/jburnhams/strata-threedee/tree/main/made"
+home = "https://github.com/jburnhams/strata-agent/tree/main/made"
 ext = ".glb"
 
 models = [

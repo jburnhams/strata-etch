@@ -532,6 +532,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sound-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sound Requests */
+        get: operations["get_sound_requests_api_sound_requests_get"];
+        put?: never;
+        /** Post Sound Request */
+        post: operations["post_sound_request_api_sound_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sound-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Sound Request */
+        delete: operations["delete_sound_request_api_sound_requests__request_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sounds */
+        get: operations["get_sounds_api_sounds_get"];
+        put?: never;
+        /** Post Sound */
+        post: operations["post_sound_api_sounds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sound Actions */
+        get: operations["get_sound_actions_api_sounds_actions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sound Facets */
+        get: operations["get_sound_facets_api_sounds_facets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds/{sound_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sound Detail */
+        get: operations["get_sound_detail_api_sounds__sound_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Sound */
+        delete: operations["delete_sound_api_sounds__sound_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sounds/{sound_id}.wav": {
         parameters: {
             query?: never;
@@ -539,9 +644,111 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Sound */
-        get: operations["get_sound_api_sounds__sound_id__wav_get"];
+        /** Get Sound Wav */
+        get: operations["get_sound_wav_api_sounds__sound_id__wav_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds/{sound_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Sound Approve */
+        post: operations["post_sound_approve_api_sounds__sound_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds/{sound_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sound Decisions */
+        get: operations["get_sound_decisions_api_sounds__sound_id__decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds/{sound_id}/prefer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Sound Prefer */
+        post: operations["post_sound_prefer_api_sounds__sound_id__prefer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds/{sound_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Sound Reject */
+        post: operations["post_sound_reject_api_sounds__sound_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds/{sound_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Sound Reopen */
+        post: operations["post_sound_reopen_api_sounds__sound_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sounds/{sound_id}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Sound Tags */
+        put: operations["put_sound_tags_api_sounds__sound_id__tags_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -558,6 +765,23 @@ export interface paths {
         };
         /** Get System */
         get: operations["get_system_api_system_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/sounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get V1 Asset Sounds */
+        get: operations["get_v1_asset_sounds_api_v1_assets__asset_id__sounds_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -643,6 +867,23 @@ export interface paths {
         };
         /** Get Concept Picture */
         get: operations["get_concept_picture_api_v1_concepts__concept_id__picture_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/concepts/{concept_id}/sounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get V1 Concept Sounds */
+        get: operations["get_v1_concept_sounds_api_v1_concepts__concept_id__sounds_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1055,6 +1296,108 @@ export interface paths {
         put?: never;
         /** Post V1 Request */
         post: operations["post_v1_request_api_v1_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sound-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sound Actions */
+        get: operations["get_sound_actions_api_v1_sound_actions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sound-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Sound Request */
+        post: operations["post_sound_request_api_v1_sound_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get V1 Sounds */
+        get: operations["get_v1_sounds_api_v1_sounds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sounds/best.wav": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get V1 Best Sound Wav */
+        get: operations["get_v1_best_sound_wav_api_v1_sounds_best_wav_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sounds/{sound_id}.wav": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sound Wav */
+        get: operations["get_sound_wav_api_v1_sounds__sound_id__wav_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sounds/{sound_id}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get V1 Sound Meta */
+        get: operations["get_v1_sound_meta_api_v1_sounds__sound_id__meta_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2251,6 +2594,24 @@ export interface components {
             /** Total */
             total: number | null;
         };
+        /** Page[SoundRequestOut] */
+        Page_SoundRequestOut_: {
+            /** Items */
+            items: components["schemas"]["SoundRequestOut"][];
+            /** Next */
+            next: string | null;
+            /** Total */
+            total: number | null;
+        };
+        /** Page[SoundSummary] */
+        Page_SoundSummary_: {
+            /** Items */
+            items: components["schemas"]["SoundSummary"][];
+            /** Next */
+            next: string | null;
+            /** Total */
+            total: number | null;
+        };
         /**
          * Part
          * @description One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`
@@ -2756,6 +3117,184 @@ export interface components {
             state: ("whole" | "broken" | "lit" | "burnt" | "fallen" | "upright") | null;
         };
         /**
+         * SoundAction
+         * @description One canonical sound action from strata-taxonomy's `sound-actions` list.
+         */
+        SoundAction: {
+            /** Aliases */
+            aliases: string[];
+            /**
+             * Audioset Id
+             * @default
+             */
+            audioset_id: string;
+            /**
+             * Family
+             * @default
+             */
+            family: string;
+            /** Id */
+            id: string;
+            /** Word */
+            word: string;
+        };
+        /** SoundDecisionNoteIn */
+        SoundDecisionNoteIn: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /**
+         * SoundDecisionOut
+         * @description One recorded review decision on a sound.
+         */
+        SoundDecisionOut: {
+            /** Actor */
+            actor: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Note */
+            note: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "approved" | "rejected" | "superseded";
+        };
+        /**
+         * SoundDetail
+         * @description One sound with its provenance, review decisions and sibling takes of the same concept and action.
+         */
+        SoundDetail: {
+            /** Action */
+            action: string;
+            /** Asset Id */
+            asset_id: number | null;
+            /** Asset Kind */
+            asset_kind: string | null;
+            /** At */
+            at: number;
+            /** Category */
+            category: string;
+            /** Clip */
+            clip: string;
+            /** Concept Id */
+            concept_id: number;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Decided */
+            decided: string | null;
+            /** Decisions */
+            decisions: components["schemas"]["SoundDecisionOut"][];
+            /** Duration S */
+            duration_s: number;
+            /** Family */
+            family: string;
+            /** Id */
+            id: number;
+            /** Licence */
+            licence: string;
+            /** Name */
+            name: string;
+            /** Origin */
+            origin: string;
+            /** Others */
+            others: components["schemas"]["SoundSummary"][];
+            /** Preferred */
+            preferred: boolean;
+            /** Sha256 */
+            sha256: string;
+            /** Source */
+            source: string;
+            /** Source Ref */
+            source_ref: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "approved" | "rejected" | "superseded";
+            /** Tags */
+            tags: string[];
+            /** Taxonomy Concept Id */
+            taxonomy_concept_id: number;
+            /** Url */
+            url: string;
+        };
+        /**
+         * SoundFacets
+         * @description Counts across all sounds, for filters.
+         */
+        SoundFacets: {
+            /** Actions */
+            actions: components["schemas"]["Count"][];
+            /** Categories */
+            categories: components["schemas"]["Count"][];
+            /** Families */
+            families: components["schemas"]["Count"][];
+            /** Statuses */
+            statuses: components["schemas"]["Count"][];
+        };
+        /** SoundIn */
+        SoundIn: {
+            /** Action */
+            action: string;
+            /**
+             * Approve
+             * @default false
+             */
+            approve: boolean;
+            /** Asset Id */
+            asset_id?: number | null;
+            /**
+             * At
+             * @default 0
+             */
+            at: number;
+            /**
+             * Clip
+             * @default
+             */
+            clip: string;
+            /** Concept Id */
+            concept_id?: number | null;
+            /** Licence */
+            licence: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Origin
+             * @default imported
+             */
+            origin: string;
+            /** Source */
+            source: string;
+            /**
+             * Source Ref
+             * @default
+             */
+            source_ref: string;
+            /**
+             * Tags
+             * @default []
+             */
+            tags: string[];
+            /** Wav Base64 */
+            wav_base64: string;
+        };
+        /**
          * SoundOut
          * @description One sound of a model's thing. Its file is at `/api/sounds/{id}.wav`.
          */
@@ -2772,6 +3311,130 @@ export interface components {
             licence: string;
             /** Source */
             source: string;
+        };
+        /** SoundRejectIn */
+        SoundRejectIn: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Reason
+             * @default
+             * @enum {string}
+             */
+            reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
+        };
+        /** SoundRequestIn */
+        SoundRequestIn: {
+            /** Action */
+            action: string;
+            /** Asset Id */
+            asset_id?: number | null;
+            /**
+             * Clip
+             * @default
+             */
+            clip: string;
+            /** Name */
+            name: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Tags
+             * @default []
+             */
+            tags: string[];
+        };
+        /**
+         * SoundRequestOut
+         * @description A sound request with its live answer derived from the library.
+         */
+        SoundRequestOut: {
+            /** Action */
+            action: string;
+            /** Asset Id */
+            asset_id: number | null;
+            /** Clip */
+            clip: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Sound Id */
+            sound_id: number | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "answered" | "unapproved" | "open";
+            /** Tags */
+            tags: string[];
+        };
+        /**
+         * SoundSummary
+         * @description One sound in a list or `/api/v1/` answer. Its audio file is at `url` (`/api/v1/sounds/{id}.wav`).
+         */
+        SoundSummary: {
+            /** Action */
+            action: string;
+            /** Asset Id */
+            asset_id: number | null;
+            /** Asset Kind */
+            asset_kind: string | null;
+            /** At */
+            at: number;
+            /** Category */
+            category: string;
+            /** Clip */
+            clip: string;
+            /** Concept Id */
+            concept_id: number;
+            /** Duration S */
+            duration_s: number;
+            /** Family */
+            family: string;
+            /** Id */
+            id: number;
+            /** Licence */
+            licence: string;
+            /** Name */
+            name: string;
+            /** Origin */
+            origin: string;
+            /** Preferred */
+            preferred: boolean;
+            /** Sha256 */
+            sha256: string;
+            /** Source */
+            source: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "approved" | "rejected" | "superseded";
+            /** Tags */
+            tags: string[];
+            /** Taxonomy Concept Id */
+            taxonomy_concept_id: number;
+            /** Url */
+            url: string;
+        };
+        /** SoundTagsIn */
+        SoundTagsIn: {
+            /** Tags */
+            tags: string[];
         };
         /** StatusIn */
         StatusIn: {
@@ -3864,7 +4527,285 @@ export interface operations {
             };
         };
     };
-    get_sound_api_sounds__sound_id__wav_get: {
+    get_sound_requests_api_sound_requests_get: {
+        parameters: {
+            query?: {
+                after?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_SoundRequestOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_sound_request_api_sound_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SoundRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_sound_request_api_sound_requests__request_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sounds_api_sounds_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                action?: string;
+                family?: string;
+                category?: string;
+                status?: string | null;
+                asset_id?: number | null;
+                after?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_SoundSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_sound_api_sounds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SoundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sound_actions_api_sounds_actions_get: {
+        parameters: {
+            query?: {
+                family?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundAction"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sound_facets_api_sounds_facets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundFacets"];
+                };
+            };
+        };
+    };
+    get_sound_detail_api_sounds__sound_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_sound_api_sounds__sound_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sound_wav_api_sounds__sound_id__wav_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3895,6 +4836,208 @@ export interface operations {
             };
         };
     };
+    post_sound_approve_api_sounds__sound_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SoundDecisionNoteIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sound_decisions_api_sounds__sound_id__decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundDecisionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_sound_prefer_api_sounds__sound_id__prefer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_sound_reject_api_sounds__sound_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SoundRejectIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_sound_reopen_api_sounds__sound_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SoundDecisionNoteIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_sound_tags_api_sounds__sound_id__tags_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SoundTagsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_system_api_system_get: {
         parameters: {
             query?: never;
@@ -3911,6 +5054,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EtchSystemInfo"];
+                };
+            };
+        };
+    };
+    get_v1_asset_sounds_api_v1_assets__asset_id__sounds_get: {
+        parameters: {
+            query?: {
+                action?: string;
+                clip?: string;
+                tag?: string[];
+                include_concept?: boolean;
+            };
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -4078,6 +5257,42 @@ export interface operations {
                 content: {
                     "image/png": unknown;
                     "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_v1_concept_sounds_api_v1_concepts__concept_id__sounds_get: {
+        parameters: {
+            query?: {
+                action?: string;
+                asset_id?: number | null;
+                clip?: string;
+                tag?: string[];
+            };
+            header?: never;
+            path: {
+                concept_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundSummary"][];
                 };
             };
             /** @description Validation Error */
@@ -4961,6 +6176,202 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sound_actions_api_v1_sound_actions_get: {
+        parameters: {
+            query?: {
+                family?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundAction"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_sound_request_api_v1_sound_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SoundRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_v1_sounds_api_v1_sounds_get: {
+        parameters: {
+            query: {
+                name: string;
+                action?: string;
+                asset_id?: number | null;
+                clip?: string;
+                tag?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_v1_best_sound_wav_api_v1_sounds_best_wav_get: {
+        parameters: {
+            query: {
+                name: string;
+                action?: string;
+                asset_id?: number | null;
+                clip?: string;
+                tag?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sound_wav_api_v1_sounds__sound_id__wav_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_v1_sound_meta_api_v1_sounds__sound_id__meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sound_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundSummary"];
                 };
             };
             /** @description Validation Error */

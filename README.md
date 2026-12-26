@@ -50,6 +50,7 @@ Release-backed client interoperability uses strata-python>=1.0.16 from PyPI: its
 Models are assets like pictures, found by the same names and approved the same way. They come from packs (`src/etch/solid/packs/`, openly licensed: CC0-1.0, CC-BY-4.0 or Apache-2.0 only) as GLB files kept in `~/.etch/models` (`ETCH_MODELS_DIR` moves it), never in git.
 
 ```
+uv run etch models adopt --dry-run          # bring strata-threedee's library across (docs/deploying.md)
 uv run etch models packs                    # what can be imported
 uv run etch models import kaykit-furniture  # fetch, size and file a pack
 uv run etch models search chair
@@ -60,6 +61,20 @@ uv run etch models export chair --format obj -o out/
 The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
 
 In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
+
+## Sounds
+
+Sounds live in their own library (`sounds`, `sound_decisions`, `sound_requests`), separate from visual `assets` (pictures and 3D models). Each WAV sound belongs to a `strata-taxonomy` concept, a taxonomy-governed `action` (from `GET /api/v1/lists/sound-actions`, e.g. `moo`, `bounce`, `pop`, `merge`, `walk`, `death`), and optional `asset_id`, animation `clip`, timing offset `at`, and variant/style `tags`. Multiple approved takes can coexist; `prefer` chooses the default within the same `(concept, action, asset, clip)`.
+
+```bash
+uv run etch sound actions --family vocalisation
+uv run etch sound add cow moo moo.wav --source "field recording" --licence CC0-1.0
+uv run etch sound approve 1
+uv run etch sound prefer 1
+uv run etch sound request duck quack --note "friendly cartoon quack"
+```
+
+Over `/api/v1/`: `GET /api/v1/sound-actions`, `GET /api/v1/sounds?name=&action=&asset_id=&clip=&tag=`, `GET /api/v1/sounds/best.wav?...`, `GET /api/v1/sounds/{id}/meta`, `GET /api/v1/sounds/{id}.wav`, `GET /api/v1/concepts/{concept_id}/sounds`, `GET /api/v1/assets/{asset_id}/sounds`, and `POST /api/v1/sound-requests`. All operator routes are listed in `src/etch/sounds_api.py`.
 
 ## Flags
 
