@@ -3249,6 +3249,46 @@
     "title": "Page[RequestOut]",
     "type": "object"
    },
+   "Page_ReviewItem_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "required": [
+     "items",
+     "next",
+     "total"
+    ],
+    "title": "Page[ReviewItem]",
+    "type": "object"
+   },
    "Page_SoundRequestOut_": {
     "properties": {
      "items": {
@@ -4587,6 +4627,110 @@
      }
     },
     "title": "ReviewDecisionIn",
+    "type": "object"
+   },
+   "ReviewIn": {
+    "properties": {
+     "action": {
+      "enum": [
+       "approve",
+       "reject"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "reason": {
+      "default": "",
+      "enum": [
+       "",
+       "incorrect",
+       "unclear",
+       "too_hard",
+       "too_easy",
+       "looks_wrong",
+       "off_brief",
+       "not_needed",
+       "other"
+      ],
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "title": "ReviewIn",
+    "type": "object"
+   },
+   "ReviewItem": {
+    "properties": {
+     "detail": {
+      "title": "Detail",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "link": {
+      "title": "Link",
+      "type": "string"
+     },
+     "preview": {
+      "enum": [
+       "image",
+       "model",
+       "audio"
+      ],
+      "title": "Preview",
+      "type": "string"
+     },
+     "src": {
+      "title": "Src",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "detail",
+     "preview",
+     "src",
+     "link"
+    ],
+    "title": "ReviewItem",
+    "type": "object"
+   },
+   "ReviewKind": {
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "waiting": {
+      "title": "Waiting",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "kind",
+     "label",
+     "waiting"
+    ],
+    "title": "ReviewKind",
     "type": "object"
    },
    "Rig-Input": {
@@ -8397,6 +8541,106 @@
        "title": "Limit",
        "type": "integer"
       }
+     },
+     {
+      "in": "query",
+      "name": "moving",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Moving"
+      }
+     },
+     {
+      "in": "query",
+      "name": "recolour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Recolour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "animated",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Animated"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sound",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Sound"
+      }
+     },
+     {
+      "in": "query",
+      "name": "physics",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Physics"
+      }
      }
     ],
     "responses": {
@@ -9303,6 +9547,146 @@
      }
     },
     "summary": "Delete Request"
+   }
+  },
+  "/api/review": {
+   "get": {
+    "operationId": "get_review_kinds_api_review_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReviewKind"
+         },
+         "title": "Response Get Review Kinds Api Review Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Review Kinds"
+   }
+  },
+  "/api/review/{kind}": {
+   "get": {
+    "operationId": "get_review_queue_api_review__kind__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 24,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_ReviewItem_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Review Queue"
+   }
+  },
+  "/api/review/{kind}/{item_id}": {
+   "post": {
+    "operationId": "post_review_api_review__kind___item_id__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "title": "Item Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Review"
    }
   },
   "/api/settings": {
