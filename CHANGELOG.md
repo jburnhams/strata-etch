@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (propose-parts on the live database)
+
+The first live run died with an idle-in-transaction timeout.
+
+- `src/etch/propose.py`: the pictures are read and the transaction ended before the drawings are measured.
+- `tests/unit/test_propose.py`.
+
 ## 2026-12-26 (propose paintable parts)
 
 Asked: could what may be repainted be rules based, or come from strata-taxonomy, at least for a first pass.

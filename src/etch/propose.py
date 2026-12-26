@@ -126,24 +126,27 @@ def propose(
         .where(Picture.status == "approved")
         .order_by(Picture.id)
     )
-    wanted: list[tuple[Picture, Concept]] = [
-        (p, c)
+    # Read what is needed and end the transaction: measuring the drawings takes minutes, and the database closes a
+    # connection left idle in one.
+    wanted = [
+        (p.id, c.said.id, c.said.name, p.svg)
         for p, c, look in rows
         if not parts_of(p)
         and not p.regions
         and look not in _KEPT_LOOKS
         and (concept_ids is None or {c.said.id, *c.said.merged} & set(concept_ids))
     ]
+    db.commit()
     things: dict[int, Colouring] = {}
-    for some in batched(sorted({c.said.id for _, c in wanted}), 100, strict=False):
+    for some in batched(sorted({concept for _, concept, _, _ in wanted}), 100, strict=False):
         things.update({t.concept_id: t for t in colouring(some)})
     out: list[Proposal] = []
-    for p, c in wanted:
+    for asset_id, concept, name, svg in wanted:
         try:
-            part, why = part_for(p.svg, things[c.said.id])
+            part, why = part_for(svg, things[concept])
         except ValueError as e:  # a drawing the painter cannot take apart
             part, why = None, str(e)
-        out.append(Proposal(asset_id=p.id, name=c.said.name, part=part, why=why, svg=p.svg))
+        out.append(Proposal(asset_id=asset_id, name=name, part=part, why=why, svg=svg))
     return out
 
 
