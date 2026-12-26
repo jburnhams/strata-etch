@@ -122,3 +122,16 @@ def test_a_material_taxonomy_calls_something_material_is_loaded_and_asked_for_by
     )
     assert materials._named("Oak", [offer]) is offer
     assert materials._named("oak material", [offer]) is offer
+
+
+def test_loading_matches_a_seed_name_to_the_taxonomy_name_ending_in_material(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path
+) -> None:
+    file = _known(taxonomy, tmp_path)
+    taxonomy.made_of = (Material(901, "oak material", "wood"), STEEL)
+    with db.session() as s:
+        assert len(materials.load(s, file)) == 2
+        assert [(o.concept_id, o.name) for o in materials.listed(s, "candidate")] == [
+            (902, "steel"),
+            (901, "oak material"),
+        ]
