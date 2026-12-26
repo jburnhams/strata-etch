@@ -10,7 +10,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel, Page
 
-from etch import animation, library, sounds, tags, verdicts
+from etch import animation, library, materials, sounds, tags, verdicts
+from etch.materials import MaterialLook
 from etch.models import Animation, Concept, Model, Pack, PartTags, Picture, Sound
 from etch.solid import library as solid
 
@@ -165,6 +166,29 @@ def _sounds_decide(db: Session, sound_id: int, ask: ReviewIn) -> object:
     return sounds.reject(db, sound_id, ask.reason, ask.note)
 
 
+def _materials_waiting(db: Session) -> int:
+    return db.scalar(select(func.count(MaterialLook.id)).where(MaterialLook.status == "candidate")) or 0
+
+
+def _materials_queue(db: Session, after: int, limit: int) -> list[ReviewItem]:
+    waiting = sorted((o for o in materials.listed(db, "candidate") if o.id > after), key=lambda o: o.id)
+    return [
+        ReviewItem(
+            id=o.id,
+            title=o.name,
+            detail=f"{o.family}: {o.colour}, metal {o.metallic:g}, roughness {o.roughness:g}.",
+            preview="image",
+            src=f"/api/materials/{o.id}/swatch.svg",
+            link="/review",
+        )
+        for o in waiting[:limit]
+    ]
+
+
+def _materials_decide(db: Session, look_id: int, ask: ReviewIn) -> object:
+    return materials.set_status(db, look_id, "approved" if ask.action == "approve" else "rejected")
+
+
 # Pictures are reviewed on their own panel (the brief, the check, the drawing run), so only the count is read here.
 def _pictures_waiting(db: Session) -> int:
     return db.scalar(select(func.count(Picture.id)).where(Picture.status == "candidate")) or 0
@@ -196,6 +220,7 @@ KINDS: dict[str, Kind] = {
     "parts": Kind("Moving parts", _tags_waiting, _tags_queue, _tags_decide),
     "animations": Kind("Animations", _animations_waiting, _animations_queue, _animations_decide),
     "models": Kind("3D models", _models_waiting, _models_queue, _models_decide),
+    "materials": Kind("Materials", _materials_waiting, _materials_queue, _materials_decide),
     "sounds": Kind("Sounds", _sounds_waiting, _sounds_queue, _sounds_decide),
 }
 
