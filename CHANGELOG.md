@@ -2,6 +2,11 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (tags for moving parts)
+
+- `etch elements` and `etch tags`, with `/api/pictures/{id}/elements`, `/tags` and `/api/tags`: which elements of a drawing move, how and about which point. A migration adds `part_tags`.
+- Physics records can hold a real width and a lift.
+
 ## 2026-12-26
 
 **A pushed chair goes straight on the model page** (branch `claude/project-thread-db51p5`). The live office chair walked round in an arc when pushed forward or back.
