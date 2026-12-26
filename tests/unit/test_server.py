@@ -209,3 +209,88 @@ def test_concept_routes_list_show_prefer_tag_and_answer_by_tag(loaded: TestClien
     assert loaded.get("/api/v1/pictures/cat", params={"tag": ["sitting", "asleep"]}).status_code == 404
     assert loaded.get("/api/v1/picture", params={"name": "cat", "tag": "sitting"}).status_code == 200
     assert loaded.get("/api/concepts/9999").status_code == 404
+
+
+def test_picture_background_transparent_and_white_across_all_routes(loaded: TestClient):
+    import io
+
+    from PIL import Image
+
+    from etch import library as lib
+
+    marked_svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+        '<rect data-bg="1" width="100" height="100" fill="#ffffff"/>'
+        '<circle cx="50" cy="50" r="20" fill="#ff0000"/>'
+        "</svg>"
+    )
+    unmarked_svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+        '<rect width="100" height="100" fill="#f1f8ff"/>'
+        '<circle cx="50" cy="50" r="20" fill="#0088ff"/>'
+        "</svg>"
+    )
+    with db.session() as s:
+        marked = specs.put_picture(
+            s, "cat", "noto", marked_svg, source_ref="test:marked-bg", status="approved", origin="imported"
+        )
+        unmarked = specs.put_picture(
+            s, "dog", "noto", unmarked_svg, source_ref="test:unmarked-bg", status="approved", origin="imported"
+        )
+        marked_id, marked_concept = marked.id, marked.concept_id
+        unmarked_id = unmarked.id
+        lib.set_status(s, marked_id, "approved")
+        lib.set_status(s, unmarked_id, "approved")
+        # Confirm direct library helpers preserve white defaults and strip on transparent.
+        assert "data-bg" in lib.svg_by_name(s, "cat", "noto")[0]
+        assert "data-bg" not in lib.svg_by_name(s, "cat", "noto", background="transparent")[0]
+        default_png = Image.open(io.BytesIO(lib.png_by_name(s, "cat", "noto", size=32)[0]))
+        trans_png = Image.open(io.BytesIO(lib.png_by_name(s, "cat", "noto", size=32, background="transparent")[0]))
+        assert default_png.mode == "RGB"
+        assert trans_png.mode == "RGBA"
+        assert trans_png.getpixel((0, 0))[3] == 0
+
+    # Default white SVG retains backdrop rect and unchanged ETag; transparent strips it and differentiates ETag.
+    white_name = loaded.get("/api/v1/pictures/cat", params={"look": "noto"})
+    trans_name = loaded.get("/api/v1/pictures/cat", params={"look": "noto", "background": "transparent"})
+    assert white_name.status_code == 200
+    assert 'data-bg="1"' in white_name.text
+    assert trans_name.status_code == 200
+    assert 'data-bg="1"' not in trans_name.text
+    assert trans_name.headers["etag"] != white_name.headers["etag"]
+    assert trans_name.headers["etag"].endswith(':transparent"')
+
+    # Unmarked full-canvas background rect is also stripped on both SVG and RGBA PNG.
+    unmarked_svg_resp = loaded.get(f"/api/pictures/{unmarked_id}/svg", params={"background": "transparent"})
+    assert unmarked_svg_resp.status_code == 200
+    assert "<rect" not in unmarked_svg_resp.text
+    unmarked_png_resp = loaded.get(f"/api/pictures/{unmarked_id}/png", params={"size": 32, "background": "transparent"})
+    assert unmarked_png_resp.status_code == 200
+    unmarked_img = Image.open(io.BytesIO(unmarked_png_resp.content))
+    assert unmarked_img.mode == "RGBA"
+    assert unmarked_img.getpixel((0, 0))[3] == 0
+
+    # All 6 routes accept background=transparent/white and reject invalid values with 422.
+    routes = [
+        (f"/api/pictures/{marked_id}/svg", {}),
+        (f"/api/pictures/{marked_id}/png", {"size": 32}),
+        ("/api/v1/picture", {"name": "cat", "look": "noto", "format": "png", "size": 32}),
+        ("/api/v1/pictures/cat", {"look": "noto", "format": "png", "size": 32}),
+        (f"/api/v1/concepts/{marked_concept}/picture", {"look": "noto", "format": "png", "size": 32}),
+        (f"/api/v1/instances/{marked_id}/picture", {"format": "png", "size": 32}),
+    ]
+    for path, params in routes:
+        ok_white = loaded.get(path, params={**params, "background": "white"})
+        ok_trans = loaded.get(path, params={**params, "background": "transparent"})
+        bad = loaded.get(path, params={**params, "background": "checkerboard"})
+        assert ok_white.status_code == 200, path
+        assert ok_trans.status_code == 200, path
+        assert bad.status_code == 422, path
+        if path.endswith("/svg"):
+            assert 'data-bg="1"' in ok_white.text
+            assert 'data-bg="1"' not in ok_trans.text
+        else:
+            assert Image.open(io.BytesIO(ok_white.content)).mode == "RGB"
+            img_t = Image.open(io.BytesIO(ok_trans.content))
+            assert img_t.mode == "RGBA"
+            assert img_t.getpixel((0, 0))[3] == 0
