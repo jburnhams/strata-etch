@@ -5,36 +5,22 @@ the factors a part is drawn with (`strata_python.materials`). One is offered onc
 
 import json
 from collections.abc import Mapping
-from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from sqlalchemy import DateTime, Float, Integer, String, func, select
-from sqlalchemy.orm import Mapped, Session, mapped_column
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 from strata_python import colours, materials
 from strata_python.clients.taxonomy import Material
 from strata_python.contracts import ApiModel
 
 from etch.colours import NAMES, parts_of
-from etch.models import Base, Model
+from etch.models import MaterialLook, Model
 from etch.words import VOCABULARY
 
 SEED = Path(__file__).with_name("seeds") / "materials.json"
 PART_PREFIX = "material."
 Status = Literal["candidate", "approved", "rejected"]
-
-
-class MaterialLook(Base):
-    __tablename__ = "material_looks"
-    __table_args__ = {"sqlite_autoincrement": True}  # noqa: RUF012 - SQLAlchemy reads it from the class
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
-    concept_id: Mapped[int] = mapped_column(Integer, index=True)  # strata-taxonomy's
-    colour: Mapped[str] = mapped_column(String(7))
-    metallic: Mapped[float] = mapped_column(Float)
-    roughness: Mapped[float] = mapped_column(Float)
-    status: Mapped[str] = mapped_column(String(20), default="candidate")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), init=False)
 
 
 class Offer(ApiModel):
