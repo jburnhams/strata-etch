@@ -1,13 +1,18 @@
 """Pictures that move. These run the built baker with node (cd web && npm run build:render), as a server does."""
 
+import io
+import wave
 import xml.etree.ElementTree as ET
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from strata_python.clients import models
+from strata_python.model3d import sound
 
-from etch import animation, cli, db, importer
-from etch.models import Look
+from etch import animation, animation_media, cli, db, importer
+from etch.models import Asset, Look
 from etch.specs import put_picture
 
 BALL = (
@@ -108,3 +113,76 @@ def test_from_the_command_line(tmp_path, capsys):
     assert "approved" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="no animation"):
         cli.main(["animation", "9", "reject"])
+
+
+def take() -> bytes:
+    """A short decaying knock, as a generated take is."""
+    t = np.arange(int(0.3 * 44100)) / 44100
+    out = io.BytesIO()
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(44100)
+        w.writeframes((np.sin(2 * np.pi * 220 * t) * np.exp(-t * 20) * 20000).astype("<i2").tobytes())
+    return out.getvalue()
+
+
+def bounce(client_scene: animation.Scene | None = None) -> animation.AnimationOut:
+    ball = picture()
+    with db.session() as s:
+        animation.set_rig(s, ball, RIG)
+        animation.set_physics(s, ball, BODY)
+        return animation.create(
+            s, animation.AnimationIn(picture_id=ball, name="bounce", scene=client_scene or animation.Scene())
+        )
+
+
+def test_each_impact_is_heard_and_weaker_ones_are_quieter():
+    made = bounce()
+    samples, rate = sound.read(animation_media.soundtrack(made.motion, take()))
+    assert rate == 44100
+    assert len(samples) / rate == pytest.approx(made.motion.duration, abs=0.01)
+    loudness = [np.abs(samples[int(h.t * rate) : int((h.t + 0.05) * rate)]).max() for h in made.motion.impacts[:4]]
+    assert loudness == sorted(loudness, reverse=True)
+    assert np.abs(samples[: int((made.motion.impacts[0].t - 0.01) * rate)]).max() == 0
+
+
+def test_the_video_has_the_sound_of_the_thing():
+    """A small stage, so that few pixels are drawn; ffmpeg is real."""
+    scene = animation.Scene(width=128, height=80, floor=72, pixels_per_metre=48, seconds=1.2)
+    made = bounce(scene)
+    with db.session() as s:
+        silent = animation_media.video(s, made.id, fps=10)
+        concept = s.get_one(Asset, made.picture_id).concept_id
+        kept = animation_media.keep(s, concept, take(), "a test knock")
+        assert animation_media.keep(s, concept, take(), "a test knock").id == kept.id
+        heard = animation_media.video(s, made.id, fps=10)
+        assert animation_media.video(s, made.id, fps=10) == heard  # kept, not drawn again
+    assert b"mp4a" not in silent.read_bytes()
+    assert b"mp4a" in heard.read_bytes()
+
+
+def test_a_sound_needs_an_asset_and_words():
+    ball = picture()
+    with db.session() as s:
+        with pytest.raises(KeyError, match="no asset"):
+            animation_media.generate(s, 999, "a knock")
+        with pytest.raises(ValueError, match="what the sound is"):
+            animation_media.generate(s, ball, " ")
+
+
+@pytest.mark.parametrize("status", ["done", "failed"])
+def test_a_sound_is_generated_by_strata_models(monkeypatch: pytest.MonkeyPatch, tmp_path, status: str):
+    """strata-models is a GPU service of its own, so its two calls are stood in for."""
+    made = tmp_path / "take.wav"
+    made.write_bytes(take())
+    job = {"status": status, "model": "stable-audio", "result": {"path": str(made)}, "error": "no GPU"}
+    monkeypatch.setattr(models, "submit", lambda *a, **k: {"id": 7})
+    monkeypatch.setattr(models, "wait_job", lambda job_id: job)
+    ball = picture()
+    with db.session() as s:
+        if status == "failed":
+            with pytest.raises(RuntimeError, match="no GPU"):
+                animation_media.generate(s, ball, "a knock")
+        else:
+            assert animation_media.generate(s, ball, "a knock", seed=3).source == "stable-audio, seed 3: a knock"

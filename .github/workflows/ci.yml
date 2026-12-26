@@ -42,6 +42,9 @@ jobs:
       - name: web dependencies
         working-directory: web
         run: npm ci && npx playwright install --with-deps chromium
+    # For animation videos, which the tests make for real.
+    - name: ffmpeg
+      run: sudo apt-get update && sudo apt-get install -y ffmpeg
     - name: Build what the Python tests need
       working-directory: web
       run: npm run build:render
