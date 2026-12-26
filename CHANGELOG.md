@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (ocean and UK sea maps)
+
+Asked: Etch should have maps (lessons on the oceans and the seas round the UK had none).
+
+- `seeds/maps.json`: **new** `map:oceans` (five oceans) and `map:uk-seas` (Atlantic, English Channel, Irish Sea, North Sea), tap regions from Natural Earth, no labels.
+- `tools/build_map_seeds.py`, `tests/unit/test_maps.py`.
+
 ## 2026-12-26 (tags for moving parts)
 
 - A drawing can mark its own moving parts (`data-moves`, `data-pivot`); a drawing from the agent that does is tagged as a candidate on arrival.
