@@ -13,6 +13,13 @@ Asked to extend `strata-etch` with named `0..1` picture regions and full-body `c
 - `web/openapi.json`, `web/src/api.generated.ts`: regenerated schema and types.
 - `tests/unit/test_concepts.py`, `tests/unit/test_importer.py`, `README.md`, `AGENTS.md`: added tests and docs.
 
+## 2026-12-26 (a sound that is no movement)
+
+Asked: why an approved model answered 404. Its thing had a "beep" sound, and only movements such as walk and jump could be matched to a clip.
+
+- `src/etch/solid/sounds.py`: any other sound goes with a movement of its own name, or with none.
+- `tests/unit/test_solid_sounds.py`.
+
 ## 2026-12-26 (library filters and one review screen)
 
 **Filter the library by what a picture has, and review everything in one place**
