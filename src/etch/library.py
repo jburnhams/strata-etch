@@ -20,10 +20,11 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 from strata_python.assets.names import parse_tags
 from strata_python.assets.store import STATUSES, Count, as_utc
+from strata_python.colours import ColourRequest
 from strata_python.contracts import ApiModel, Page
 from strata_python.svg.render import render_svg_to_png
 
-from etch import settings, verdicts
+from etch import colours, settings, verdicts
 from etch.assets import PICTURES, by_look
 from etch.mapdraw import FONT
 from etch.models import (
@@ -316,10 +317,16 @@ def meta_by_name(db: Session, name: str, look: str | None = None, tags: Sequence
 
 
 def resolve_concept_picture(
-    db: Session, concept_id: int, look: str | None = None, tags: Sequence[str] = (), fallback: str | None = None
+    db: Session,
+    concept_id: int,
+    look: str | None = None,
+    tags: Sequence[str] = (),
+    fallback: str | None = None,
+    asked: ColourRequest | None = None,
 ) -> tuple[Picture, Concept, Look]:
     """The approved picture a concept is answered with, by strata-taxonomy's id (one since merged into another still
-    works), in `look` where it has one, else in `fallback`, with all of `tags`."""
+    works), in `look` where it has one, else in `fallback`, with all of `tags`. With `asked` colours, another approved
+    picture that can be them is preferred to the usual one that cannot."""
     wanted, other = (look or "").strip(), (fallback or "").strip()
     for named in (wanted, other):
         if named and db.scalar(select(Look.id).where(Look.name == named)) is None:
@@ -333,6 +340,14 @@ def resolve_concept_picture(
     if best is None:
         tagged = f" tagged {parse_tags(tags)}" if tags else ""
         raise KeyError(f"There is no approved picture of {said.name!r}{tagged}.")
+    if asked is not None and asked.asked() and not colours.can(best, asked):
+        wanted_tags = set(parse_tags(tags).split())
+        others = db.scalars(
+            select(Picture)
+            .where(Picture.concept_id == row.id, Picture.status == "approved")
+            .order_by(Picture.id.desc())
+        )
+        best = next((p for p in others if wanted_tags <= set(p.tags.split()) and colours.can(p, asked)), best)
     return _row(db, best.id)
 
 
@@ -409,6 +424,7 @@ def _meta(db: Session, p: Picture, c: Concept, lk: Look) -> PictureMeta:
         attribution=lk.attribution,
         tags=p.tags.split(),
         shows=Shows.model_validate(p.shows) if p.shows else None,
+        parts=colours.parts_of(p),
     )
 
 
@@ -482,7 +498,14 @@ def png(db: Session, picture_id: int, size: int = 256) -> bytes:
     deterministic (resvg, no system fonts), so the HTTP cache in front of it, keyed by picture id and size, is safe."""
     if not MIN_SIZE <= size <= MAX_SIZE:
         raise ValueError(f"The size must be between {MIN_SIZE} and {MAX_SIZE} pixels; not {size}.")
-    return render_svg_to_png(svg(db, picture_id), width=size, font_files=FONTS)
+    return render(svg(db, picture_id), size)
+
+
+def render(svg_text: str, size: int) -> bytes:
+    """`png`'s rendering, for a drawing that is not stored (a repainted one)."""
+    if not MIN_SIZE <= size <= MAX_SIZE:
+        raise ValueError(f"The size must be between {MIN_SIZE} and {MAX_SIZE} pixels; not {size}.")
+    return render_svg_to_png(svg_text, width=size, font_files=FONTS)
 
 
 def digest(svg_text: str) -> str:

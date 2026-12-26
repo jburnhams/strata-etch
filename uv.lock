@@ -253,7 +253,7 @@ requires-dist = [
 dev = [
     { name = "diff-cover", specifier = ">=9" },
     { name = "hypothesis", specifier = ">=6.177.3" },
-    { name = "strata-python", extras = ["dev"], specifier = ">=1.3.2" },
+    { name = "strata-python", extras = ["dev"], specifier = ">=1.3.4" },
 ]
 
 [[package]]

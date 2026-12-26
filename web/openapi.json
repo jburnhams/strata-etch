@@ -191,6 +191,59 @@
     "title": "CheckOut",
     "type": "object"
    },
+   "Colour": {
+    "description": "A set colour: the word for it and its value.",
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "value"
+    ],
+    "title": "Colour",
+    "type": "object"
+   },
+   "Coloured": {
+    "description": "A concept that is or can be the colour asked, and the asset to ask for it.",
+    "properties": {
+     "as_drawn": {
+      "title": "As Drawn",
+      "type": "boolean"
+     },
+     "asset_id": {
+      "title": "Asset Id",
+      "type": "integer"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "part": {
+      "title": "Part",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "asset_id",
+     "value",
+     "part",
+     "as_drawn"
+    ],
+    "title": "Coloured",
+    "type": "object"
+   },
    "ConceptDetail": {
     "description": "A concept with every picture it has. `words` are everyday words that find it by what they mean, and `meaning` its\nid in WordNet (strata-taxonomy says both). `answer_id` is the picture a request with no look or tags gets.",
     "properties": {
@@ -2230,6 +2283,13 @@
       "title": "Pack Title",
       "type": "string"
      },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/Part-Output"
+      },
+      "title": "Parts",
+      "type": "array"
+     },
      "physics": {
       "title": "Physics",
       "type": "boolean"
@@ -2324,7 +2384,8 @@
      "created",
      "decisions",
      "sounds",
-     "levels"
+     "levels",
+     "parts"
     ],
     "title": "ModelDetail",
     "type": "object"
@@ -2809,6 +2870,141 @@
     "title": "Page[SoundSummary]",
     "type": "object"
    },
+   "Part-Input": {
+    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+    "properties": {
+     "any_colour": {
+      "default": false,
+      "title": "Any Colour",
+      "type": "boolean"
+     },
+     "colours": {
+      "items": {
+       "$ref": "#/components/schemas/Colour"
+      },
+      "title": "Colours",
+      "type": "array"
+     },
+     "default": {
+      "title": "Default",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "main": {
+      "default": false,
+      "title": "Main",
+      "type": "boolean"
+     },
+     "materials": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "ranges": {
+      "items": {
+       "$ref": "#/components/schemas/Range-Input"
+      },
+      "title": "Ranges",
+      "type": "array"
+     },
+     "shades": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shades",
+      "type": "array"
+     },
+     "shapes": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Shapes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "default"
+    ],
+    "title": "Part",
+    "type": "object"
+   },
+   "Part-Output": {
+    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+    "properties": {
+     "any_colour": {
+      "default": false,
+      "title": "Any Colour",
+      "type": "boolean"
+     },
+     "colours": {
+      "items": {
+       "$ref": "#/components/schemas/Colour"
+      },
+      "title": "Colours",
+      "type": "array"
+     },
+     "default": {
+      "title": "Default",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "main": {
+      "default": false,
+      "title": "Main",
+      "type": "boolean"
+     },
+     "materials": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "ranges": {
+      "items": {
+       "$ref": "#/components/schemas/Range-Output"
+      },
+      "title": "Ranges",
+      "type": "array"
+     },
+     "shades": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shades",
+      "type": "array"
+     },
+     "shapes": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Shapes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "default",
+     "main",
+     "colours",
+     "ranges",
+     "any_colour",
+     "shades",
+     "shapes",
+     "materials"
+    ],
+    "title": "Part",
+    "type": "object"
+   },
    "PictureDetail": {
     "description": "One picture with where it came from. `decided` is when its status last changed, none if it never has.",
     "properties": {
@@ -3030,6 +3226,13 @@
       "title": "Name",
       "type": "string"
      },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/Part-Output"
+      },
+      "title": "Parts",
+      "type": "array"
+     },
      "picture_id": {
       "title": "Picture Id",
       "type": "integer"
@@ -3105,7 +3308,8 @@
      "licence",
      "attribution",
      "tags",
-     "shows"
+     "shows",
+     "parts"
     ],
     "title": "PictureMeta",
     "type": "object"
@@ -3534,6 +3738,150 @@
      "items"
     ],
     "title": "PlacesOut",
+    "type": "object"
+   },
+   "Range-Input": {
+    "description": "A band of colours in OKLCh: lightness 0 to 1, chroma from 0 (grey) to about 0.37, hue in degrees. A hue band may\nwrap through 0 (`(340, 20)` is reds). Greys pass any hue band: the chroma band says whether they are allowed.",
+    "properties": {
+     "chroma": {
+      "default": [
+       0.0,
+       0.4
+      ],
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Chroma",
+      "type": "array"
+     },
+     "hue": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hue"
+     },
+     "lightness": {
+      "default": [
+       0.0,
+       1.0
+      ],
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Lightness",
+      "type": "array"
+     },
+     "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "title": "Range",
+    "type": "object"
+   },
+   "Range-Output": {
+    "description": "A band of colours in OKLCh: lightness 0 to 1, chroma from 0 (grey) to about 0.37, hue in degrees. A hue band may\nwrap through 0 (`(340, 20)` is reds). Greys pass any hue band: the chroma band says whether they are allowed.",
+    "properties": {
+     "chroma": {
+      "default": [
+       0.0,
+       0.4
+      ],
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Chroma",
+      "type": "array"
+     },
+     "hue": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hue"
+     },
+     "lightness": {
+      "default": [
+       0.0,
+       1.0
+      ],
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Lightness",
+      "type": "array"
+     },
+     "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "lightness",
+     "chroma",
+     "hue"
+    ],
+    "title": "Range",
     "type": "object"
    },
    "RequestIn": {
@@ -5387,6 +5735,22 @@
        ],
        "title": "Detail"
       }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
+      }
      }
     ],
     "responses": {
@@ -5413,6 +5777,63 @@
      }
     },
     "summary": "Get Model Glb"
+   }
+  },
+  "/api/models/{model_id}/parts": {
+   "put": {
+    "operationId": "put_model_parts_api_models__model_id__parts_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/Part-Input"
+        },
+        "title": "Parts",
+        "type": "array"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Part-Output"
+         },
+         "title": "Response Put Model Parts Api Models  Model Id  Parts Put",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Model Parts"
    }
   },
   "/api/models/{model_id}/still.png": {
@@ -5802,6 +6223,63 @@
      }
     },
     "summary": "Get Picture Decisions"
+   }
+  },
+  "/api/pictures/{picture_id}/parts": {
+   "put": {
+    "operationId": "put_parts_api_pictures__picture_id__parts_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/Part-Input"
+        },
+        "title": "Parts",
+        "type": "array"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Part-Output"
+         },
+         "title": "Response Put Parts Api Pictures  Picture Id  Parts Put",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Parts"
    }
   },
   "/api/pictures/{picture_id}/png": {
@@ -7193,6 +7671,92 @@
     "summary": "Get V1 Asset Sounds"
    }
   },
+  "/api/v1/colours": {
+   "get": {
+    "operationId": "get_coloured_api_v1_colours_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "colour",
+      "required": true,
+      "schema": {
+       "title": "Colour",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "concept",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "integer"
+       },
+       "title": "Concept",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "part",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Part"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "default": "picture",
+       "enum": [
+        "picture",
+        "model"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Coloured"
+         },
+         "title": "Response Get Coloured Api V1 Colours Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Coloured"
+   }
+  },
   "/api/v1/concepts/{concept_id}/meta": {
    "get": {
     "operationId": "get_concept_meta_api_v1_concepts__concept_id__meta_get",
@@ -7319,6 +7883,22 @@
         }
        ],
        "title": "Detail"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
       }
      }
     ],
@@ -7477,6 +8057,22 @@
         }
        ],
        "title": "Fallback"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
       }
      }
     ],
@@ -7883,6 +8479,22 @@
        ],
        "title": "Detail"
       }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
+      }
      }
     ],
     "responses": {
@@ -8111,6 +8723,22 @@
        "default": 256,
        "title": "Size",
        "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
       }
      }
     ],
@@ -8830,6 +9458,22 @@
        ],
        "title": "Detail"
       }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
+      }
      }
     ],
     "responses": {
@@ -9021,6 +9665,22 @@
        "title": "Tag",
        "type": "array"
       }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
+      }
      }
     ],
     "responses": {
@@ -9178,6 +9838,22 @@
        },
        "title": "Tag",
        "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
       }
      }
     ],

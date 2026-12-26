@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from strata_python.assets.names import parse_tags
 from strata_python.assets.referenced import ReferencedLibrary
 from strata_python.assets.store import NOT_NAMES, DecisionOut, Status, as_utc
+from strata_python.colours import Part
 from strata_python.contracts import ApiModel, Page
 from strata_python.files import write_bytes_atomic
 from strata_python.model3d import detail as levels
@@ -121,6 +122,7 @@ class ModelDetail(ModelSummary):
     decisions: list[ModelDecisionOut]
     sounds: list[sounds.SoundOut]
     levels: list[LevelOut]  # empty when there is only the model as it was made
+    parts: list[Part]  # what can be recoloured in its file (`?colour=`); empty when nothing is declared
 
 
 class PackOut(ApiModel):
@@ -293,6 +295,7 @@ def detail(db: Session, model_id: int) -> ModelDetail:
         decisions=[ModelDecisionOut(**d.model_dump()) for d in MODELS.decisions(db, m.id)],
         sounds=sounds.of_model(db, m.id, sounds.clip_names(settings.model_files().path(m.sha256, ".glb"))),
         levels=_levels(m),
+        parts=[Part.model_validate(p) for p in m.parts or []],
     )
 
 
