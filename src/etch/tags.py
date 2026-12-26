@@ -5,8 +5,8 @@ motion of its own: it goes where its parent goes), `still` (fixed to the stage, 
 about its pivot. Tags are proposed (by a person, a model or the drawing agent) and approved like a picture; the newest
 approved set is the drawing's. How heavy and how big the thing is belongs to the thing (`animation.PhysicsBody`), not here."""
 
-import datetime
 import copy
+import datetime
 import math
 import xml.etree.ElementTree as ET
 from typing import Literal
@@ -156,8 +156,8 @@ def sheet(drawing: str, cell: int = 200) -> str:
             else:
                 element.set("opacity", "0.2")
         x, y = (n % across) * cell, (n // across) * (cell + 20)
-        root.attrib.update({"x": str(x), "y": str(y + 20), "width": str(cell), "height": str(cell)})
-        out.append(f'<text x="{x + 4}" y="{y + 16}" font-size="16">{n}</text>{ET.tostring(root, encoding="unicode")}')
+        cut.attrib.update({"x": str(x), "y": str(y + 20), "width": str(cell), "height": str(cell)})
+        out.append(f'<text x="{x + 4}" y="{y + 16}" font-size="16">{n}</text>{ET.tostring(cut, encoding="unicode")}')
     width, height = across * cell, math.ceil(count / across) * (cell + 20)
     return (
         f'<svg xmlns="{pieces.SVG}" viewBox="0 0 {width} {height}" width="{width}" height="{height}">'
