@@ -1,0 +1,73 @@
+{
+ "picture_id": 1539,
+ "name": "swing",
+ "look": "child-vivid",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "frame",
+    "moves": "body",
+    "elements": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     25,
+     26
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "seat and ropes",
+    "moves": "hinge",
+    "elements": [
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32
+    ],
+    "parent": "frame",
+    "pivot": [
+     256,
+     100
+    ],
+    "limits": [
+     -8,
+     8
+    ],
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Front view: a real swing moves towards the viewer, so only a small side-to-side rock about the middle of the beam works. The two ropes share one part with the seat; the top clamps (25, 26) stay on the frame and hide the rope ends only for small angles.",
+ "width_metres": 2.6,
+ "mass_kg": 60
+}
