@@ -153,7 +153,7 @@ def paint_model(
             raise ValueError(f"This model has no {'main' if part is None else part} part. Its parts: {have}.")
         o = _named(word, offers)
         name = said[to.id] = o.name
-        recipe = db.get_one(MaterialLook, o.id).recipe if texture else None
+        recipe = db.get_one(MaterialLook, o.id).recipe if texture is not None else None
         if recipe:
             if to.id in chosen:
                 raise ValueError("A textured material has its own colour: ask for a colour or a texture, not both.")
@@ -163,15 +163,15 @@ def paint_model(
         looks[to.id] = materials.Look(
             name=name, colour=chosen.get(to.id, o.colour), metallic=o.metallic, roughness=o.roughness
         )
-    if texture and not recipes:
+    if texture is not None and not recipes:
         raise ValueError("None of those materials has a texture; ask without `texture`.")
     body = colours.recolour_glb(glb, parts, {k: v for k, v in chosen.items() if k not in looks})
     body = materials.with_materials(body, parts, looks)
-    if texture:
+    if texture is not None:
         with open(textures.bake(body, recipes, texture), "rb") as f:
             body = f.read()
     words = [colours.key(parts, chosen), *(f"{PART_PREFIX}{part}={name}" for part, name in sorted(said.items()))]
-    if texture:
+    if texture is not None:
         words.append(f"texture={texture}")
     return body, ";".join(w for w in words if w)
 

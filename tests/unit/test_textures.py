@@ -3,6 +3,7 @@ import os
 import struct
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -70,6 +71,8 @@ def test_a_texture_is_baked_once_and_then_served(
         ("material=oak&texture=200", "not 200"),
         ("material=steel&texture=256", "None of those"),
         ("texture=256", "None of those"),
+        ("material=oak&texture=0", "not 0"),
+        ("texture=0", "None of those"),
         ("material=oak&texture=256&colour=red", "not both"),
         ("material=oak&texture=1024", "out of memory"),
     ],
@@ -110,11 +113,20 @@ def test_small_sizes_are_baked_ahead(
 )
 def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ETCH_INFINIGEN_PYTHON", os.environ["RUN_INFINIGEN"])
-    glb = _box()
-    path = textures.bake(glb, {"top": LEATHER}, 128)
-    document, _ = read_glb(Path(path).read_bytes())
-    assert len(document["images"]) == 3
-    assert {m["name"] for m in document["materials"]} >= {"side"}
+
+    def drawn(recipes: dict[str, str]) -> list[dict[str, Any]]:
+        """The material of each triangle in the baked file."""
+        document, _ = read_glb(Path(textures.bake(_box(), recipes, 128)).read_bytes())
+        return [document["materials"][p["material"]] for m in document["meshes"] for p in m["primitives"]]
+
+    top, side = drawn({"top": LEATHER})
+    assert "baseColorTexture" in top["pbrMetallicRoughness"]
+    assert "baseColorTexture" not in side.get("pbrMetallicRoughness", {})
+
+    # Both parts of one mesh: each is read with its own unwrap.
+    both = drawn({"top": LEATHER, "side": "base_materials.marble:marble_black_preset"})
+    unwraps = {m["pbrMetallicRoughness"]["baseColorTexture"].get("texCoord", 0) for m in both}
+    assert len(unwraps) == 2
 
 
 def _box() -> bytes:

@@ -23,7 +23,7 @@ scene.render.engine = "CYCLES"
 scene.cycles.samples = 4
 
 
-def paint(target: str, recipe: str) -> None:
+def paint(target: str, recipe: str, unwrap: str) -> None:
     """One part: its own unwrap and its own three images."""
     module, preset = recipe.split(":")
     build = getattr(importlib.import_module(f"infinigen2.shaders.{module}"), preset)
@@ -50,7 +50,7 @@ def paint(target: str, recipe: str) -> None:
         for i, m in enumerate(o.data.materials):
             if m and m.name == target:
                 o.data.materials[i] = made
-        layer = o.data.uv_layers.new(name="baked")
+        layer = o.data.uv_layers.new(name=unwrap)
         o.data.uv_layers.active = layer
     # Unwrap only the painted faces, of all the meshes together, so that they share the texture without overlapping.
     bpy.ops.object.mode_set(mode="EDIT")
@@ -84,7 +84,7 @@ def paint(target: str, recipe: str) -> None:
     tree = flat.node_tree
     shader = tree.nodes["Principled BSDF"]
     uv = tree.nodes.new("ShaderNodeUVMap")
-    uv.uv_map = "baked"
+    uv.uv_map = unwrap
 
     def texture(kind):
         node = tree.nodes.new("ShaderNodeTexImage")
@@ -95,7 +95,7 @@ def paint(target: str, recipe: str) -> None:
     tree.links.new(texture("DIFFUSE").outputs["Color"], shader.inputs["Base Color"])
     tree.links.new(texture("ROUGHNESS").outputs["Color"], shader.inputs["Roughness"])
     bump = tree.nodes.new("ShaderNodeNormalMap")
-    bump.uv_map = "baked"
+    bump.uv_map = unwrap
     tree.links.new(texture("NORMAL").outputs["Color"], bump.inputs["Color"])
     tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
     for o in painted:
@@ -104,8 +104,9 @@ def paint(target: str, recipe: str) -> None:
                 o.data.materials[i] = flat
 
 
-for target, recipe in wanted.items():
-    paint(target, recipe)
+# A UV map of its own for each: two parts of one mesh would otherwise be read with the first one's unwrap.
+for n, (target, recipe) in enumerate(wanted.items()):
+    paint(target, recipe, f"baked{n}")
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_image_format="JPEG", export_image_quality=85)
 print(f"baked in {time.time() - start:.1f}s")
 # Blender as a module can crash while the interpreter shuts down, after the file is written: leave without that.

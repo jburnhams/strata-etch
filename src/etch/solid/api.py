@@ -101,7 +101,7 @@ def _glb(
     """The model's file, painted as asked. A painted one is never kept for good: its parts can be declared again."""
     m = s.get_one(Model, model_id)
     path = library.web_glb_path(m.sha256, detail)
-    if not asked.asked() and not wanted and not texture:
+    if not asked.asked() and not wanted and texture is None:
         return FileResponse(path, media_type=GLB, headers={"Cache-Control": cache})
     with open(path, "rb") as f:
         body, key = materials.paint_model(s, m, f.read(), asked, wanted or {}, texture)
