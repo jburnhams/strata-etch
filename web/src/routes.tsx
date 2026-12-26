@@ -16,6 +16,7 @@ import { ConceptsScreen } from './screens/ConceptsScreen'
 import { Layout } from './screens/Layout'
 import { LibraryScreen } from './screens/LibraryScreen'
 import { NotFoundScreen } from './screens/NotFoundScreen'
+import { PartsScreen } from './screens/PartsScreen'
 import { PictureScreen } from './screens/PictureScreen'
 import { RequestsScreen } from './screens/RequestsScreen'
 import { ReviewScreen } from './screens/ReviewScreen'
@@ -34,6 +35,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <LibraryScreen /> },
       { path: 'pictures/:id', element: <PictureScreen /> },
+      { path: 'pictures/:id/parts', element: <PartsScreen /> },
       { path: 'review', element: <ReviewScreen /> },
       { path: 'concepts', element: <ConceptsScreen /> },
       { path: 'concepts/:id', element: <ConceptScreen /> },

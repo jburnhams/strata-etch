@@ -19,12 +19,14 @@ import type {
   RequestPage,
   Settings,
 } from '../api'
+import type { Schema } from '../api.generated'
 import {
   defaultSettings,
   detailOf,
   facetsOf,
   initialPictures,
   initialRequests,
+  initialTags,
   longLibrary,
   squareSvg,
   systemNearlyFull as nearlyFull,
@@ -34,12 +36,16 @@ import { modelHandlers, resetModelMock } from './models/handlers'
 import { resetSoundMock, soundHandlers } from './sounds/handlers'
 
 /** What the mock server holds. Writes change it, so a test can approve a picture and see it listed. */
+type TagsOut = Schema<'TagsOut'>
+
 export const mock = {
   settings: { ...defaultSettings } as Settings,
   pictures: [...initialPictures] as PictureSummary[],
   requests: [...initialRequests] as RequestOut[],
   /** Names merged into a concept, by its id. */
   also: {} as Record<number, string[]>,
+  /** Tag sets for moving parts, newest first. */
+  tags: initialTags(),
   variants: {} as Record<number, [facet: string, values: string[]]>,
   specs: {} as Record<number, ReturnType<typeof detailOf>['spec']>,
   regions: {} as Record<number, ReturnType<typeof detailOf>['regions']>,
@@ -57,6 +63,7 @@ export function resetMock() {
   mock.also = {}
   mock.variants = {}
   mock.requests = [...initialRequests]
+  mock.tags = initialTags()
   mock.specs = {}
   mock.drawings = {}
   mock.others = {}
@@ -77,6 +84,14 @@ export const paths = {
   settings: '/api/settings',
   pictures: '/api/pictures',
   facets: '/api/pictures/facets',
+  reviewKinds: '/api/review',
+  reviewQueue: '/api/review/:kind',
+  reviewDecide: '/api/review/:kind/:id',
+  elements: '/api/pictures/:id/elements',
+  tagPicture: '/api/pictures/:id/tags',
+  tagSets: '/api/tags',
+  tagsSvg: '/api/tags/:id/svg',
+  tagsDecide: '/api/tags/:id/:decision',
   picture: '/api/pictures/:id',
   png: '/api/pictures/:id/png',
   svg: '/api/pictures/:id/svg',
@@ -292,7 +307,52 @@ export const handlers = [
     return HttpResponse.json(mock.settings)
   }),
   http.get(at(paths.facets), () => HttpResponse.json(facetsOf(mock.pictures))),
+  http.get(at(paths.reviewKinds), () =>
+    HttpResponse.json([
+      { kind: 'pictures', label: 'Pictures', waiting: mock.pictures.filter(p => p.status === 'candidate').length },
+      { kind: 'parts', label: 'Moving parts', waiting: mock.tags.filter(t => t.status === 'candidate').length },
+      { kind: 'animations', label: 'Animations', waiting: 0 },
+      { kind: 'models', label: '3D models', waiting: 0 },
+      { kind: 'sounds', label: 'Sounds', waiting: 0 },
+    ]),
+  ),
+  http.get(at(paths.reviewQueue), ({ params }) => {
+    const items = (params.kind === 'parts' ? mock.tags : [])
+      .filter(t => t.status === 'candidate')
+      .map(t => ({
+        id: t.id,
+        title: `Parts of picture ${t.picture_id}`,
+        detail: `Proposed by ${t.source}.`,
+        preview: 'image',
+        src: `/api/tags/${t.id}/svg`,
+        link: `/pictures/${t.picture_id}/parts`,
+      }))
+    return HttpResponse.json({ items, next: null, total: null })
+  }),
+  http.post(at(paths.reviewDecide), async ({ request, params }) => {
+    const { action } = (await request.json()) as { action: 'approve' | 'reject' }
+    const found = mock.tags.find(t => t.id === Number(params.id))
+    if (found) found.status = action === 'approve' ? 'approved' : 'rejected'
+    return new HttpResponse(null, { status: 204 })
+  }),
   http.get(at(paths.pictures), ({ request }) => HttpResponse.json(picturePage(request.url, mock.pictures))),
+  http.get(at(paths.elements), () => HttpResponse.json({ view_box: '0 0 64 64', elements: [] })),
+  http.get(at(paths.tagSets), ({ request }) => {
+    const picture = Number(new URL(request.url).searchParams.get('picture_id'))
+    return HttpResponse.json(mock.tags.filter(t => t.picture_id === picture))
+  }),
+  http.get(at(paths.tagsSvg), () => new HttpResponse(squareSvg('#888'), { headers: { 'Content-Type': 'image/svg+xml' } })),
+  http.post(at(paths.tagPicture), async ({ request, params }) => {
+    const body = (await request.json()) as Pick<TagsOut, 'tags' | 'source'>
+    const made = { ...initialTags()[0]!, ...body, id: mock.tags.length + 1, picture_id: Number(params.id) }
+    mock.tags = [made, ...mock.tags]
+    return HttpResponse.json(made)
+  }),
+  http.post(at(paths.tagsDecide), ({ params }) => {
+    const status = params.decision === 'approve' ? 'approved' : 'rejected'
+    mock.tags = mock.tags.map(t => (t.id === Number(params.id) ? { ...t, status } : t))
+    return HttpResponse.json(mock.tags.find(t => t.id === Number(params.id)))
+  }),
   http.get(at(paths.png), () => new HttpResponse(PIXEL, { headers: { 'Content-Type': 'image/png' } })),
   http.get(at(paths.svg), () => new HttpResponse(squareSvg('#888'), { headers: { 'Content-Type': 'image/svg+xml' } })),
   http.post(at(paths.approve), ({ params }) => decide(params.id, 'approved')),

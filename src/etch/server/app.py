@@ -7,6 +7,9 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
 
     GET    /api/pictures?q=&status=&look=&category=&after=&limit=   one page of the library (a Page of PictureSummary)
     GET    /api/pictures/facets                                      what the library holds, for its filters
+    GET    /api/pictures?moving|recolour|animated|sound|physics=yes|no  the library narrowed by what a picture has
+    GET    /api/review[/{kind}]                                      what waits for approval, by kind (`review.py`)
+    POST   /api/review/{kind}/{id} {action, note?, reason?}          approve or reject one of them
     GET    /api/pictures/{id}                                        one picture with where it came from
     GET    /api/pictures/{id}/svg                                    its SVG (image/svg+xml)
     GET    /api/pictures/{id}/png?size=                              the same as a PNG, 16 to 1024 px wide (image/png)
@@ -21,6 +24,14 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/requests?after=&limit=                               requests, newest first, with their answers
     POST   /api/requests {name, audience?, note?, spec?}             ask for a picture
     DELETE /api/requests/{id}                                        remove a request
+    PUT    /api/pictures/{id}/rig                                    where the moving body is in the drawing
+    GET    /api/assets/{id}/physics, PUT                             how it behaves when it moves
+    POST   /api/animations {picture_id, name, scene?}                bake a picture's motion, to approve (`animation.py`)
+    GET    /api/animations?picture_id=, /api/animations/{id}         what was baked
+    GET    /api/animations/{id}/svg                                  the moving SVG
+    POST   /api/animations/{id}/approve | /reject
+    GET    /api/animations/{id}/mp4                                  video with the thing's impact sound (`animation_media.py`)
+    POST   /api/assets/{id}/impact-sound {prompt, seed?}             generate that sound
     GET    /api/v1/manifest?look=                                    content-addressed approved manifest
     GET    /api/v1/concepts/{id}/picture?look=&tag=&format=&size=     by strata-taxonomy's concept id (and /meta)
     GET    /api/v1/instances/{id}/picture?format=&size=               one exact drawing, never changes (and /meta)
@@ -60,6 +71,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, Query, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from strata_python import web
@@ -71,17 +83,23 @@ from strata_python.tasks.ticker import Ticker
 
 from etch import (
     __version__,
+    animation,
+    animation_media,
     coded,
     coded_saved,
     colours,
     concepts,
     db,
     embeddings,
+    features,
     library,
+    named,
     picmatch,
+    review,
     settings,
     specs,
     system,
+    tags,
     verdicts,
 )
 from etch import requests as asks
@@ -113,6 +131,11 @@ class TagsIn(BaseModel):
     tags: list[str]
 
 
+class ImpactSoundIn(BaseModel):
+    prompt: str = Field(min_length=1, max_length=300)
+    seed: int = 1
+
+
 class RequestIn(BaseModel):
     name: str
     audience: str | None = None
@@ -128,7 +151,7 @@ def create_app() -> FastAPI:
     app = web.base_app("etch", __version__, settings.SETTINGS, commit=COMMIT)
     # ValueError answers 400 and KeyError 404, each with its sentence: no try/except in the routes.
     # A strata service that is down, strata-taxonomy above all, answers 503.
-    web.add_error_handlers(app, {Unavailable: 503})
+    web.add_error_handlers(app, {Unavailable: 503, animation.AnimationFailed: 503})
     # Opened and migrated on the first request that needs it, so a server nobody uses makes no database.
     records = add_database(app, db.PROJECT, default=db.default_url)
 
@@ -155,6 +178,20 @@ def create_app() -> FastAPI:
 
     web.add_system(app, __version__, commit=COMMIT, folders={"home": settings.SETTINGS.home}, extra=numbers)
 
+    @app.get("/api/review")
+    def get_review_kinds(s: DbSession) -> list[review.ReviewKind]:
+        return review.kinds(s)
+
+    @app.get("/api/review/{kind}")
+    def get_review_queue(
+        kind: str, s: DbSession, after: int | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 24
+    ) -> Page[review.ReviewItem]:
+        return review.queue(s, kind, after, limit)
+
+    @app.post("/api/review/{kind}/{item_id}", status_code=204)
+    def post_review(kind: str, item_id: int, b: review.ReviewIn, s: DbSession) -> None:
+        review.decide(s, kind, item_id, b)
+
     # /facets before /{picture_id}: the literal path must be tried first.
     @app.get("/api/pictures")
     def get_pictures(
@@ -165,8 +202,20 @@ def create_app() -> FastAPI:
         category: str | None = None,
         after: int | None = None,
         limit: Annotated[int, Query(ge=1, le=200)] = 40,
+        moving: features.Answer | None = None,
+        recolour: features.Answer | None = None,
+        animated: features.Answer | None = None,
+        sound: features.Answer | None = None,
+        physics: features.Answer | None = None,
     ) -> Page[library.PictureSummary]:
-        return library.search(s, q, status, look, category, after, limit)
+        asked: dict[str, features.Answer | None] = {
+            "moving": moving,
+            "recolour": recolour,
+            "animated": animated,
+            "sound": sound,
+            "physics": physics,
+        }
+        return library.search(s, q, status, look, category, after, limit, asked)
 
     @app.get("/api/pictures/facets")
     def get_facets(s: DbSession) -> library.Facets:
@@ -179,12 +228,19 @@ def create_app() -> FastAPI:
     @app.get(
         "/api/pictures/{picture_id}/svg", response_class=Response, responses={200: {"content": {"image/svg+xml": {}}}}
     )
-    def get_picture_svg(picture_id: int, s: DbSession) -> Response:
-        return Response(library.svg(s, picture_id), media_type="image/svg+xml", headers=FOREVER)
+    def get_picture_svg(picture_id: int, s: DbSession, background: library.Background = "white") -> Response:
+        return Response(library.svg(s, picture_id, background=background), media_type="image/svg+xml", headers=FOREVER)
 
     @app.get("/api/pictures/{picture_id}/png", response_class=Response, responses={200: {"content": {"image/png": {}}}})
-    def get_picture_png(picture_id: int, s: DbSession, size: Annotated[int, Query()] = 256) -> Response:
-        return Response(library.png(s, picture_id, size), media_type="image/png", headers=FOREVER)
+    def get_picture_png(
+        picture_id: int,
+        s: DbSession,
+        size: Annotated[int, Query()] = 256,
+        background: library.Background = "white",
+    ) -> Response:
+        return Response(
+            library.png(s, picture_id, size, background=background), media_type="image/png", headers=FOREVER
+        )
 
     @app.post("/api/pictures/{picture_id}/approve")
     def approve_picture(picture_id: int, s: DbSession) -> library.PictureDetail:
@@ -243,6 +299,12 @@ def create_app() -> FastAPI:
     def put_picture_shows(picture_id: int, b: specs.Shows, s: DbSession) -> concepts.ConceptDetail:
         return concepts.set_shows(s, picture_id, b)
 
+    @app.put("/api/pictures/{picture_id}/regions")
+    def put_picture_regions(
+        picture_id: int, regions: list[specs.PictureRegion], s: DbSession
+    ) -> list[specs.PictureRegion]:
+        return concepts.set_regions(s, picture_id, regions)
+
     @app.get("/api/requests")
     def get_requests(
         s: DbSession, after: int | None = None, limit: Annotated[int, Query(ge=1, le=200)] = 20
@@ -269,18 +331,67 @@ def create_app() -> FastAPI:
         size: int,
         tags: Sequence[str],
         asked: ColourRequest,
+        background: library.Background = "white",
     ) -> Response:
-        p = library.resolve_picture(s, name, look, tags)[0]
-        response = bytes_response(p, format, size, s, {"Cache-Control": BY_NAME_CACHE}, asked)
-        response.headers["ETag"] = f'"{response.headers["X-Etch-Sha256"]}{response.headers.get("X-Etch-Colours", "")}"'
+        try:
+            p = library.resolve_picture(s, name, look, tags)[0]
+        except KeyError:
+            if tags or not named.is_named(name) or not library.has_look(s, look):
+                raise
+            return drawn_response(named.draw(name, look or ""), format, size, background)
+        response = bytes_response(p, format, size, s, {"Cache-Control": BY_NAME_CACHE}, asked, background)
+        bg_tag = ":transparent" if background == "transparent" else ""
+        response.headers["ETag"] = (
+            f'"{response.headers["X-Etch-Sha256"]}{response.headers.get("X-Etch-Colours", "")}{bg_tag}"'
+        )
         return response
+
+    def drawn_response(
+        a: named.Asset, format: Literal["svg", "png"], size: int, background: library.Background
+    ) -> Response:
+        data = (
+            library.render(a.svg, size, background=background)
+            if format == "png"
+            else library.apply_background(a.svg, background)
+        )
+        bg_tag = ":transparent" if background == "transparent" else ""
+        headers = {"Cache-Control": BY_NAME_CACHE, "X-Etch-Sha256": a.sha256, "ETag": f'"{a.sha256}{bg_tag}"'}
+        return Response(data, media_type="image/png" if format == "png" else "image/svg+xml", headers=headers)
+
+    def meta_of(name: str, s: Session, look: str | None, tags: Sequence[str]) -> specs.PictureMeta:
+        try:
+            return library.meta_by_name(s, name, look, tags)
+        except KeyError:
+            if tags or not named.is_named(name) or not library.has_look(s, look):
+                raise
+        a = named.draw(name, look or "")
+        width, height = library.size_of(a.svg)
+        return specs.PictureMeta(
+            picture_id=0,  # drawn from its name, not stored
+            concept_id=0,
+            source_ref="drawn",
+            status="approved",
+            name=a.name,
+            heading=a.name,
+            kind=a.kind,
+            look=a.look,
+            svg_sha256=a.sha256,
+            spec_version=None,
+            regions=list(a.regions) or None,
+            width=width,
+            height=height,
+            alt=a.alt,
+            licence="",
+            attribution=a.attribution,
+            tags=[],
+        )
 
     # Query forms avoid the ambiguity between a slash-bearing name ending `/meta` and the metadata suffix.
     @app.get("/api/v1/picture/meta")
     def get_picture_meta_by_query(
         name: Annotated[str, Query(min_length=1)], s: DbSession, look: str | None = None, tag: Tags = ()
     ) -> specs.PictureMeta:
-        return library.meta_by_name(s, name, look, tag)
+        return meta_of(name, s, look, tag)
 
     @app.get(
         "/api/v1/picture",
@@ -296,12 +407,13 @@ def create_app() -> FastAPI:
         size: Annotated[int, Query()] = 256,
         tag: Tags = (),
         colour: str | None = None,
+        background: library.Background = "white",
     ) -> Response:
-        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour))
+        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour), background)
 
     @app.get("/api/v1/pictures/{name:path}/meta")
     def get_picture_meta_by_name(name: str, s: DbSession, look: str | None = None, tag: Tags = ()) -> specs.PictureMeta:
-        return library.meta_by_name(s, name, look, tag)
+        return meta_of(name, s, look, tag)
 
     @app.get(
         "/api/v1/pictures/{name:path}",
@@ -317,8 +429,9 @@ def create_app() -> FastAPI:
         size: Annotated[int, Query()] = 256,
         tag: Tags = (),
         colour: str | None = None,
+        background: library.Background = "white",
     ) -> Response:
-        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour))
+        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour), background)
 
     # By id. A concept's answer changes when a picture is approved, so it is held only briefly; one drawing never does.
     # `colour` is in each signature for the API's schema; `colour.<part>` cannot be, so both are read from the query.
@@ -332,9 +445,14 @@ def create_app() -> FastAPI:
         s: Session,
         headers: dict[str, str],
         asked: ColourRequest,
+        background: library.Background = "white",
     ) -> Response:
         svg_text, key = colours.paint(p, asked) if asked.asked() else (p.svg, "")
-        data = library.render(svg_text, size) if format == "png" else svg_text
+        data = (
+            library.render(svg_text, size, background=background)
+            if format == "png"
+            else library.apply_background(svg_text, background)
+        )
         media = "image/png" if format == "png" else "image/svg+xml"
         if asked.asked():
             # A picture's parts can be corrected, so a repainted one is not for ever.
@@ -360,10 +478,11 @@ def create_app() -> FastAPI:
         tag: Tags = (),
         fallback: str | None = None,
         colour: str | None = None,
+        background: library.Background = "white",
     ) -> Response:
         asked = asked_colours(http, colour)
         p = library.resolve_concept_picture(s, concept_id, look, tag, fallback, asked)[0]
-        return bytes_response(p, format, size, s, {"Cache-Control": BY_ID_CACHE}, asked)
+        return bytes_response(p, format, size, s, {"Cache-Control": BY_ID_CACHE}, asked, background)
 
     @app.get("/api/v1/instances/{picture_id}/meta")
     def get_instance_meta(picture_id: int, s: DbSession) -> specs.PictureMeta:
@@ -377,9 +496,10 @@ def create_app() -> FastAPI:
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
         colour: str | None = None,
+        background: library.Background = "white",
     ) -> Response:
         p = library.instance(s, picture_id)[0]
-        return bytes_response(p, format, size, s, FOREVER, asked_colours(http, colour))
+        return bytes_response(p, format, size, s, FOREVER, asked_colours(http, colour), background)
 
     @app.get("/api/v1/colours")
     def get_coloured(
@@ -407,6 +527,86 @@ def create_app() -> FastAPI:
     @app.post("/api/v1/requests")
     def post_v1_request(b: RequestIn, s: DbSession) -> asks.RequestOut:
         return asks.create(s, b.name, b.audience, b.note, spec=b.spec)
+
+    @app.put("/api/pictures/{picture_id}/rig")
+    def put_rig(picture_id: int, rig: animation.Rig, s: DbSession) -> animation.Rig:
+        return animation.set_rig(s, picture_id, rig)
+
+    @app.put("/api/assets/{asset_id}/physics")
+    def put_physics(asset_id: int, body: animation.PhysicsBody, s: DbSession) -> animation.PhysicsBody:
+        return animation.set_physics(s, asset_id, body)
+
+    @app.get("/api/assets/{asset_id}/physics")
+    def get_physics(asset_id: int, s: DbSession) -> animation.PhysicsBody:
+        return animation.physics_of(s, asset_id)
+
+    @app.get("/api/pictures/{picture_id}/elements")
+    def get_elements(picture_id: int, s: DbSession) -> tags.Elements:
+        return tags.elements(animation.drawing_of(s, picture_id))
+
+    @app.get("/api/pictures/{picture_id}/elements.svg")
+    def get_element_sheet(picture_id: int, s: DbSession) -> Response:
+        return Response(tags.sheet(animation.drawing_of(s, picture_id)), media_type="image/svg+xml")
+
+    @app.post("/api/pictures/{picture_id}/tags")
+    def post_tags(picture_id: int, b: tags.TagsIn, s: DbSession) -> tags.TagsOut:
+        return tags.propose(s, picture_id, b)
+
+    @app.get("/api/tags")
+    def get_tags(s: DbSession, picture_id: int | None = None, status: str | None = None) -> list[tags.TagsOut]:
+        return tags.every(s, picture_id, status)
+
+    @app.get("/api/tags/{tags_id}/svg")
+    def get_tags_preview(tags_id: int, s: DbSession) -> Response:
+        return Response(tags.preview(s, tags_id), media_type="image/svg+xml")
+
+    @app.post("/api/tags/{tags_id}/approve")
+    def approve_tags(tags_id: int, s: DbSession) -> tags.TagsOut:
+        return tags.set_status(s, tags_id, "approved")
+
+    @app.post("/api/tags/{tags_id}/reject")
+    def reject_tags(tags_id: int, s: DbSession) -> tags.TagsOut:
+        return tags.set_status(s, tags_id, "rejected")
+
+    @app.post("/api/animations")
+    def post_animation(b: animation.AnimationIn, s: DbSession) -> animation.AnimationOut:
+        return animation.create(s, b)
+
+    @app.get("/api/animations")
+    def get_animations(s: DbSession, picture_id: int | None = None) -> list[animation.AnimationOut]:
+        return animation.every(s, picture_id)
+
+    @app.get("/api/animations/{animation_id}")
+    def get_animation(animation_id: int, s: DbSession) -> animation.AnimationOut:
+        return animation.get(s, animation_id)
+
+    @app.get(
+        "/api/animations/{animation_id}/svg",
+        response_class=Response,
+        responses={200: {"content": {"image/svg+xml": {}}}},
+    )
+    def get_animation_svg(animation_id: int, s: DbSession) -> Response:
+        return Response(animation.svg(s, animation_id), media_type="image/svg+xml", headers=FOREVER)
+
+    @app.get(
+        "/api/animations/{animation_id}/mp4",
+        response_class=FileResponse,
+        responses={200: {"content": {"video/mp4": {}}}},
+    )
+    def get_animation_mp4(animation_id: int, s: DbSession) -> FileResponse:
+        return FileResponse(animation_media.video(s, animation_id), media_type="video/mp4")
+
+    @app.post("/api/assets/{asset_id}/impact-sound")
+    def post_impact_sound(asset_id: int, b: ImpactSoundIn, s: DbSession) -> animation_media.ImpactSound:
+        return animation_media.generate(s, asset_id, b.prompt, b.seed)
+
+    @app.post("/api/animations/{animation_id}/approve")
+    def approve_animation(animation_id: int, s: DbSession) -> animation.AnimationOut:
+        return animation.set_status(s, animation_id, "approved")
+
+    @app.post("/api/animations/{animation_id}/reject")
+    def reject_animation(animation_id: int, s: DbSession, b: ReviewDecisionIn | None = None) -> animation.AnimationOut:
+        return animation.set_status(s, animation_id, "rejected", b.note if b else "")
 
     add_maps(app, records, __version__)
     add_flags(app)

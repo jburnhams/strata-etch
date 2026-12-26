@@ -27,7 +27,7 @@ from etch.models import (
     Sound,
 )
 from etch.requests import best_picture_id
-from etch.specs import Shows, add_words, named_concept
+from etch.specs import PictureRegion, Shows, add_words, named_concept
 from etch.words import VOCABULARY
 
 MERGED, WORD = "merged", "word"  # where strata-taxonomy says a name came from
@@ -228,6 +228,25 @@ def set_shows(db: Session, picture_id: int, shows: Shows) -> ConceptDetail:
     p.shows = shows.model_dump(exclude_none=True) or None
     db.commit()
     return detail(db, c.id)
+
+
+def set_regions(db: Session, picture_id: int, regions: list[PictureRegion]) -> list[PictureRegion]:
+    """Replace a picture's normalised `0..1` named regions (anchors, tap areas). An empty list clears them."""
+    p, c = PICTURES.locked(db, picture_id)
+    validated = [PictureRegion.model_validate(item) for item in regions]
+    if c.kind == "map":
+        ids: set[str] = set()
+        labels: set[str] = set()
+        for region in validated:
+            if region.id in ids:
+                raise ValueError(f"Map {c.name!r}: duplicate region id {region.id!r}.")
+            if region.label.lower() in labels:
+                raise ValueError(f"Map {c.name!r}: duplicate region label {region.label!r}.")
+            ids.add(region.id)
+            labels.add(region.label.lower())
+    p.regions = [r.model_dump(mode="json", exclude_none=True) for r in validated] or None
+    db.commit()
+    return validated
 
 
 def rename(db: Session, name: str, new: str, tag: str = "") -> ConceptDetail:

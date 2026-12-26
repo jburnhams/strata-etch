@@ -1,0 +1,50 @@
+{
+ "picture_id": 622,
+ "name": "scissors",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "blade with right handle",
+    "moves": "body",
+    "elements": [
+     0,
+     1,
+     2,
+     3,
+     6,
+     8
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "blade with left handle",
+    "moves": "hinge",
+    "elements": [
+     4,
+     5,
+     7,
+     9
+    ],
+    "parent": "blade with right handle",
+    "pivot": [
+     64,
+     62.9
+    ],
+    "limits": [
+     -10,
+     48
+    ],
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Screw dot (2,6) kept with the root blade. Dark shading 3 sits on the root blade where the other blade overlaps it, so it stays put and may look slightly off when closed.",
+ "width_metres": 0.17,
+ "mass_kg": 0.08
+}

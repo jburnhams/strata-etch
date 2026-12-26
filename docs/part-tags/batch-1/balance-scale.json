@@ -1,0 +1,98 @@
+{
+ "picture_id": 408,
+ "name": "balance scale",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "stand",
+    "moves": "body",
+    "elements": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     8,
+     9,
+     10,
+     11
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "beam",
+    "moves": "hinge",
+    "elements": [
+     1,
+     6,
+     7,
+     12,
+     18,
+     19,
+     25
+    ],
+    "parent": "stand",
+    "pivot": [
+     64,
+     30
+    ],
+    "limits": [
+     -12,
+     12
+    ],
+    "travel": null
+   },
+   {
+    "name": "left pan",
+    "moves": "hinge",
+    "elements": [
+     13,
+     14,
+     15,
+     16,
+     17
+    ],
+    "parent": "beam",
+    "pivot": [
+     23.9,
+     24.7
+    ],
+    "limits": [
+     -12,
+     12
+    ],
+    "travel": null
+   },
+   {
+    "name": "right pan",
+    "moves": "hinge",
+    "elements": [
+     20,
+     21,
+     22,
+     23,
+     24
+    ],
+    "parent": "beam",
+    "pivot": [
+     104.3,
+     24.2
+    ],
+    "limits": [
+     -12,
+     12
+    ],
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Each pan should counter-rotate by the beam angle to hang level.",
+ "width_metres": 0.4,
+ "mass_kg": 2.5
+}

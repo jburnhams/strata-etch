@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 from strata_python.model3d import animation, gltf, sound
 
+from etch import animation_media
 from etch import sounds as library
 from etch.models import Model
 
@@ -47,12 +48,22 @@ def of_model(db: Session, model_id: int, clips: list[str]) -> list[SoundOut]:
     """The approved sounds of the model (specific overrides plus concept-wide), each matched to a clip."""
     out: list[SoundOut] = []
     for s in library.for_asset(db, model_id):
+        if s.action == animation_media.ACTION:  # what animations play when a thing hits something, not a movement
+            continue
         chosen = s.clip
         if not chosen:
-            idx = animation.clip_for(s.action, clips, {})
-            chosen = "" if idx is None else clips[idx]
+            chosen = _clip(s.action, clips)
         out.append(SoundOut(id=s.id, action=s.action, at=s.at, clip=chosen, source=s.source, licence=s.licence))
     return out
+
+
+def _clip(action: str, clips: list[str]) -> str:
+    """The movement a sound goes with, or "" for none. strata-python knows other words for the movements a game asks for;
+    any other sound (a beep, a splash) goes only with a movement of its own name."""
+    if action in animation.WORDS:
+        found = animation.clip_for(action, clips, {})
+        return "" if found is None else clips[found]
+    return next((clip for clip in clips if clip.split("|")[-1].lower() == action), "")
 
 
 def takes(db: Session, model_id: int) -> dict[str, list[bytes]]:
@@ -60,7 +71,7 @@ def takes(db: Session, model_id: int) -> dict[str, list[bytes]]:
 
     A game starts one sound when the movement starts, so the moments of a movement are mixed into each take, each after
     its time, the way `ModelViewer` plays them: sounds with the same time are alternatives, taken in turn."""
-    rows = library.for_asset(db, model_id)
+    rows = [s for s in library.for_asset(db, model_id) if s.action != animation_media.ACTION]
     has_specific = {s.action for s in rows if s.asset_id == model_id}
     moments: dict[str, dict[float, list[bytes]]] = {}
     for s in sorted(rows, key=lambda x: (x.action, x.id)):

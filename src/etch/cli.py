@@ -15,6 +15,8 @@
     etch approve ID / etch unapprove ID / etch reject ID [--reason WHY] [--note TEXT]                                        set a picture's status
     etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
     etch parts ID [FILE]                                                       show or set what can be recoloured
+    etch regions ID [FILE | --clear]                                           show or set named 0..1 regions/anchors
+    etch propose-parts [--sheet F] [--apply] [--only F] [--leave ID]                      propose parts by rule, for a person to check
     etch decisions ID [--json]                                               show the picture's review audit history
     etch requests                                                              list requests and their answers
     etch manifest [--look NAME]                                                content-addressed approved manifest
@@ -31,11 +33,13 @@
 
 import argparse
 import json
+import shutil
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_args
 
+from sqlalchemy import select
 from sqlalchemy.exc import NoResultFound
 from strata_python import cli as shared
 from strata_python.client import Rejected, Unavailable
@@ -48,6 +52,8 @@ from strata_python.svg.render import render_svg_to_png
 
 from etch import (
     __version__,
+    animation,
+    animation_media,
     assets,
     briefs,
     coded,
@@ -64,15 +70,20 @@ from etch import (
     library,
     maps,
     maps_saved,
+    materials,
     picmatch,
+    propose,
     settings,
     specs,
     specwriter,
+    tags,
     taxonomy,
+    textures,
     verdicts,
 )
 from etch import requests as asks
-from etch.models import Asset, Picture
+from etch.models import Asset, Model, Picture
+from etch.solid import library as solid
 from etch.solid.cli import add_commands as add_model_commands
 from etch.sound_cli import add_commands as add_sound_commands
 
@@ -394,6 +405,44 @@ def cmd_decisions(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_materials(args: argparse.Namespace) -> int:
+    """Load, list, approve and reject material looks."""
+    try:
+        with db.session() as s:
+            if args.action == "load":
+                added = materials.load(s, Path(args.target[0]) if args.target else materials.SEED)
+                print(f"{len(added)} added as candidates.")
+            elif args.action == "list":
+                statuses: tuple[materials.Status, ...] = ("approved", "candidate", "rejected")
+                for status in statuses:
+                    for o in materials.listed(s, status):
+                        print(o.id, o.name, o.family, o.colour, o.status, sep="\t")
+            elif args.action == "bake":
+                return _bake(s, [int(t) for t in args.target], tuple(args.size or textures.AHEAD))
+            else:
+                ids = [o.id for o in materials.listed(s, "candidate")] if args.target == ["all"] else args.target
+                status: materials.Status = "approved" if args.action == "approve" else "rejected"
+                for look_id in ids:
+                    materials.set_status(s, int(look_id), status)
+                print(f"{len(ids)} {status}.")
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    return 0
+
+
+def _bake(s: "Session", ids: list[int], sizes: tuple[int, ...]) -> int:
+    """Bake ahead the models named, or else every approved one with parts, in every textured look."""
+    query = select(Model).where(Model.id.in_(ids) if ids else Model.status == "approved").order_by(Model.id)
+    models: list[tuple[Model, bytes]] = []
+    for m in s.scalars(query):
+        if colours.parts_of(m):
+            models.append((m, Path(solid.web_glb_path(m.sha256, None)).read_bytes()))
+    failed = materials.bake_ahead(s, models, sizes)
+    print(*failed, sep="\n") if failed else None
+    print(f"{len(models)} models looked at, {len(failed)} bakes refused.")
+    return 1 if failed else 0
+
+
 def cmd_parts(args: argparse.Namespace) -> int:
     """Show an asset's recolourable parts, or set them from a JSON file (a list; an empty one clears them)."""
     try:
@@ -408,6 +457,156 @@ def cmd_parts(args: argparse.Namespace) -> int:
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]))
     print(json.dumps([p.model_dump(mode="json", exclude_defaults=True) for p in found], indent=1))
+    return 0
+
+
+def cmd_regions(args: argparse.Namespace) -> int:
+    """Show a picture's normalised 0..1 regions, replace them from a JSON file, or clear them."""
+    if args.file and args.clear:
+        sys.exit("Pass either a JSON file or --clear, not both.")
+    try:
+        with db.session() as s:
+            if args.clear:
+                found = concepts.set_regions(s, args.id, [])
+            elif args.file:
+                declared = json.loads(Path(args.file).read_text(encoding="utf-8"))
+                if not isinstance(declared, list):
+                    raise ValueError("Regions file must contain a JSON list.")
+                found = concepts.set_regions(
+                    s, args.id, [specs.PictureRegion.model_validate(r) for r in cast("list[Any]", declared)]
+                )
+            else:
+                pic = s.get(Picture, args.id)
+                if pic is None:
+                    raise KeyError(f"There is no picture {args.id}.")
+                found = specs.parse_regions(pic.regions) or []
+    except (KeyError, ValueError, OSError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    print(json.dumps([r.model_dump(mode="json", exclude_none=True) for r in found], indent=1))
+    return 0
+
+
+def cmd_parts_propose(args: argparse.Namespace) -> int:
+    """Propose a recolourable body for each approved picture without parts; nothing changes without `--apply`."""
+    client = TaxonomyClient(app="strata-etch")
+    with db.session() as s:
+        found = propose.propose(s, client.colouring, args.concept or None)
+        if args.sheet:
+            Path(args.sheet).write_text(propose.sheet(found), encoding="utf-8")
+        only = None
+        if args.only:
+            only = {int(word) for word in Path(args.only).read_text(encoding="utf-8").split()}
+        done = propose.apply(s, found, set(args.leave), only) if args.apply else []
+    for p in found:
+        print(f"{p.asset_id:>6}  {p.name:<30} {'body' if p.part else '-':<4} {p.why}")
+    offered = sum(p.part is not None for p in found)
+    print(f"{offered} of {len(found)} pictures have a part to offer; {len(done)} declared.")
+    return 0
+
+
+def cmd_elements(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            drawing = animation.drawing_of(s, args.id)
+        found = tags.elements(drawing)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    if args.sheet:
+        Path(args.sheet).write_bytes(render_svg_to_png(tags.sheet(drawing), font_files=library.FONTS))
+    print(found.model_dump_json())
+    return 0
+
+
+def cmd_tags(args: argparse.Namespace) -> int:
+    """List a picture's tags, propose a set from a file, or approve, reject or preview one set."""
+    try:
+        with db.session() as s:
+            if args.action == "add":
+                ask = tags.TagsIn(
+                    tags=tags.Tags.model_validate_json(Path(args.target).read_bytes()), source=args.source
+                )
+                print(tags.propose(s, args.picture, ask).model_dump_json(indent=1))
+            elif args.action == "list":
+                found = tags.every(s, args.picture)
+                print(json.dumps([t.model_dump(mode="json", exclude_defaults=True) for t in found], indent=1))
+            elif args.action == "svg":
+                Path(args.output).write_text(tags.preview(s, int(args.target)), encoding="utf-8")
+            else:
+                status = "approved" if args.action == "approve" else "rejected"
+                print(tags.set_status(s, int(args.target), status).model_dump_json(indent=1))
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    return 0
+
+
+def cmd_rig(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            rig = animation.set_rig(s, args.id, animation.Rig.model_validate_json(Path(args.file).read_bytes()))
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    print(rig.model_dump_json(indent=1))
+    return 0
+
+
+def cmd_physics(args: argparse.Namespace) -> int:
+    """Show how an asset behaves, or set it from a JSON file."""
+    try:
+        with db.session() as s:
+            if args.file:
+                body = animation.PhysicsBody.model_validate_json(Path(args.file).read_bytes())
+                found = animation.set_physics(s, args.id, body)
+            else:
+                found = animation.physics_of(s, args.id)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    print(found.model_dump_json(indent=1))
+    return 0
+
+
+def cmd_animate(args: argparse.Namespace) -> int:
+    try:
+        scene = animation.Scene.model_validate_json(Path(args.scene).read_bytes()) if args.scene else animation.Scene()
+        with db.session() as s:
+            made = animation.create(s, animation.AnimationIn(picture_id=args.id, name=args.name, scene=scene))
+            if args.out:
+                Path(args.out).write_text(animation.svg(s, made.id), encoding="utf-8")
+    except (KeyError, ValueError, RuntimeError) as e:
+        sys.exit(str(e.args[0]))
+    hits = len(made.motion.impacts)
+    print(f"animation #{made.id}: {made.name!r}, {made.motion.duration} s, {hits} impacts, {made.status}")
+    return 0
+
+
+def cmd_impact_sound(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            made = animation_media.generate(s, args.id, args.prompt, args.seed)
+    except (KeyError, ValueError, RuntimeError, Unavailable) as e:
+        sys.exit(str(e.args[0]))
+    print(f"sound #{made.id}: {made.source}")
+    return 0
+
+
+def cmd_animation(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            if args.action == "svg":
+                drawn = animation.svg(s, args.id)
+                if args.out:
+                    Path(args.out).write_text(drawn, encoding="utf-8")
+                else:
+                    print(drawn)
+                return 0
+            if args.action == "mp4":
+                if not args.out:
+                    sys.exit("Say where to write the video: -o FILE.mp4")
+                shutil.copy(animation_media.video(s, args.id), args.out)
+                return 0
+            done = animation.set_status(s, args.id, "approved" if args.action == "approve" else "rejected")
+    except (KeyError, ValueError, RuntimeError) as e:
+        sys.exit(str(e.args[0]))
+    print(f"animation #{done.id}: {done.status}")
     return 0
 
 
@@ -561,7 +760,6 @@ def cmd_spec_write(args: argparse.Namespace) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    from sqlalchemy import select
 
     with db.session() as s:
         try:
@@ -798,6 +996,69 @@ def main(argv: Sequence[str] | None = None) -> int:
     pa.add_argument("id", type=int)
     pa.add_argument("file", nargs="?", help="JSON list of parts (strata_python.colours.Part)")
     pa.set_defaults(fn=cmd_parts)
+    mt = sub.add_parser("materials", help="the looks a model's part can be asked for in")
+    mt.add_argument("action", choices=("list", "load", "approve", "reject", "bake"))
+    mt.add_argument(
+        "--size", type=int, action="append", choices=textures.SIZES, help="bake: repeatable (default: 128 256 512)"
+    )
+    mt.add_argument(
+        "target",
+        nargs="*",
+        help="load: a JSON file (default: the seed); approve, reject: look ids, or all; bake: model ids",
+    )
+    mt.set_defaults(fn=cmd_materials)
+    rn = sub.add_parser("regions", help="show or set normalised 0..1 regions/anchors on a picture")
+    rn.add_argument("id", type=int)
+    rn.add_argument("file", nargs="?", help="JSON list of PictureRegion objects")
+    rn.add_argument("--clear", action="store_true", help="remove all regions from the picture")
+    rn.set_defaults(fn=cmd_regions)
+    pp = sub.add_parser("propose-parts", help="propose what can be recoloured, by rule, for a person to look over")
+    pp.add_argument("--concept", type=int, action="append", help="a strata-taxonomy id; repeatable (default: all)")
+    pp.add_argument("--sheet", help="write an HTML page showing each proposal in colour")
+    pp.add_argument("--apply", action="store_true", help="declare the proposed parts")
+    pp.add_argument("--leave", type=int, action="append", default=[], help="an asset id not to declare; repeatable")
+    pp.add_argument("--only", help="a file of asset ids: declare no others")
+    pp.set_defaults(fn=cmd_parts_propose)
+
+    el = sub.add_parser("elements", help="number a drawing's elements, for tagging what moves")
+    el.add_argument("id", type=int)
+    el.add_argument("--sheet", help="also write a PNG picking out each element")
+    el.set_defaults(fn=cmd_elements)
+    tg = sub.add_parser("tags", help="which elements of a drawing move, and how")
+    tg.add_argument("action", choices=("list", "add", "approve", "reject", "svg"))
+    tg.add_argument("target", nargs="?", default="", help="add: the tags' JSON file; approve, reject, svg: the tags id")
+    tg.add_argument("--picture", type=int, help="list and add: the picture")
+    tg.add_argument("--source", default="person", help="add: who says so")
+    tg.add_argument("-o", "--output", default="tags.svg", help="svg: where to write")
+    tg.set_defaults(fn=cmd_tags)
+    rg = sub.add_parser("rig", help="say where the moving body is in a picture's drawing")
+    rg.add_argument("id", type=int)
+    rg.add_argument("file", help="JSON: {x, y, radius, fixed?} (etch.animation.Rig)")
+    rg.set_defaults(fn=cmd_rig)
+
+    ph = sub.add_parser("physics", help="show or set how an asset behaves when it moves")
+    ph.add_argument("id", type=int)
+    ph.add_argument("file", nargs="?", help="JSON (etch.animation.PhysicsBody)")
+    ph.set_defaults(fn=cmd_physics)
+
+    an = sub.add_parser("animate", help="bake a rigged picture moving in a scene, to approve")
+    an.add_argument("id", type=int)
+    an.add_argument("name")
+    an.add_argument("--scene", help="JSON (etch.animation.Scene); the default is a throw from the left")
+    an.add_argument("-o", "--out", help="also write the moving SVG here")
+    an.set_defaults(fn=cmd_animate)
+
+    so = sub.add_parser("impact-sound", help="generate the sound an asset's thing makes when it hits something")
+    so.add_argument("id", type=int)
+    so.add_argument("prompt")
+    so.add_argument("--seed", type=int, default=1)
+    so.set_defaults(fn=cmd_impact_sound)
+
+    av = sub.add_parser("animation", help="approve or reject an animation, or write its SVG or MP4")
+    av.add_argument("id", type=int)
+    av.add_argument("action", choices=("approve", "reject", "svg", "mp4"))
+    av.add_argument("-o", "--out", help="where to write the SVG or MP4")
+    av.set_defaults(fn=cmd_animation)
 
     rq = sub.add_parser("request", help="ask for a picture")
     rq.add_argument("name")

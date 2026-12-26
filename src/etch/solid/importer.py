@@ -7,6 +7,7 @@ folder), packs each into one GLB and records it. Imported models are approved: a
 Run again it adds what is new and changes nothing else. A file whose bytes changed at a newer revision becomes a new
 model and the old one is superseded, so an id always means the same bytes; a model a person rejected stays rejected."""
 
+import hashlib
 import os
 import tomllib
 from importlib import resources
@@ -233,6 +234,34 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
             out.added += 1
     db.commit()
     return out
+
+
+AUTHORED = "authored"  # the pack of models strata-agent's runs hand in one at a time: no file in packs/
+
+
+def submit(db: Session, *, name: str, variant: str, category: str, source: str, key: str, glb: bytes) -> int:
+    """File one model an authoring run made, as a candidate for a person to judge; its number. `key` names the run, so
+    sending it again changes nothing. It is in metres with its own physics, so it is not resized."""
+    manifest = Manifest(
+        title="Authored by strata-agent",
+        author="strata-agent",
+        licence="CC0-1.0",
+        home="https://github.com/jburnhams/strata-agent",
+        ext=".glb",
+        real_size=True,
+        review=True,
+        own_physics=True,
+        models=[Entry(name=name, file=key, category=category, variant=variant, source=source)],
+    )
+    done = load(db, AUTHORED, manifest, lambda _path: glb)
+    found = db.scalar(
+        select(Model.id)
+        .join(Pack, Pack.id == Model.pack_id)
+        .where(Pack.slug == AUTHORED, Model.source_ref == key, Model.sha256 == hashlib.sha256(glb).hexdigest())
+    )
+    if found is None:
+        raise ValueError(f"The model could not be kept: {' '.join(done.skipped) or 'it was not a GLB file'}")
+    return found
 
 
 def _concept(db: Session, e: Entry, out: ImportResult) -> tuple[Concept, str]:

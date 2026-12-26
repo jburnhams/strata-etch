@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g id="hat">
+    <rect x="136" y="76" width="240" height="304" rx="20" fill="#2e3340"/>
+    <rect x="296" y="76" width="80" height="304" rx="18" fill="#000000" opacity="0.22"/>
+    <rect x="136" y="306" width="240" height="56" fill="#d9483b"/>
+    <rect x="296" y="306" width="80" height="56" fill="#000000" opacity="0.18"/>
+    <ellipse cx="256" cy="382" rx="208" ry="44" fill="#2e3340"/>
+    <ellipse cx="256" cy="390" rx="200" ry="30" fill="#000000" opacity="0.18"/>
+    <rect x="164" y="106" width="18" height="170" rx="9" fill="#ffffff" opacity="0.25"/>
+  </g>
+</svg>

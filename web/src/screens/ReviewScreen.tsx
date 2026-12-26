@@ -1,10 +1,13 @@
-// The one question: "May this picture be used?", asked of every waiting picture in turn. The picture
+// The one question: "What is waiting for my approval?" A switch names every kind with how many wait, and opens on the
+// first that has any (?kind=models links to one). Pictures are decided here; the other kinds in ReviewQueue.
+//
+// For pictures the question is "May this picture be used?", asked of every waiting picture in turn. The picture
 // is big on the left with Approve and Reject under it; everything known about it is beside it. A
 // decision moves to the next picture at once: it is a useUndoable removal from the queue, so the
 // request goes after the Undo window (or with the next decision), and a failed one brings the picture
 // back. Nothing waits on the server, because the next few pictures are fetched before they are shown.
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   apiPage,
   Button,
@@ -18,14 +21,17 @@ import {
   type Shortcut,
   Skeleton,
   TextLink,
+  ToggleGroup,
   UndoBar,
   useHotkeys,
   useInfiniteLoad,
   useLoad,
+  useSearchParam,
   useUndoable,
   format,
 } from 'strata-react'
-import { api, keys, pictureUrl, type PictureSummary, type Reason, reasonWord, reasons } from '../api'
+import { api, keys, pictureUrl, type PictureSummary, type Reason, reasonWord, reasons, type ReviewKind } from '../api'
+import { ReviewQueue } from './ReviewQueue'
 import { Brief, CheckSection, DrawingSection, History, Others, Provenance, Regions } from './PictureDetails'
 
 /** How many pictures past the one shown are fetched ahead. */
@@ -40,6 +46,49 @@ const detailQuery = (id: number) => ({
 })
 
 export function ReviewScreen() {
+  const kinds = useLoad({ queryKey: keys.review, queryFn: () => api.get('/api/review') })
+  return (
+    <DataView
+      state={kinds}
+      isEmpty={found => found.length === 0}
+      skeleton={
+        <>
+          <PageHeader title="Review" scope="Everything waiting for approval, oldest first" />
+          <Skeleton className="h-10 w-full max-w-xl" />
+        </>
+      }
+      empty={<EmptyState title="Nothing is reviewed here" />}
+    >
+      {found => <Chosen kinds={found} />}
+    </DataView>
+  )
+}
+
+function Chosen({ kinds }: { kinds: ReviewKind[] }) {
+  const [asked, setKind] = useSearchParam<string>('kind', { default: '' })
+  const kind = kinds.find(k => k.kind === asked) ?? kinds.find(k => k.waiting > 0) ?? kinds[0]!
+  const switcher = (
+    <ToggleGroup
+      label="Kind"
+      className="flex-wrap justify-self-start"
+      value={kind.kind}
+      onChange={setKind}
+      options={kinds.map(k => ({ value: k.kind, label: `${k.label} (${format.integer(k.waiting)})` }))}
+    />
+  )
+  // The page's spacing again: the panel is inside the DataView, which the layout's own gap does not reach.
+  return (
+    <div className="grid gap-8">
+      {kind.kind === 'pictures' ? (
+        <PictureReview switcher={switcher} />
+      ) : (
+        <ReviewQueue key={kind.kind} kind={kind.kind} waiting={kind.waiting} switcher={switcher} />
+      )}
+    </div>
+  )
+}
+
+function PictureReview({ switcher }: { switcher: ReactNode }) {
   const queryClient = useQueryClient()
   const undoable = useUndoable()
   const [skipped, setSkipped] = useState<ReadonlySet<number>>(new Set())
@@ -108,6 +157,7 @@ export function ReviewScreen() {
         void queryClient.invalidateQueries({ queryKey: keys.pictures, predicate: q => q.queryKey[1] !== 'review' })
         void queryClient.invalidateQueries({ queryKey: keys.concepts })
         void queryClient.invalidateQueries({ queryKey: keys.system })
+        void queryClient.invalidateQueries({ queryKey: keys.review, exact: true })
       },
     })
   }
@@ -135,6 +185,7 @@ export function ReviewScreen() {
           still === null ? undefined : { text: still === 0 ? 'Nothing is waiting.' : `${format.count(still, 'picture')} to decide.` }
         }
       />
+      {switcher}
       <DataView
         state={queue}
         isEmpty={() => !current && !hasMore}

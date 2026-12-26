@@ -6,11 +6,39 @@ What it does today: the library of pictures (searched by descriptive name, taxon
 
 **Review without losing previous art.** Status is `candidate`, `approved`, `rejected` or `superseded`; the old SVG and source identity never change. Approving a candidate atomically selects it for that concept and look and archives the previous choice as superseded. A rejected candidate or failed replacement does not disturb the selected picture. Existing imports have no invented person decision. Subsequent decisions append `{status, reason, note, actor, created}` to a `decisions` table, with the operator role explicit rather than a guessed identity. If strata-agent drew the picture, approving or rejecting it is sent back there (`verdicts.py`), and the history says whether it has been told. A rejected candidate may be reopened as a candidate, and an operator can explicitly restore a previously approved identity. The UI shows the recorded brief, geometry, provenance, notes and dated decision history; an ordinary icon without a brief has no empty-spec clutter. Client metadata/manifests follow the approved identity; the archived picture remains readable by its original ID and any immutable export remains pinned to saved bytes.
 
-The web app's **Review** screen (`/review`) takes the waiting pictures one at a time, oldest first: the picture large, its details beside it, Approve and Reject under it (keys `a`, `r`, `s` to skip, `u` to undo). A decision shows the next picture at once and is sent after the Undo window or with the next decision; the next few pictures are fetched ahead.
+The web app's **Review** screen (`/review`) shows each kind that waits for approval (pictures, moving parts, animations, 3D models, sounds) with its count; `/review?kind=models` links to one. The library narrows by what a picture has: moving parts, recolouring, animation, sound, physics. For pictures it takes the waiting pictures one at a time, oldest first: the picture large, its details beside it, Approve and Reject under it (keys `a`, `r`, `s` to skip, `u` to undo). A decision shows the next picture at once and is sent after the Undo window or with the next decision; the next few pictures are fetched ahead.
 
 ## Colours
 
-A picture can declare parts that may be recoloured (`etch parts ID parts.json`, or `PUT /api/pictures/{id}/parts`; the format is `strata_python.colours.Part`). The picture routes then take `?colour=blue&colour.buttons=green`, as names or `#` values: a concept answers with a picture that can be them, and a colour a part cannot be is a 400 saying what it can. `GET /api/v1/colours?colour=red&concept=ID...` lists what is or could be red. The drawing itself never changes. 3D models do the same: a part names materials of the GLB (flat colours only, not textures), `PUT /api/models/{id}/parts` declares them, every `model.glb` route takes the same parameters, and `/api/v1/colours?kind=model` lists them. Stills and exports are as made. The colour names are a short list in `colours.py` until strata-taxonomy serves them.
+A picture can declare parts that may be recoloured (`etch parts ID parts.json`, or `PUT /api/pictures/{id}/parts`; the format is `strata_python.colours.Part`). The picture routes then take `?colour=blue&colour.buttons=green`, as names or `#` values: a concept answers with a picture that can be them, and a colour a part cannot be is a 400 saying what it can. `GET /api/v1/colours?colour=red&concept=ID...` lists what is or could be red. The drawing itself never changes. 3D models do the same: a part names materials of the GLB, or, where the colour is a patch of a texture atlas, those patches (`swatches`; [docs/parts/](docs/parts/) has the KayKit sofas), `PUT /api/models/{id}/parts` declares them, every `model.glb` route takes the same parameters, and `/api/v1/colours?kind=model` lists them. Stills and exports are as made. The colour names are a short list in `colours.py` until strata-taxonomy serves them.
+
+`etch materials load` adds looks (colour, metal, roughness) for strata-taxonomy's materials as candidates, and `etch materials approve all` offers them; a model with parts is then asked for as `model.glb?material=oak` or `?material.legs=steel`. Parts made of texture patches cannot take a material yet.
+
+`etch propose-parts --sheet proposals.html` proposes a recolourable body for every approved picture without one, by rule: strata-taxonomy says which colours the thing may be, and the drawing is offered only when one hue clearly is its body. Look the sheet over, then run it again with `--apply` (`--only FILE` of the ids you accept, or `--leave ID` for each one that is wrong).
+
+## Tags for moving parts
+
+Which elements of a drawing move, and how. `etch elements ID --sheet sheet.png` numbers the elements (a path holding
+separate pieces is cut apart, without changing the stored drawing). A set of tags puts them into a tree of parts: the body,
+and parts that are `attached` to their parent, `still` against the stage, or a `wheel`, `hinge`, `slider`, `chain` or `soft`
+part moving on it about a pivot. Anything left out belongs to the body. `etch tags add tags.json --picture ID --source NAME`
+proposes a set, `etch tags svg N -o test.svg` writes a test motion to look at, and `etch tags approve N` accepts it. The same
+is at `/api/pictures/{id}/elements`, `/api/pictures/{id}/tags` and `/api/tags`. A drawing can also say its own parts: `data-moves` on a shape or group (with `data-pivot`, `data-limits`, `data-travel`, `data-turn` for which way a wheel goes, `data-on`), which `tags.declared` reads. A drawing arriving from the drawing agent with these is proposed as a candidate set.
+
+A thing's real `width` in metres and its `lift` belong with its physics. They are recorded; the baker does not use them yet.
+
+## Animations
+
+A picture can be made to move. It takes two things, kept apart from the drawing, which never changes:
+
+- **a rig** (`etch rig ID rig.json`): the moving body's circle in the drawing's units (`{"x": 256, "y": 256, "radius": 232}`), and in `fixed` the top-level shapes that stay with the light, such as a shine, by `id` or by position;
+- **physics** (`etch physics ID physics.json`): radius in metres, mass, friction, bounciness and how far it squashes (`animation.PhysicsBody`). The other assets of the same thing share it until they have their own.
+
+`etch animate ID "beach ball bounce" -o ball.svg` throws it onto a floor (`animation.Scene`), runs Rapier 2D once under Node and keeps the keyframes and impacts as a candidate; `etch animation N approve` accepts it. The SVG moves by itself, also in an `<img>`. `etch impact-sound ID "a single bounce of an inflatable beach ball"` generates the sound the thing makes when it hits something, through strata-models, and `etch animation N mp4 -o ball.mp4` renders the video with it: every impact plays that one take, quieter and duller the weaker it is (needs `ffmpeg`).
+
+**Something hung from a hinge** takes a `hinge` in place of the circle: `{"hinge": {"x": 256, "y": 94, "moving": [4, 5, 6], "depth": true}}`, with a `length` in its physics. With `depth` it swings towards and away from the viewer, as a swing seen from the front does, and is drawn shorter and a little bigger or smaller; without, it turns across the picture like a pendulum. The SVG keeps the picture's own canvas.
+
+Those are the two ways of moving that are baked today: one round body or one hinge. They are approved on the Review screen.
 
 ## Quick start
 
@@ -23,7 +51,10 @@ uv run etch import flashtap path/to/catalogue.json --noto path/to/noto --lucide 
 uv run etch look add etch --title "Etch drawings"
 uv run etch import icons src/etch/seeds/missing-word-concepts.json --noto path/to/noto --look etch   # 11 bundled shapes + 6 Noto icons; add --look NAME (your own look) for the shapes
 uv run etch import icons src/etch/seeds/body-and-people.json --noto path/to/noto --for-review   # 43 Noto pictures of the body and people, waiting for approval
-uv run etch import maps --look etch                                                       # bundled map:uk + map:world with polygons & aliases
+uv run etch look add child-vivid --title "Child Vivid"   # create the look once on a fresh database
+uv run etch import icons src/etch/seeds/cast.json --look child-vivid   # 14 full-body puppet cast/prop SVGs with regions and recolourable parts
+uv run etch regions 12 regions.json   # replace (or `--clear`) a picture's normalised 0..1 regions/anchors
+uv run etch import maps --look etch                                                       # bundled countries, continents, oceans and UK seas
 uv run etch export maps -o maps.json --svg-dir maps-svg                                  # round-trippable export of approved maps
 uv run etch search pet               # find pictures; --status candidate lists those waiting for approval
 uv run etch concepts merge aeroplane airplane   # one thing under two names; both keep working (concepts show NAME lists its pictures)
@@ -59,6 +90,8 @@ uv run etch models export chair --format obj -o out/
 ```
 
 The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
+
+Materials with a surface are baked onto the model's own shape, so no tile repeats: `…/model.glb?material=oak&texture=256` (128, 256 or 512 take seconds on a CPU; 1024 and 2048 take minutes and are made when first asked for). Each is kept and served as a file after that; `etch materials bake [ID ...] [--size N]` makes the small ones ahead. The baker is [Infinigen](https://github.com/princeton-vl/infinigen), which needs Python 3.11 of its own (`python3.11 -m venv DIR && DIR/bin/pip install infinigen==1.27.0`, about 2 GB); `ETCH_INFINIGEN_PYTHON` names that Python. Without it, `texture=` answers 400. `RUN_INFINIGEN=DIR/bin/python` also runs the one test that uses the real baker.
 
 In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
 
@@ -96,7 +129,16 @@ Etch draws maps in code from [Natural Earth](https://www.naturalearthdata.com/) 
 - **From a request**: `POST /api/v1/requests` for a name, note or spec that asks for a map (or has `canvas.geography`) draws and files it at once, under a name such as `map:uk (capitals)`. Detection is by rules (it must say map, globe or atlas).
 - **Agents**: the MCP server at `/mcp` has `find_places` and `make_map`.
 
-The bundled `map:uk` and `map:world` seeds are drawn this way (`tools/build_map_seeds.py`); run `etch import maps` again to take them up.
+The bundled `map:uk`, `map:world`, `map:oceans` and `map:uk-seas` seeds are drawn this way (`tools/build_map_seeds.py`); run `etch import maps` again to take them up.
+
+## Maps and drawn objects as ordinary assets
+
+Ask for one by name, like any picture: `GET /api/v1/pictures/{name}` (SVG or `format=png`) and `/meta`. Nothing has to be filed or approved first; code draws it from the name, and an approved picture stored under that name wins.
+
+- `map:europe`, `map:uk tap_seas=irish sea,north sea`, `map:world by=continents view=globe` (`look=educational` or `child-vivid`).
+- `diagram:clock hours=3 minutes=15`, `diagram:ruler length=10`: the kinds and their parameters are listed by `GET /api/v1/drawings`.
+
+`/meta` gives all an app needs to use it: `width`, `height`, `alt`, `attribution`, `svg_sha256` and, for a map, `regions` (tap areas in 0..1 of the picture, with `more` for further parts). A drawn one has `picture_id` 0.
 
 ## Drawn from code
 

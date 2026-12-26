@@ -3,6 +3,144 @@
 // regenerate with `strata-api-types <schema> -o <this file>`; CI runs it with --check.
 
 export interface paths {
+    "/api/animations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Animations */
+        get: operations["get_animations_api_animations_get"];
+        put?: never;
+        /** Post Animation */
+        post: operations["post_animation_api_animations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/animations/{animation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Animation */
+        get: operations["get_animation_api_animations__animation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/animations/{animation_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Animation */
+        post: operations["approve_animation_api_animations__animation_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/animations/{animation_id}/mp4": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Animation Mp4 */
+        get: operations["get_animation_mp4_api_animations__animation_id__mp4_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/animations/{animation_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Animation */
+        post: operations["reject_animation_api_animations__animation_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/animations/{animation_id}/svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Animation Svg */
+        get: operations["get_animation_svg_api_animations__animation_id__svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{asset_id}/impact-sound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Impact Sound */
+        post: operations["post_impact_sound_api_assets__asset_id__impact_sound_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{asset_id}/physics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Physics */
+        get: operations["get_physics_api_assets__asset_id__physics_get"];
+        /** Put Physics */
+        put: operations["put_physics_api_assets__asset_id__physics_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/compare": {
         parameters: {
             query?: never;
@@ -80,6 +218,23 @@ export interface paths {
         };
         /** Get Health */
         get: operations["get_health_api_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/materials/{look_id}/swatch.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Swatch */
+        get: operations["get_swatch_api_materials__look_id__swatch_svg_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -343,6 +498,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pictures/{picture_id}/elements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Elements */
+        get: operations["get_elements_api_pictures__picture_id__elements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pictures/{picture_id}/elements.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Element Sheet */
+        get: operations["get_element_sheet_api_pictures__picture_id__elements_svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pictures/{picture_id}/parts": {
         parameters: {
             query?: never;
@@ -394,6 +583,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pictures/{picture_id}/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Picture Regions */
+        put: operations["put_picture_regions_api_pictures__picture_id__regions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pictures/{picture_id}/reject": {
         parameters: {
             query?: never;
@@ -405,6 +611,23 @@ export interface paths {
         put?: never;
         /** Reject Picture */
         post: operations["reject_picture_api_pictures__picture_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pictures/{picture_id}/rig": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Rig */
+        put: operations["put_rig_api_pictures__picture_id__rig_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -455,7 +678,8 @@ export interface paths {
         get?: never;
         /** Put Picture Tags */
         put: operations["put_picture_tags_api_pictures__picture_id__tags_put"];
-        post?: never;
+        /** Post Tags */
+        post: operations["post_tags_api_pictures__picture_id__tags_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -509,6 +733,57 @@ export interface paths {
         post?: never;
         /** Delete Request */
         delete: operations["delete_request_api_requests__request_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review Kinds */
+        get: operations["get_review_kinds_api_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review Queue */
+        get: operations["get_review_queue_api_review__kind__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/{kind}/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Review */
+        post: operations["post_review_api_review__kind___item_id__post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -765,6 +1040,74 @@ export interface paths {
         };
         /** Get System */
         get: operations["get_system_api_system_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tags */
+        get: operations["get_tags_api_tags_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tags/{tags_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Tags */
+        post: operations["approve_tags_api_tags__tags_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tags/{tags_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Tags */
+        post: operations["reject_tags_api_tags__tags_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tags/{tags_id}/svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tags Preview */
+        get: operations["get_tags_preview_api_tags__tags_id__svg_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1132,6 +1475,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Materials */
+        get: operations["get_materials_api_v1_materials_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Model */
+        post: operations["post_model_api_v1_models_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/models/{name}/export": {
         parameters: {
             query?: never;
@@ -1459,6 +1836,39 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnimationIn */
+        AnimationIn: {
+            /** Name */
+            name: string;
+            /** Picture Id */
+            picture_id: number;
+            scene?: components["schemas"]["Scene-Input"];
+        };
+        /**
+         * AnimationOut
+         * @description Its drawing is at `/api/animations/{id}/svg`.
+         */
+        AnimationOut: {
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Engine */
+            engine: string;
+            /** Id */
+            id: number;
+            motion: components["schemas"]["Motion"];
+            /** Name */
+            name: string;
+            physics: components["schemas"]["PhysicsBody-Output"];
+            /** Picture Id */
+            picture_id: number;
+            rig: components["schemas"]["Rig-Output"];
+            scene: components["schemas"]["Scene-Output"];
+            /** Status */
+            status: string;
+        };
         /**
          * Candidate
          * @description One of the models of a thing, with what tells it from the others.
@@ -1757,6 +2167,30 @@ export interface components {
             /** Required */
             required: string[];
         };
+        /** Element */
+        Element: {
+            /** Box */
+            box: [
+                number,
+                number,
+                number,
+                number
+            ] | null;
+            /** N */
+            n: number;
+            /** Tag */
+            tag: string;
+        };
+        /**
+         * Elements
+         * @description A drawing's elements by number, for whoever is tagging it. `sheet` shows each one picked out.
+         */
+        Elements: {
+            /** Elements */
+            elements: components["schemas"]["Element"][];
+            /** View Box */
+            view_box: string;
+        };
         /** EtchSettings */
         EtchSettings: {
             /** Agent Runs Url */
@@ -1867,6 +2301,72 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * Hinge
+         * @description Where part of a drawing hangs from, in the drawing's units, and which top-level shapes hang there.
+         */
+        "Hinge-Input": {
+            /**
+             * Depth
+             * @description it swings towards and away from the viewer (a swing seen from the front), not across the picture
+             * @default false
+             */
+            depth: boolean;
+            /** Moving */
+            moving: (number | string)[];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * Hinge
+         * @description Where part of a drawing hangs from, in the drawing's units, and which top-level shapes hang there.
+         */
+        "Hinge-Output": {
+            /**
+             * Depth
+             * @description it swings towards and away from the viewer (a swing seen from the front), not across the picture
+             * @default false
+             */
+            depth: boolean;
+            /** Moving */
+            moving: (number | string)[];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** Impact */
+        Impact: {
+            /** Seconds */
+            seconds: number;
+            /** Speed */
+            speed: number;
+            /** Squash */
+            squash: number;
+            /** T */
+            t: number;
+        };
+        /** ImpactSound */
+        ImpactSound: {
+            /** Id */
+            id: number;
+            /** Licence */
+            licence: string;
+            /** Source */
+            source: string;
+        };
+        /** ImpactSoundIn */
+        ImpactSoundIn: {
+            /** Prompt */
+            prompt: string;
+            /**
+             * Seed
+             * @default 1
+             */
+            seed: number;
         };
         /**
          * LevelOut
@@ -2036,6 +2536,8 @@ export interface components {
              * @default false
              */
             seas: boolean;
+            /** Tap Seas */
+            tap_seas?: string[];
             /**
              * View
              * @default flat
@@ -2139,6 +2641,8 @@ export interface components {
              * @default false
              */
             seas: boolean;
+            /** Tap Seas */
+            tap_seas?: string[];
             /**
              * View
              * @default flat
@@ -2231,6 +2735,8 @@ export interface components {
              * @default false
              */
             seas: boolean;
+            /** Tap Seas */
+            tap_seas: string[];
             /**
              * View
              * @default flat
@@ -2267,7 +2773,7 @@ export interface components {
             /** Picture Id */
             picture_id: number | null;
             /** Regions */
-            regions: components["schemas"]["PictureRegion"][];
+            regions: components["schemas"]["PictureRegion-Output"][];
             /** Svg */
             svg: string;
             /** Title */
@@ -2429,7 +2935,7 @@ export interface components {
             /** Pack Title */
             pack_title: string;
             /** Parts */
-            parts: components["schemas"]["Part-Output"][];
+            parts: components["schemas"]["strata_python__colours__Part-Output"][];
             /** Physics */
             physics: boolean;
             /** Preferred */
@@ -2495,6 +3001,35 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** ModelSubmitIn */
+        ModelSubmitIn: {
+            /**
+             * Category
+             * @default object
+             */
+            category: string;
+            /**
+             * Glb
+             * Format: base64
+             */
+            glb: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /**
+             * Variant
+             * @default
+             */
+            variant: string;
+        };
+        /** ModelSubmitted */
+        ModelSubmitted: {
+            /** Id */
+            id: number;
+        };
         /**
          * ModelSummary
          * @description A model in a list. Its file and its still are at `/api/models/{id}/model.glb` and `/api/models/{id}/still.png`.
@@ -2516,6 +3051,20 @@ export interface components {
             /** Variant */
             variant: string;
         };
+        /** Motion */
+        Motion: {
+            /** Duration */
+            duration: number;
+            /** Impacts */
+            impacts: components["schemas"]["Impact"][];
+            /** Keys */
+            keys: [
+                number,
+                number,
+                number,
+                number
+            ][];
+        };
         /** NearPlace */
         NearPlace: {
             /** Country */
@@ -2532,6 +3081,27 @@ export interface components {
             x: number | null;
             /** Y */
             y: number | null;
+        };
+        /** Offer */
+        Offer: {
+            /** Colour */
+            colour: string;
+            /** Concept Id */
+            concept_id: number;
+            /** Family */
+            family: string;
+            /** Id */
+            id: number;
+            /** Metallic */
+            metallic: number;
+            /** Name */
+            name: string;
+            /** Roughness */
+            roughness: number;
+            /** Status */
+            status: string;
+            /** Textured */
+            textured: boolean;
         };
         /**
          * OtherPicture
@@ -2594,6 +3164,15 @@ export interface components {
             /** Total */
             total: number | null;
         };
+        /** Page[ReviewItem] */
+        Page_ReviewItem_: {
+            /** Items */
+            items: components["schemas"]["ReviewItem"][];
+            /** Next */
+            next: string | null;
+            /** Total */
+            total: number | null;
+        };
         /** Page[SoundRequestOut] */
         Page_SoundRequestOut_: {
             /** Items */
@@ -2612,69 +3191,107 @@ export interface components {
             /** Total */
             total: number | null;
         };
-        /**
-         * Part
-         * @description One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`
-         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may
-         *     be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
-         */
-        "Part-Input": {
+        /** PhysicsBody */
+        "PhysicsBody-Input": {
             /**
-             * Any Colour
-             * @default false
+             * Angular Damping
+             * @default 0.8
              */
-            any_colour: boolean;
-            /** Colours */
-            colours?: components["schemas"]["Colour"][];
-            /** Default */
-            default: string;
-            /** Id */
-            id: string;
+            angular_damping: number;
             /**
-             * Main
-             * @default false
+             * Friction
+             * @default 0.6
              */
-            main: boolean;
-            /** Materials */
-            materials?: string[];
-            /** Ranges */
-            ranges?: components["schemas"]["Range-Input"][];
-            /** Shades */
-            shades?: string[];
-            /** Shapes */
-            shapes?: number[];
+            friction: number;
+            /**
+             * Length
+             * @description metres from the pivot, of a hanging thing
+             */
+            length?: number | null;
+            /**
+             * Lift
+             * @description upward pull as a share of its weight: over 1 it rises
+             * @default 0
+             */
+            lift: number;
+            /**
+             * Linear Damping
+             * @default 0.4
+             */
+            linear_damping: number;
+            /**
+             * Mass
+             * @description kilograms
+             */
+            mass: number;
+            /**
+             * Radius
+             * @description metres, of a round thing
+             */
+            radius?: number | null;
+            /**
+             * Restitution
+             * @description bounciness
+             * @default 0.8
+             */
+            restitution: number;
+            squash?: components["schemas"]["Squash-Input"] | null;
+            /**
+             * Width
+             * @description metres across the real thing, to scale a scene
+             */
+            width?: number | null;
         };
-        /**
-         * Part
-         * @description One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`
-         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may
-         *     be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
-         */
-        "Part-Output": {
+        /** PhysicsBody */
+        "PhysicsBody-Output": {
             /**
-             * Any Colour
-             * @default false
+             * Angular Damping
+             * @default 0.8
              */
-            any_colour: boolean;
-            /** Colours */
-            colours: components["schemas"]["Colour"][];
-            /** Default */
-            default: string;
-            /** Id */
-            id: string;
+            angular_damping: number;
             /**
-             * Main
-             * @default false
+             * Friction
+             * @default 0.6
              */
-            main: boolean;
-            /** Materials */
-            materials: string[];
-            /** Ranges */
-            ranges: components["schemas"]["Range-Output"][];
-            /** Shades */
-            shades: string[];
-            /** Shapes */
-            shapes: number[];
+            friction: number;
+            /**
+             * Length
+             * @description metres from the pivot, of a hanging thing
+             */
+            length: number | null;
+            /**
+             * Lift
+             * @description upward pull as a share of its weight: over 1 it rises
+             * @default 0
+             */
+            lift: number;
+            /**
+             * Linear Damping
+             * @default 0.4
+             */
+            linear_damping: number;
+            /**
+             * Mass
+             * @description kilograms
+             */
+            mass: number;
+            /**
+             * Radius
+             * @description metres, of a round thing
+             */
+            radius: number | null;
+            /**
+             * Restitution
+             * @description bounciness
+             * @default 0.8
+             */
+            restitution: number;
+            squash: components["schemas"]["Squash-Output"] | null;
+            /**
+             * Width
+             * @description metres across the real thing, to scale a scene
+             */
+            width: number | null;
         };
         /**
          * PictureDetail
@@ -2720,7 +3337,7 @@ export interface components {
             /** Preferred */
             preferred: boolean;
             /** Regions */
-            regions: components["schemas"]["PictureRegion"][] | null;
+            regions: components["schemas"]["PictureRegion-Output"][] | null;
             /** Source Ref */
             source_ref: string;
             spec: components["schemas"]["PictureSpec-Output"] | null;
@@ -2748,6 +3365,8 @@ export interface components {
             concept_id: number;
             /** Heading */
             heading: string;
+            /** Height */
+            height: number | null;
             /** Kind */
             kind: string;
             /** Licence */
@@ -2757,11 +3376,11 @@ export interface components {
             /** Name */
             name: string;
             /** Parts */
-            parts: components["schemas"]["Part-Output"][];
+            parts: components["schemas"]["strata_python__colours__Part-Output"][];
             /** Picture Id */
             picture_id: number;
             /** Regions */
-            regions: components["schemas"]["PictureRegion"][] | null;
+            regions: components["schemas"]["PictureRegion-Output"][] | null;
             shows: components["schemas"]["Shows-Output"] | null;
             /** Source Ref */
             source_ref: string;
@@ -2773,12 +3392,53 @@ export interface components {
             svg_sha256: string;
             /** Tags */
             tags: string[];
+            /** Width */
+            width: number | null;
         };
         /**
          * PictureRegion
          * @description One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).
          */
-        PictureRegion: {
+        "PictureRegion-Input": {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** More */
+            more?: [
+                number,
+                number
+            ][][] | null;
+            /** Points */
+            points?: [
+                number,
+                number
+            ][] | null;
+            /** R */
+            r?: number | null;
+            /**
+             * Shape
+             * @enum {string}
+             */
+            shape: "polygon" | "rect" | "circle";
+            /** X */
+            x?: number | null;
+            /** X0 */
+            x0?: number | null;
+            /** X1 */
+            x1?: number | null;
+            /** Y */
+            y?: number | null;
+            /** Y0 */
+            y0?: number | null;
+            /** Y1 */
+            y1?: number | null;
+        };
+        /**
+         * PictureRegion
+         * @description One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).
+         */
+        "PictureRegion-Output": {
             /** Id */
             id: string;
             /** Label */
@@ -3067,6 +3727,256 @@ export interface components {
              * @enum {string}
              */
             reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
+        };
+        /** ReviewIn */
+        ReviewIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "approve" | "reject";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Reason
+             * @default
+             * @enum {string}
+             */
+            reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
+        };
+        /** ReviewItem */
+        ReviewItem: {
+            /** Detail */
+            detail: string;
+            /** Id */
+            id: number;
+            /** Link */
+            link: string;
+            /**
+             * Preview
+             * @enum {string}
+             */
+            preview: "image" | "model" | "audio";
+            /** Src */
+            src: string;
+            /** Title */
+            title: string;
+        };
+        /** ReviewKind */
+        ReviewKind: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Waiting */
+            waiting: number;
+        };
+        /**
+         * Rig
+         * @description How a drawing moves: either a whole round body (`x`, `y`, `radius`: its circle in the drawing's own units) or a
+         *     `hinge`. A shape is named by a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1`
+         *     is the last). `fixed` shapes of a round body do not turn or squash with it, being lit from one side.
+         */
+        "Rig-Input": {
+            /** Fixed */
+            fixed?: (number | string)[];
+            hinge?: components["schemas"]["Hinge-Input"] | null;
+            /** Radius */
+            radius?: number | null;
+            /**
+             * X
+             * @default 0
+             */
+            x: number;
+            /**
+             * Y
+             * @default 0
+             */
+            y: number;
+        };
+        /**
+         * Rig
+         * @description How a drawing moves: either a whole round body (`x`, `y`, `radius`: its circle in the drawing's own units) or a
+         *     `hinge`. A shape is named by a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1`
+         *     is the last). `fixed` shapes of a round body do not turn or squash with it, being lit from one side.
+         */
+        "Rig-Output": {
+            /** Fixed */
+            fixed: (number | string)[];
+            hinge: components["schemas"]["Hinge-Output"] | null;
+            /** Radius */
+            radius: number | null;
+            /**
+             * X
+             * @default 0
+             */
+            x: number;
+            /**
+             * Y
+             * @default 0
+             */
+            y: number;
+        };
+        /**
+         * Scene
+         * @description The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.
+         */
+        "Scene-Input": {
+            /**
+             * Angle
+             * @description degrees a hanging thing is let go from
+             * @default 35
+             */
+            angle: number;
+            /**
+             * Background
+             * @default #ffffff
+             */
+            background: string;
+            /**
+             * Floor
+             * @description pixels from the top
+             * @default 540
+             */
+            floor: number;
+            /**
+             * Gravity
+             * @default 9.81
+             */
+            gravity: number;
+            /**
+             * Ground
+             * @default #e8eef4
+             */
+            ground: string;
+            /**
+             * Height
+             * @default 600
+             */
+            height: number;
+            /**
+             * Pixels Per Metre
+             * @default 360
+             */
+            pixels_per_metre: number;
+            /**
+             * Seconds
+             * @description the most to simulate; it stops sooner once still
+             * @default 10
+             */
+            seconds: number;
+            /**
+             * Spin
+             * @default -1
+             */
+            spin: number;
+            /**
+             * Vx
+             * @default 0.55
+             */
+            vx: number;
+            /**
+             * Vy
+             * @default 0
+             */
+            vy: number;
+            /**
+             * Width
+             * @default 900
+             */
+            width: number;
+            /**
+             * X
+             * @default 0.25
+             */
+            x: number;
+            /**
+             * Y
+             * @default 1.25
+             */
+            y: number;
+        };
+        /**
+         * Scene
+         * @description The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.
+         */
+        "Scene-Output": {
+            /**
+             * Angle
+             * @description degrees a hanging thing is let go from
+             * @default 35
+             */
+            angle: number;
+            /**
+             * Background
+             * @default #ffffff
+             */
+            background: string;
+            /**
+             * Floor
+             * @description pixels from the top
+             * @default 540
+             */
+            floor: number;
+            /**
+             * Gravity
+             * @default 9.81
+             */
+            gravity: number;
+            /**
+             * Ground
+             * @default #e8eef4
+             */
+            ground: string;
+            /**
+             * Height
+             * @default 600
+             */
+            height: number;
+            /**
+             * Pixels Per Metre
+             * @default 360
+             */
+            pixels_per_metre: number;
+            /**
+             * Seconds
+             * @description the most to simulate; it stops sooner once still
+             * @default 10
+             */
+            seconds: number;
+            /**
+             * Spin
+             * @default -1
+             */
+            spin: number;
+            /**
+             * Vx
+             * @default 0.55
+             */
+            vx: number;
+            /**
+             * Vy
+             * @default 0
+             */
+            vy: number;
+            /**
+             * Width
+             * @default 900
+             */
+            width: number;
+            /**
+             * X
+             * @default 0.25
+             */
+            x: number;
+            /**
+             * Y
+             * @default 1.25
+             */
+            y: number;
         };
         /**
          * ServiceStatus
@@ -3436,6 +4346,48 @@ export interface components {
             /** Tags */
             tags: string[];
         };
+        /**
+         * Squash
+         * @description How far it flattens on impact. Laid over the simulation, which is rigid.
+         */
+        "Squash-Input": {
+            /**
+             * Max
+             * @default 0.3
+             */
+            max: number;
+            /**
+             * Per Metre Per Second
+             * @default 0.085
+             */
+            per_metre_per_second: number;
+            /**
+             * Seconds
+             * @default 0.13
+             */
+            seconds: number;
+        };
+        /**
+         * Squash
+         * @description How far it flattens on impact. Laid over the simulation, which is rigid.
+         */
+        "Squash-Output": {
+            /**
+             * Max
+             * @default 0.3
+             */
+            max: number;
+            /**
+             * Per Metre Per Second
+             * @default 0.085
+             */
+            per_metre_per_second: number;
+            /**
+             * Seconds
+             * @default 0.13
+             */
+            seconds: number;
+        };
         /** StatusIn */
         StatusIn: {
             /** Items */
@@ -3446,10 +4398,34 @@ export interface components {
             /** Available */
             available: boolean[];
         };
-        /** TagsIn */
-        TagsIn: {
-            /** Tags */
-            tags: string[];
+        /** Tags */
+        "Tags-Input": {
+            /** Parts */
+            parts: components["schemas"]["etch__tags__Part-Input"][];
+        };
+        /** Tags */
+        "Tags-Output": {
+            /** Parts */
+            parts: components["schemas"]["etch__tags__Part-Output"][];
+        };
+        /** TagsOut */
+        TagsOut: {
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Id */
+            id: number;
+            /** Note */
+            note: string;
+            /** Picture Id */
+            picture_id: number;
+            /** Source */
+            source: string;
+            /** Status */
+            status: string;
+            tags: components["schemas"]["Tags-Output"];
         };
         /** ValidationError */
         ValidationError: {
@@ -3487,6 +4463,191 @@ export interface components {
             /** Tags */
             tags?: string[];
         };
+        /** TagsIn */
+        etch__server__app__TagsIn: {
+            /** Tags */
+            tags: string[];
+        };
+        /** Part */
+        "etch__tags__Part-Input": {
+            /** Elements */
+            elements?: number[];
+            /**
+             * Limits
+             * @description degrees from the drawn pose, hinge and soft
+             */
+            limits?: [
+                number,
+                number
+            ] | null;
+            /**
+             * Moves
+             * @enum {string}
+             */
+            moves: "body" | "attached" | "still" | "wheel" | "hinge" | "slider" | "chain" | "soft";
+            /** Name */
+            name: string;
+            /** Parent */
+            parent?: string | null;
+            /**
+             * Pivot
+             * @description drawing units; where it turns about
+             */
+            pivot?: [
+                number,
+                number
+            ] | null;
+            /**
+             * Travel
+             * @description a slider's far end, from where it is drawn
+             */
+            travel?: [
+                number,
+                number
+            ] | null;
+            /**
+             * Turn
+             * @description which way a wheel goes round, as seen on screen
+             * @default either
+             * @enum {string}
+             */
+            turn: "clockwise" | "anticlockwise" | "either";
+        };
+        /** Part */
+        "etch__tags__Part-Output": {
+            /** Elements */
+            elements: number[];
+            /**
+             * Limits
+             * @description degrees from the drawn pose, hinge and soft
+             */
+            limits: [
+                number,
+                number
+            ] | null;
+            /**
+             * Moves
+             * @enum {string}
+             */
+            moves: "body" | "attached" | "still" | "wheel" | "hinge" | "slider" | "chain" | "soft";
+            /** Name */
+            name: string;
+            /** Parent */
+            parent: string | null;
+            /**
+             * Pivot
+             * @description drawing units; where it turns about
+             */
+            pivot: [
+                number,
+                number
+            ] | null;
+            /**
+             * Travel
+             * @description a slider's far end, from where it is drawn
+             */
+            travel: [
+                number,
+                number
+            ] | null;
+            /**
+             * Turn
+             * @description which way a wheel goes round, as seen on screen
+             * @default either
+             * @enum {string}
+             */
+            turn: "clockwise" | "anticlockwise" | "either";
+        };
+        /** TagsIn */
+        etch__tags__TagsIn: {
+            /**
+             * Source
+             * @description who says so: "person", a model, an agent run
+             * @default person
+             */
+            source: string;
+            tags: components["schemas"]["Tags-Input"];
+        };
+        /**
+         * Part
+         * @description One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`
+         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name, or,
+         *     with `swatches`, only those patches of the textures they are painted from (packs often colour a whole model from
+         *     one atlas, a patch for each colour). What it may be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
+         */
+        "strata_python__colours__Part-Input": {
+            /**
+             * Any Colour
+             * @default false
+             */
+            any_colour: boolean;
+            /** Colours */
+            colours?: components["schemas"]["Colour"][];
+            /** Default */
+            default: string;
+            /** Id */
+            id: string;
+            /**
+             * Main
+             * @default false
+             */
+            main: boolean;
+            /** Materials */
+            materials?: string[];
+            /** Ranges */
+            ranges?: components["schemas"]["Range-Input"][];
+            /** Shades */
+            shades?: string[];
+            /** Shapes */
+            shapes?: number[];
+            /** Swatches */
+            swatches?: [
+                number,
+                number,
+                number,
+                number
+            ][];
+        };
+        /**
+         * Part
+         * @description One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`
+         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name, or,
+         *     with `swatches`, only those patches of the textures they are painted from (packs often colour a whole model from
+         *     one atlas, a patch for each colour). What it may be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
+         */
+        "strata_python__colours__Part-Output": {
+            /**
+             * Any Colour
+             * @default false
+             */
+            any_colour: boolean;
+            /** Colours */
+            colours: components["schemas"]["Colour"][];
+            /** Default */
+            default: string;
+            /** Id */
+            id: string;
+            /**
+             * Main
+             * @default false
+             */
+            main: boolean;
+            /** Materials */
+            materials: string[];
+            /** Ranges */
+            ranges: components["schemas"]["Range-Output"][];
+            /** Shades */
+            shades: string[];
+            /** Shapes */
+            shapes: number[];
+            /** Swatches */
+            swatches: [
+                number,
+                number,
+                number,
+                number
+            ][];
+        };
     };
     responses: never;
     parameters: never;
@@ -3496,6 +4657,330 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_animations_api_animations_get: {
+        parameters: {
+            query?: {
+                picture_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_animation_api_animations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnimationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_animation_api_animations__animation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_animation_api_animations__animation_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_animation_mp4_api_animations__animation_id__mp4_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "video/mp4": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_animation_api_animations__animation_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecisionIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_animation_svg_api_animations__animation_id__svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_impact_sound_api_assets__asset_id__impact_sound_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImpactSoundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpactSound"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_physics_api_assets__asset_id__physics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhysicsBody-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_physics_api_assets__asset_id__physics_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhysicsBody-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhysicsBody-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_compare_api_compare_get: {
         parameters: {
             query?: never;
@@ -3631,6 +5116,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    get_swatch_api_materials__look_id__swatch_svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                look_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3831,6 +5347,8 @@ export interface operations {
             query?: {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
+                material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -3871,7 +5389,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Part-Input"][];
+                "application/json": components["schemas"]["strata_python__colours__Part-Input"][];
             };
         };
         responses: {
@@ -3881,7 +5399,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Part-Output"][];
+                    "application/json": components["schemas"]["strata_python__colours__Part-Output"][];
                 };
             };
             /** @description Validation Error */
@@ -3939,6 +5457,11 @@ export interface operations {
                 category?: string | null;
                 after?: number | null;
                 limit?: number;
+                moving?: ("yes" | "no") | null;
+                recolour?: ("yes" | "no") | null;
+                animated?: ("yes" | "no") | null;
+                sound?: ("yes" | "no") | null;
+                physics?: ("yes" | "no") | null;
             };
             header?: never;
             path?: never;
@@ -4110,6 +5633,68 @@ export interface operations {
             };
         };
     };
+    get_elements_api_pictures__picture_id__elements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Elements"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_element_sheet_api_pictures__picture_id__elements_svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     put_parts_api_pictures__picture_id__parts_put: {
         parameters: {
             query?: never;
@@ -4121,7 +5706,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Part-Input"][];
+                "application/json": components["schemas"]["strata_python__colours__Part-Input"][];
             };
         };
         responses: {
@@ -4131,7 +5716,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Part-Output"][];
+                    "application/json": components["schemas"]["strata_python__colours__Part-Output"][];
                 };
             };
             /** @description Validation Error */
@@ -4149,6 +5734,7 @@ export interface operations {
         parameters: {
             query?: {
                 size?: number;
+                background?: "white" | "transparent";
             };
             header?: never;
             path: {
@@ -4209,6 +5795,41 @@ export interface operations {
             };
         };
     };
+    put_picture_regions_api_pictures__picture_id__regions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PictureRegion-Input"][];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureRegion-Output"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reject_picture_api_pictures__picture_id__reject_post: {
         parameters: {
             query?: never;
@@ -4231,6 +5852,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PictureDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_rig_api_pictures__picture_id__rig_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Rig-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rig-Output"];
                 };
             };
             /** @description Validation Error */
@@ -4281,7 +5937,9 @@ export interface operations {
     };
     get_picture_svg_api_pictures__picture_id__svg_get: {
         parameters: {
-            query?: never;
+            query?: {
+                background?: "white" | "transparent";
+            };
             header?: never;
             path: {
                 picture_id: number;
@@ -4321,7 +5979,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TagsIn"];
+                "application/json": components["schemas"]["etch__server__app__TagsIn"];
             };
         };
         responses: {
@@ -4332,6 +5990,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConceptDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_tags_api_pictures__picture_id__tags_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["etch__tags__TagsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagsOut"];
                 };
             };
             /** @description Validation Error */
@@ -4460,6 +6153,94 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RequestOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_review_kinds_api_review_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewKind"][];
+                };
+            };
+        };
+    };
+    get_review_queue_api_review__kind__get: {
+        parameters: {
+            query?: {
+                after?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ReviewItem_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_review_api_review__kind___item_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -5058,6 +6839,131 @@ export interface operations {
             };
         };
     };
+    get_tags_api_tags_get: {
+        parameters: {
+            query?: {
+                picture_id?: number | null;
+                status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagsOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_tags_api_tags__tags_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tags_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_tags_api_tags__tags_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tags_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tags_preview_api_tags__tags_id__svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tags_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_v1_asset_sounds_api_v1_assets__asset_id__sounds_get: {
         parameters: {
             query?: {
@@ -5169,6 +7075,8 @@ export interface operations {
                 variant?: string;
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
+                material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -5240,6 +7148,7 @@ export interface operations {
                 tag?: string[];
                 fallback?: string | null;
                 colour?: string | null;
+                background?: "white" | "transparent";
             };
             header?: never;
             path: {
@@ -5466,6 +7375,8 @@ export interface operations {
             query?: {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
+                material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -5598,6 +7509,7 @@ export interface operations {
                 format?: "svg" | "png";
                 size?: number;
                 colour?: string | null;
+                background?: "white" | "transparent";
             };
             header?: never;
             path: {
@@ -5676,6 +7588,7 @@ export interface operations {
                 label_spacing?: "tight" | "normal" | "roomy";
                 max_labels?: number | null;
                 click_seas?: boolean;
+                tap_seas?: string[];
                 click_capitals?: boolean;
                 click_cities?: number;
                 look?: string | null;
@@ -5840,6 +7753,59 @@ export interface operations {
             };
         };
     };
+    get_materials_api_v1_materials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Offer"][];
+                };
+            };
+        };
+    };
+    post_model_api_v1_models_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelSubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelSubmitted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_named_export_api_v1_models__name__export_get: {
         parameters: {
             query?: {
@@ -5917,6 +7883,8 @@ export interface operations {
                 variant?: string;
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
+                material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -5991,6 +7959,7 @@ export interface operations {
                 size?: number;
                 tag?: string[];
                 colour?: string | null;
+                background?: "white" | "transparent";
             };
             header?: never;
             path?: never;
@@ -6060,6 +8029,7 @@ export interface operations {
                 size?: number;
                 tag?: string[];
                 colour?: string | null;
+                background?: "white" | "transparent";
             };
             header?: never;
             path: {

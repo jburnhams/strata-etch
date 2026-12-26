@@ -2,7 +2,7 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
-## 2026-12-26
+## 2026-12-26 (3D sizes from strata-taxonomy world facts)
 
 **Live `strata-taxonomy` world-model overlay for 3D model sizes** (branch `feat/taxonomy-world-sizes`).
 Asked: migrate `sizes.txt` onto `strata-taxonomy` concept-level world facts while preserving offline fallback and wildcards.
@@ -12,9 +12,151 @@ Asked: migrate `sizes.txt` onto `strata-taxonomy` concept-level world facts whil
 - `src/etch/solid/importer.py`, `src/etch/solid/cli.py`: added `from_taxonomy=False` on `packs()` (`cmd_import` passes `from_taxonomy=True`) and added `etch models seed-taxonomy [--apply] [--create-missing] [--source ...]`.
 - `tests/unit/test_solid_real.py`, `tests/unit/test_solid_cli.py`: unit coverage for custom material coefficients, Taxonomy overlay/fallback, seeding, and CLI.
 
+## 2026-12-26 (which way a wheel turns)
+
+Asked: the bicycle goes backwards; rotation needs a direction.
+
+- `tags.py`: a part has `turn` (`clockwise`, `anticlockwise`, `either`, the default), read from `data-turn` too; the preview follows it, and `either` goes round and back.
+- `web/src/screens/PartsScreen.tsx`: a direction for each wheel.
+
+## 2026-12-26 (textured materials, baked on request)
+
+**A model's part can be asked for in a material with a surface, without a repeating tile.** Asked for small sizes made ahead and high quality on demand.
+
+- **new** `src/etch/textures.py`: sizes, the cache (by the painted file, recipes and size, one bake of a thing at a time) and the run of the baker under `ETCH_INFINIGEN_PYTHON`.
+- **new** `src/etch/bake_worker.py`: unwraps each named part and bakes an Infinigen shader preset's colour, roughness and relief into the GLB. Type checkers cannot read Blender, so it is checked by running it.
+- `src/etch/materials.py`, **new** `migrations/20261226_a4f7d19c6e52_material_recipes.py`: a look may name a recipe; `GET /api/v1/materials` says which are `textured`; `bake_ahead`.
+- `src/etch/seeds/materials.json`: recipes for oak, pine, walnut, birch, leather, marble, brick, cotton and wool.
+- `src/etch/solid/api.py`: `texture=` on the model.glb routes. `src/etch/cli.py`: `etch materials bake`. `src/etch/settings.py`: `ETCH_INFINIGEN_PYTHON`.
+- **new** `tests/unit/test_textures.py`, `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
+
+## 2026-12-26 (materials for models)
+
+Asked: a materials library with properties that link to taxonomy, asked for like colours.
+
+- **new** `src/etch/materials.py`, `seeds/materials.json`, `migrations/…_material_looks.py`: a look (colour, metal, roughness) per strata-taxonomy material, offered once approved.
+- `solid/api.py`: `?material=` and `material.<part>=` on every `model.glb` route; `GET /api/v1/materials`.
+- `review.py`: looks wait on the review page, shown as a ball of the material.
+- `cli.py`: `etch materials load|list|approve|reject`. `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
+- A part made of texture patches (the atlas-painted packs) cannot take a material yet.
+- **new** `tests/unit/test_materials.py`; `tests/conftest.py`.
+
+## 2026-12-26 (picture regions API/CLI and Silly Theatre child-vivid cast seeds)
+
+Asked to extend `strata-etch` with named `0..1` picture regions and full-body `child-vivid` character/prop SVG masters (with regions and recolourable parts) for The Silly Theatre.
+
+- `src/etch/concepts.py`, `src/etch/server/app.py`, `src/etch/cli.py`: added `set_regions()`, `PUT /api/pictures/{picture_id}/regions`, and `etch regions ID [FILE | --clear]`.
+- `src/etch/importer.py`: validated and stored optional `"regions"` and `"parts"` fields on seeded SVG entries in `import_icons`.
+- **new** `src/etch/seeds/cast.json` and 14 transparent-ready 512×512 SVGs under `src/etch/seeds/svg/cast/` (`bear`, `frog`, `duck`, `cat`, `elephant`, `top hat`, `crown`, `glasses`, `shortcake`, `apple`, `balloon`, `chair`, `bicycle`, `drum`), with `regions` anchors and live-recolourable `parts` on the 6 made props.
+- `src/etch/solid/sizes.txt`: corrected `balloon` from `h 0.6 0.2` to `h 0.3 0.01`.
+- `web/openapi.json`, `web/src/api.generated.ts`: regenerated schema and types.
+- `tests/unit/test_concepts.py`, `tests/unit/test_importer.py`, `README.md`, `AGENTS.md`: added tests and docs.
+
+## 2026-12-26 (a sound that is no movement)
+
+Asked: why an approved model answered 404. Its thing had a "beep" sound, and only movements such as walk and jump could be matched to a clip.
+
+- `src/etch/solid/sounds.py`: any other sound goes with a movement of its own name, or with none.
+- `tests/unit/test_solid_sounds.py`.
+
+## 2026-12-26 (library filters and one review screen)
+
+**Filter the library by what a picture has, and review everything in one place**
+
+Asked: filter the main library by moving parts and other features; make the review page work through everything that needs approval.
+
+- `src/etch/features.py` (**new**): narrows the pictures by moving parts, recolouring, animation, sound and physics.
+- `src/etch/review.py` (**new**): one queue for each kind waiting for approval (pictures, moving parts, animations, 3D models, sounds); a new kind is one entry in `KINDS`.
+- `src/etch/library.py`, `src/etch/server/app.py`: the filters on `/api/pictures`, and `/api/review`.
+- `web/src/screens/ReviewScreen.tsx`, `ReviewQueue.tsx` (**new**), `LibraryScreen.tsx`, `web/src/api.ts`, `web/src/mocks/handlers.ts`: the kind switch, the queue screen and the five filters.
+- `tests/unit/test_review.py` (**new**), `web/tests/integration/ReviewScreen.test.tsx`: tests; `web/openapi.json`, `api.generated.ts` regenerated.
+
+## 2026-12-26 (proposals that repainted other things)
+
+Some of the first parts took in another thing of a near hue: toast with its toaster, a tree with its house.
+
+- `src/etch/propose.py`: nothing is offered when a shade of the main group is over 12 degrees of hue from the body's. Two things of the same hue still cannot be told apart, so the sheet is still looked over.
+- `tests/unit/test_propose.py`.
+
+## 2026-12-26 (propose-parts on the live database)
+
+The first live run died with an idle-in-transaction timeout.
+
+- `src/etch/propose.py`: the pictures are read and the transaction ended before the drawings are measured.
+- `propose.py`, `cli.py`, `README.md`: `--only FILE` declares nothing but the ids that were looked over.
+- `tests/unit/test_propose.py`.
+
+## 2026-12-26 (maps and drawn objects by name)
+
+Asked: Flashtap should use Etch directly, with all the metadata it needs; maps, shapes, rulers and the like as assets.
+
+- **new** `named.py`: a `map:` or `diagram:` name is drawn and served by the picture routes, nothing stored.
+- `specs.py`, `library.py`: picture metadata says `width` and `height`.
+- `geo.py`, `mapdraw.py`, `maps_api.py`: `tap_seas` makes only those seas tap regions.
+- `README.md`, `tests/unit/test_named.py`.
+
+## 2026-12-26 (propose paintable parts)
+
+Asked: could what may be repainted be rules based, or come from strata-taxonomy, at least for a first pass.
+
+- **new** `src/etch/propose.py`, `etch propose-parts [--sheet F] [--apply] [--leave ID]`: taxonomy says which colours a thing may be, a hue rule finds the drawing's body. Nothing changes without `--apply`.
+- `pyproject.toml`, `uv.lock`: strata-python 1.6.2 (`TaxonomyClient.colouring`).
+- **new** `tests/unit/test_propose.py`; `README.md`.
+
+## 2026-12-26 (ocean and UK sea maps)
+
+Asked: Etch should have maps (lessons on the oceans and the seas round the UK had none).
+
+- `seeds/maps.json`: **new** `map:oceans` (five oceans) and `map:uk-seas` (Atlantic, English Channel, Irish Sea, North Sea), tap regions from Natural Earth, no labels.
+- `tools/build_map_seeds.py`, `tests/unit/test_maps.py`.
+
+## 2026-12-26 (tags for moving parts)
+
+- A drawing can mark its own moving parts (`data-moves`, `data-pivot`); a drawing from the agent that does is tagged as a candidate on arrival.
+- `etch elements` and `etch tags`, with `/api/pictures/{id}/elements`, `/tags` and `/api/tags`: which elements of a drawing move, how and about which point. A migration adds `part_tags`.
+- Physics records can hold a real width and a lift.
+
+## 2026-12-26
+
+**Textured models can be recoloured.** The furniture pack is painted from one texture, so its sofas could not take a colour.
+- `pyproject.toml`, `uv.lock`: strata-python 1.6.1, whose parts may name patches of a texture.
+- **new** `docs/parts/kaykit-couch.json`, `kaykit-couch-pillows.json`: the sofas' parts, to set with `etch parts ID FILE`.
+- **new** `tests/unit/test_parts_files.py`: every file there is a sound list of parts.
+- `README.md`: textured parts.
+
+**The compare screenshots are taken one at a time.** CI failed on the compare shot (still drawing after 15s) and on `sounds--default` (Protocol error from `Page.captureScreenshot`), which runs beside it and shares its GPU process.
+
+- `web/package.json`, `web/package-lock.json`: strata-react 3.18.0 (`alone` in strata-visual; the office chair's seat turns with a push).
+- `web/strata-visual.config.ts`: `alone: ['compare']`.
+
+**Transparent picture background option (`?background=transparent`).** Lets games and UI consumers request SVGs and RGBA PNGs without full-canvas backdrop rectangles while keeping the default opaque white RGB output unchanged.
+
+- `pyproject.toml`, `uv.lock`: `strata-python>=1.6.0,<2` (`strip_svg_background`, transparent `render_svg_to_png`).
+- `src/etch/library.py`: added `Background = Literal["white", "transparent"]`, `apply_background`, and `background: Background = "white"` on `svg`, `png`, `svg_by_name`, `png_by_name`, and `render`.
+- `src/etch/server/app.py`: added `background: Literal["white", "transparent"] = "white"` across `/api/pictures/{picture_id}/svg`, `/api/pictures/{picture_id}/png`, `/api/v1/picture`, `/api/v1/pictures/{name:path}`, `/api/v1/concepts/{concept_id}/picture`, and `/api/v1/instances/{picture_id}/picture`, and appended `:transparent` to `ETag` on transparent by-name responses so HTTP caches do not collide with `white`.
+- `web/openapi.json`, `web/src/api.generated.ts`: regenerated schema and client types.
+- `tests/unit/test_server.py`: added coverage for transparent RGBA PNGs, `<rect data-bg="1">` and unmarked full-canvas `<rect>` stripping, default white RGB output, ETag separation, and invalid `background` rejection across all 6 routes.
+
+**A model an authoring run made can be handed in.** Asked after a run's letterbox had to be imported by hand.
+- `solid/api.py`: `POST /api/v1/models` takes a GLB with its name, category and source, and answers its number.
+- `solid/importer.py`: `submit` files it in the `authored` pack as a candidate, once per run; it is in metres with its own physics, so it is not resized.
+- `tests/unit/test_solid_server.py`, `web/openapi.json`, `web/src/api.generated.ts`: the same.
+
 **A pushed chair goes straight on the model page** (branch `claude/project-thread-db51p5`). The live office chair walked round in an arc when pushed forward or back.
 
 - `web/package.json`, `web/package-lock.json`: strata-react 3.16.1 (from ^3.12.0), which has the fix and the push and steer controls for anything on wheels that strata-threedee had (its PR 31). No code change here.
+**Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG. Sound and MP4 are not in yet.
+**Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG, and as MP4 with a generated impact sound.
+**Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG, and as MP4 with a generated impact sound. A round thing bounces; part of a drawing swings from a hinge.
+
+- **new** `src/etch/animation.py`: physics records linked to assets and shared by a thing's assets, a picture's rig, baking a scene into keyframes and impact events, composing the moving SVG, approve and reject.
+- **new** `web/render/bake.ts` and `web/vite.bake.config.ts`: the Rapier 2D bake, built beside the picture renderer by `npm run build:render`. `web/package.json` adds `@dimforge/rapier2d-deterministic-compat`.
+- `src/etch/models.py` and **new** `src/etch/migrations/20261226_e2ac766e2291_animations_physics_and_rigs.py`: `physics`, `physics_links`, `animations`, `animation_decisions`, and `assets.rig`.
+- **new** `src/etch/animation_media.py`: the impact sound (generated through strata-models, kept in `sounds` with the action `impact`), the soundtrack timed from the impacts, and the MP4. `solid/sounds.py` leaves `impact` out of a model's game sounds.
+- `.github/workflows/ci.yml`, `extended.yml`: install ffmpeg. `docs/deploying.md`: what animations need.
+- `src/etch/server/app.py`, `cli.py`: the routes and `etch rig`, `physics`, `animate`, `animation`, `impact-sound`. **new** `tests/unit/test_animation.py`; `tests/integration/test_server_api.py` animates a picture over HTTP; `README.md`, `web/openapi.json` and types follow.
+
+## 2026-12-25 (colours)
 
 **Pictures and models can be asked for in other colours.** Asked: elements that can be recoloured, requested by name or value, and filtering that includes what could be a colour.
 

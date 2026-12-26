@@ -11,8 +11,9 @@ is `candidate` until a person approves it; only approved pictures answer a reque
 import datetime
 import hashlib
 import json
+import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Literal, cast
 
 from pydantic import Field
@@ -22,9 +23,10 @@ from strata_python.assets.names import parse_tags
 from strata_python.assets.store import STATUSES, Count, as_utc
 from strata_python.colours import ColourRequest
 from strata_python.contracts import ApiModel, Page
+from strata_python.svg import strip_svg_background
 from strata_python.svg.render import render_svg_to_png
 
-from etch import colours, settings, verdicts
+from etch import colours, features, settings, verdicts
 from etch.assets import PICTURES, by_look
 from etch.mapdraw import FONT
 from etch.models import (
@@ -51,6 +53,12 @@ from etch.words import VOCABULARY
 
 TRANSITIONS = ("candidate", "approved")
 MIN_SIZE, MAX_SIZE = 16, 1024
+Background = Literal["white", "transparent"]
+
+
+def apply_background(svg_text: str, background: Background = "white") -> str:
+    """Strips a leading full-canvas background `<rect>` when serving `background="transparent"`."""
+    return strip_svg_background(svg_text) if background == "transparent" else svg_text
 
 
 class PictureSummary(ApiModel):
@@ -221,6 +229,7 @@ def search(
     category: str | None = None,
     after: int | None = None,
     limit: int = 40,
+    having: Mapping[str, features.Answer | None] | None = None,
 ) -> Page[PictureSummary]:
     """One page of pictures, oldest id first (the order they were added, which for an import is the catalogue's own).
     Every word of `q` must appear in the name, plural, category or tags (the start of a word counts: "ele" finds
@@ -235,6 +244,7 @@ def search(
         stmt = stmt.where(Look.name == look)
     if category:
         stmt = stmt.where(Concept.id.in_([c.id for c in db.scalars(select(Concept)) if c.category == category]))
+    stmt = features.narrow(db, stmt, having or {})
     return PICTURES.page(db, stmt, make=lambda row: _summary(*row), after=after, limit=limit)
 
 
@@ -298,6 +308,12 @@ def decisions(db: Session, picture_id: int) -> list[DecisionOut]:
         )
         for row, told in cast("Sequence[tuple[PictureDecision, DrawingVerdict | None]]", rows)
     ]
+
+
+def has_look(db: Session, look: str | None) -> bool:
+    """Whether `look` is one Etch has; an ask that names none has it."""
+    wanted = (look or "").strip()
+    return not wanted or db.scalar(select(Look.id).where(Look.name == wanted)) is not None
 
 
 def resolve_picture(
@@ -405,9 +421,18 @@ def source_meta(db: Session, source_ref: str) -> PictureMeta:
     return _meta(db, *source_instance(db, source_ref))
 
 
+def size_of(svg: str) -> tuple[float | None, float | None]:
+    """The width and height of a drawing's viewBox."""
+    found = re.search(r'viewBox="\s*-?[\d.]+[ ,]+-?[\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)', svg[:2000])
+    return (float(found[1]), float(found[2])) if found else (None, None)
+
+
 def _meta(db: Session, p: Picture, c: Concept, lk: Look) -> PictureMeta:
     spec_version, spec = _spec_info(db, p.spec_id)
+    width, height = size_of(p.svg)
     return PictureMeta(
+        width=width,
+        height=height,
         picture_id=p.id,
         concept_id=c.said.id,
         source_ref=p.source_ref,
@@ -428,20 +453,31 @@ def _meta(db: Session, p: Picture, c: Concept, lk: Look) -> PictureMeta:
     )
 
 
-def svg_by_name(db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()) -> tuple[str, str]:
+def svg_by_name(
+    db: Session,
+    name: str,
+    look: str | None = None,
+    tags: Sequence[str] = (),
+    background: Background = "white",
+) -> tuple[str, str]:
     """`(svg, svg_sha256)` for an approved picture resolved by descriptive name."""
     p, _, _ = resolve_picture(db, name, look, tags)
-    return p.svg, p.sha256
+    return apply_background(p.svg, background), p.sha256
 
 
 def png_by_name(
-    db: Session, name: str, look: str | None = None, size: int = 256, tags: Sequence[str] = ()
+    db: Session,
+    name: str,
+    look: str | None = None,
+    size: int = 256,
+    tags: Sequence[str] = (),
+    background: Background = "white",
 ) -> tuple[bytes, str]:
     """`(png_bytes, svg_sha256)` for an approved picture resolved by descriptive name."""
     if not MIN_SIZE <= size <= MAX_SIZE:
         raise ValueError(f"The size must be between {MIN_SIZE} and {MAX_SIZE} pixels; not {size}.")
-    svg_text, sha = svg_by_name(db, name, look, tags)
-    return render_svg_to_png(svg_text, width=size, font_files=FONTS), sha
+    p, _, _ = resolve_picture(db, name, look, tags)
+    return render(p.svg, size, background=background), p.sha256
 
 
 def _categories(db: Session) -> list[Count]:
@@ -488,23 +524,25 @@ def manifest(db: Session, look: str | None = None) -> Manifest:
     return Manifest(manifest_hash=digest_hex, look=target, items=items)
 
 
-def svg(db: Session, picture_id: int) -> str:
+def svg(db: Session, picture_id: int, background: Background = "white") -> str:
     """The picture's SVG text. KeyError (a 404) when there is no such picture."""
-    return _row(db, picture_id)[0].svg
+    return apply_background(_row(db, picture_id)[0].svg, background)
 
 
-def png(db: Session, picture_id: int, size: int = 256) -> bytes:
-    """The picture as a square-fitted PNG `size` pixels wide on white (16 to 1024), rendered from its SVG each time:
-    deterministic (resvg, no system fonts), so the HTTP cache in front of it, keyed by picture id and size, is safe."""
+def png(db: Session, picture_id: int, size: int = 256, background: Background = "white") -> bytes:
+    """The picture as a square-fitted PNG `size` pixels wide (16 to 1024), on white by default or RGBA transparent,
+    rendered from its SVG each time: deterministic (resvg, no system fonts), so the HTTP cache keyed by id/size/background is safe."""
     if not MIN_SIZE <= size <= MAX_SIZE:
         raise ValueError(f"The size must be between {MIN_SIZE} and {MAX_SIZE} pixels; not {size}.")
-    return render(svg(db, picture_id), size)
+    return render(_row(db, picture_id)[0].svg, size, background=background)
 
 
-def render(svg_text: str, size: int) -> bytes:
+def render(svg_text: str, size: int, background: Background = "white") -> bytes:
     """`png`'s rendering, for a drawing that is not stored (a repainted one)."""
     if not MIN_SIZE <= size <= MAX_SIZE:
         raise ValueError(f"The size must be between {MIN_SIZE} and {MAX_SIZE} pixels; not {size}.")
+    if background == "transparent":
+        return render_svg_to_png(svg_text, width=size, background=None, strip_background=True, font_files=FONTS)
     return render_svg_to_png(svg_text, width=size, font_files=FONTS)
 
 

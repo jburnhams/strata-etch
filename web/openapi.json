@@ -1,6 +1,85 @@
 {
  "components": {
   "schemas": {
+   "AnimationIn": {
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "scene": {
+      "$ref": "#/components/schemas/Scene-Input"
+     }
+    },
+    "required": [
+     "picture_id",
+     "name"
+    ],
+    "title": "AnimationIn",
+    "type": "object"
+   },
+   "AnimationOut": {
+    "description": "Its drawing is at `/api/animations/{id}/svg`.",
+    "properties": {
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "engine": {
+      "title": "Engine",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "motion": {
+      "$ref": "#/components/schemas/Motion"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "physics": {
+      "$ref": "#/components/schemas/PhysicsBody-Output"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "rig": {
+      "$ref": "#/components/schemas/Rig-Output"
+     },
+     "scene": {
+      "$ref": "#/components/schemas/Scene-Output"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "picture_id",
+     "name",
+     "status",
+     "engine",
+     "scene",
+     "physics",
+     "rig",
+     "motion",
+     "created"
+    ],
+    "title": "AnimationOut",
+    "type": "object"
+   },
    "Candidate": {
     "description": "One of the models of a thing, with what tells it from the others.",
     "properties": {
@@ -807,6 +886,74 @@
     "title": "DrawnKind",
     "type": "object"
    },
+   "Element": {
+    "properties": {
+     "box": {
+      "anyOf": [
+       {
+        "maxItems": 4,
+        "minItems": 4,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Box"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     },
+     "tag": {
+      "title": "Tag",
+      "type": "string"
+     }
+    },
+    "required": [
+     "n",
+     "tag",
+     "box"
+    ],
+    "title": "Element",
+    "type": "object"
+   },
+   "Elements": {
+    "description": "A drawing's elements by number, for whoever is tagging it. `sheet` shows each one picked out.",
+    "properties": {
+     "elements": {
+      "items": {
+       "$ref": "#/components/schemas/Element"
+      },
+      "title": "Elements",
+      "type": "array"
+     },
+     "view_box": {
+      "title": "View Box",
+      "type": "string"
+     }
+    },
+    "required": [
+     "view_box",
+     "elements"
+    ],
+    "title": "Elements",
+    "type": "object"
+   },
    "EtchSettings": {
     "properties": {
      "agent_runs_url": {
@@ -1098,6 +1245,162 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Hinge-Input": {
+    "description": "Where part of a drawing hangs from, in the drawing's units, and which top-level shapes hang there.",
+    "properties": {
+     "depth": {
+      "default": false,
+      "description": "it swings towards and away from the viewer (a swing seen from the front), not across the picture",
+      "title": "Depth",
+      "type": "boolean"
+     },
+     "moving": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Moving",
+      "type": "array"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "moving"
+    ],
+    "title": "Hinge",
+    "type": "object"
+   },
+   "Hinge-Output": {
+    "description": "Where part of a drawing hangs from, in the drawing's units, and which top-level shapes hang there.",
+    "properties": {
+     "depth": {
+      "default": false,
+      "description": "it swings towards and away from the viewer (a swing seen from the front), not across the picture",
+      "title": "Depth",
+      "type": "boolean"
+     },
+     "moving": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Moving",
+      "type": "array"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "moving",
+     "depth"
+    ],
+    "title": "Hinge",
+    "type": "object"
+   },
+   "Impact": {
+    "properties": {
+     "seconds": {
+      "title": "Seconds",
+      "type": "number"
+     },
+     "speed": {
+      "title": "Speed",
+      "type": "number"
+     },
+     "squash": {
+      "title": "Squash",
+      "type": "number"
+     },
+     "t": {
+      "title": "T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t",
+     "speed",
+     "seconds",
+     "squash"
+    ],
+    "title": "Impact",
+    "type": "object"
+   },
+   "ImpactSound": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "source",
+     "licence"
+    ],
+    "title": "ImpactSound",
+    "type": "object"
+   },
+   "ImpactSoundIn": {
+    "properties": {
+     "prompt": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Prompt",
+      "type": "string"
+     },
+     "seed": {
+      "default": 1,
+      "title": "Seed",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "title": "ImpactSoundIn",
     "type": "object"
    },
    "LevelOut": {
@@ -1452,6 +1755,14 @@
       "title": "Seas",
       "type": "boolean"
      },
+     "tap_seas": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Tap Seas",
+      "type": "array"
+     },
      "view": {
       "default": "flat",
       "enum": [
@@ -1658,6 +1969,14 @@
       "title": "Seas",
       "type": "boolean"
      },
+     "tap_seas": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Tap Seas",
+      "type": "array"
+     },
      "view": {
       "default": "flat",
       "enum": [
@@ -1836,6 +2155,14 @@
       "title": "Seas",
       "type": "boolean"
      },
+     "tap_seas": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Tap Seas",
+      "type": "array"
+     },
      "view": {
       "default": "flat",
       "enum": [
@@ -1870,6 +2197,7 @@
      "label_spacing",
      "max_labels",
      "click_seas",
+     "tap_seas",
      "click_capitals",
      "click_cities",
      "look",
@@ -1939,7 +2267,7 @@
      },
      "regions": {
       "items": {
-       "$ref": "#/components/schemas/PictureRegion"
+       "$ref": "#/components/schemas/PictureRegion-Output"
       },
       "title": "Regions",
       "type": "array"
@@ -2285,7 +2613,7 @@
      },
      "parts": {
       "items": {
-       "$ref": "#/components/schemas/Part-Output"
+       "$ref": "#/components/schemas/strata_python__colours__Part-Output"
       },
       "title": "Parts",
       "type": "array"
@@ -2471,6 +2799,69 @@
     "title": "ModelMatch",
     "type": "object"
    },
+   "ModelSubmitIn": {
+    "properties": {
+     "category": {
+      "default": "object",
+      "maxLength": 120,
+      "pattern": "^[^\\sA-Z/?#%\\\\.\\x00-\\x1f](?:[^A-Z/?#%\\\\\\x00-\\x1f]*[^\\sA-Z/?#%\\\\\\x00-\\x1f])?$",
+      "title": "Category",
+      "type": "string"
+     },
+     "glb": {
+      "contentMediaType": "application/octet-stream",
+      "format": "base64",
+      "maxLength": 40000000,
+      "title": "Glb",
+      "type": "string"
+     },
+     "key": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Key",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 120,
+      "pattern": "^[^\\sA-Z/?#%\\\\.\\x00-\\x1f](?:[^A-Z/?#%\\\\\\x00-\\x1f]*[^\\sA-Z/?#%\\\\\\x00-\\x1f])?$",
+      "title": "Name",
+      "type": "string"
+     },
+     "source": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+     },
+     "variant": {
+      "default": "",
+      "maxLength": 60,
+      "title": "Variant",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "source",
+     "key",
+     "glb"
+    ],
+    "title": "ModelSubmitIn",
+    "type": "object"
+   },
+   "ModelSubmitted": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "title": "ModelSubmitted",
+    "type": "object"
+   },
    "ModelSummary": {
     "description": "A model in a list. Its file and its still are at `/api/models/{id}/model.glb` and `/api/models/{id}/still.png`.",
     "properties": {
@@ -2514,6 +2905,51 @@
      "pack"
     ],
     "title": "ModelSummary",
+    "type": "object"
+   },
+   "Motion": {
+    "properties": {
+     "duration": {
+      "title": "Duration",
+      "type": "number"
+     },
+     "impacts": {
+      "items": {
+       "$ref": "#/components/schemas/Impact"
+      },
+      "title": "Impacts",
+      "type": "array"
+     },
+     "keys": {
+      "items": {
+       "maxItems": 4,
+       "minItems": 4,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Keys",
+      "type": "array"
+     }
+    },
+    "required": [
+     "duration",
+     "keys",
+     "impacts"
+    ],
+    "title": "Motion",
     "type": "object"
    },
    "NearPlace": {
@@ -2571,6 +3007,59 @@
      "y"
     ],
     "title": "NearPlace",
+    "type": "object"
+   },
+   "Offer": {
+    "properties": {
+     "colour": {
+      "title": "Colour",
+      "type": "string"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "family": {
+      "title": "Family",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "metallic": {
+      "title": "Metallic",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "roughness": {
+      "title": "Roughness",
+      "type": "number"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "textured": {
+      "title": "Textured",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "concept_id",
+     "name",
+     "family",
+     "colour",
+     "metallic",
+     "roughness",
+     "status",
+     "textured"
+    ],
+    "title": "Offer",
     "type": "object"
    },
    "OtherPicture": {
@@ -2790,6 +3279,46 @@
     "title": "Page[RequestOut]",
     "type": "object"
    },
+   "Page_ReviewItem_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "required": [
+     "items",
+     "next",
+     "total"
+    ],
+    "title": "Page[ReviewItem]",
+    "type": "object"
+   },
    "Page_SoundRequestOut_": {
     "properties": {
      "items": {
@@ -2870,139 +3399,223 @@
     "title": "Page[SoundSummary]",
     "type": "object"
    },
-   "Part-Input": {
-    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+   "PhysicsBody-Input": {
     "properties": {
-     "any_colour": {
-      "default": false,
-      "title": "Any Colour",
-      "type": "boolean"
+     "angular_damping": {
+      "default": 0.8,
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Angular Damping",
+      "type": "number"
      },
-     "colours": {
-      "items": {
-       "$ref": "#/components/schemas/Colour"
-      },
-      "title": "Colours",
-      "type": "array"
+     "friction": {
+      "default": 0.6,
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Friction",
+      "type": "number"
      },
-     "default": {
-      "title": "Default",
-      "type": "string"
+     "length": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.05,
+        "maximum": 50.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres from the pivot, of a hanging thing",
+      "title": "Length"
      },
-     "id": {
-      "title": "Id",
-      "type": "string"
+     "lift": {
+      "default": 0,
+      "description": "upward pull as a share of its weight: over 1 it rises",
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Lift",
+      "type": "number"
      },
-     "main": {
-      "default": false,
-      "title": "Main",
-      "type": "boolean"
+     "linear_damping": {
+      "default": 0.4,
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Linear Damping",
+      "type": "number"
      },
-     "materials": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Materials",
-      "type": "array"
+     "mass": {
+      "description": "kilograms",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Mass",
+      "type": "number"
      },
-     "ranges": {
-      "items": {
-       "$ref": "#/components/schemas/Range-Input"
-      },
-      "title": "Ranges",
-      "type": "array"
+     "radius": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.005,
+        "maximum": 5.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres, of a round thing",
+      "title": "Radius"
      },
-     "shades": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Shades",
-      "type": "array"
+     "restitution": {
+      "default": 0.8,
+      "description": "bounciness",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Restitution",
+      "type": "number"
      },
-     "shapes": {
-      "items": {
-       "type": "integer"
-      },
-      "title": "Shapes",
-      "type": "array"
+     "squash": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Squash-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "width": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 200.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres across the real thing, to scale a scene",
+      "title": "Width"
      }
     },
     "required": [
-     "id",
-     "default"
+     "mass"
     ],
-    "title": "Part",
+    "title": "PhysicsBody",
     "type": "object"
    },
-   "Part-Output": {
-    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+   "PhysicsBody-Output": {
     "properties": {
-     "any_colour": {
-      "default": false,
-      "title": "Any Colour",
-      "type": "boolean"
+     "angular_damping": {
+      "default": 0.8,
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Angular Damping",
+      "type": "number"
      },
-     "colours": {
-      "items": {
-       "$ref": "#/components/schemas/Colour"
-      },
-      "title": "Colours",
-      "type": "array"
+     "friction": {
+      "default": 0.6,
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Friction",
+      "type": "number"
      },
-     "default": {
-      "title": "Default",
-      "type": "string"
+     "length": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.05,
+        "maximum": 50.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres from the pivot, of a hanging thing",
+      "title": "Length"
      },
-     "id": {
-      "title": "Id",
-      "type": "string"
+     "lift": {
+      "default": 0,
+      "description": "upward pull as a share of its weight: over 1 it rises",
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Lift",
+      "type": "number"
      },
-     "main": {
-      "default": false,
-      "title": "Main",
-      "type": "boolean"
+     "linear_damping": {
+      "default": 0.4,
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Linear Damping",
+      "type": "number"
      },
-     "materials": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Materials",
-      "type": "array"
+     "mass": {
+      "description": "kilograms",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Mass",
+      "type": "number"
      },
-     "ranges": {
-      "items": {
-       "$ref": "#/components/schemas/Range-Output"
-      },
-      "title": "Ranges",
-      "type": "array"
+     "radius": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.005,
+        "maximum": 5.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres, of a round thing",
+      "title": "Radius"
      },
-     "shades": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Shades",
-      "type": "array"
+     "restitution": {
+      "default": 0.8,
+      "description": "bounciness",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Restitution",
+      "type": "number"
      },
-     "shapes": {
-      "items": {
-       "type": "integer"
-      },
-      "title": "Shapes",
-      "type": "array"
+     "squash": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Squash-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "width": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 200.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres across the real thing, to scale a scene",
+      "title": "Width"
      }
     },
     "required": [
-     "id",
-     "default",
-     "main",
-     "colours",
-     "ranges",
-     "any_colour",
-     "shades",
-     "shapes",
-     "materials"
+     "radius",
+     "length",
+     "mass",
+     "width",
+     "lift",
+     "friction",
+     "restitution",
+     "linear_damping",
+     "angular_damping",
+     "squash"
     ],
-    "title": "Part",
+    "title": "PhysicsBody",
     "type": "object"
    },
    "PictureDetail": {
@@ -3105,7 +3718,7 @@
       "anyOf": [
        {
         "items": {
-         "$ref": "#/components/schemas/PictureRegion"
+         "$ref": "#/components/schemas/PictureRegion-Output"
         },
         "type": "array"
        },
@@ -3210,6 +3823,17 @@
       "title": "Heading",
       "type": "string"
      },
+     "height": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Height"
+     },
      "kind": {
       "title": "Kind",
       "type": "string"
@@ -3228,7 +3852,7 @@
      },
      "parts": {
       "items": {
-       "$ref": "#/components/schemas/Part-Output"
+       "$ref": "#/components/schemas/strata_python__colours__Part-Output"
       },
       "title": "Parts",
       "type": "array"
@@ -3241,7 +3865,7 @@
       "anyOf": [
        {
         "items": {
-         "$ref": "#/components/schemas/PictureRegion"
+         "$ref": "#/components/schemas/PictureRegion-Output"
         },
         "type": "array"
        },
@@ -3290,6 +3914,17 @@
       },
       "title": "Tags",
       "type": "array"
+     },
+     "width": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Width"
      }
     },
     "required": [
@@ -3304,6 +3939,8 @@
      "svg_sha256",
      "spec_version",
      "regions",
+     "width",
+     "height",
      "alt",
      "licence",
      "attribution",
@@ -3314,7 +3951,166 @@
     "title": "PictureMeta",
     "type": "object"
    },
-   "PictureRegion": {
+   "PictureRegion-Input": {
+    "description": "One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).",
+    "properties": {
+     "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+     },
+     "more": {
+      "anyOf": [
+       {
+        "items": {
+         "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+           {
+            "type": "number"
+           },
+           {
+            "type": "number"
+           }
+          ],
+          "type": "array"
+         },
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "More"
+     },
+     "points": {
+      "anyOf": [
+       {
+        "items": {
+         "maxItems": 2,
+         "minItems": 2,
+         "prefixItems": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "number"
+          }
+         ],
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Points"
+     },
+     "r": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R"
+     },
+     "shape": {
+      "enum": [
+       "polygon",
+       "rect",
+       "circle"
+      ],
+      "title": "Shape",
+      "type": "string"
+     },
+     "x": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X"
+     },
+     "x0": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X0"
+     },
+     "x1": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X1"
+     },
+     "y": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y"
+     },
+     "y0": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y0"
+     },
+     "y1": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y1"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "shape"
+    ],
+    "title": "PictureRegion",
+    "type": "object"
+   },
+   "PictureRegion-Output": {
     "description": "One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).",
     "properties": {
      "id": {
@@ -4020,6 +4816,431 @@
      }
     },
     "title": "ReviewDecisionIn",
+    "type": "object"
+   },
+   "ReviewIn": {
+    "properties": {
+     "action": {
+      "enum": [
+       "approve",
+       "reject"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "reason": {
+      "default": "",
+      "enum": [
+       "",
+       "incorrect",
+       "unclear",
+       "too_hard",
+       "too_easy",
+       "looks_wrong",
+       "off_brief",
+       "not_needed",
+       "other"
+      ],
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "title": "ReviewIn",
+    "type": "object"
+   },
+   "ReviewItem": {
+    "properties": {
+     "detail": {
+      "title": "Detail",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "link": {
+      "title": "Link",
+      "type": "string"
+     },
+     "preview": {
+      "enum": [
+       "image",
+       "model",
+       "audio"
+      ],
+      "title": "Preview",
+      "type": "string"
+     },
+     "src": {
+      "title": "Src",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "detail",
+     "preview",
+     "src",
+     "link"
+    ],
+    "title": "ReviewItem",
+    "type": "object"
+   },
+   "ReviewKind": {
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "waiting": {
+      "title": "Waiting",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "kind",
+     "label",
+     "waiting"
+    ],
+    "title": "ReviewKind",
+    "type": "object"
+   },
+   "Rig-Input": {
+    "description": "How a drawing moves: either a whole round body (`x`, `y`, `radius`: its circle in the drawing's own units) or a\n`hinge`. A shape is named by a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1`\nis the last). `fixed` shapes of a round body do not turn or squash with it, being lit from one side.",
+    "properties": {
+     "fixed": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 50,
+      "title": "Fixed",
+      "type": "array"
+     },
+     "hinge": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Hinge-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "radius": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Radius"
+     },
+     "x": {
+      "default": 0,
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "default": 0,
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "title": "Rig",
+    "type": "object"
+   },
+   "Rig-Output": {
+    "description": "How a drawing moves: either a whole round body (`x`, `y`, `radius`: its circle in the drawing's own units) or a\n`hinge`. A shape is named by a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1`\nis the last). `fixed` shapes of a round body do not turn or squash with it, being lit from one side.",
+    "properties": {
+     "fixed": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 50,
+      "title": "Fixed",
+      "type": "array"
+     },
+     "hinge": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Hinge-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "radius": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Radius"
+     },
+     "x": {
+      "default": 0,
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "default": 0,
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "radius",
+     "fixed",
+     "hinge"
+    ],
+    "title": "Rig",
+    "type": "object"
+   },
+   "Scene-Input": {
+    "description": "The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.",
+    "properties": {
+     "angle": {
+      "default": 35,
+      "description": "degrees a hanging thing is let go from",
+      "maximum": 80.0,
+      "minimum": -80.0,
+      "title": "Angle",
+      "type": "number"
+     },
+     "background": {
+      "default": "#ffffff",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "Background",
+      "type": "string"
+     },
+     "floor": {
+      "default": 540,
+      "description": "pixels from the top",
+      "minimum": 1.0,
+      "title": "Floor",
+      "type": "integer"
+     },
+     "gravity": {
+      "default": 9.81,
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Gravity",
+      "type": "number"
+     },
+     "ground": {
+      "default": "#e8eef4",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "Ground",
+      "type": "string"
+     },
+     "height": {
+      "default": 600,
+      "maximum": 1920.0,
+      "minimum": 64.0,
+      "title": "Height",
+      "type": "integer"
+     },
+     "pixels_per_metre": {
+      "default": 360,
+      "exclusiveMinimum": 1.0,
+      "maximum": 5000.0,
+      "title": "Pixels Per Metre",
+      "type": "number"
+     },
+     "seconds": {
+      "default": 10,
+      "description": "the most to simulate; it stops sooner once still",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Seconds",
+      "type": "number"
+     },
+     "spin": {
+      "default": -1,
+      "title": "Spin",
+      "type": "number"
+     },
+     "vx": {
+      "default": 0.55,
+      "title": "Vx",
+      "type": "number"
+     },
+     "vy": {
+      "default": 0,
+      "title": "Vy",
+      "type": "number"
+     },
+     "width": {
+      "default": 900,
+      "maximum": 1920.0,
+      "minimum": 64.0,
+      "title": "Width",
+      "type": "integer"
+     },
+     "x": {
+      "default": 0.25,
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "default": 1.25,
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "title": "Scene",
+    "type": "object"
+   },
+   "Scene-Output": {
+    "description": "The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.",
+    "properties": {
+     "angle": {
+      "default": 35,
+      "description": "degrees a hanging thing is let go from",
+      "maximum": 80.0,
+      "minimum": -80.0,
+      "title": "Angle",
+      "type": "number"
+     },
+     "background": {
+      "default": "#ffffff",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "Background",
+      "type": "string"
+     },
+     "floor": {
+      "default": 540,
+      "description": "pixels from the top",
+      "minimum": 1.0,
+      "title": "Floor",
+      "type": "integer"
+     },
+     "gravity": {
+      "default": 9.81,
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Gravity",
+      "type": "number"
+     },
+     "ground": {
+      "default": "#e8eef4",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "Ground",
+      "type": "string"
+     },
+     "height": {
+      "default": 600,
+      "maximum": 1920.0,
+      "minimum": 64.0,
+      "title": "Height",
+      "type": "integer"
+     },
+     "pixels_per_metre": {
+      "default": 360,
+      "exclusiveMinimum": 1.0,
+      "maximum": 5000.0,
+      "title": "Pixels Per Metre",
+      "type": "number"
+     },
+     "seconds": {
+      "default": 10,
+      "description": "the most to simulate; it stops sooner once still",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Seconds",
+      "type": "number"
+     },
+     "spin": {
+      "default": -1,
+      "title": "Spin",
+      "type": "number"
+     },
+     "vx": {
+      "default": 0.55,
+      "title": "Vx",
+      "type": "number"
+     },
+     "vy": {
+      "default": 0,
+      "title": "Vy",
+      "type": "number"
+     },
+     "width": {
+      "default": 900,
+      "maximum": 1920.0,
+      "minimum": 64.0,
+      "title": "Width",
+      "type": "integer"
+     },
+     "x": {
+      "default": 0.25,
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "default": 1.25,
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "width",
+     "height",
+     "floor",
+     "pixels_per_metre",
+     "gravity",
+     "seconds",
+     "x",
+     "y",
+     "vx",
+     "vy",
+     "spin",
+     "angle",
+     "background",
+     "ground"
+    ],
+    "title": "Scene",
     "type": "object"
    },
    "ServiceStatus": {
@@ -4965,6 +6186,67 @@
     "title": "SoundTagsIn",
     "type": "object"
    },
+   "Squash-Input": {
+    "description": "How far it flattens on impact. Laid over the simulation, which is rigid.",
+    "properties": {
+     "max": {
+      "default": 0.3,
+      "maximum": 0.6,
+      "minimum": 0.0,
+      "title": "Max",
+      "type": "number"
+     },
+     "per_metre_per_second": {
+      "default": 0.085,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Per Metre Per Second",
+      "type": "number"
+     },
+     "seconds": {
+      "default": 0.13,
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Seconds",
+      "type": "number"
+     }
+    },
+    "title": "Squash",
+    "type": "object"
+   },
+   "Squash-Output": {
+    "description": "How far it flattens on impact. Laid over the simulation, which is rigid.",
+    "properties": {
+     "max": {
+      "default": 0.3,
+      "maximum": 0.6,
+      "minimum": 0.0,
+      "title": "Max",
+      "type": "number"
+     },
+     "per_metre_per_second": {
+      "default": 0.085,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Per Metre Per Second",
+      "type": "number"
+     },
+     "seconds": {
+      "default": 0.13,
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Seconds",
+      "type": "number"
+     }
+    },
+    "required": [
+     "per_metre_per_second",
+     "max",
+     "seconds"
+    ],
+    "title": "Squash",
+    "type": "object"
+   },
    "StatusIn": {
     "properties": {
      "items": {
@@ -4998,20 +6280,83 @@
     "title": "StatusOut",
     "type": "object"
    },
-   "TagsIn": {
+   "Tags-Input": {
     "properties": {
-     "tags": {
+     "parts": {
       "items": {
-       "type": "string"
+       "$ref": "#/components/schemas/etch__tags__Part-Input"
       },
-      "title": "Tags",
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Parts",
       "type": "array"
      }
     },
     "required": [
-     "tags"
+     "parts"
     ],
-    "title": "TagsIn",
+    "title": "Tags",
+    "type": "object"
+   },
+   "Tags-Output": {
+    "properties": {
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/etch__tags__Part-Output"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Parts",
+      "type": "array"
+     }
+    },
+    "required": [
+     "parts"
+    ],
+    "title": "Tags",
+    "type": "object"
+   },
+   "TagsOut": {
+    "properties": {
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "tags": {
+      "$ref": "#/components/schemas/Tags-Output"
+     }
+    },
+    "required": [
+     "id",
+     "picture_id",
+     "tags",
+     "status",
+     "source",
+     "note",
+     "created"
+    ],
+    "title": "TagsOut",
     "type": "object"
    },
    "ValidationError": {
@@ -5099,6 +6444,481 @@
     },
     "title": "Wanted",
     "type": "object"
+   },
+   "etch__server__app__TagsIn": {
+    "properties": {
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tags"
+    ],
+    "title": "TagsIn",
+    "type": "object"
+   },
+   "etch__tags__Part-Input": {
+    "properties": {
+     "elements": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 2000,
+      "title": "Elements",
+      "type": "array"
+     },
+     "limits": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "degrees from the drawn pose, hinge and soft",
+      "title": "Limits"
+     },
+     "moves": {
+      "enum": [
+       "body",
+       "attached",
+       "still",
+       "wheel",
+       "hinge",
+       "slider",
+       "chain",
+       "soft"
+      ],
+      "title": "Moves",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "parent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent"
+     },
+     "pivot": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "drawing units; where it turns about",
+      "title": "Pivot"
+     },
+     "travel": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "a slider's far end, from where it is drawn",
+      "title": "Travel"
+     },
+     "turn": {
+      "default": "either",
+      "description": "which way a wheel goes round, as seen on screen",
+      "enum": [
+       "clockwise",
+       "anticlockwise",
+       "either"
+      ],
+      "title": "Turn",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "moves"
+    ],
+    "title": "Part",
+    "type": "object"
+   },
+   "etch__tags__Part-Output": {
+    "properties": {
+     "elements": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 2000,
+      "title": "Elements",
+      "type": "array"
+     },
+     "limits": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "degrees from the drawn pose, hinge and soft",
+      "title": "Limits"
+     },
+     "moves": {
+      "enum": [
+       "body",
+       "attached",
+       "still",
+       "wheel",
+       "hinge",
+       "slider",
+       "chain",
+       "soft"
+      ],
+      "title": "Moves",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "parent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent"
+     },
+     "pivot": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "drawing units; where it turns about",
+      "title": "Pivot"
+     },
+     "travel": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "a slider's far end, from where it is drawn",
+      "title": "Travel"
+     },
+     "turn": {
+      "default": "either",
+      "description": "which way a wheel goes round, as seen on screen",
+      "enum": [
+       "clockwise",
+       "anticlockwise",
+       "either"
+      ],
+      "title": "Turn",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "moves",
+     "elements",
+     "parent",
+     "pivot",
+     "limits",
+     "travel",
+     "turn"
+    ],
+    "title": "Part",
+    "type": "object"
+   },
+   "etch__tags__TagsIn": {
+    "properties": {
+     "source": {
+      "default": "person",
+      "description": "who says so: \"person\", a model, an agent run",
+      "maxLength": 120,
+      "title": "Source",
+      "type": "string"
+     },
+     "tags": {
+      "$ref": "#/components/schemas/Tags-Input"
+     }
+    },
+    "required": [
+     "tags"
+    ],
+    "title": "TagsIn",
+    "type": "object"
+   },
+   "strata_python__colours__Part-Input": {
+    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name, or,\nwith `swatches`, only those patches of the textures they are painted from (packs often colour a whole model from\none atlas, a patch for each colour). What it may be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+    "properties": {
+     "any_colour": {
+      "default": false,
+      "title": "Any Colour",
+      "type": "boolean"
+     },
+     "colours": {
+      "items": {
+       "$ref": "#/components/schemas/Colour"
+      },
+      "title": "Colours",
+      "type": "array"
+     },
+     "default": {
+      "title": "Default",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "main": {
+      "default": false,
+      "title": "Main",
+      "type": "boolean"
+     },
+     "materials": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "ranges": {
+      "items": {
+       "$ref": "#/components/schemas/Range-Input"
+      },
+      "title": "Ranges",
+      "type": "array"
+     },
+     "shades": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shades",
+      "type": "array"
+     },
+     "shapes": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Shapes",
+      "type": "array"
+     },
+     "swatches": {
+      "items": {
+       "maxItems": 4,
+       "minItems": 4,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Swatches",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "default"
+    ],
+    "title": "Part",
+    "type": "object"
+   },
+   "strata_python__colours__Part-Output": {
+    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name, or,\nwith `swatches`, only those patches of the textures they are painted from (packs often colour a whole model from\none atlas, a patch for each colour). What it may be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+    "properties": {
+     "any_colour": {
+      "default": false,
+      "title": "Any Colour",
+      "type": "boolean"
+     },
+     "colours": {
+      "items": {
+       "$ref": "#/components/schemas/Colour"
+      },
+      "title": "Colours",
+      "type": "array"
+     },
+     "default": {
+      "title": "Default",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "main": {
+      "default": false,
+      "title": "Main",
+      "type": "boolean"
+     },
+     "materials": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "ranges": {
+      "items": {
+       "$ref": "#/components/schemas/Range-Output"
+      },
+      "title": "Ranges",
+      "type": "array"
+     },
+     "shades": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shades",
+      "type": "array"
+     },
+     "shapes": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Shapes",
+      "type": "array"
+     },
+     "swatches": {
+      "items": {
+       "maxItems": 4,
+       "minItems": 4,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Swatches",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "default",
+     "main",
+     "colours",
+     "ranges",
+     "any_colour",
+     "shades",
+     "shapes",
+     "materials",
+     "swatches"
+    ],
+    "title": "Part",
+    "type": "object"
    }
   }
  },
@@ -5108,6 +6928,431 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/animations": {
+   "get": {
+    "operationId": "get_animations_api_animations_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "picture_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Picture Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AnimationOut"
+         },
+         "title": "Response Get Animations Api Animations Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Animations"
+   },
+   "post": {
+    "operationId": "post_animation_api_animations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnimationIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Animation"
+   }
+  },
+  "/api/animations/{animation_id}": {
+   "get": {
+    "operationId": "get_animation_api_animations__animation_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Animation"
+   }
+  },
+  "/api/animations/{animation_id}/approve": {
+   "post": {
+    "operationId": "approve_animation_api_animations__animation_id__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve Animation"
+   }
+  },
+  "/api/animations/{animation_id}/mp4": {
+   "get": {
+    "operationId": "get_animation_mp4_api_animations__animation_id__mp4_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "video/mp4": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Animation Mp4"
+   }
+  },
+  "/api/animations/{animation_id}/reject": {
+   "post": {
+    "operationId": "reject_animation_api_animations__animation_id__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/ReviewDecisionIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "B"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reject Animation"
+   }
+  },
+  "/api/animations/{animation_id}/svg": {
+   "get": {
+    "operationId": "get_animation_svg_api_animations__animation_id__svg_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/svg+xml": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Animation Svg"
+   }
+  },
+  "/api/assets/{asset_id}/impact-sound": {
+   "post": {
+    "operationId": "post_impact_sound_api_assets__asset_id__impact_sound_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ImpactSoundIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ImpactSound"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Impact Sound"
+   }
+  },
+  "/api/assets/{asset_id}/physics": {
+   "get": {
+    "operationId": "get_physics_api_assets__asset_id__physics_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PhysicsBody-Output"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Physics"
+   },
+   "put": {
+    "operationId": "put_physics_api_assets__asset_id__physics_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PhysicsBody-Input"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PhysicsBody-Output"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Physics"
+   }
+  },
   "/api/compare": {
    "get": {
     "operationId": "get_compare_api_compare_get",
@@ -5331,6 +7576,46 @@
      }
     },
     "summary": "Get Health"
+   }
+  },
+  "/api/materials/{look_id}/swatch.svg": {
+   "get": {
+    "operationId": "get_swatch_api_materials__look_id__swatch_svg_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "look_id",
+      "required": true,
+      "schema": {
+       "title": "Look Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/svg+xml": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Swatch"
    }
   },
   "/api/models": {
@@ -5751,6 +8036,38 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
      }
     ],
     "responses": {
@@ -5798,7 +8115,7 @@
       "application/json": {
        "schema": {
         "items": {
-         "$ref": "#/components/schemas/Part-Input"
+         "$ref": "#/components/schemas/strata_python__colours__Part-Input"
         },
         "title": "Parts",
         "type": "array"
@@ -5813,7 +8130,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/Part-Output"
+          "$ref": "#/components/schemas/strata_python__colours__Part-Output"
          },
          "title": "Response Put Model Parts Api Models  Model Id  Parts Put",
          "type": "array"
@@ -6011,6 +8328,106 @@
        "minimum": 1,
        "title": "Limit",
        "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "moving",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Moving"
+      }
+     },
+     {
+      "in": "query",
+      "name": "recolour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Recolour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "animated",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Animated"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sound",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Sound"
+      }
+     },
+     {
+      "in": "query",
+      "name": "physics",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "yes",
+          "no"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Physics"
       }
      }
     ],
@@ -6225,6 +8642,82 @@
     "summary": "Get Picture Decisions"
    }
   },
+  "/api/pictures/{picture_id}/elements": {
+   "get": {
+    "operationId": "get_elements_api_pictures__picture_id__elements_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Elements"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Elements"
+   }
+  },
+  "/api/pictures/{picture_id}/elements.svg": {
+   "get": {
+    "operationId": "get_element_sheet_api_pictures__picture_id__elements_svg_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Element Sheet"
+   }
+  },
   "/api/pictures/{picture_id}/parts": {
    "put": {
     "operationId": "put_parts_api_pictures__picture_id__parts_put",
@@ -6244,7 +8737,7 @@
       "application/json": {
        "schema": {
         "items": {
-         "$ref": "#/components/schemas/Part-Input"
+         "$ref": "#/components/schemas/strata_python__colours__Part-Input"
         },
         "title": "Parts",
         "type": "array"
@@ -6259,7 +8752,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/Part-Output"
+          "$ref": "#/components/schemas/strata_python__colours__Part-Output"
          },
          "title": "Response Put Parts Api Pictures  Picture Id  Parts Put",
          "type": "array"
@@ -6303,6 +8796,20 @@
        "default": 256,
        "title": "Size",
        "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
       }
      }
     ],
@@ -6366,6 +8873,63 @@
     "summary": "Prefer Picture"
    }
   },
+  "/api/pictures/{picture_id}/regions": {
+   "put": {
+    "operationId": "put_picture_regions_api_pictures__picture_id__regions_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/PictureRegion-Input"
+        },
+        "title": "Regions",
+        "type": "array"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PictureRegion-Output"
+         },
+         "title": "Response Put Picture Regions Api Pictures  Picture Id  Regions Put",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Picture Regions"
+   }
+  },
   "/api/pictures/{picture_id}/reject": {
    "post": {
     "operationId": "reject_picture_api_pictures__picture_id__reject_post",
@@ -6413,6 +8977,55 @@
      }
     },
     "summary": "Reject Picture"
+   }
+  },
+  "/api/pictures/{picture_id}/rig": {
+   "put": {
+    "operationId": "put_rig_api_pictures__picture_id__rig_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Rig-Input"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Rig-Output"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Rig"
    }
   },
   "/api/pictures/{picture_id}/shows": {
@@ -6476,6 +9089,20 @@
        "title": "Picture Id",
        "type": "integer"
       }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -6500,6 +9127,53 @@
    }
   },
   "/api/pictures/{picture_id}/tags": {
+   "post": {
+    "operationId": "post_tags_api_pictures__picture_id__tags_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/etch__tags__TagsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Tags"
+   },
    "put": {
     "operationId": "put_picture_tags_api_pictures__picture_id__tags_put",
     "parameters": [
@@ -6517,7 +9191,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/TagsIn"
+        "$ref": "#/components/schemas/etch__server__app__TagsIn"
        }
       }
      },
@@ -6718,6 +9392,146 @@
      }
     },
     "summary": "Delete Request"
+   }
+  },
+  "/api/review": {
+   "get": {
+    "operationId": "get_review_kinds_api_review_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReviewKind"
+         },
+         "title": "Response Get Review Kinds Api Review Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Review Kinds"
+   }
+  },
+  "/api/review/{kind}": {
+   "get": {
+    "operationId": "get_review_queue_api_review__kind__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 24,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_ReviewItem_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Review Queue"
+   }
+  },
+  "/api/review/{kind}/{item_id}": {
+   "post": {
+    "operationId": "post_review_api_review__kind___item_id__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "title": "Item Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Review"
    }
   },
   "/api/settings": {
@@ -7585,6 +10399,187 @@
     "summary": "Get System"
    }
   },
+  "/api/tags": {
+   "get": {
+    "operationId": "get_tags_api_tags_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "picture_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Picture Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TagsOut"
+         },
+         "title": "Response Get Tags Api Tags Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Tags"
+   }
+  },
+  "/api/tags/{tags_id}/approve": {
+   "post": {
+    "operationId": "approve_tags_api_tags__tags_id__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tags_id",
+      "required": true,
+      "schema": {
+       "title": "Tags Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve Tags"
+   }
+  },
+  "/api/tags/{tags_id}/reject": {
+   "post": {
+    "operationId": "reject_tags_api_tags__tags_id__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tags_id",
+      "required": true,
+      "schema": {
+       "title": "Tags Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reject Tags"
+   }
+  },
+  "/api/tags/{tags_id}/svg": {
+   "get": {
+    "operationId": "get_tags_preview_api_tags__tags_id__svg_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tags_id",
+      "required": true,
+      "schema": {
+       "title": "Tags Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Tags Preview"
+   }
+  },
   "/api/v1/assets/{asset_id}/sounds": {
    "get": {
     "operationId": "get_v1_asset_sounds_api_v1_assets__asset_id__sounds_get",
@@ -7900,6 +10895,38 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
      }
     ],
     "responses": {
@@ -8073,6 +11100,20 @@
         }
        ],
        "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
       }
      }
     ],
@@ -8495,6 +11536,38 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
      }
     ],
     "responses": {
@@ -8739,6 +11812,20 @@
         }
        ],
        "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
       }
      }
     ],
@@ -8997,6 +12084,19 @@
      },
      {
       "in": "query",
+      "name": "tap_seas",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tap Seas",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
       "name": "click_capitals",
       "required": false,
       "schema": {
@@ -9250,6 +12350,66 @@
     "summary": "Get Match"
    }
   },
+  "/api/v1/materials": {
+   "get": {
+    "operationId": "get_materials_api_v1_materials_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Offer"
+         },
+         "title": "Response Get Materials Api V1 Materials Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Materials"
+   }
+  },
+  "/api/v1/models": {
+   "post": {
+    "operationId": "post_model_api_v1_models_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ModelSubmitIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelSubmitted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Model"
+   }
+  },
   "/api/v1/models/{name}/export": {
    "get": {
     "operationId": "get_named_export_api_v1_models__name__export_get",
@@ -9474,6 +12634,38 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
      }
     ],
     "responses": {
@@ -9681,6 +12873,20 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -9854,6 +13060,20 @@
         }
        ],
        "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
       }
      }
     ],

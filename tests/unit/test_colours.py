@@ -49,7 +49,7 @@ def test_a_picture_is_repainted_when_asked_and_kept_as_drawn_otherwise(library: 
     png = client.get(url, params={"colour": "blue", "format": "png", "size": 32})
     assert png.headers["content-type"] == "image/png"
     assert _meta(client)["parts"] == [
-        {**PARTS[0], "colours": [], "ranges": [], "shades": [], "shapes": [], "materials": []}
+        {**PARTS[0], "colours": [], "ranges": [], "shades": [], "shapes": [], "materials": [], "swatches": []}
     ]
     assert "#1565c0" in client.get(f"/api/v1/concepts/{meta['concept_id']}/picture", params={"colour": "blue"}).text
     named = client.get("/api/v1/pictures/cat", params={"colour": "blue"})

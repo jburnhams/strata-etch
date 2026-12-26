@@ -1,0 +1,66 @@
+{
+ "picture_id": 579,
+ "name": "open mailbox with raised flag",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "body",
+    "moves": "body",
+    "elements": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "flag",
+    "moves": "hinge",
+    "elements": [
+     7,
+     8,
+     9
+    ],
+    "parent": "body",
+    "pivot": [
+     72,
+     52
+    ],
+    "limits": [
+     0,
+     90
+    ],
+    "travel": null
+   },
+   {
+    "name": "post",
+    "moves": "still",
+    "elements": [
+     0,
+     1
+    ],
+    "parent": "body",
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   }
+  ]
+ },
+ "problems": "The flag's shadow (element 5) is on the box and stays put when the flag lowers. The letter is cut off at the opening's right edge, so sliding it would show a cut edge; it stays with the box. No door element to close.",
+ "width_metres": 0.5,
+ "mass_kg": 3
+}
