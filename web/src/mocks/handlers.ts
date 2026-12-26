@@ -84,6 +84,9 @@ export const paths = {
   settings: '/api/settings',
   pictures: '/api/pictures',
   facets: '/api/pictures/facets',
+  reviewKinds: '/api/review',
+  reviewQueue: '/api/review/:kind',
+  reviewDecide: '/api/review/:kind/:id',
   elements: '/api/pictures/:id/elements',
   tagPicture: '/api/pictures/:id/tags',
   tagSets: '/api/tags',
@@ -304,6 +307,31 @@ export const handlers = [
     return HttpResponse.json(mock.settings)
   }),
   http.get(at(paths.facets), () => HttpResponse.json(facetsOf(mock.pictures))),
+  http.get(at(paths.reviewKinds), () =>
+    HttpResponse.json([
+      { kind: 'pictures', label: 'Pictures', waiting: mock.pictures.filter(p => p.status === 'candidate').length },
+      { kind: 'parts', label: 'Moving parts', waiting: mock.tags.filter(t => t.status === 'candidate').length },
+    ]),
+  ),
+  http.get(at(paths.reviewQueue), ({ params }) => {
+    const items = (params.kind === 'parts' ? mock.tags : [])
+      .filter(t => t.status === 'candidate')
+      .map(t => ({
+        id: t.id,
+        title: `Parts of picture ${t.picture_id}`,
+        detail: `Proposed by ${t.source}.`,
+        preview: 'image',
+        src: `/api/tags/${t.id}/svg`,
+        link: `/pictures/${t.picture_id}/parts`,
+      }))
+    return HttpResponse.json({ items, next: null, total: null })
+  }),
+  http.post(at(paths.reviewDecide), async ({ request, params }) => {
+    const { action } = (await request.json()) as { action: 'approve' | 'reject' }
+    const found = mock.tags.find(t => t.id === Number(params.id))
+    if (found) found.status = action === 'approve' ? 'approved' : 'rejected'
+    return new HttpResponse(null, { status: 204 })
+  }),
   http.get(at(paths.pictures), ({ request }) => HttpResponse.json(picturePage(request.url, mock.pictures))),
   http.get(at(paths.elements), () => HttpResponse.json({ view_box: '0 0 64 64', elements: [] })),
   http.get(at(paths.tagSets), ({ request }) => {

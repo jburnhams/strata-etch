@@ -129,7 +129,24 @@ describe('Review screen', () => {
 
   it('says when nothing is waiting', async () => {
     mock.pictures.forEach(p => (p.status = 'approved'))
-    renderApp('/review')
+    renderApp('/review?kind=pictures')
     expect(await screen.findByText('All decided')).toBeInTheDocument()
+  })
+})
+
+describe('Review of everything else', () => {
+  it('opens on the first kind with something waiting, and decides it', async () => {
+    mock.pictures.forEach(p => (p.status = 'approved'))
+    const tags = mock.tags.find(t => t.status === 'candidate')!
+    const { user } = renderApp('/review')
+    await shown(`Parts of picture ${tags.picture_id}`)
+    expectOneFilledButton()
+    await user.click(screen.getByRole('button', { name: 'Reject' }))
+    await screen.findByText('All decided')
+    await user.keyboard('u')
+    await shown(`Parts of picture ${tags.picture_id}`)
+    await user.click(screen.getByRole('button', { name: 'Approve' }))
+    await user.click(screen.getByRole('radio', { name: /^Pictures/ }))
+    await waitFor(() => expect(tags.status).toBe('approved'))
   })
 })

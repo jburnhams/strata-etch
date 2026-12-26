@@ -12,7 +12,7 @@ import datetime
 import hashlib
 import json
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Literal, cast
 
 from pydantic import Field
@@ -25,7 +25,7 @@ from strata_python.contracts import ApiModel, Page
 from strata_python.svg import strip_svg_background
 from strata_python.svg.render import render_svg_to_png
 
-from etch import colours, settings, verdicts
+from etch import colours, features, settings, verdicts
 from etch.assets import PICTURES, by_look
 from etch.mapdraw import FONT
 from etch.models import (
@@ -228,6 +228,7 @@ def search(
     category: str | None = None,
     after: int | None = None,
     limit: int = 40,
+    having: Mapping[str, features.Answer | None] | None = None,
 ) -> Page[PictureSummary]:
     """One page of pictures, oldest id first (the order they were added, which for an import is the catalogue's own).
     Every word of `q` must appear in the name, plural, category or tags (the start of a word counts: "ele" finds
@@ -242,6 +243,7 @@ def search(
         stmt = stmt.where(Look.name == look)
     if category:
         stmt = stmt.where(Concept.id.in_([c.id for c in db.scalars(select(Concept)) if c.category == category]))
+    stmt = features.narrow(db, stmt, having or {})
     return PICTURES.page(db, stmt, make=lambda row: _summary(*row), after=after, limit=limit)
 
 

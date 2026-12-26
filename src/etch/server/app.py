@@ -7,6 +7,9 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
 
     GET    /api/pictures?q=&status=&look=&category=&after=&limit=   one page of the library (a Page of PictureSummary)
     GET    /api/pictures/facets                                      what the library holds, for its filters
+    GET    /api/pictures?moving|recolour|animated|sound|physics=yes|no  the library narrowed by what a picture has
+    GET    /api/review[/{kind}]                                      what waits for approval, by kind (`review.py`)
+    POST   /api/review/{kind}/{id} {action, note?, reason?}          approve or reject one of them
     GET    /api/pictures/{id}                                        one picture with where it came from
     GET    /api/pictures/{id}/svg                                    its SVG (image/svg+xml)
     GET    /api/pictures/{id}/png?size=                              the same as a PNG, 16 to 1024 px wide (image/png)
@@ -88,8 +91,10 @@ from etch import (
     concepts,
     db,
     embeddings,
+    features,
     library,
     picmatch,
+    review,
     settings,
     specs,
     system,
@@ -172,6 +177,20 @@ def create_app() -> FastAPI:
 
     web.add_system(app, __version__, commit=COMMIT, folders={"home": settings.SETTINGS.home}, extra=numbers)
 
+    @app.get("/api/review")
+    def get_review_kinds(s: DbSession) -> list[review.ReviewKind]:
+        return review.kinds(s)
+
+    @app.get("/api/review/{kind}")
+    def get_review_queue(
+        kind: str, s: DbSession, after: int | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 24
+    ) -> Page[review.ReviewItem]:
+        return review.queue(s, kind, after, limit)
+
+    @app.post("/api/review/{kind}/{item_id}", status_code=204)
+    def post_review(kind: str, item_id: int, b: review.ReviewIn, s: DbSession) -> None:
+        review.decide(s, kind, item_id, b)
+
     # /facets before /{picture_id}: the literal path must be tried first.
     @app.get("/api/pictures")
     def get_pictures(
@@ -182,8 +201,20 @@ def create_app() -> FastAPI:
         category: str | None = None,
         after: int | None = None,
         limit: Annotated[int, Query(ge=1, le=200)] = 40,
+        moving: features.Answer | None = None,
+        recolour: features.Answer | None = None,
+        animated: features.Answer | None = None,
+        sound: features.Answer | None = None,
+        physics: features.Answer | None = None,
     ) -> Page[library.PictureSummary]:
-        return library.search(s, q, status, look, category, after, limit)
+        asked: dict[str, features.Answer | None] = {
+            "moving": moving,
+            "recolour": recolour,
+            "animated": animated,
+            "sound": sound,
+            "physics": physics,
+        }
+        return library.search(s, q, status, look, category, after, limit, asked)
 
     @app.get("/api/pictures/facets")
     def get_facets(s: DbSession) -> library.Facets:

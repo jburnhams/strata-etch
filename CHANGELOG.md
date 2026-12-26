@@ -2,6 +2,18 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (library filters and one review screen)
+
+**Filter the library by what a picture has, and review everything in one place**
+
+Asked: filter the main library by moving parts and other features; make the review page work through everything that needs approval.
+
+- `src/etch/features.py` (**new**): narrows the pictures by moving parts, recolouring, animation, sound and physics.
+- `src/etch/review.py` (**new**): one queue for each kind waiting for approval (pictures, moving parts, animations, 3D models, sounds); a new kind is one entry in `KINDS`.
+- `src/etch/library.py`, `src/etch/server/app.py`: the filters on `/api/pictures`, and `/api/review`.
+- `web/src/screens/ReviewScreen.tsx`, `ReviewQueue.tsx` (**new**), `LibraryScreen.tsx`, `web/src/api.ts`, `web/src/mocks/handlers.ts`: the kind switch, the queue screen and the five filters.
+- `tests/unit/test_review.py` (**new**), `web/tests/integration/ReviewScreen.test.tsx`: tests; `web/openapi.json`, `api.generated.ts` regenerated.
+
 ## 2026-12-26 (propose paintable parts)
 
 Asked: could what may be repainted be rules based, or come from strata-taxonomy, at least for a first pass.

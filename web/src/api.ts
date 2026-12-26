@@ -23,6 +23,8 @@ export type ConceptDetail = Schema<'ConceptDetail'>
 export type ConceptPicture = Schema<'ConceptPicture'>
 export type ConceptVariant = Schema<'ConceptVariant'>
 export type Facets = Schema<'Facets'>
+export type ReviewItem = Schema<'ReviewItem'>
+export type ReviewKind = Schema<'ReviewKind'>
 /** One prior candidate acceptance can be inspected later. Footprints are supplied by the server. */
 export type DecisionOut = Schema<'DecisionOut'>
 /** `GET /api/pictures/{id}/check`: how a picture sits against the library (verdict, scores, nearest picture). */
@@ -47,6 +49,7 @@ export const keys = {
   concepts: ['concepts'],
   concept: (id: number) => ['concepts', 'one', id],
   requests: ['requests'],
+  review: ['review'],
 } as const
 
 const statusWords: Record<string, string> = {

@@ -17,6 +17,17 @@ export function describeLibrary(facets: Facets): string {
   return waiting === 0 ? `${kept} All are approved.` : `${kept} ${format.integer(waiting)} still to approve.`
 }
 
+/** What a picture can have besides its drawing: the search parameter, its name, and the two answers. */
+const features = [
+  ['moving', 'Moving parts', 'Has moving parts', 'No moving parts'],
+  ['recolour', 'Recolouring', 'Can be recoloured', 'Fixed colours'],
+  ['animated', 'Animation', 'Animated', 'Not animated'],
+  ['sound', 'Sound', 'Has a sound', 'No sound'],
+  ['physics', 'Physics', 'Has physics', 'No physics'],
+] as const
+
+const answer = (chosen: string | undefined) => (chosen === 'yes' || chosen === 'no' ? chosen : null)
+
 export function LibraryScreen() {
   const facets = useLoad({ queryKey: keys.facets, queryFn: () => api.get('/api/pictures/facets') })
   const options = (names: { name: string }[] | undefined) => (names ?? []).map(n => ({ value: n.name, label: n.name }))
@@ -30,6 +41,16 @@ export function LibraryScreen() {
     },
     { param: 'look', label: 'Look', any: 'Any look', options: options(known?.looks) },
     { param: 'category', label: 'Category', any: 'Any category', options: options(known?.categories), more: true },
+    ...features.map(([param, label, yes, no], i) => ({
+      param,
+      label,
+      any: 'Either',
+      options: [
+        { value: 'yes', label: yes },
+        { value: 'no', label: no },
+      ],
+      more: i > 0,
+    })),
   ]
   return (
     <>
@@ -48,6 +69,11 @@ export function LibraryScreen() {
               status: chosen.status ?? null,
               look: chosen.look ?? null,
               category: chosen.category ?? null,
+              moving: answer(chosen.moving),
+              recolour: answer(chosen.recolour),
+              animated: answer(chosen.animated),
+              sound: answer(chosen.sound),
+              physics: answer(chosen.physics),
               after: cursor === undefined ? null : Number(cursor),
               limit: PAGE_SIZE,
             },

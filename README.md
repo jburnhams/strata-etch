@@ -6,7 +6,7 @@ What it does today: the library of pictures (searched by descriptive name, taxon
 
 **Review without losing previous art.** Status is `candidate`, `approved`, `rejected` or `superseded`; the old SVG and source identity never change. Approving a candidate atomically selects it for that concept and look and archives the previous choice as superseded. A rejected candidate or failed replacement does not disturb the selected picture. Existing imports have no invented person decision. Subsequent decisions append `{status, reason, note, actor, created}` to a `decisions` table, with the operator role explicit rather than a guessed identity. If strata-agent drew the picture, approving or rejecting it is sent back there (`verdicts.py`), and the history says whether it has been told. A rejected candidate may be reopened as a candidate, and an operator can explicitly restore a previously approved identity. The UI shows the recorded brief, geometry, provenance, notes and dated decision history; an ordinary icon without a brief has no empty-spec clutter. Client metadata/manifests follow the approved identity; the archived picture remains readable by its original ID and any immutable export remains pinned to saved bytes.
 
-The web app's **Review** screen (`/review`) takes the waiting pictures one at a time, oldest first: the picture large, its details beside it, Approve and Reject under it (keys `a`, `r`, `s` to skip, `u` to undo). A decision shows the next picture at once and is sent after the Undo window or with the next decision; the next few pictures are fetched ahead.
+The web app's **Review** screen (`/review`) shows each kind that waits for approval (pictures, moving parts, animations, 3D models, sounds) with its count; `/review?kind=models` links to one. The library narrows by what a picture has: moving parts, recolouring, animation, sound, physics. For pictures it takes the waiting pictures one at a time, oldest first: the picture large, its details beside it, Approve and Reject under it (keys `a`, `r`, `s` to skip, `u` to undo). A decision shows the next picture at once and is sent after the Undo window or with the next decision; the next few pictures are fetched ahead.
 
 ## Colours
 
@@ -36,7 +36,7 @@ A picture can be made to move. It takes two things, kept apart from the drawing,
 
 **Something hung from a hinge** takes a `hinge` in place of the circle: `{"hinge": {"x": 256, "y": 94, "moving": [4, 5, 6], "depth": true}}`, with a `length` in its physics. With `depth` it swings towards and away from the viewer, as a swing seen from the front does, and is drawn shorter and a little bigger or smaller; without, it turns across the picture like a pendulum. The SVG keeps the picture's own canvas.
 
-Those are the two ways of moving that are baked today: one round body or one hinge. There is no review screen yet.
+Those are the two ways of moving that are baked today: one round body or one hinge. They are approved on the Review screen.
 
 ## Quick start
 
