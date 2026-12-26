@@ -185,6 +185,9 @@ function PictureView({ p, onAccepted }: { p: PictureDetail; onAccepted: (picture
       <Regions p={p} />
       <History id={p.id} />
       <div className="flex flex-wrap gap-3">
+        <ButtonLink to={`/pictures/${p.id}/parts`} variant="outline">
+          Moving parts
+        </ButtonLink>
         <ButtonLink to={`/concepts/${p.concept_id}`} variant="outline">
           All pictures of {p.name}
         </ButtonLink>

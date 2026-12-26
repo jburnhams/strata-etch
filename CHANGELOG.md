@@ -9,6 +9,12 @@ Asked: Etch should have maps (lessons on the oceans and the seas round the UK ha
 - `seeds/maps.json`: **new** `map:oceans` (five oceans) and `map:uk-seas` (Atlantic, English Channel, Irish Sea, North Sea), tap regions from Natural Earth, no labels.
 - `tools/build_map_seeds.py`, `tests/unit/test_maps.py`.
 
+## 2026-12-26 (tags for moving parts)
+
+- A drawing can mark its own moving parts (`data-moves`, `data-pivot`); a drawing from the agent that does is tagged as a candidate on arrival.
+- `etch elements` and `etch tags`, with `/api/pictures/{id}/elements`, `/tags` and `/api/tags`: which elements of a drawing move, how and about which point. A migration adds `part_tags`.
+- Physics records can hold a real width and a lift.
+
 ## 2026-12-26
 
 **Transparent picture background option (`?background=transparent`).** Lets games and UI consumers request SVGs and RGBA PNGs without full-canvas backdrop rectangles while keeping the default opaque white RGB output unchanged.
