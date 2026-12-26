@@ -420,13 +420,19 @@ def cmd_parts(args: argparse.Namespace) -> int:
 
 def cmd_regions(args: argparse.Namespace) -> int:
     """Show a picture's normalised 0..1 regions, replace them from a JSON file, or clear them."""
+    if args.file and args.clear:
+        sys.exit("Pass either a JSON file or --clear, not both.")
     try:
         with db.session() as s:
             if args.clear:
                 found = concepts.set_regions(s, args.id, [])
             elif args.file:
                 declared = json.loads(Path(args.file).read_text(encoding="utf-8"))
-                found = concepts.set_regions(s, args.id, [specs.PictureRegion.model_validate(r) for r in declared])
+                if not isinstance(declared, list):
+                    raise ValueError("Regions file must contain a JSON list.")
+                found = concepts.set_regions(
+                    s, args.id, [specs.PictureRegion.model_validate(r) for r in cast("list[Any]", declared)]
+                )
             else:
                 pic = s.get(Picture, args.id)
                 if pic is None:

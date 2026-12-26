@@ -170,6 +170,20 @@ def test_picture_regions_route_and_cli(client: object, tmp_path: Path, capsys: p
     assert capsys.readouterr().out.strip() == "[]"
     with db.session() as s:
         assert s.get_one(Picture, 1).regions is None
+    with pytest.raises(SystemExit, match="not both"):
+        cli.main(["regions", "1", str(reg_file), "--clear"])
+    bad_file = tmp_path / "bad.json"
+    bad_file.write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="JSON list"):
+        cli.main(["regions", "1", str(bad_file)])
+    with db.session() as s:
+        from etch.models import Concept
+        from etch.words import VOCABULARY
+
+        c = s.get_one(Concept, s.get_one(Picture, 1).concept_id)
+        VOCABULARY.learn(VOCABULARY.client.change_concept(c.ref, kind="map"))
+    assert http.put("/api/pictures/1/regions", json=[head, {**head, "label": "other"}]).status_code == 400
+    assert http.put("/api/pictures/1/regions", json=[head, {**head, "id": "head2", "label": "HEAD"}]).status_code == 400
     with pytest.raises(SystemExit, match="no picture 999"):
         cli.main(["regions", "999"])
 
