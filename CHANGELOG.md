@@ -9,6 +9,25 @@ Asked: why an approved model answered 404. Its thing had a "beep" sound, and onl
 - `src/etch/solid/sounds.py`: any other sound goes with a movement of its own name, or with none.
 - `tests/unit/test_solid_sounds.py`.
 
+## 2026-12-26 (library filters and one review screen)
+
+**Filter the library by what a picture has, and review everything in one place**
+
+Asked: filter the main library by moving parts and other features; make the review page work through everything that needs approval.
+
+- `src/etch/features.py` (**new**): narrows the pictures by moving parts, recolouring, animation, sound and physics.
+- `src/etch/review.py` (**new**): one queue for each kind waiting for approval (pictures, moving parts, animations, 3D models, sounds); a new kind is one entry in `KINDS`.
+- `src/etch/library.py`, `src/etch/server/app.py`: the filters on `/api/pictures`, and `/api/review`.
+- `web/src/screens/ReviewScreen.tsx`, `ReviewQueue.tsx` (**new**), `LibraryScreen.tsx`, `web/src/api.ts`, `web/src/mocks/handlers.ts`: the kind switch, the queue screen and the five filters.
+- `tests/unit/test_review.py` (**new**), `web/tests/integration/ReviewScreen.test.tsx`: tests; `web/openapi.json`, `api.generated.ts` regenerated.
+
+## 2026-12-26 (proposals that repainted other things)
+
+Some of the first parts took in another thing of a near hue: toast with its toaster, a tree with its house.
+
+- `src/etch/propose.py`: nothing is offered when a shade of the main group is over 12 degrees of hue from the body's. Two things of the same hue still cannot be told apart, so the sheet is still looked over.
+- `tests/unit/test_propose.py`.
+
 ## 2026-12-26 (propose-parts on the live database)
 
 The first live run died with an idle-in-transaction timeout.
