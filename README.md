@@ -19,7 +19,9 @@ A picture can be made to move. It takes two things, kept apart from the drawing,
 - **a rig** (`etch rig ID rig.json`): the moving body's circle in the drawing's units (`{"x": 256, "y": 256, "radius": 232}`), and in `fixed` the top-level shapes that stay with the light, such as a shine, by `id` or by position;
 - **physics** (`etch physics ID physics.json`): radius in metres, mass, friction, bounciness and how far it squashes (`animation.PhysicsBody`). The other assets of the same thing share it until they have their own.
 
-`etch animate ID "beach ball bounce" -o ball.svg` throws it onto a floor (`animation.Scene`), runs Rapier 2D once under Node and keeps the keyframes and impacts as a candidate; `etch animation N approve` accepts it. The SVG moves by itself, also in an `<img>`. Only one round body bouncing and rolling is baked today: no joints or other shapes, no sound, no review screen.
+`etch animate ID "beach ball bounce" -o ball.svg` throws it onto a floor (`animation.Scene`), runs Rapier 2D once under Node and keeps the keyframes and impacts as a candidate; `etch animation N approve` accepts it. The SVG moves by itself, also in an `<img>`. `etch impact-sound ID "a single bounce of an inflatable beach ball"` generates the sound the thing makes when it hits something, through strata-models, and `etch animation N mp4 -o ball.mp4` renders the video with it: every impact plays that one take, quieter and duller the weaker it is (needs `ffmpeg`).
+
+Only one round body bouncing and rolling is baked today: no joints or other shapes, and no review screen.
 
 ## Quick start
 

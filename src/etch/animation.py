@@ -3,17 +3,20 @@
 - physics (`PhysicsBody`): how a thing behaves, linked to any number of its assets;
 - a rig (`Rig`): where that body is in one picture's drawing, and which shapes stay with the light;
 - an animation: one rigged picture in a `Scene`, run once in Rapier 2D (`web/render/bake.ts`, under node) and kept as
-  keyframes and impact events, so nothing that plays it needs a physics engine.
+  keyframes and impact events, so nothing that plays it needs a physics engine. Sound and video are
+`animation_media`'s.
 
 The stored picture is never changed: the animated SVG is composed from it when asked for. Only one round body falling,
 bouncing and rolling on a flat floor is baked today; joints and other shapes are not."""
 
+import bisect
 import datetime
 import json
 import os
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from pydantic import Field
@@ -280,6 +283,10 @@ def set_status(db: Session, animation_id: int, status: str, note: str = "") -> A
     return _out(row)
 
 
+def drawing_of(db: Session, picture_id: int) -> str:
+    return _picture(db, picture_id).svg
+
+
 def svg(db: Session, animation_id: int) -> str:
     """The animation as one SVG that moves by itself (CSS keyframes), also when shown as an `<img>`."""
     row = _row(db, animation_id)
@@ -287,42 +294,49 @@ def svg(db: Session, animation_id: int) -> str:
     return compose(_picture(db, row.asset_id).svg, out.scene, out.physics, out.rig, out.motion)
 
 
-def compose(drawing: str, scene: Scene, body: PhysicsBody, rig: Rig, motion: Motion) -> str:
-    ET.register_namespace("", SVG)
-    definitions, shapes = _shapes(drawing)
-    moving, lit = _split(shapes, rig.fixed)
+def _text(elements: list[ET.Element]) -> str:
+    return "".join(ET.tostring(e, encoding="unicode").replace(f' xmlns="{SVG}"', "").strip() for e in elements)
 
-    def text(elements: list[ET.Element]) -> str:
-        return "".join(ET.tostring(e, encoding="unicode").replace(f' xmlns="{SVG}"', "").strip() for e in elements)
 
-    radius = body.radius * scene.pixels_per_metre
-    scale = radius / rig.radius
-    place = f"scale({scale:.5f}) translate({-rig.x:g} {-rig.y:g})"
-    total = motion.duration
-    last = motion.keys[-1]
+class _Art:
+    """A rigged drawing cut up for one stage: what moves, what stays with the light, and where they go."""
 
-    def percent(t: float) -> str:
-        return f"{100 * t / total:.3f}%"
+    def __init__(self, drawing: str, scene: Scene, body: PhysicsBody, rig: Rig) -> None:
+        ET.register_namespace("", SVG)
+        definitions, shapes = _shapes(drawing)
+        moving, lit = _split(shapes, rig.fixed)
+        self.definitions, self.moving, self.lit = _text(definitions), _text(moving), _text(lit)
+        self.radius = body.radius * scene.pixels_per_metre
+        self.place = f"scale({self.radius / rig.radius:.5f}) translate({-rig.x:g} {-rig.y:g})"
+        root = ET.fromstring(drawing)  # noqa: S314 - a drawing this library stored
+        font = root.get("font-family")
+        self.family = f' font-family="{font}"' if font else ""
+        self.scene = scene
 
-    def move(k: tuple[float, float, float, float]) -> str:
-        return f"transform:translate({k[1]}px,{k[2]}px)"
+    def shade(self, y: float) -> tuple[float, float]:
+        """The shadow's size and darkness for a body at height `y` pixels."""
+        high = max(0.0, self.scene.floor - y - self.radius) / self.scene.floor
+        return 1 - 0.6 * high, 0.3 * (1 - 0.8 * high)
 
-    def turn(k: tuple[float, float, float, float]) -> str:
-        return f"transform:rotate({k[3]}deg)"
-
-    def shade(k: tuple[float, float, float, float]) -> str:
-        high = max(0.0, scene.floor - k[2] - radius) / scene.floor
-        return f"transform:translate({k[1]}px,{scene.floor}px) scale({1 - 0.6 * high:.3f});opacity:{0.3 * (1 - 0.8 * high):.3f}"
-
-    def give(amount: float) -> str:
+    def document(self, style: str, shadow: str, move: str, give: str, turn: str) -> str:
+        """The stage, with the attributes (`id="..."` or `transform="..."`) of each moving group."""
+        scene, r = self.scene, self.radius
         return (
-            f"transform:translate(0px,{radius:.2f}px) scale({1 + amount * 0.8:.3f},{1 - amount:.3f})"
-            f" translate(0px,{-radius:.2f}px)"
+            f'<svg xmlns="{SVG}" viewBox="0 0 {scene.width} {scene.height}" width="{scene.width}" height="{scene.height}"{self.family}>'
+            f"{style}{self.definitions}"
+            f'<rect width="{scene.width}" height="{scene.height}" fill="{scene.background}"/>'
+            f'<rect y="{scene.floor}" width="{scene.width}" height="{max(0, scene.height - scene.floor)}" fill="{scene.ground}"/>'
+            f'<ellipse {shadow} rx="{r * 0.9:.1f}" ry="{r * 0.16:.1f}" fill="#000000"/>'
+            f'<g {move}><g {give}><g {turn}><g transform="{self.place}">{self.moving}</g></g>'
+            f'<g transform="{self.place}">{self.lit}</g></g></g></svg>'
         )
 
-    squash = [(0.0, 0.0)]
+
+def _squash(motion: Motion) -> list[tuple[float, float]]:
+    """(time, how flat) through the whole animation: each impact presses, releases, stretches a little and settles."""
+    out = [(0.0, 0.0)]
     for n, hit in enumerate(motion.impacts):
-        until = motion.impacts[n + 1].t if n + 1 < len(motion.impacts) else total
+        until = motion.impacts[n + 1].t if n + 1 < len(motion.impacts) else motion.duration
         for at, amount in (
             (hit.t, 0.0),
             (hit.t + hit.seconds / 2, hit.squash),
@@ -331,32 +345,79 @@ def compose(drawing: str, scene: Scene, body: PhysicsBody, rig: Rig, motion: Mot
             (hit.t + hit.seconds + 0.15, 0.0),
         ):
             if at < until:
-                squash.append((at, amount))
-    squash.append((total, 0.0))
+                out.append((at, amount))
+    return [*out, (motion.duration, 0.0)]
+
+
+def _at(rows: list[tuple[float, ...]], t: float) -> list[float]:
+    """The values at time `t`, straight lines between rows of (time, value...), as CSS plays them."""
+    n = bisect.bisect_right([r[0] for r in rows], t)
+    if n == 0 or n == len(rows):
+        return list(rows[min(n, len(rows) - 1)][1:])
+    a, z = rows[n - 1], rows[n]
+    u = (t - a[0]) / (z[0] - a[0])
+    return [p + u * (q - p) for p, q in zip(a[1:], z[1:], strict=True)]
+
+
+def still(art: _Art, motion: Motion, squash: list[tuple[float, float]], t: float) -> str:
+    """The stage at one moment, as a plain SVG: what a video frame is drawn from."""
+    x, y, angle = _at(list(motion.keys), t)
+    (amount,) = _at(list(squash), t)
+    size, dark = art.shade(y)
+    r = art.radius
+    return art.document(
+        "",
+        f'transform="translate({x:.2f} {art.scene.floor}) scale({size:.3f})" opacity="{dark:.3f}"',
+        f'transform="translate({x:.2f} {y:.2f})"',
+        f'transform="translate(0 {r:.2f}) scale({1 + amount * 0.8:.3f} {1 - amount:.3f}) translate(0 {-r:.2f})"',
+        f'transform="rotate({angle:.2f})"',
+    )
+
+
+def stills(drawing: str, scene: Scene, body: PhysicsBody, rig: Rig, motion: Motion, fps: int) -> Iterator[str]:
+    art, squash = _Art(drawing, scene, body, rig), _squash(motion)
+    for n in range(int(motion.duration * fps)):
+        yield still(art, motion, squash, n / fps)
+
+
+def compose(drawing: str, scene: Scene, body: PhysicsBody, rig: Rig, motion: Motion) -> str:
+    art = _Art(drawing, scene, body, rig)
+    total = motion.duration
+    last = motion.keys[-1]
+
+    def move(k: tuple[float, float, float, float]) -> str:
+        return f"transform:translate({k[1]}px,{k[2]}px)"
+
+    def turn(k: tuple[float, float, float, float]) -> str:
+        return f"transform:rotate({k[3]}deg)"
+
+    def shade(k: tuple[float, float, float, float]) -> str:
+        size, dark = art.shade(k[2])
+        return f"transform:translate({k[1]}px,{scene.floor}px) scale({size:.3f});opacity:{dark:.3f}"
+
+    def give(amount: float) -> str:
+        return (
+            f"transform:translate(0px,{art.radius:.2f}px) scale({1 + amount * 0.8:.3f},{1 - amount:.3f})"
+            f" translate(0px,{-art.radius:.2f}px)"
+        )
+
+    def rows(rule: Callable[[tuple[float, float, float, float]], str]) -> list[tuple[float, str]]:
+        return [(k[0], rule(k)) for k in motion.keys] + [(total, rule(last))]
 
     frames = {
-        "move": [(percent(k[0]), move(k)) for k in motion.keys] + [("100%", move(last))],
-        "turn": [(percent(k[0]), turn(k)) for k in motion.keys] + [("100%", turn(last))],
-        "shade": [(percent(k[0]), shade(k)) for k in motion.keys] + [("100%", shade(last))],
-        "give": [(percent(t), give(a)) for t, a in squash],
+        "move": rows(move),
+        "turn": rows(turn),
+        "shade": rows(shade),
+        "give": [(t, give(a)) for t, a in _squash(motion)],
     }
     at_rest = {"move": move(last), "turn": turn(last), "shade": shade(last), "give": give(0)}
     names = ",".join(f"#etch-{n}" for n in frames)
-    style = "".join(
+    css = "".join(
         f"#etch-{n}{{{at_rest[n]};animation:etch-{n} {total}s linear infinite}}"
-        f"@keyframes etch-{n}{{{''.join(f'{at}{{{rule}}}' for at, rule in rows)}}}"
-        for n, rows in frames.items()
+        f"@keyframes etch-{n}{{{''.join(f'{100 * t / total:.3f}%{{{rule}}}' for t, rule in steps)}}}"
+        for n, steps in frames.items()
     )
-    style += f"@media (prefers-reduced-motion:reduce){{{names}{{animation:none}}}}"
-    inherited = ET.fromstring(drawing)  # noqa: S314 - a drawing this library stored
-    font = inherited.get("font-family")
-    family = f' font-family="{font}"' if font else ""
-    return (
-        f'<svg xmlns="{SVG}" viewBox="0 0 {scene.width} {scene.height}" width="{scene.width}" height="{scene.height}"{family}>'
-        f"<style>{style}</style>{text(definitions)}"
-        f'<rect width="{scene.width}" height="{scene.height}" fill="{scene.background}"/>'
-        f'<rect y="{scene.floor}" width="{scene.width}" height="{max(0, scene.height - scene.floor)}" fill="{scene.ground}"/>'
-        f'<ellipse id="etch-shade" rx="{radius * 0.9:.1f}" ry="{radius * 0.16:.1f}" fill="#000000"/>'
-        f'<g id="etch-move"><g id="etch-give"><g id="etch-turn"><g transform="{place}">{text(moving)}</g></g>'
-        f'<g transform="{place}">{text(lit)}</g></g></g></svg>'
+    css += f"@media (prefers-reduced-motion:reduce){{{names}{{animation:none}}}}"
+    return art.document(
+        f"<style>{css}</style>", 'id="etch-shade"', 'id="etch-move"', 'id="etch-give"', 'id="etch-turn"'
     )

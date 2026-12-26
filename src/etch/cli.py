@@ -30,6 +30,7 @@
 
 import argparse
 import json
+import shutil
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -47,6 +48,7 @@ from strata_python.svg.render import render_svg_to_png
 from etch import (
     __version__,
     animation,
+    animation_media,
     assets,
     briefs,
     coded,
@@ -446,6 +448,16 @@ def cmd_animate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_impact_sound(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            made = animation_media.generate(s, args.id, args.prompt, args.seed)
+    except (KeyError, ValueError, RuntimeError, Unavailable) as e:
+        sys.exit(str(e.args[0]))
+    print(f"sound #{made.id}: {made.source}")
+    return 0
+
+
 def cmd_animation(args: argparse.Namespace) -> int:
     try:
         with db.session() as s:
@@ -456,8 +468,13 @@ def cmd_animation(args: argparse.Namespace) -> int:
                 else:
                     print(drawn)
                 return 0
+            if args.action == "mp4":
+                if not args.out:
+                    sys.exit("Say where to write the video: -o FILE.mp4")
+                shutil.copy(animation_media.video(s, args.id), args.out)
+                return 0
             done = animation.set_status(s, args.id, "approved" if args.action == "approve" else "rejected")
-    except (KeyError, ValueError) as e:
+    except (KeyError, ValueError, RuntimeError) as e:
         sys.exit(str(e.args[0]))
     print(f"animation #{done.id}: {done.status}")
     return 0
@@ -868,10 +885,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     an.add_argument("-o", "--out", help="also write the moving SVG here")
     an.set_defaults(fn=cmd_animate)
 
-    av = sub.add_parser("animation", help="approve or reject an animation, or write its SVG")
+    so = sub.add_parser("impact-sound", help="generate the sound an asset's thing makes when it hits something")
+    so.add_argument("id", type=int)
+    so.add_argument("prompt")
+    so.add_argument("--seed", type=int, default=1)
+    so.set_defaults(fn=cmd_impact_sound)
+
+    av = sub.add_parser("animation", help="approve or reject an animation, or write its SVG or MP4")
     av.add_argument("id", type=int)
-    av.add_argument("action", choices=("approve", "reject", "svg"))
-    av.add_argument("-o", "--out", help="where to write the SVG")
+    av.add_argument("action", choices=("approve", "reject", "svg", "mp4"))
+    av.add_argument("-o", "--out", help="where to write the SVG or MP4")
     av.set_defaults(fn=cmd_animation)
 
     rq = sub.add_parser("request", help="ask for a picture")

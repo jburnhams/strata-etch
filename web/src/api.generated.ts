@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/animations/{animation_id}/mp4": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Animation Mp4 */
+        get: operations["get_animation_mp4_api_animations__animation_id__mp4_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/animations/{animation_id}/reject": {
         parameters: {
             query?: never;
@@ -83,6 +100,23 @@ export interface paths {
         get: operations["get_animation_svg_api_animations__animation_id__svg_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{asset_id}/impact-sound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Impact Sound */
+        post: operations["post_impact_sound_api_assets__asset_id__impact_sound_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1672,6 +1706,25 @@ export interface components {
             squash: number;
             /** T */
             t: number;
+        };
+        /** ImpactSound */
+        ImpactSound: {
+            /** Id */
+            id: number;
+            /** Licence */
+            licence: string;
+            /** Source */
+            source: string;
+        };
+        /** ImpactSoundIn */
+        ImpactSoundIn: {
+            /** Prompt */
+            prompt: string;
+            /**
+             * Seed
+             * @default 1
+             */
+            seed: number;
         };
         /**
          * LevelOut
@@ -3407,6 +3460,37 @@ export interface operations {
             };
         };
     };
+    get_animation_mp4_api_animations__animation_id__mp4_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "video/mp4": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reject_animation_api_animations__animation_id__reject_post: {
         parameters: {
             query?: never;
@@ -3460,6 +3544,41 @@ export interface operations {
                 };
                 content: {
                     "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_impact_sound_api_assets__asset_id__impact_sound_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImpactSoundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpactSound"];
                 };
             };
             /** @description Validation Error */

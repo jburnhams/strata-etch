@@ -1207,6 +1207,49 @@
     "title": "Impact",
     "type": "object"
    },
+   "ImpactSound": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "source",
+     "licence"
+    ],
+    "title": "ImpactSound",
+    "type": "object"
+   },
+   "ImpactSoundIn": {
+    "properties": {
+     "prompt": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Prompt",
+      "type": "string"
+     },
+     "seed": {
+      "default": 1,
+      "title": "Seed",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "title": "ImpactSoundIn",
+    "type": "object"
+   },
    "LevelOut": {
     "description": "One level of detail a model can be had at.",
     "properties": {
@@ -5102,6 +5145,41 @@
     "summary": "Approve Animation"
    }
   },
+  "/api/animations/{animation_id}/mp4": {
+   "get": {
+    "operationId": "get_animation_mp4_api_animations__animation_id__mp4_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "video/mp4": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Animation Mp4"
+   }
+  },
   "/api/animations/{animation_id}/reject": {
    "post": {
     "operationId": "reject_animation_api_animations__animation_id__reject_post",
@@ -5191,6 +5269,55 @@
      }
     },
     "summary": "Get Animation Svg"
+   }
+  },
+  "/api/assets/{asset_id}/impact-sound": {
+   "post": {
+    "operationId": "post_impact_sound_api_assets__asset_id__impact_sound_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ImpactSoundIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ImpactSound"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Impact Sound"
    }
   },
   "/api/assets/{asset_id}/physics": {

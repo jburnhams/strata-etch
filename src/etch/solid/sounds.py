@@ -130,7 +130,9 @@ def clip_names(glb: str) -> list[str]:
 
 
 def _rows(db: Session, concept_id: int) -> list[Sound]:
-    return list(db.scalars(select(Sound).where(Sound.concept_id == concept_id).order_by(Sound.action, Sound.id)))
+    # The game's actions only: a thing may also have an "impact" sound, which animations play (`animation_media`).
+    query = select(Sound).where(Sound.concept_id == concept_id, Sound.action.in_(animation.ACTIONS))
+    return list(db.scalars(query.order_by(Sound.action, Sound.id)))
 
 
 def _model(db: Session, model_id: int) -> Model:

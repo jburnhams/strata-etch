@@ -27,6 +27,8 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/animations?picture_id=, /api/animations/{id}         what was baked
     GET    /api/animations/{id}/svg                                  the moving SVG
     POST   /api/animations/{id}/approve | /reject
+    GET    /api/animations/{id}/mp4                                  video with the thing's impact sound (`animation_media.py`)
+    POST   /api/assets/{id}/impact-sound {prompt, seed?}             generate that sound
     GET    /api/v1/manifest?look=                                    content-addressed approved manifest
     GET    /api/v1/concepts/{id}/picture?look=&tag=&format=&size=     by strata-taxonomy's concept id (and /meta)
     GET    /api/v1/instances/{id}/picture?format=&size=               one exact drawing, never changes (and /meta)
@@ -66,6 +68,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, Query, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from strata_python import web
@@ -78,6 +81,7 @@ from strata_python.tasks.ticker import Ticker
 from etch import (
     __version__,
     animation,
+    animation_media,
     coded,
     coded_saved,
     colours,
@@ -117,6 +121,11 @@ class ReviewDecisionIn(BaseModel):
 
 class TagsIn(BaseModel):
     tags: list[str]
+
+
+class ImpactSoundIn(BaseModel):
+    prompt: str = Field(min_length=1, max_length=300)
+    seed: int = 1
 
 
 class RequestIn(BaseModel):
@@ -443,6 +452,18 @@ def create_app() -> FastAPI:
     )
     def get_animation_svg(animation_id: int, s: DbSession) -> Response:
         return Response(animation.svg(s, animation_id), media_type="image/svg+xml", headers=FOREVER)
+
+    @app.get(
+        "/api/animations/{animation_id}/mp4",
+        response_class=FileResponse,
+        responses={200: {"content": {"video/mp4": {}}}},
+    )
+    def get_animation_mp4(animation_id: int, s: DbSession) -> FileResponse:
+        return FileResponse(animation_media.video(s, animation_id), media_type="video/mp4")
+
+    @app.post("/api/assets/{asset_id}/impact-sound")
+    def post_impact_sound(asset_id: int, b: ImpactSoundIn, s: DbSession) -> animation_media.ImpactSound:
+        return animation_media.generate(s, asset_id, b.prompt, b.seed)
 
     @app.post("/api/animations/{animation_id}/approve")
     def approve_animation(animation_id: int, s: DbSession) -> animation.AnimationOut:
