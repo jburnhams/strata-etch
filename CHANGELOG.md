@@ -10,6 +10,11 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26
 
+**The compare screenshots are taken one at a time.** CI failed on the compare shot (still drawing after 15s) and on `sounds--default` (Protocol error from `Page.captureScreenshot`), which runs beside it and shares its GPU process.
+
+- `web/package.json`, `web/package-lock.json`: strata-react 3.18.0 (`alone` in strata-visual; the office chair's seat turns with a push).
+- `web/strata-visual.config.ts`: `alone: ['compare']`.
+
 **Transparent picture background option (`?background=transparent`).** Lets games and UI consumers request SVGs and RGBA PNGs without full-canvas backdrop rectangles while keeping the default opaque white RGB output unchanged.
 
 - `pyproject.toml`, `uv.lock`: `strata-python>=1.6.0,<2` (`strip_svg_background`, transparent `render_svg_to_png`).
