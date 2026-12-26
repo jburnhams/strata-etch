@@ -2729,6 +2729,86 @@
     "title": "Page[RequestOut]",
     "type": "object"
    },
+   "Page_SoundRequestOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SoundRequestOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "required": [
+     "items",
+     "next",
+     "total"
+    ],
+    "title": "Page[SoundRequestOut]",
+    "type": "object"
+   },
+   "Page_SoundSummary_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SoundSummary"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "required": [
+     "items",
+     "next",
+     "total"
+    ],
+    "title": "Page[SoundSummary]",
+    "type": "object"
+   },
    "PictureDetail": {
     "description": "One picture with where it came from. `decided` is when its status last changed, none if it never has.",
     "properties": {
@@ -3802,6 +3882,398 @@
     "title": "Shows",
     "type": "object"
    },
+   "SoundAction": {
+    "description": "One canonical sound action from strata-taxonomy's `sound-actions` list.",
+    "properties": {
+     "aliases": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Aliases",
+      "type": "array"
+     },
+     "audioset_id": {
+      "default": "",
+      "title": "Audioset Id",
+      "type": "string"
+     },
+     "family": {
+      "default": "",
+      "title": "Family",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "word": {
+      "title": "Word",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "word",
+     "family",
+     "aliases",
+     "audioset_id"
+    ],
+    "title": "SoundAction",
+    "type": "object"
+   },
+   "SoundDecisionNoteIn": {
+    "properties": {
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "title": "SoundDecisionNoteIn",
+    "type": "object"
+   },
+   "SoundDecisionOut": {
+    "description": "One recorded review decision on a sound.",
+    "properties": {
+     "actor": {
+      "title": "Actor",
+      "type": "string"
+     },
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "candidate",
+       "approved",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "reason",
+     "note",
+     "actor",
+     "created"
+    ],
+    "title": "SoundDecisionOut",
+    "type": "object"
+   },
+   "SoundDetail": {
+    "description": "One sound with its provenance, review decisions and sibling takes of the same concept and action.",
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "asset_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asset Id"
+     },
+     "asset_kind": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asset Kind"
+     },
+     "at": {
+      "title": "At",
+      "type": "number"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "clip": {
+      "title": "Clip",
+      "type": "string"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "decided": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided"
+     },
+     "decisions": {
+      "items": {
+       "$ref": "#/components/schemas/SoundDecisionOut"
+      },
+      "title": "Decisions",
+      "type": "array"
+     },
+     "duration_s": {
+      "title": "Duration S",
+      "type": "number"
+     },
+     "family": {
+      "title": "Family",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "others": {
+      "items": {
+       "$ref": "#/components/schemas/SoundSummary"
+      },
+      "title": "Others",
+      "type": "array"
+     },
+     "preferred": {
+      "title": "Preferred",
+      "type": "boolean"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "source_ref": {
+      "title": "Source Ref",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "candidate",
+       "approved",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     },
+     "taxonomy_concept_id": {
+      "title": "Taxonomy Concept Id",
+      "type": "integer"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "concept_id",
+     "taxonomy_concept_id",
+     "name",
+     "category",
+     "action",
+     "family",
+     "asset_id",
+     "asset_kind",
+     "clip",
+     "at",
+     "tags",
+     "duration_s",
+     "status",
+     "preferred",
+     "origin",
+     "sha256",
+     "source",
+     "licence",
+     "url",
+     "source_ref",
+     "created",
+     "decided",
+     "decisions",
+     "others"
+    ],
+    "title": "SoundDetail",
+    "type": "object"
+   },
+   "SoundFacets": {
+    "description": "Counts across all sounds, for filters.",
+    "properties": {
+     "actions": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Actions",
+      "type": "array"
+     },
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "families": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Families",
+      "type": "array"
+     },
+     "statuses": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "title": "Statuses",
+      "type": "array"
+     }
+    },
+    "required": [
+     "statuses",
+     "actions",
+     "families",
+     "categories"
+    ],
+    "title": "SoundFacets",
+    "type": "object"
+   },
+   "SoundIn": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "approve": {
+      "default": false,
+      "title": "Approve",
+      "type": "boolean"
+     },
+     "asset_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asset Id"
+     },
+     "at": {
+      "default": 0.0,
+      "title": "At",
+      "type": "number"
+     },
+     "clip": {
+      "default": "",
+      "title": "Clip",
+      "type": "string"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+     },
+     "origin": {
+      "default": "imported",
+      "title": "Origin",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "source_ref": {
+      "default": "",
+      "title": "Source Ref",
+      "type": "string"
+     },
+     "tags": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     },
+     "wav_base64": {
+      "title": "Wav Base64",
+      "type": "string"
+     }
+    },
+    "required": [
+     "wav_base64",
+     "action",
+     "source",
+     "licence"
+    ],
+    "title": "SoundIn",
+    "type": "object"
+   },
    "SoundOut": {
     "description": "One sound of a model's thing. Its file is at `/api/sounds/{id}.wav`.",
     "properties": {
@@ -3839,6 +4311,310 @@
      "licence"
     ],
     "title": "SoundOut",
+    "type": "object"
+   },
+   "SoundRejectIn": {
+    "properties": {
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "reason": {
+      "default": "",
+      "enum": [
+       "",
+       "incorrect",
+       "unclear",
+       "too_hard",
+       "too_easy",
+       "looks_wrong",
+       "off_brief",
+       "not_needed",
+       "other"
+      ],
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "title": "SoundRejectIn",
+    "type": "object"
+   },
+   "SoundRequestIn": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "asset_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asset Id"
+     },
+     "clip": {
+      "default": "",
+      "title": "Clip",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "tags": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     }
+    },
+    "required": [
+     "name",
+     "action"
+    ],
+    "title": "SoundRequestIn",
+    "type": "object"
+   },
+   "SoundRequestOut": {
+    "description": "A sound request with its live answer derived from the library.",
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "asset_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asset Id"
+     },
+     "clip": {
+      "title": "Clip",
+      "type": "string"
+     },
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "sound_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sound Id"
+     },
+     "state": {
+      "enum": [
+       "answered",
+       "unapproved",
+       "open"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "action",
+     "asset_id",
+     "clip",
+     "tags",
+     "note",
+     "created",
+     "state",
+     "sound_id"
+    ],
+    "title": "SoundRequestOut",
+    "type": "object"
+   },
+   "SoundSummary": {
+    "description": "One sound in a list or `/api/v1/` answer. Its audio file is at `url` (`/api/v1/sounds/{id}.wav`).",
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "asset_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asset Id"
+     },
+     "asset_kind": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asset Kind"
+     },
+     "at": {
+      "title": "At",
+      "type": "number"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "clip": {
+      "title": "Clip",
+      "type": "string"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "duration_s": {
+      "title": "Duration S",
+      "type": "number"
+     },
+     "family": {
+      "title": "Family",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "preferred": {
+      "title": "Preferred",
+      "type": "boolean"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "candidate",
+       "approved",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     },
+     "taxonomy_concept_id": {
+      "title": "Taxonomy Concept Id",
+      "type": "integer"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "concept_id",
+     "taxonomy_concept_id",
+     "name",
+     "category",
+     "action",
+     "family",
+     "asset_id",
+     "asset_kind",
+     "clip",
+     "at",
+     "tags",
+     "duration_s",
+     "status",
+     "preferred",
+     "origin",
+     "sha256",
+     "source",
+     "licence",
+     "url"
+    ],
+    "title": "SoundSummary",
+    "type": "object"
+   },
+   "SoundTagsIn": {
+    "properties": {
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tags"
+    ],
+    "title": "SoundTagsIn",
     "type": "object"
    },
    "StatusIn": {
@@ -5543,9 +6319,440 @@
     "summary": "Put Settings"
    }
   },
+  "/api/sound-requests": {
+   "get": {
+    "operationId": "get_sound_requests_api_sound_requests_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 60,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_SoundRequestOut_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sound Requests"
+   },
+   "post": {
+    "operationId": "post_sound_request_api_sound_requests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SoundRequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundRequestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Sound Request"
+   }
+  },
+  "/api/sound-requests/{request_id}": {
+   "delete": {
+    "operationId": "delete_sound_request_api_sound_requests__request_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "request_id",
+      "required": true,
+      "schema": {
+       "title": "Request Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundRequestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Sound Request"
+   }
+  },
+  "/api/sounds": {
+   "get": {
+    "operationId": "get_sounds_api_sounds_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "family",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Family",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "category",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Category",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "approved",
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "asset_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Asset Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 60,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_SoundSummary_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sounds"
+   },
+   "post": {
+    "operationId": "post_sound_api_sounds_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SoundIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Sound"
+   }
+  },
+  "/api/sounds/actions": {
+   "get": {
+    "operationId": "get_sound_actions_api_sounds_actions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "family",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Family",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SoundAction"
+         },
+         "title": "Response Get Sound Actions Api Sounds Actions Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sound Actions"
+   }
+  },
+  "/api/sounds/facets": {
+   "get": {
+    "operationId": "get_sound_facets_api_sounds_facets_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundFacets"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Sound Facets"
+   }
+  },
+  "/api/sounds/{sound_id}": {
+   "delete": {
+    "operationId": "delete_sound_api_sounds__sound_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Sound"
+   },
+   "get": {
+    "operationId": "get_sound_detail_api_sounds__sound_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sound Detail"
+   }
+  },
   "/api/sounds/{sound_id}.wav": {
    "get": {
-    "operationId": "get_sound_api_sounds__sound_id__wav_get",
+    "operationId": "get_sound_wav_api_sounds__sound_id__wav_get",
     "parameters": [
      {
       "in": "path",
@@ -5580,7 +6787,306 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Get Sound"
+    "summary": "Get Sound Wav"
+   }
+  },
+  "/api/sounds/{sound_id}/approve": {
+   "post": {
+    "operationId": "post_sound_approve_api_sounds__sound_id__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/SoundDecisionNoteIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "B"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Sound Approve"
+   }
+  },
+  "/api/sounds/{sound_id}/decisions": {
+   "get": {
+    "operationId": "get_sound_decisions_api_sounds__sound_id__decisions_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SoundDecisionOut"
+         },
+         "title": "Response Get Sound Decisions Api Sounds  Sound Id  Decisions Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sound Decisions"
+   }
+  },
+  "/api/sounds/{sound_id}/prefer": {
+   "post": {
+    "operationId": "post_sound_prefer_api_sounds__sound_id__prefer_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Sound Prefer"
+   }
+  },
+  "/api/sounds/{sound_id}/reject": {
+   "post": {
+    "operationId": "post_sound_reject_api_sounds__sound_id__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/SoundRejectIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "B"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Sound Reject"
+   }
+  },
+  "/api/sounds/{sound_id}/reopen": {
+   "post": {
+    "operationId": "post_sound_reopen_api_sounds__sound_id__reopen_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/SoundDecisionNoteIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "B"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Sound Reopen"
+   }
+  },
+  "/api/sounds/{sound_id}/tags": {
+   "put": {
+    "operationId": "put_sound_tags_api_sounds__sound_id__tags_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SoundTagsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Sound Tags"
    }
   },
   "/api/system": {
@@ -5599,6 +7105,92 @@
      }
     },
     "summary": "Get System"
+   }
+  },
+  "/api/v1/assets/{asset_id}/sounds": {
+   "get": {
+    "operationId": "get_v1_asset_sounds_api_v1_assets__asset_id__sounds_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "clip",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Clip",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_concept",
+      "required": false,
+      "schema": {
+       "default": true,
+       "title": "Include Concept",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SoundSummary"
+         },
+         "title": "Response Get V1 Asset Sounds Api V1 Assets  Asset Id  Sounds Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get V1 Asset Sounds"
    }
   },
   "/api/v1/concepts/{concept_id}/meta": {
@@ -5908,6 +7500,98 @@
      }
     },
     "summary": "Get Concept Picture"
+   }
+  },
+  "/api/v1/concepts/{concept_id}/sounds": {
+   "get": {
+    "operationId": "get_v1_concept_sounds_api_v1_concepts__concept_id__sounds_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "concept_id",
+      "required": true,
+      "schema": {
+       "title": "Concept Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "asset_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Asset Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "clip",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Clip",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SoundSummary"
+         },
+         "title": "Response Get V1 Concept Sounds Api V1 Concepts  Concept Id  Sounds Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get V1 Concept Sounds"
    }
   },
   "/api/v1/concepts/{concept_id}/still.png": {
@@ -7674,6 +9358,348 @@
      }
     },
     "summary": "Post V1 Request"
+   }
+  },
+  "/api/v1/sound-actions": {
+   "get": {
+    "operationId": "get_sound_actions_api_v1_sound_actions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "family",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Family",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SoundAction"
+         },
+         "title": "Response Get Sound Actions Api V1 Sound Actions Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sound Actions"
+   }
+  },
+  "/api/v1/sound-requests": {
+   "post": {
+    "operationId": "post_sound_request_api_v1_sound_requests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SoundRequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundRequestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Sound Request"
+   }
+  },
+  "/api/v1/sounds": {
+   "get": {
+    "operationId": "get_v1_sounds_api_v1_sounds_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "asset_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Asset Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "clip",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Clip",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SoundSummary"
+         },
+         "title": "Response Get V1 Sounds Api V1 Sounds Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get V1 Sounds"
+   }
+  },
+  "/api/v1/sounds/best.wav": {
+   "get": {
+    "operationId": "get_v1_best_sound_wav_api_v1_sounds_best_wav_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "asset_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Asset Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "clip",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Clip",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "audio/wav": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get V1 Best Sound Wav"
+   }
+  },
+  "/api/v1/sounds/{sound_id}.wav": {
+   "get": {
+    "operationId": "get_sound_wav_api_v1_sounds__sound_id__wav_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "audio/wav": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sound Wav"
+   }
+  },
+  "/api/v1/sounds/{sound_id}/meta": {
+   "get": {
+    "operationId": "get_v1_sound_meta_api_v1_sounds__sound_id__meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sound_id",
+      "required": true,
+      "schema": {
+       "title": "Sound Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundSummary"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get V1 Sound Meta"
    }
   },
   "/api/v1/sources/{source_ref}/meta": {

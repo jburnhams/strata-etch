@@ -4,6 +4,18 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26
 
+**First-class sounds library, separate from visual assets** (branch `feat/sounds-library`, PR 72).
+Asked: keep `assets` strictly for visual assets (`Picture` and `Model`), give `sounds` the same review workflow as visual assets, link sounds to assets/animations/variants, and govern sound actions from `strata-taxonomy` (AudioSet-backed `sound-actions` list).
+
+- `src/etch/models.py`, **new** `src/etch/migrations/20261225_758a4d10fdef_sounds_workflow_and_links.py`: `Sound` inherits `AssetRow` with `asset_id` (optional link to a picture or model), `action` (`String(60)`), `clip`, `at`, `duration_s`, `origin`; **new** `SoundDecision` (`sound_decisions`) and `SoundRequest` (`sound_requests`). Pre-existing rows backfill to `status = 'approved'`.
+- `src/etch/words.py`: loads and caches `sound-actions` from `strata-taxonomy` (`GET /api/v1/lists/sound-actions`) with alias resolution (`boing` → `bounce`, `ribbit` → `croak`) and graceful 404 fallback to the 8 animation actions.
+- `src/etch/settings.py`: `sound_files()` (`ETCH_SOUNDS_DIR`, defaulting to `model_files()` so existing WAV blobs need no move).
+- **new** `src/etch/sounds.py`, **new** `src/etch/sounds_api.py`, **new** `src/etch/sound_cli.py`: review workflow (`candidate`, `approved`, `rejected`, `reopen`, scoped `prefer` per `(concept, action, asset, clip)`), multiple approved takes per slot, specificity lookup (asset + clip + tag fallback), live `sound_requests`, `/api/sounds*` and `/api/v1/*` sound routes, and `etch sound ...` CLI commands.
+- `src/etch/solid/sounds.py`, `src/etch/solid/adopt.py`, `src/etch/solid/api.py`, `src/etch/server/app.py`, `src/etch/cli.py`: `solid/sounds.py` delegates to `etch.sounds`; `solid/adopt.py` matches `Sound.asset_id.is_(None)` and inserts adopted `strata-threedee` sounds with `status="approved"`; removed duplicate `/api/sounds/{sound_id}.wav` from `solid/api.py`; registered sound routes and CLI commands.
+- `tests/conftest.py`, `tests/unit/test_solid_sounds.py`, `tests/unit/test_solid_adopt.py`, **new** `tests/unit/test_sounds.py`: served `sound-actions` in `TestTaxonomy`, replaced `"moo"` with `"zorkblat"` in invalid-action tests, asserted adopted sounds are `approved`, and added unit coverage for actions, review workflow, specificity, HTTP routes, requests, and CLI.
+- `web/openapi.json`, `web/src/api.generated.ts`: regenerated for the new sound routes. Web UI screens follow in a separate PR.
+- Addressed `strata-agent` review `6513640769`: honored requested approval when re-adding an existing unapproved sound in `src/etch/sounds.py` (with regression test in `tests/unit/test_sounds.py`), pushed `order_by`/`limit` into SQL in `sounds.page()`, replaced the N+1 concept lookup in `sounds.facets()` with a joined `group_by` on `Concept.ref`, and shared the duplicated public/operator route handlers in `src/etch/sounds_api.py`.
+
 **strata-threedee's data can be copied into Etch** (branch `claude/project-thread-fjdgd7`, PR 70), for the switch.
 
 - `src/etch/solid/adopt.py` (**new**) and `etch models adopt`: copies packs, models, decisions, sounds and their files. Concepts match on strata-taxonomy's id, each model keeps its old number as `legacy_id`, and it can be run again to pick up later decisions.

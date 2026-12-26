@@ -128,12 +128,22 @@ def adopt(db: Session, url: str, files: str, copy: bool = True) -> Report:
         bring(row["sha256"], ".wav")
         concept, action, at, sha = concepts[row["concept_id"]], row["action"], row["at"], row["sha256"]
         same = select(Sound.id).where(
-            Sound.concept_id == concept, Sound.action == action, Sound.at == at, Sound.sha256 == sha
+            Sound.concept_id == concept,
+            Sound.asset_id.is_(None),
+            Sound.action == action,
+            Sound.at == at,
+            Sound.sha256 == sha,
         )
         if db.scalar(same) is None:
             db.add(
                 Sound(
-                    concept_id=concept, action=action, at=at, sha256=sha, source=row["source"], licence=row["licence"]
+                    concept_id=concept,
+                    action=action,
+                    at=at,
+                    sha256=sha,
+                    source=row["source"],
+                    licence=row["licence"],
+                    status="approved",
                 )
             )
             report.sounds += 1
