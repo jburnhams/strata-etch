@@ -13,12 +13,14 @@ from etch.solid import importer, library, real
 def test_the_packs_in_the_repository_are_whole():
     packs = importer.packs()
     assert set(packs) == {
+        "animals",
         "kaykit-city",
         "kaykit-furniture",
         "kaykit-restaurant",
         "low-poly",
         "made",
         "movers",
+        "theatre",
         "usdcraft",
     }
     meant: dict[str, str] = {}
@@ -33,6 +35,14 @@ def test_the_packs_in_the_repository_are_whole():
     # Each name has a plain model, so asking for it without a variant is never answered with a slice of it.
     variants = {(e.name, e.variant) for m in packs.values() for e in m.models}
     assert {n for n in names if (n, "") not in variants} == set()
+    # Every declared part list must be structurally valid before import time.
+    from strata_python import colours
+
+    for m in packs.values():
+        for e in m.models:
+            if e.parts:
+                parts = [colours.Part.model_validate(part) for part in e.parts]
+                colours.check_parts(parts)
 
 
 def test_a_pack_goes_in_with_what_was_measured(db_session: Session):
@@ -289,3 +299,129 @@ def test_reverting_to_previously_rejected_superseded_bytes_returns_candidate(lib
     restored = library.detail(library_db, first.id)
     assert restored.status == "candidate"
     assert library.detail(library_db, b_model.id).status == "superseded"
+
+
+def test_entry_parts_are_validated_stored_and_updated_idempotently(db_session: Session):
+    import json
+    import struct
+
+    from strata_python import colours
+    from strata_python.model3d import gltf
+
+    files = pack_files()
+    raw = gltf.pack(files["carrot.gltf"], lambda p: files[p])
+    doc, rest = colours.read_glb(raw)
+    doc["materials"] = [{"name": "body", "pbrMetallicRoughness": {"baseColorFactor": [1.0, 0.5, 0.0, 1.0]}}]
+    body_bytes = json.dumps(doc, separators=(",", ":")).encode()
+    body_bytes += b" " * (-len(body_bytes) % 4)
+    named_glb = (
+        struct.pack("<4sIII4s", b"glTF", 2, 20 + len(body_bytes) + len(rest), len(body_bytes), b"JSON")
+        + body_bytes
+        + rest
+    )
+    files["carrot.glb"] = named_glb
+    files["carrot_cut.glb"] = named_glb
+    mat_names = ["body"]
+    entry = ENTRIES[0].model_copy(
+        update={
+            "parts": [
+                {
+                    "id": "body",
+                    "default": "#ffffff",
+                    "main": True,
+                    "any_colour": True,
+                    "materials": [mat_names[0]],
+                }
+            ]
+        }
+    )
+    bad = ENTRIES[1].model_copy(
+        update={
+            "parts": [
+                {
+                    "id": "body",
+                    "default": "#ffffff",
+                    "main": True,
+                    "any_colour": True,
+                    "materials": ["no_such_material"],
+                }
+            ]
+        }
+    )
+    manifest = a_pack(models=[entry, bad], ext=".glb")
+    r = importer.load(db_session, "shapes", manifest, lambda p: files[p])
+    assert (r.added, r.replaced, r.already_there) == (1, 0, 0)
+    assert len(r.skipped) == 1
+    assert "no_such_material" in r.skipped[0] or "not in the file" in r.skipped[0]
+
+    # Stored on new Model row.
+    m = library.find(db_session, "carrot")
+    assert m.parts
+    assert m.parts[0].id == "body"
+    assert m.parts[0].main is True
+
+    # Re-importing the exact same bytes updates parts without replacing the model.
+    updated_entry = ENTRIES[0].model_copy(
+        update={
+            "parts": [
+                {
+                    "id": "renamed",
+                    "default": "#ffffff",
+                    "main": True,
+                    "any_colour": True,
+                    "materials": [mat_names[0]],
+                }
+            ]
+        }
+    )
+    r2 = importer.load(db_session, "shapes", a_pack(models=[updated_entry], ext=".glb"), lambda p: files[p])
+    assert (r2.added, r2.replaced, r2.already_there, r2.skipped) == (0, 0, 1, [])
+    m2 = library.find(db_session, "carrot")
+    assert m2.id == m.id
+    assert m2.parts
+    assert m2.parts[0].id == "renamed"
+
+
+def test_theatre_pack_defaults_match_builder_palettes():
+    import ast
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parents[2] / "makers" / "theatre.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    palettes: dict[str, dict[str, str]] = {}
+    for node in tree.body:
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id.endswith("_PALETTE")
+        ):
+            palettes[node.targets[0].id] = ast.literal_eval(node.value)
+
+    expected = {
+        "theatre stage": {
+            "curtains": f"#{palettes['STAGE_PALETTE']['curtains'].lower()}",
+            "arch": f"#{palettes['STAGE_PALETTE']['arch'].lower()}",
+            "wood": f"#{palettes['STAGE_PALETTE']['wood'].lower()}",
+        },
+        "theatre audience": {
+            "silhouette": f"#{palettes['AUDIENCE_PALETTE']['silhouette'].lower()}",
+            "seats": f"#{palettes['AUDIENCE_PALETTE']['seats'].lower()}",
+        },
+        "tomato": {
+            "skin": f"#{palettes['TOMATO_PALETTE']['skin'].lower()}",
+            "stem": f"#{palettes['TOMATO_PALETTE']['stem'].lower()}",
+        },
+        "chair": {
+            "frame": f"#{palettes['CHAIR_PALETTE']['frame'].lower()}",
+            "cushion": f"#{palettes['CHAIR_PALETTE']['cushion'].lower()}",
+        },
+    }
+    theatre_pack = importer.packs()["theatre"]
+    for entry in theatre_pack.models:
+        actual = {p["id"]: p["default"] for p in entry.parts}
+        assert actual == expected[entry.name]
+
+
+def test_validate_glb_parts_returns_empty_without_parts():
+    assert importer.validate_glb_parts(b"", []) == []
