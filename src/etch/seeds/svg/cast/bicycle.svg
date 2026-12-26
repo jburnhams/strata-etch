@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g id="wheels">
+    <circle cx="118" cy="350" r="82" fill="none" stroke="#2d333b" stroke-width="24"/>
+    <circle cx="118" cy="350" r="56" fill="none" stroke="#b8c1cc" stroke-width="6"/>
+    <path d="M118 294v112M62 350h112M78 310l80 80M158 310l-80 80" stroke="#b8c1cc" stroke-width="4"/>
+    <circle cx="394" cy="350" r="82" fill="none" stroke="#2d333b" stroke-width="24"/>
+    <circle cx="394" cy="350" r="56" fill="none" stroke="#b8c1cc" stroke-width="6"/>
+    <path d="M394 294v112M338 350h112M354 310l80 80M434 310l-80 80" stroke="#b8c1cc" stroke-width="4"/>
+  </g>
+  <g id="frame">
+    <path d="M118 350l92-122h130l54 122M210 228l34 122H118M340 228l-96 122" fill="none" stroke="#3b82d6" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M210 228l-14-36" stroke="#3b82d6" stroke-width="18" stroke-linecap="round"/>
+    <path d="M340 228l-16-66" stroke="#3b82d6" stroke-width="18" stroke-linecap="round"/>
+  </g>
+  <g id="parts">
+    <path d="M158 192h74" stroke="#7a4b2a" stroke-width="24" stroke-linecap="round"/>
+    <path d="M300 162h54c18 0 24 14 24 24" fill="none" stroke="#2d333b" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="244" cy="350" r="22" fill="#6e7781"/>
+    <circle cx="118" cy="350" r="14" fill="#6e7781"/>
+    <circle cx="394" cy="350" r="14" fill="#6e7781"/>
+    <circle cx="352" cy="148" r="12" fill="#f7c93e"/>
+  </g>
+</svg>

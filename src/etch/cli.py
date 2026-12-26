@@ -15,6 +15,7 @@
     etch approve ID / etch unapprove ID / etch reject ID [--reason WHY] [--note TEXT]                                        set a picture's status
     etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
     etch parts ID [FILE]                                                       show or set what can be recoloured
+    etch regions ID [FILE | --clear]                                           show or set named 0..1 regions/anchors
     etch propose-parts [--sheet F] [--apply] [--only F] [--leave ID]                      propose parts by rule, for a person to check
     etch decisions ID [--json]                                               show the picture's review audit history
     etch requests                                                              list requests and their answers
@@ -438,6 +439,32 @@ def cmd_parts(args: argparse.Namespace) -> int:
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]))
     print(json.dumps([p.model_dump(mode="json", exclude_defaults=True) for p in found], indent=1))
+    return 0
+
+
+def cmd_regions(args: argparse.Namespace) -> int:
+    """Show a picture's normalised 0..1 regions, replace them from a JSON file, or clear them."""
+    if args.file and args.clear:
+        sys.exit("Pass either a JSON file or --clear, not both.")
+    try:
+        with db.session() as s:
+            if args.clear:
+                found = concepts.set_regions(s, args.id, [])
+            elif args.file:
+                declared = json.loads(Path(args.file).read_text(encoding="utf-8"))
+                if not isinstance(declared, list):
+                    raise ValueError("Regions file must contain a JSON list.")
+                found = concepts.set_regions(
+                    s, args.id, [specs.PictureRegion.model_validate(r) for r in cast("list[Any]", declared)]
+                )
+            else:
+                pic = s.get(Picture, args.id)
+                if pic is None:
+                    raise KeyError(f"There is no picture {args.id}.")
+                found = specs.parse_regions(pic.regions) or []
+    except (KeyError, ValueError, OSError) as e:
+        sys.exit(str(e.args[0]) if isinstance(e, KeyError) else str(e))
+    print(json.dumps([r.model_dump(mode="json", exclude_none=True) for r in found], indent=1))
     return 0
 
 
@@ -958,6 +985,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "target", nargs="*", help="load: a JSON file (default: the seed); approve, reject: look ids, or all"
     )
     mt.set_defaults(fn=cmd_materials)
+    rn = sub.add_parser("regions", help="show or set normalised 0..1 regions/anchors on a picture")
+    rn.add_argument("id", type=int)
+    rn.add_argument("file", nargs="?", help="JSON list of PictureRegion objects")
+    rn.add_argument("--clear", action="store_true", help="remove all regions from the picture")
+    rn.set_defaults(fn=cmd_regions)
     pp = sub.add_parser("propose-parts", help="propose what can be recoloured, by rule, for a person to look over")
     pp.add_argument("--concept", type=int, action="append", help="a strata-taxonomy id; repeatable (default: all)")
     pp.add_argument("--sheet", help="write an HTML page showing each proposal in colour")
