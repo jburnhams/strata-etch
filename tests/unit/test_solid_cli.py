@@ -94,7 +94,7 @@ def test_a_picture_in_a_look(checkout: str, tmp_path: Path, monkeypatch: pytest.
 
 
 def test_seed_taxonomy_cli(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]):
-    from strata_python.client import Unavailable
+    from strata_python.client import Rejected, Unavailable
 
     from etch.solid import real
 
@@ -110,9 +110,16 @@ def test_seed_taxonomy_cli(monkeypatch: pytest.MonkeyPatch, capsys: pytest.Captu
     assert cli.main(["models", "seed-taxonomy", "--apply"]) == 0
     assert "seeded 1 world records" in capsys.readouterr().out
 
-    def fail(*_a: object, **_kw: object) -> real.SeedReport:
+    def fail_down(*_a: object, **_kw: object) -> real.SeedReport:
         raise Unavailable("down")
 
-    monkeypatch.setattr(real, "seed_taxonomy_sizes", fail)
-    with pytest.raises(SystemExit, match="did not accept sizes"):
+    monkeypatch.setattr(real, "seed_taxonomy_sizes", fail_down)
+    with pytest.raises(SystemExit, match="is unavailable"):
+        cli.main(["models", "seed-taxonomy"])
+
+    def fail_rejected(*_a: object, **_kw: object) -> real.SeedReport:
+        raise Rejected(400, "bad")
+
+    monkeypatch.setattr(real, "seed_taxonomy_sizes", fail_rejected)
+    with pytest.raises(SystemExit, match="rejected sizes"):
         cli.main(["models", "seed-taxonomy"])

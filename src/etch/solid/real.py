@@ -84,13 +84,22 @@ def sizes_from_concepts(concepts: Iterable[Concept]) -> dict[tuple[str, str], Si
                 and facts.mass_kg is not None
                 and facts.mass_kg >= 0
             ):
-                out[(concept.name, variant)] = Size(
+                size = Size(
                     measure=facts.measure,
                     metres=facts.size_m,
                     kg=facts.mass_kg,
                     friction=facts.friction,
                     restitution=facts.restitution,
                 )
+                out[(concept.name, variant)] = size
+                var_tags = set(variant.split())
+                for alias in concept.names:
+                    if alias.source in {"keyword", "merged-word"}:
+                        continue
+                    alias_tags = set(alias.tags.split())
+                    if alias_tags <= var_tags:
+                        remaining = " ".join(sorted(var_tags - alias_tags))
+                        out.setdefault((alias.text, remaining), size)
     return out
 
 
@@ -171,7 +180,7 @@ def seed_taxonomy_sizes(
             else (
                 existing.restitution
                 if existing and existing.restitution is not None
-                else (0.7 if size.measure == "d" else None)
+                else (BOUNCY["restitution"] if size.measure == "d" else None)
             ),
             friction=size.friction if size.friction is not None else (existing.friction if existing else None),
             typical_materials=existing.typical_materials if existing else (),

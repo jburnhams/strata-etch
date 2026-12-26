@@ -187,3 +187,105 @@ def test_a_pack_waiting_for_a_person_is_filed_as_candidates_and_kept_as_it_came(
     r = importer.load(db_session, "shapes", a_pack(review=True, own_physics=True), reader())
     assert r.added == 4
     assert {m.status for m in db_session.scalars(select(Model))} == {"candidate"}
+
+
+def test_packs_from_taxonomy_applies_overlay_and_falls_back(monkeypatch: pytest.MonkeyPatch):
+    from strata_python.client import Unavailable
+    from strata_python.clients.taxonomy import Concept, WorldFacts
+
+    from etch import words
+
+    sample_packs = importer.packs()
+    target_entry = next(
+        e for m in sample_packs.values() if not m.own_physics for e in m.models if e.size is not None and not e.variant
+    )
+    concept = Concept(
+        id=1,
+        name=target_entry.name,
+        heading=target_entry.name,
+        plural="",
+        kind="illustration",
+        category="",
+        subject_group="",
+        meaning="",
+        description="",
+        variants="",
+        names=(),
+        merged={},
+        world=WorldFacts(
+            measure=target_entry.size.measure,
+            size_m=target_entry.size.metres + 0.25,
+            mass_kg=target_entry.size.kg + 1.0,
+            friction=0.88,
+        ),
+        world_variants={},
+    )
+
+    class OkVocab:
+        def all(self) -> list[Concept]:
+            return [concept]
+
+    class DownVocab:
+        def all(self) -> list[Concept]:
+            raise Unavailable("offline")
+
+    monkeypatch.setattr(words, "VOCABULARY", OkVocab())
+    overlaid = importer.packs(from_taxonomy=True)
+    got = next(
+        e
+        for m in overlaid.values()
+        if not m.own_physics
+        for e in m.models
+        if e.name == target_entry.name and not e.variant
+    )
+    assert got.size == real.Size(
+        target_entry.size.measure,
+        target_entry.size.metres + 0.25,
+        target_entry.size.kg + 1.0,
+        friction=0.88,
+    )
+
+    monkeypatch.setattr(words, "VOCABULARY", DownVocab())
+    fallback = importer.packs(from_taxonomy=True)
+    kept = next(
+        e
+        for m in fallback.values()
+        if not m.own_physics
+        for e in m.models
+        if e.name == target_entry.name and not e.variant
+    )
+    assert kept.size == target_entry.size
+
+
+def test_reverting_to_previously_superseded_bytes_replaces_active_model(library_db: Session):
+    first = library.find(library_db, "carrot")
+    assert first.height == 1
+    files_b = pack_files() | box("carrot", {"scale": [1, 7, 1]})
+    moved = importer.load(library_db, "shapes", a_pack(revision="b" * 40), reader(files_b))
+    assert (moved.added, moved.replaced, moved.already_there) == (0, 1, 3)
+    b_model = library.find(library_db, "carrot")
+    assert b_model.height == 7
+
+    reverted = importer.load(library_db, "shapes", a_pack(revision="a" * 40), reader())
+    assert (reverted.added, reverted.replaced, reverted.already_there) == (0, 1, 3)
+    restored = library.find(library_db, "carrot")
+    assert (restored.id, restored.height, restored.status) == (first.id, 1, "approved")
+    assert library.detail(library_db, b_model.id).status == "superseded"
+
+
+def test_reverting_to_previously_rejected_superseded_bytes_returns_candidate(library_db: Session):
+    first = library.find(library_db, "carrot")
+    library.decide(library_db, first.id, "reopen")
+    library.decide(library_db, first.id, "reject")
+    files_b = pack_files() | box("carrot", {"scale": [1, 7, 1]})
+    importer.load(library_db, "shapes", a_pack(revision="b" * 40), reader(files_b))
+    b_model = library.detail(library_db, 5)
+    assert (b_model.height, b_model.status) == (7, "candidate")
+    library.decide(library_db, b_model.id, "approve")
+    assert library.detail(library_db, first.id).status == "superseded"
+
+    reverted = importer.load(library_db, "shapes", a_pack(revision="a" * 40), reader())
+    assert (reverted.added, reverted.replaced, reverted.already_there) == (0, 1, 3)
+    restored = library.detail(library_db, first.id)
+    assert restored.status == "candidate"
+    assert library.detail(library_db, b_model.id).status == "superseded"

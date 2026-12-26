@@ -80,8 +80,10 @@ def cmd_seed_taxonomy(args: argparse.Namespace) -> int:
             create_missing=args.create_missing,
             apply=args.apply,
         )
-    except (Unavailable, Rejected) as e:
-        sys.exit(f"strata-taxonomy at {client.url()} did not accept sizes: {e}")
+    except Unavailable as e:
+        sys.exit(f"strata-taxonomy at {client.url()} is unavailable: {e}")
+    except Rejected as e:
+        sys.exit(f"strata-taxonomy at {client.url()} rejected sizes: {e}")
     verb = "seeded" if args.apply else "would seed"
     print(
         f"{verb} {r.seeded} world records ({r.matched} matched, {r.skipped_measured} measured kept, "
