@@ -1,0 +1,114 @@
+"""Bakes Infinigen materials onto a model's parts. Not imported by the app: run by `textures.bake` with the Python in
+ETCH_INFINIGEN_PYTHON (3.11 with `infinigen` installed, which this project's 3.13 cannot take), as
+`bake_worker.py IN.glb OUT.glb SIZE MATERIAL=module:preset ...`."""
+
+# Blender and Infinigen ship no types this Python can read: it is checked by running it (tests/unit/test_textures.py).
+# pyright: basic, reportMissingImports=false, reportMissingModuleSource=false, reportAttributeAccessIssue=false
+import importlib
+import os
+import sys
+import time
+
+import bpy  # ty: ignore[import-not-found]
+import procfunc as pf  # ty: ignore[import-not-found]
+
+src, out, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
+wanted = dict(a.split("=", 1) for a in sys.argv[4:])
+
+start = time.time()
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=src)
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+scene.cycles.samples = 4
+
+
+def paint(target: str, recipe: str, unwrap: str) -> None:
+    """One part: its own unwrap and its own three images."""
+    module, preset = recipe.split(":")
+    build = getattr(importlib.import_module(f"infinigen2.shaders.{module}"), preset)
+    painted = [o for o in scene.objects if o.type == "MESH" and any(m and m.name == target for m in o.data.materials)]
+    if not painted:
+        sys.exit(f"No mesh is drawn in {target!r}.")
+
+    # One material, built from the point's place in the object, shared by every mesh that is drawn in it.
+    holder = bpy.data.objects.new("holder", bpy.data.meshes.new("holder"))
+    scene.collection.objects.link(holder)
+    pf.ops.object.set_material(pf.MeshObject(holder), build(vector=pf.nodes.shader.coord().object))
+    made = holder.material_slots[0].material
+    bpy.data.objects.remove(holder)
+
+    images = {k: bpy.data.images.new(k, size, size) for k in ("DIFFUSE", "ROUGHNESS", "NORMAL")}
+    for k in ("ROUGHNESS", "NORMAL"):
+        images[k].colorspace_settings.name = "Non-Color"
+    spare = bpy.data.images.new("spare", 4, 4)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in painted:
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        for i, m in enumerate(o.data.materials):
+            if m and m.name == target:
+                o.data.materials[i] = made
+        layer = o.data.uv_layers.new(name=unwrap)
+        o.data.uv_layers.active = layer
+    # Unwrap only the painted faces, of all the meshes together, so that they share the texture without overlapping.
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="DESELECT")
+    for o in painted:
+        o.active_material_index = list(o.data.materials).index(made)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.material_slot_select()
+    bpy.ops.uv.smart_project(island_margin=0.01)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    # Blender bakes every material of a selected mesh, so the others are given somewhere to throw theirs.
+    others = {m for o in painted for m in o.data.materials if m and m != made}
+    targets = {}
+    for m in {made, *others}:
+        m.use_nodes = True
+        node = m.node_tree.nodes.new("ShaderNodeTexImage")
+        m.node_tree.nodes.active = node
+        targets[m] = node
+        if m != made:
+            node.image = spare
+    for kind, options in (("DIFFUSE", {"pass_filter": {"COLOR"}}), ("ROUGHNESS", {}), ("NORMAL", {})):
+        targets[made].image = images[kind]
+        bpy.ops.object.bake(type=kind, **options)
+        images[kind].pack()
+    for m in others:
+        m.node_tree.nodes.remove(targets[m])
+
+    flat = bpy.data.materials.new(f"{preset}")
+    flat.use_nodes = True
+    tree = flat.node_tree
+    shader = tree.nodes["Principled BSDF"]
+    uv = tree.nodes.new("ShaderNodeUVMap")
+    uv.uv_map = unwrap
+
+    def texture(kind):
+        node = tree.nodes.new("ShaderNodeTexImage")
+        node.image = images[kind]
+        tree.links.new(uv.outputs["UV"], node.inputs["Vector"])
+        return node
+
+    tree.links.new(texture("DIFFUSE").outputs["Color"], shader.inputs["Base Color"])
+    tree.links.new(texture("ROUGHNESS").outputs["Color"], shader.inputs["Roughness"])
+    bump = tree.nodes.new("ShaderNodeNormalMap")
+    bump.uv_map = unwrap
+    tree.links.new(texture("NORMAL").outputs["Color"], bump.inputs["Color"])
+    tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+    for o in painted:
+        for i, m in enumerate(o.data.materials):
+            if m == made:
+                o.data.materials[i] = flat
+
+
+# A UV map of its own for each: two parts of one mesh would otherwise be read with the first one's unwrap.
+for n, (target, recipe) in enumerate(wanted.items()):
+    paint(target, recipe, f"baked{n}")
+bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_image_format="JPEG", export_image_quality=85)
+print(f"baked in {time.time() - start:.1f}s")
+# Blender as a module can crash while the interpreter shuts down, after the file is written: leave without that.
+sys.stdout.flush()
+os._exit(0)

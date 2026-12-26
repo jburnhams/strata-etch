@@ -56,6 +56,12 @@ def stills() -> str:
     return os.path.join(SETTINGS.home(), "stills")
 
 
+def infinigen_python() -> str:
+    """A Python 3.11 that has `infinigen`, for textured materials; empty when there is none. An environment variable for
+    the same reason as `blender_python`."""
+    return os.environ.get("ETCH_INFINIGEN_PYTHON", "")
+
+
 def blender_python() -> str:
     """A Python that has bpy, for realistic stills; empty when there is none. An environment variable and not a setting:
     it names a program the server runs, which no request may change."""

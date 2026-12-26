@@ -14,6 +14,7 @@ from strata_python import colours, materials
 from strata_python.clients.taxonomy import Material
 from strata_python.contracts import ApiModel
 
+from etch import textures
 from etch.colours import NAMES, parts_of
 from etch.models import MaterialLook, Model
 from etch.words import VOCABULARY
@@ -32,6 +33,7 @@ class Offer(ApiModel):
     metallic: float
     roughness: float
     status: str
+    textured: bool  # it can be asked for with `texture=`
 
 
 def _known() -> dict[int, Material]:
@@ -53,6 +55,7 @@ def listed(db: Session, status: Status = "approved") -> list[Offer]:
             metallic=r.metallic,
             roughness=r.roughness,
             status=r.status,
+            textured=r.recipe is not None,
         )
         for r in rows
         if r.concept_id in known
@@ -67,14 +70,17 @@ def load(db: Session, file: Path = SEED) -> list[int]:
     unknown = sorted(r["name"] for r in rows if r["name"] not in by_name)
     if unknown:
         raise ValueError(f"strata-taxonomy has no material called {', '.join(unknown)}.")
-    held = {(r.concept_id, r.colour, r.metallic, r.roughness) for r in db.scalars(select(MaterialLook))}
+    held = {(r.concept_id, r.colour, r.metallic, r.roughness): r for r in db.scalars(select(MaterialLook))}
     added: list[MaterialLook] = []
     for r in rows:
         # Validated as the painter will read it, so a bad value fails here and not at the first request.
-        look = materials.Look.model_validate(r)
+        recipe = textures.check_recipe(r["recipe"]) if r.get("recipe") else None
+        look = materials.Look.model_validate({k: v for k, v in r.items() if k != "recipe"})
         of = (by_name[look.name], colours.hex_value(look.colour), look.metallic, look.roughness)
-        if of not in held:
-            added.append(MaterialLook(concept_id=of[0], colour=of[1], metallic=of[2], roughness=of[3]))
+        if of in held:
+            held[of].recipe = recipe or held[of].recipe  # a surface found later for a look already held
+        else:
+            added.append(MaterialLook(concept_id=of[0], colour=of[1], metallic=of[2], roughness=of[3], recipe=recipe))
     db.add_all(added)
     db.commit()
     return [a.id for a in added]
@@ -124,25 +130,62 @@ def _named(word: str, offers: list[Offer]) -> Offer:
 
 
 def paint_model(
-    db: Session, m: Model, glb: bytes, colour: colours.ColourRequest, wanted: Mapping[str | None, str]
+    db: Session,
+    m: Model,
+    glb: bytes,
+    colour: colours.ColourRequest,
+    wanted: Mapping[str | None, str],
+    texture: int | None = None,
 ) -> tuple[bytes, str]:
     """A model's file in the colours and materials asked, and one spelling of the choice. A part given both is drawn in
-    the material, in that colour."""
+    the material, in that colour. With `texture` (a size in pixels) the materials that have a surface are baked on."""
     parts = parts_of(m)
     chosen = colours.resolve(parts, colour.asked(), NAMES)
     main = next((p for p in parts if p.main), parts[0] if len(parts) == 1 else None)
     offers = listed(db)
     looks: dict[str, materials.Look] = {}
+    recipes: dict[str, str] = {}
+    said: dict[str, str] = {}
     for part, word in wanted.items():
         to = main if part is None else next((p for p in parts if p.id == part), None)
         if to is None:
             have = ", ".join(p.id for p in parts) or "none declared"
             raise ValueError(f"This model has no {'main' if part is None else part} part. Its parts: {have}.")
         o = _named(word, offers)
+        name = said[to.id] = o.name
+        recipe = db.get_one(MaterialLook, o.id).recipe if texture is not None else None
+        if recipe:
+            if to.id in chosen:
+                raise ValueError("A textured material has its own colour: ask for a colour or a texture, not both.")
+            # A name no file already has, which is how the baker finds what to replace.
+            name = f"etch-bake-{to.id}"
+            recipes[name] = recipe
         looks[to.id] = materials.Look(
-            name=o.name, colour=chosen.get(to.id, o.colour), metallic=o.metallic, roughness=o.roughness
+            name=name, colour=chosen.get(to.id, o.colour), metallic=o.metallic, roughness=o.roughness
         )
-    painted = colours.recolour_glb(glb, parts, {k: v for k, v in chosen.items() if k not in looks})
-    said = [f"{PART_PREFIX}{part}={look.name}" for part, look in sorted(looks.items())]
-    key = colours.key(parts, chosen)
-    return materials.with_materials(painted, parts, looks), ";".join([s for s in (key, *said) if s])
+    if texture is not None and not recipes:
+        raise ValueError("None of those materials has a texture; ask without `texture`.")
+    body = colours.recolour_glb(glb, parts, {k: v for k, v in chosen.items() if k not in looks})
+    body = materials.with_materials(body, parts, looks)
+    if texture is not None:
+        with open(textures.bake(body, recipes, texture), "rb") as f:
+            body = f.read()
+    words = [colours.key(parts, chosen), *(f"{PART_PREFIX}{part}={name}" for part, name in sorted(said.items()))]
+    if texture is not None:
+        words.append(f"texture={texture}")
+    return body, ";".join(w for w in words if w)
+
+
+def bake_ahead(db: Session, models: list[tuple[Model, bytes]], sizes: tuple[int, ...] = textures.AHEAD) -> list[str]:
+    """Bake the main part of each model in every textured look, so that the first request is already a file. What could
+    not be baked, and why."""
+    failed: list[str] = []
+    textured = [o for o in listed(db) if o.textured]
+    for m, glb in models:
+        for o in textured:
+            for size in sizes:
+                try:
+                    paint_model(db, m, glb, colours.ColourRequest(), {None: o.name}, size)
+                except ValueError as e:
+                    failed.append(f"model {m.id}, {o.name}, {size}: {e}")
+    return failed
