@@ -135,7 +135,7 @@ def propose(
         and (concept_ids is None or {c.said.id, *c.said.merged} & set(concept_ids))
     ]
     things: dict[int, Colouring] = {}
-    for some in batched(sorted({c.said.id for _, c in wanted}), 100):
+    for some in batched(sorted({c.said.id for _, c in wanted}), 100, strict=False):
         things.update({t.concept_id: t for t in colouring(some)})
     out: list[Proposal] = []
     for p, c in wanted:
