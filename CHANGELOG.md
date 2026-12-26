@@ -12,6 +12,7 @@ Asked: make it easy to choose between materials and colours, let a model with no
 - `web/src/mocks/models/handlers.ts`, `tests/unit/test_materials.py`, `web/tests/integration/ModelScreen.test.tsx`, README.md, `web/openapi.json`, `web/src/api.generated.ts`.
 - Parts made of texture patches can now take a material (strata-python 1.6.7), correcting the README.
 - `pyproject.toml`, `uv.lock`: strata-python 1.6.7 or later.
+- `web/tests/visual/baselines/`: rewritten on the CI runner; the model screens gained the pickers.
 
 ## 2026-12-26 (materials load on the live taxonomy)
 
