@@ -52,6 +52,10 @@ class PhysicsBody(ApiModel):
     radius: float | None = Field(default=None, gt=0.005, le=5, description="metres, of a round thing")
     length: float | None = Field(default=None, gt=0.05, le=50, description="metres from the pivot, of a hanging thing")
     mass: float = Field(gt=0, le=1000, description="kilograms")
+    width: float | None = Field(
+        default=None, gt=0, le=200, description="metres across the real thing, to scale a scene"
+    )
+    lift: float = Field(default=0, ge=0, le=2, description="upward pull as a share of its weight: over 1 it rises")
     friction: float = Field(default=0.6, ge=0, le=2)
     restitution: float = Field(default=0.8, ge=0, le=1, description="bounciness")
     linear_damping: float = Field(default=0.4, ge=0, le=10)

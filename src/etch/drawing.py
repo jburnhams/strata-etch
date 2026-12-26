@@ -23,7 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
-from etch import coded, picmatch, settings
+from etch import coded, picmatch, settings, tags
 from etch.assets import resolve_concept
 from etch.iconsets import refuse_icon_set
 from etch.models import Concept, DrawingJob, Look, Picture, PictureSpecRecord
@@ -308,6 +308,7 @@ def _store(db: Session, job: DrawingJob, candidate: dict[str, Any] | None, trans
     job.status = "stored"
     db.commit()  # the picture is kept before the hand-back, so a failed hand-back never loses or duplicates it
     _check(db, picture.id)
+    _parts_drawn(db, picture.id, picture.svg)
     try:
         transport(
             "POST",
@@ -316,6 +317,17 @@ def _store(db: Session, job: DrawingJob, candidate: dict[str, Any] | None, trans
         )
     except DrawingError as e:
         job.failure = f"Stored as picture #{picture.id}, but strata-agent did not take the receipt: {e}"[:400]
+
+
+def _parts_drawn(db: Session, picture_id: int, svg: str) -> None:
+    """Propose the moving parts the agent marked as it drew, for a person to approve. Best effort, like `_check`."""
+    try:
+        found = tags.declared(svg)
+        if found:
+            tags.propose(db, picture_id, tags.TagsIn(tags=found, source="drawing agent"))
+    except Exception:
+        logging.getLogger(__name__).warning("could not read the parts of picture %s", picture_id, exc_info=True)
+        db.rollback()
 
 
 def _check(db: Session, picture_id: int) -> None:

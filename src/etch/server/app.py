@@ -93,6 +93,7 @@ from etch import (
     settings,
     specs,
     system,
+    tags,
     verdicts,
 )
 from etch import requests as asks
@@ -432,6 +433,34 @@ def create_app() -> FastAPI:
     @app.get("/api/assets/{asset_id}/physics")
     def get_physics(asset_id: int, s: DbSession) -> animation.PhysicsBody:
         return animation.physics_of(s, asset_id)
+
+    @app.get("/api/pictures/{picture_id}/elements")
+    def get_elements(picture_id: int, s: DbSession) -> tags.Elements:
+        return tags.elements(animation.drawing_of(s, picture_id))
+
+    @app.get("/api/pictures/{picture_id}/elements.svg")
+    def get_element_sheet(picture_id: int, s: DbSession) -> Response:
+        return Response(tags.sheet(animation.drawing_of(s, picture_id)), media_type="image/svg+xml")
+
+    @app.post("/api/pictures/{picture_id}/tags")
+    def post_tags(picture_id: int, b: tags.TagsIn, s: DbSession) -> tags.TagsOut:
+        return tags.propose(s, picture_id, b)
+
+    @app.get("/api/tags")
+    def get_tags(s: DbSession, picture_id: int | None = None, status: str | None = None) -> list[tags.TagsOut]:
+        return tags.every(s, picture_id, status)
+
+    @app.get("/api/tags/{tags_id}/svg")
+    def get_tags_preview(tags_id: int, s: DbSession) -> Response:
+        return Response(tags.preview(s, tags_id), media_type="image/svg+xml")
+
+    @app.post("/api/tags/{tags_id}/approve")
+    def approve_tags(tags_id: int, s: DbSession) -> tags.TagsOut:
+        return tags.set_status(s, tags_id, "approved")
+
+    @app.post("/api/tags/{tags_id}/reject")
+    def reject_tags(tags_id: int, s: DbSession) -> tags.TagsOut:
+        return tags.set_status(s, tags_id, "rejected")
 
     @app.post("/api/animations")
     def post_animation(b: animation.AnimationIn, s: DbSession) -> animation.AnimationOut:

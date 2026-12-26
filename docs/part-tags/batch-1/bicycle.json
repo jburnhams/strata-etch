@@ -1,0 +1,104 @@
+{
+ "picture_id": 696,
+ "name": "bicycle",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "body",
+    "moves": "body",
+    "elements": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "front_wheel",
+    "moves": "wheel",
+    "elements": [
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "parent": "body",
+    "pivot": [
+     27.5,
+     99.9
+    ],
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "rear_wheel",
+    "moves": "wheel",
+    "elements": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "parent": "body",
+    "pivot": [
+     100.4,
+     99.7
+    ],
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "crankset",
+    "moves": "wheel",
+    "elements": [
+     2,
+     29,
+     30
+    ],
+    "parent": "body",
+    "pivot": [
+     70,
+     99.8
+    ],
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "chain",
+    "moves": "attached",
+    "elements": [
+     0,
+     1
+    ],
+    "parent": "body",
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Chain is two plain straight lines (0,1): kept attached, it cannot visibly run. Crank, pedal and chainring turn as one, so the pedal does not stay level. Only one crank is drawn. Handlebars cannot steer in side view. Front axle cap (25) and rear axle nut (26) stay on the frame.",
+ "width_metres": 1.75,
+ "mass_kg": 14
+}

@@ -1,0 +1,38 @@
+{
+ "picture_id": 811,
+ "name": "automobile",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "body",
+    "moves": "body",
+    "elements": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Front view: tyres (0,1) are edge-on stubs that cannot spin. Mirrors are fused into elements 2 and 4. Headlamps and windscreen do not move. The whole car moves as one.",
+ "width_metres": 1.8,
+ "mass_kg": 1400
+}

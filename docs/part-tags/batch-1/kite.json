@@ -1,0 +1,70 @@
+{
+ "picture_id": 42,
+ "name": "kite",
+ "look": "noto",
+ "pieces_version": 1,
+ "source": "claude subagent",
+ "tags": {
+  "parts": [
+   {
+    "name": "sail",
+    "moves": "body",
+    "elements": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "parent": null,
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "strings",
+    "moves": "attached",
+    "elements": [
+     5,
+     6
+    ],
+    "parent": "sail",
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "tail",
+    "moves": "soft",
+    "elements": [
+     0
+    ],
+    "parent": "sail",
+    "pivot": [
+     60.5,
+     105
+    ],
+    "limits": null,
+    "travel": null
+   },
+   {
+    "name": "tail bows",
+    "moves": "attached",
+    "elements": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "parent": "tail",
+    "pivot": null,
+    "limits": null,
+    "travel": null
+   }
+  ]
+ },
+ "problems": "Element 5 is both the upper bridle leg and the flying line, so the line cannot move apart from the bridle without tearing from the sail. The bows must follow the tail's curve or they will come off the string.",
+ "width_metres": 1.2,
+ "mass_kg": 0.3
+}
