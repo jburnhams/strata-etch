@@ -14,6 +14,13 @@ Asked: filter the main library by moving parts and other features; make the revi
 - `web/src/screens/ReviewScreen.tsx`, `ReviewQueue.tsx` (**new**), `LibraryScreen.tsx`, `web/src/api.ts`, `web/src/mocks/handlers.ts`: the kind switch, the queue screen and the five filters.
 - `tests/unit/test_review.py` (**new**), `web/tests/integration/ReviewScreen.test.tsx`: tests; `web/openapi.json`, `api.generated.ts` regenerated.
 
+## 2026-12-26 (proposals that repainted other things)
+
+Some of the first parts took in another thing of a near hue: toast with its toaster, a tree with its house.
+
+- `src/etch/propose.py`: nothing is offered when a shade of the main group is over 12 degrees of hue from the body's. Two things of the same hue still cannot be told apart, so the sheet is still looked over.
+- `tests/unit/test_propose.py`.
+
 ## 2026-12-26 (propose-parts on the live database)
 
 The first live run died with an idle-in-transaction timeout.

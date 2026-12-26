@@ -27,6 +27,9 @@ _SIZE = 96
 _BEHIND = "#ff00fe"  # a colour no drawing uses, so what was drawn can be told from what was not
 _GREY = 0.06  # OKLCh chroma below this is trim: outlines, highlights, metal
 _SAME_HUE = 25.0  # degrees
+# Further than this from the body's own shade, a shade of the group may as well be another thing (toast in a red toaster,
+# the arrow over a tray), so nothing is offered: half a thing repainted is as wrong as two.
+_ONE_THING = 12.0  # degrees
 _MOSTLY = 0.35  # of the drawn pixels, for a group to be the body
 _RIVAL = 0.5  # of the body's share: a second colour this large means neither is "the" colour
 # A hex colour, not an id that happens to read as one (`url(#abc)`, `href="#abc"`).
@@ -66,6 +69,10 @@ def _share(svg: str, base: Image.Image, drawn: Image.Image, shades: Sequence[str
     return _count(changed) / max(1, _count(drawn))
 
 
+def _apart(one: float, other: float) -> float:
+    return min(abs(one - other) % 360, 360 - abs(one - other) % 360)
+
+
 def body(svg: str) -> tuple[list[str], str]:
     """The shades of the drawing's main colour, largest first, and what share they cover; no shades, and why, when no
     colour clearly is the main one."""
@@ -75,7 +82,7 @@ def body(svg: str) -> tuple[list[str], str]:
         _, chroma, hue = colours._lch(shade)  # pyright: ignore[reportPrivateUsage]
         if chroma < _GREY:
             continue
-        near = next((g for h, g in groups if min(abs(hue - h) % 360, 360 - abs(hue - h) % 360) < _SAME_HUE), None)
+        near = next((g for h, g in groups if _apart(hue, h) < _SAME_HUE), None)
         if near is None:
             groups.append((hue, [shade]))
         else:
@@ -91,7 +98,11 @@ def body(svg: str) -> tuple[list[str], str]:
         return [], f"its main colour covers only {share:.0%}"
     if second > share * _RIVAL:
         return [], f"two colours are as large ({share:.0%} and {second:.0%})"
-    return sorted(main, key=lambda s: -_share(svg, base, drawn, [s])), f"{share:.0%}"
+    main = sorted(main, key=lambda s: -_share(svg, base, drawn, [s]))
+    hues = [colours._lch(s)[2] for s in main]  # pyright: ignore[reportPrivateUsage]
+    if any(_apart(hue, hues[0]) > _ONE_THING for hue in hues):
+        return [], "its shades differ in hue, so some may be another thing"
+    return main, f"{share:.0%}"
 
 
 def part_for(svg: str, thing: Colouring) -> tuple[colours.Part | None, str]:
