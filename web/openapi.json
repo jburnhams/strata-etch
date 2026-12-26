@@ -211,11 +211,15 @@
     "type": "object"
    },
    "Coloured": {
-    "description": "A concept that is or can be the colour asked, and the picture to ask for it.",
+    "description": "A concept that is or can be the colour asked, and the asset to ask for it.",
     "properties": {
      "as_drawn": {
       "title": "As Drawn",
       "type": "boolean"
+     },
+     "asset_id": {
+      "title": "Asset Id",
+      "type": "integer"
      },
      "concept_id": {
       "title": "Concept Id",
@@ -225,10 +229,6 @@
       "title": "Part",
       "type": "string"
      },
-     "picture_id": {
-      "title": "Picture Id",
-      "type": "integer"
-     },
      "value": {
       "title": "Value",
       "type": "string"
@@ -236,7 +236,7 @@
     },
     "required": [
      "concept_id",
-     "picture_id",
+     "asset_id",
      "value",
      "part",
      "as_drawn"
@@ -2283,6 +2283,13 @@
       "title": "Pack Title",
       "type": "string"
      },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/Part-Output"
+      },
+      "title": "Parts",
+      "type": "array"
+     },
      "physics": {
       "title": "Physics",
       "type": "boolean"
@@ -2377,7 +2384,8 @@
      "created",
      "decisions",
      "sounds",
-     "levels"
+     "levels",
+     "parts"
     ],
     "title": "ModelDetail",
     "type": "object"
@@ -4951,6 +4959,22 @@
        ],
        "title": "Detail"
       }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
+      }
      }
     ],
     "responses": {
@@ -4977,6 +5001,63 @@
      }
     },
     "summary": "Get Model Glb"
+   }
+  },
+  "/api/models/{model_id}/parts": {
+   "put": {
+    "operationId": "put_model_parts_api_models__model_id__parts_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/Part-Input"
+        },
+        "title": "Parts",
+        "type": "array"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Part-Output"
+         },
+         "title": "Response Put Model Parts Api Models  Model Id  Parts Put",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Model Parts"
    }
   },
   "/api/models/{model_id}/still.png": {
@@ -6039,6 +6120,20 @@
        ],
        "title": "Part"
       }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "default": "picture",
+       "enum": [
+        "picture",
+        "model"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -6196,6 +6291,22 @@
         }
        ],
        "title": "Detail"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
       }
      }
     ],
@@ -6683,6 +6794,22 @@
         }
        ],
        "title": "Detail"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
       }
      }
     ],
@@ -7646,6 +7773,22 @@
         }
        ],
        "title": "Detail"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
       }
      }
     ],

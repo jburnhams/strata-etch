@@ -27,7 +27,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     POST   /api/v1/status {items: [{picture_id|concept_id|name, look?, tags?}]}  which would be served
     GET    /api/v1/sources/{ref}/meta                                 the picture imported as "noto:cat"
     (the picture routes take ?colour=red&colour.<part>=green; a colour a part cannot be is a 400 saying what it can)
-    GET    /api/v1/colours?colour=red[&concept=ID...][&part=NAME]     concepts that are or could be that colour
+    GET    /api/v1/colours?colour=red[&concept=ID...][&part=NAME]     concepts that are or could be that colour (&kind=model)
     PUT    /api/pictures/{id}/parts                                    what can be recoloured in a picture
     GET    /api/v1/pictures/{name}/meta?look=&tag=                     metadata and regions resolved by name
     GET    /api/v1/pictures/{name}?look=&tag=&format=svg|png&size=     SVG or PNG resolved by descriptive name
@@ -386,11 +386,13 @@ def create_app() -> FastAPI:
         s: DbSession,
         concept: Annotated[Sequence[int], Query()] = (),
         part: str | None = None,
+        kind: colours.Kind = "picture",
     ) -> list[colours.Coloured]:
-        return colours.offering(s, colour, set(concept) if concept else None, part)
+        return colours.offering(s, colour, set(concept) if concept else None, part, kind)
 
     @app.put("/api/pictures/{picture_id}/parts")
     def put_parts(picture_id: int, parts: list[Part], s: DbSession) -> list[Part]:
+        colours.of_kind(s, picture_id, "picture")
         return colours.set_parts(s, picture_id, parts)
 
     @app.post("/api/v1/status")

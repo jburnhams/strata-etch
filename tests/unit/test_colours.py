@@ -3,6 +3,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+import shapes
 from fastapi.testclient import TestClient
 from sample import Sample
 from sqlalchemy import select
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 from etch import cli, db
 from etch.importer import import_flashtap
 from etch.models import Picture
+from etch.solid import importer
 
 # The sample's pictures are one red circle each.
 PARTS = [{"id": "body", "default": "#cc0000", "main": True, "any_colour": True}]
@@ -119,3 +121,52 @@ def test_the_command_shows_and_sets_parts(library: Session, tmp_path: Path, caps
     assert '"any_colour": true' in capsys.readouterr().out
     with pytest.raises(SystemExit):
         cli.main(["parts", "999999"])
+
+
+# A box painted one flat colour (#cc0000 in linear light), which can be repainted; the shared boxes are textured.
+FLAT = {"name": "paint", "pbrMetallicRoughness": {"baseColorFactor": [0.603827, 0.0, 0.0, 1.0]}}
+BODY = [{"id": "body", "default": "#cc0000", "main": True, "materials": ["paint"], "any_colour": True}]
+
+
+def _flat_cars(client: TestClient) -> None:
+    files = shapes.pack_files()
+    for name in ("car", "wagon"):
+        doc = json.loads(files[f"{name}.gltf"])
+        doc["materials"] = [FLAT]
+        del doc["textures"], doc["images"]
+        files[f"{name}.gltf"] = json.dumps(doc).encode()
+    with db.session() as s:
+        assert importer.load(s, "shapes", shapes.a_pack(), shapes.reader(files)).skipped == []
+
+
+def test_a_model_is_recoloured_on_request_and_found_by_colour(client: TestClient) -> None:
+    _flat_cars(client)
+    assert client.put("/api/models/3/parts", json=BODY).status_code == 200
+    meta = client.get("/api/models/3").json()
+    assert [p["id"] for p in meta["parts"]] == ["body"]
+    plain = client.get("/api/models/3/model.glb")
+    for url in (
+        "/api/models/3/model.glb",
+        "/api/v1/models/car/model.glb",
+        f"/api/v1/concepts/{meta['concept_id']}/model.glb",
+        "/api/v1/instances/3/model.glb",
+    ):
+        blue = client.get(url, params={"colour": "blue"})
+        assert blue.status_code == 200, blue.text
+        assert blue.headers["x-etch-colours"] == "body=#1565c0"
+        assert "immutable" not in blue.headers["cache-control"]
+        assert blue.content != plain.content
+    found = client.get("/api/v1/colours", params={"colour": "blue", "kind": "model"}).json()
+    assert [(c["asset_id"], c["as_drawn"]) for c in found] == [(3, False)]
+    assert client.get("/api/v1/colours", params={"colour": "blue"}).json() == []
+
+
+def test_a_models_parts_must_fit_and_each_kind_answers_for_its_own(client: TestClient) -> None:
+    _flat_cars(client)
+    # The carrot is painted from a texture, which cannot be repainted yet.
+    textured = client.put("/api/models/1/parts", json=[{**BODY[0], "materials": ["paint"]}])
+    assert textured.status_code == 400
+    assert client.put("/api/models/99/parts", json=BODY).status_code == 404
+    assert client.put("/api/pictures/3/parts", json=BODY).status_code == 404
+    refused = client.get("/api/models/3/model.glb", params={"colour": "blue"})
+    assert refused.status_code == 400

@@ -10,6 +10,7 @@ its asset id, the old number being kept as `legacy_id` and answered at `/from-th
     GET  /api/models/{id}/model.glb         its file      (an id always means the same bytes, so both are kept for good)
     GET  /api/models/{id}/still.png?look=   its picture: standard (the thumbnail), toon, flat or realistic
     POST /api/models/{id}/decision {action, note}   approve, reject or reopen it, or prefer it for its name
+    PUT  /api/models/{id}/parts            what can be recoloured: parts naming materials of its file
     GET  /api/sounds/{id}.wav               a sound of a model's thing (the model's record lists them)
     GET  /api/models/{id}/export?format=md2&kind=&name=&skin=&height=   a zip of it in another format
 
@@ -20,15 +21,17 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
     GET  /api/v1/concepts/{id}/model/meta | model.glb | still.png      by strata-taxonomy's concept id
     GET  /api/v1/instances/{id}/model/meta | model.glb | still.png     one exact model
 
-A model's file, still and export also take `detail=full`, `medium` or `low`. With none asked for, a file is sent medium
+A model's file, still and export also take `detail=full`, `medium` or `low`. Every `model.glb` route also takes `?colour=red&colour.<part>=green` (`etch.colours`); stills and exports are as made.
+With none asked for, a file is sent medium
 (it is for a web viewer), and a still or an export is made from the full model."""
 
 from typing import Annotated, Any
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from strata_python.colours import ColourRequest, Part
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession
 from strata_python.model3d import still as thumbs
@@ -36,6 +39,8 @@ from strata_python.model3d.detail import Level
 from strata_python.model3d.export import Options
 from strata_python.model3d.quake2 import Kind
 
+from etch import colours
+from etch.models import Model
 from etch.solid import export, library, sounds
 
 FOREVER = "public, max-age=31536000, immutable"  # a model's id never comes to mean other bytes
@@ -61,8 +66,26 @@ def _zipped(s: Session, model_id: int, format: str, options: Options, level: Lev
     return Response(out.zip(), media_type=ZIP, headers=headers)
 
 
-def _glb(sha256: str, detail: Level | None, cache: str) -> FileResponse:
-    return FileResponse(library.web_glb_path(sha256, detail), media_type=GLB, headers={"Cache-Control": cache})
+def _asked(http: Request, colour: str | None) -> ColourRequest:
+    # `colour` is in each signature for the API's schema; `colour.<part>` cannot be, so both are read from the query.
+    return colours.request({**http.query_params, **({"colour": colour} if colour else {})})
+
+
+def _glb(s: Session, model_id: int, detail: Level | None, cache: str, asked: ColourRequest) -> Response:
+    """The model's file, painted as asked. A painted one is never kept for good: its parts can be declared again."""
+    m = s.get_one(Model, model_id)
+    path = library.web_glb_path(m.sha256, detail)
+    if not asked.asked():
+        return FileResponse(path, media_type=GLB, headers={"Cache-Control": cache})
+    with open(path, "rb") as f:
+        body, key = colours.paint_model(m, f.read(), asked)
+    return Response(body, media_type=GLB, headers={"Cache-Control": BY_NAME, "X-Etch-Colours": key})
+
+
+def _named_glb(s: Session, model_id: int, detail: Level | None, asked: ColourRequest) -> Response:
+    if asked.asked():
+        model_id = colours.model_that_can(s, model_id, asked).id
+    return _glb(s, model_id, detail, BY_NAME, asked)
 
 
 def _still(sha256: str, look: thumbs.Look, size: int | None, detail: Level, cache: str) -> FileResponse:
@@ -100,9 +123,16 @@ def add_models(app: FastAPI) -> None:
         return library.detail(s, model_id)
 
     @app.get("/api/models/{model_id}/model.glb", response_class=FileResponse, responses=_binary(GLB))
-    def get_model_glb(model_id: int, s: DbSession, detail: Level | None = None) -> FileResponse:
-        path = library.web_glb_path(library.sha_of(s, model_id), detail)
-        return FileResponse(path, media_type=GLB, headers={"Cache-Control": FOREVER})
+    def get_model_glb(
+        model_id: int, http: Request, s: DbSession, detail: Level | None = None, colour: str | None = None
+    ) -> Response:
+        library.sha_of(s, model_id)  # a 404 before anything else
+        return _glb(s, model_id, detail, FOREVER, _asked(http, colour))
+
+    @app.put("/api/models/{model_id}/parts")
+    def put_model_parts(model_id: int, parts: list[Part], s: DbSession) -> list[Part]:
+        colours.of_kind(s, model_id, "model")
+        return colours.set_parts(s, model_id, parts)
 
     @app.get("/api/models/{model_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_model_still(
@@ -155,9 +185,15 @@ def add_models(app: FastAPI) -> None:
         return library.find(s, name, variant)
 
     @app.get("/api/v1/models/{name}/model.glb", response_class=FileResponse, responses=_binary(GLB))
-    def get_named_file(name: str, s: DbSession, variant: str = "", detail: Level | None = None) -> FileResponse:
-        path = library.web_glb_path(library.find(s, name, variant).sha256, detail)
-        return FileResponse(path, media_type=GLB, headers={"Cache-Control": BY_NAME})
+    def get_named_file(
+        name: str,
+        http: Request,
+        s: DbSession,
+        variant: str = "",
+        detail: Level | None = None,
+        colour: str | None = None,
+    ) -> Response:
+        return _named_glb(s, library.find(s, name, variant).id, detail, _asked(http, colour))
 
     @app.get("/api/v1/models/{name}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_named_still(
@@ -184,8 +220,16 @@ def add_models(app: FastAPI) -> None:
         return library.of_concept(s, concept_id, variant)
 
     @app.get("/api/v1/concepts/{concept_id}/model.glb", response_class=FileResponse, responses=_binary(GLB))
-    def get_concept_file(concept_id: int, s: DbSession, variant: str = "", detail: Level | None = None) -> FileResponse:
-        return _glb(library.of_concept(s, concept_id, variant).sha256, detail, BY_NAME)
+    def get_concept_file(
+        concept_id: int,
+        http: Request,
+        s: DbSession,
+        variant: str = "",
+        detail: Level | None = None,
+        colour: str | None = None,
+    ) -> Response:
+        model_id = library.of_concept(s, concept_id, variant).id
+        return _named_glb(s, model_id, detail, _asked(http, colour))
 
     @app.get("/api/v1/concepts/{concept_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_concept_still(
@@ -203,8 +247,11 @@ def add_models(app: FastAPI) -> None:
         return library.instance(s, model_id)
 
     @app.get("/api/v1/instances/{model_id}/model.glb", response_class=FileResponse, responses=_binary(GLB))
-    def get_instance_file(model_id: int, s: DbSession, detail: Level | None = None) -> FileResponse:
-        return _glb(library.instance(s, model_id).sha256, detail, FOREVER)
+    def get_instance_file(
+        model_id: int, http: Request, s: DbSession, detail: Level | None = None, colour: str | None = None
+    ) -> Response:
+        library.instance(s, model_id)
+        return _glb(s, model_id, detail, FOREVER, _asked(http, colour))
 
     @app.get("/api/v1/instances/{model_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_instance_still(

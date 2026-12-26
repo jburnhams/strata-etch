@@ -35,6 +35,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_args
 
+from sqlalchemy.exc import NoResultFound
 from strata_python import cli as shared
 from strata_python.client import Rejected, Unavailable
 from strata_python.clients import models
@@ -70,7 +71,7 @@ from etch import (
     verdicts,
 )
 from etch import requests as asks
-from etch.models import Picture
+from etch.models import Asset, Picture
 from etch.solid.cli import add_commands as add_model_commands
 
 if TYPE_CHECKING:
@@ -392,14 +393,16 @@ def cmd_decisions(args: argparse.Namespace) -> int:
 
 
 def cmd_parts(args: argparse.Namespace) -> int:
-    """Show a picture's recolourable parts, or set them from a JSON file (a list; an empty one clears them)."""
+    """Show an asset's recolourable parts, or set them from a JSON file (a list; an empty one clears them)."""
     try:
         with db.session() as s:
             if args.file:
                 declared = json.loads(Path(args.file).read_text(encoding="utf-8"))
                 found = colours.set_parts(s, args.id, [Part.model_validate(p) for p in declared])
             else:
-                found = library.instance_meta(s, args.id).parts
+                found = colours.parts_of(s.get_one(Asset, args.id))
+    except NoResultFound:
+        sys.exit(f"There is no asset {args.id}.")
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]))
     print(json.dumps([p.model_dump(mode="json", exclude_defaults=True) for p in found], indent=1))
@@ -789,7 +792,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     hd.add_argument("--json", action="store_true")
     hd.set_defaults(fn=cmd_decisions)
 
-    pa = sub.add_parser("parts", help="show or set what can be recoloured in a picture")
+    pa = sub.add_parser("parts", help="show or set what can be recoloured in a picture or model")
     pa.add_argument("id", type=int)
     pa.add_argument("file", nargs="?", help="JSON list of parts (strata_python.colours.Part)")
     pa.set_defaults(fn=cmd_parts)

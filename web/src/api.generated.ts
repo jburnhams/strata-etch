@@ -207,6 +207,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/models/{model_id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Model Parts */
+        put: operations["put_model_parts_api_models__model_id__parts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/models/{model_id}/still.png": {
         parameters: {
             query?: never;
@@ -1173,17 +1190,17 @@ export interface components {
         };
         /**
          * Coloured
-         * @description A concept that is or can be the colour asked, and the picture to ask for it.
+         * @description A concept that is or can be the colour asked, and the asset to ask for it.
          */
         Coloured: {
             /** As Drawn */
             as_drawn: boolean;
+            /** Asset Id */
+            asset_id: number;
             /** Concept Id */
             concept_id: number;
             /** Part */
             part: string;
-            /** Picture Id */
-            picture_id: number;
             /** Value */
             value: string;
         };
@@ -2068,6 +2085,8 @@ export interface components {
             pack: string;
             /** Pack Title */
             pack_title: string;
+            /** Parts */
+            parts: components["schemas"]["Part-Output"][];
             /** Physics */
             physics: boolean;
             /** Preferred */
@@ -3148,6 +3167,7 @@ export interface operations {
         parameters: {
             query?: {
                 detail?: ("full" | "medium" | "low") | null;
+                colour?: string | null;
             };
             header?: never;
             path: {
@@ -3164,6 +3184,41 @@ export interface operations {
                 };
                 content: {
                     "model/gltf-binary": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_model_parts_api_models__model_id__parts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Part-Input"][];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Part-Output"][];
                 };
             };
             /** @description Validation Error */
@@ -3866,6 +3921,7 @@ export interface operations {
                 colour: string;
                 concept?: number[];
                 part?: string | null;
+                kind?: "picture" | "model";
             };
             header?: never;
             path?: never;
@@ -3933,6 +3989,7 @@ export interface operations {
             query?: {
                 variant?: string;
                 detail?: ("full" | "medium" | "low") | null;
+                colour?: string | null;
             };
             header?: never;
             path: {
@@ -4193,6 +4250,7 @@ export interface operations {
         parameters: {
             query?: {
                 detail?: ("full" | "medium" | "low") | null;
+                colour?: string | null;
             };
             header?: never;
             path: {
@@ -4643,6 +4701,7 @@ export interface operations {
             query?: {
                 variant?: string;
                 detail?: ("full" | "medium" | "low") | null;
+                colour?: string | null;
             };
             header?: never;
             path: {
