@@ -143,7 +143,7 @@ def create_app() -> FastAPI:
     app = web.base_app("etch", __version__, settings.SETTINGS, commit=COMMIT)
     # ValueError answers 400 and KeyError 404, each with its sentence: no try/except in the routes.
     # A strata service that is down, strata-taxonomy above all, answers 503.
-    web.add_error_handlers(app, {Unavailable: 503})
+    web.add_error_handlers(app, {Unavailable: 503, animation.AnimationFailed: 503})
     # Opened and migrated on the first request that needs it, so a server nobody uses makes no database.
     records = add_database(app, db.PROJECT, default=db.default_url)
 

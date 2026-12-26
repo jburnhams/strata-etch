@@ -10,12 +10,14 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
 import wave
 from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from strata_python import media
 from strata_python.clients import models
@@ -53,7 +55,7 @@ def generate(db: Session, asset_id: int, prompt: str, seed: int = 1) -> ImpactSo
     queued = models.submit(ROLE, {"prompt": prompt.strip(), "seconds": 1.0, "seed": seed}, app=APP, priority="high")
     job = models.wait_job(int(queued["id"]))
     if job["status"] != "done":
-        raise RuntimeError(f"The sound was not made: {job.get('error') or job['status']}")
+        raise animation.AnimationFailed(f"The sound was not made: {job.get('error') or job['status']}")
     data = Path(job["result"]["path"]).read_bytes()
     return keep(db, asset.concept_id, data, f"{job.get('model') or ROLE}, seed {seed}: {prompt.strip()}"[:300])
 
@@ -71,10 +73,21 @@ def keep(db: Session, concept_id: int, data: bytes, source: str, licence: str = 
     found = db.scalars(
         select(Sound).where(Sound.concept_id == concept_id, Sound.action == ACTION, Sound.sha256 == row.sha256)
     ).first()
+    if found is not None and found.id != getattr(_latest(db, concept_id), "id", None):
+        # Made again after another take: it is the one wanted now, and the newest row is the one played.
+        db.delete(found)
+        db.flush()
+        found = None
     if found is None:
         db.add(row)
-        db.commit()
-        found = row
+        try:
+            db.commit()
+            found = row
+        except IntegrityError:  # the same take was kept by someone else meanwhile
+            db.rollback()
+            found = db.scalars(
+                select(Sound).where(Sound.concept_id == concept_id, Sound.action == ACTION, Sound.sha256 == row.sha256)
+            ).one()
     return ImpactSound(id=found.id, source=found.source, licence=found.licence)
 
 
@@ -119,6 +132,10 @@ def soundtrack(motion: animation.Motion, take: bytes) -> bytes:
     return out.getvalue()
 
 
+# One video is drawn at a time, so that previews cannot take the whole server and two asks for one do not draw it twice.
+_RENDERING = threading.Lock()
+
+
 def video(db: Session, animation_id: int, fps: int = FPS) -> Path:
     """The animation as an MP4 at the stage's size (twice it takes four times as long to draw), with its thing's impact sound if it has one. Kept until
     the drawing, the motion or the sound changes."""
@@ -130,8 +147,14 @@ def video(db: Session, animation_id: int, fps: int = FPS) -> Path:
     folder = Path(settings.stills())
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"animation-{hashlib.sha256(key.encode()).hexdigest()[:24]}.mp4"
-    if out.is_file():
-        return out
+    with _RENDERING:
+        if not out.is_file():
+            _render(out, drawing, made, take, fps)
+    return out
+
+
+def _render(out: Path, drawing: str, made: animation.AnimationOut, take: Sound | None, fps: int) -> None:
+    folder = out.parent
     with tempfile.TemporaryDirectory(dir=folder) as work:
         audio: list[str] = []
         if take is not None:
@@ -149,13 +172,16 @@ def video(db: Session, animation_id: int, fps: int = FPS) -> Path:
                 render_svg_to_png(frame, width=made.scene.width if made.rig.radius else 512, font_files=FONTS)
             )
         part = Path(work) / "video.mp4"
+        try:
+            ffmpeg = media.tool("ffmpeg")
+        except (FileNotFoundError, RuntimeError) as e:
+            raise animation.AnimationFailed(f"A video needs ffmpeg: {e}") from e
         done = subprocess.run(  # noqa: S603 - our own files and flags
-            [media.tool("ffmpeg"), "-v", "error", "-framerate", str(fps), "-i", str(frames / "%05d.png"), *audio,
+            [ffmpeg, "-v", "error", "-framerate", str(fps), "-i", str(frames / "%05d.png"), *audio,
              "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
              "-movflags", "+faststart", str(part)],
             capture_output=True, text=True, timeout=300, check=False,
         )  # fmt: skip
         if done.returncode:
-            raise RuntimeError(f"ffmpeg failed: {done.stderr.strip()[:500]}")
+            raise animation.AnimationFailed(f"ffmpeg failed: {done.stderr.strip()[:500]}")
         part.replace(out)
-    return out

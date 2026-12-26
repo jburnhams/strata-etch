@@ -88,9 +88,10 @@ if (physics.length !== null) {
 }
 const radius = physics.radius!
 
-// The floor runs far past both edges of the stage; its top is at y = 0.
+// The floor runs past anywhere the body can get to from where it starts; its top is at y = 0.
+const reach = 100 + Math.abs(scene.x) + Math.abs(scene.vx) * scene.seconds + 4000 / scene.pixelsPerMetre
 world.createCollider(
-  RAPIER.ColliderDesc.cuboid(100, 0.05).setTranslation(0, -0.05).setFriction(physics.friction).setRestitution(physics.restitution),
+  RAPIER.ColliderDesc.cuboid(reach, 0.05).setTranslation(0, -0.05).setFriction(physics.friction).setRestitution(physics.restitution),
 )
 const ball = world.createRigidBody(
   RAPIER.RigidBodyDesc.dynamic()
@@ -118,7 +119,8 @@ for (let step = 0; step * STEP <= scene.seconds; step++) {
   // Screen space: y down, clockwise degrees, never wrapped.
   const row: Frame = [step * STEP + held, at.x * scale, scene.floor - at.y * scale, (-angle * 180) / Math.PI]
   frames.push(row)
-  if (falling < -IMPACT && v.y > 0) {
+  // A fall that has stopped, whether it turned round or (with no bounce) just ended.
+  if (falling < -IMPACT && v.y > -0.05) {
     const give = physics.squash
     const squash = give ? Math.min(give.max, -falling * give.perMetrePerSecond) : 0
     const seconds = give ? give.seconds * (0.5 + (0.5 * squash) / (give.max || 1)) : 0
@@ -127,7 +129,7 @@ for (let step = 0; step * STEP <= scene.seconds; step++) {
     held += seconds
   }
   falling = v.y
-  still = Math.hypot(v.x, v.y) < 0.03 ? still + 1 : 0
+  still = Math.hypot(v.x, v.y) < 0.03 && Math.abs(ball.angvel()) * radius < 0.03 ? still + 1 : 0
   if (still > 60) break
   angle += ball.angvel() * STEP
   world.step()
