@@ -195,6 +195,19 @@ describe('Review of sounds and models', () => {
     expect(sent).toHaveLength(0)
   })
 
+  it('sends the reason and the note with a rejection', { timeout: 20_000 }, async () => {
+    const sent = onlyWaiting('sounds', 'audio', '/api/sounds/7.wav')
+    const { user } = renderApp('/review')
+    await screen.findByRole('heading', { name: 'cow: moo' })
+    const reason = screen.getAllByRole<HTMLOptionElement>('option')[1]!
+    await user.selectOptions(screen.getByLabelText('Reason, if rejecting'), reason)
+    await user.type(screen.getByLabelText('In your own words (optional)'), 'too quiet')
+    await user.click(screen.getByRole('button', { name: 'Reject' }))
+    await screen.findByText('All decided')
+    // the Undo window closes on its own
+    await waitFor(() => expect(sent).toEqual([{ action: 'reject', reason: reason.value, note: 'too quiet' }]), { timeout: 12_000 })
+  })
+
   it('shows a model, and says when a decision did not arrive', async () => {
     onlyWaiting('models', 'model', '/api/models/7/model.glb')
     server.use(http.post('*/api/review/:kind/:id', () => new HttpResponse(null, { status: 503 })))

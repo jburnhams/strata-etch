@@ -34,6 +34,16 @@ def test_the_newest_parts_wait_and_the_library_can_be_narrowed_by_them():
         assert _ids(client, moving="no") == []
         assert _ids(client, recolour="yes", moving="yes") == []
         assert _ids(client, animated="no", sound="no", physics="no") == [cart]
+        assert _ids(client, recolour="yes") == []
+        with db.session() as s:
+            owned = s.get_one(Picture, cart)
+            owned.parts = [{"id": "body", "default": "#ff0000"}]
+            concept = owned.concept_id
+            s.add(Sound(concept_id=concept, action="bounce", sha256="0" * 64, source="test", licence="CC0-1.0"))
+            s.commit()
+        assert _ids(client, recolour="yes") == [cart]
+        assert _ids(client, recolour="no") == []
+        assert _ids(client, sound="yes") == [cart]
         assert client.post(f"/api/review/parts/{newest}", json={"action": "reject"}).status_code == 204
         assert _waiting(client)["parts"] == 0
 

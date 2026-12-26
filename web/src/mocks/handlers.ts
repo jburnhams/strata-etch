@@ -311,6 +311,9 @@ export const handlers = [
     HttpResponse.json([
       { kind: 'pictures', label: 'Pictures', waiting: mock.pictures.filter(p => p.status === 'candidate').length },
       { kind: 'parts', label: 'Moving parts', waiting: mock.tags.filter(t => t.status === 'candidate').length },
+      { kind: 'animations', label: 'Animations', waiting: 0 },
+      { kind: 'models', label: '3D models', waiting: 0 },
+      { kind: 'sounds', label: 'Sounds', waiting: 0 },
     ]),
   ),
   http.get(at(paths.reviewQueue), ({ params }) => {
