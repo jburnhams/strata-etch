@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (materials load on the live taxonomy)
+
+`etch materials load` failed: strata-taxonomy calls eleven of them "oak material", "glass material" and so on.
+
+- `src/etch/materials.py`: the " material" ending may be left off, both in the seed file and in `?material=`.
+
 ## 2026-12-26 (recolourable parts for all Silly Theatre cast SVGs)
 
 Asked: `crown?colour=blue` failed because only 6 of the 14 cast SVGs declared recolourable parts.
