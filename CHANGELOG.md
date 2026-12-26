@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (propose paintable parts)
+
+Asked: could what may be repainted be rules based, or come from strata-taxonomy, at least for a first pass.
+
+- **new** `src/etch/propose.py`, `etch propose-parts [--sheet F] [--apply] [--leave ID]`: taxonomy says which colours a thing may be, a hue rule finds the drawing's body. Nothing changes without `--apply`.
+- `pyproject.toml`, `uv.lock`: strata-python 1.6.2 (`TaxonomyClient.colouring`).
+- **new** `tests/unit/test_propose.py`; `README.md`.
+
 ## 2026-12-26 (ocean and UK sea maps)
 
 Asked: Etch should have maps (lessons on the oceans and the seas round the UK had none).
