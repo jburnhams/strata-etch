@@ -4,6 +4,12 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26
 
+**Textured models can be recoloured.** The furniture pack is painted from one texture, so its sofas could not take a colour.
+- `pyproject.toml`, `uv.lock`: strata-python 1.6.1, whose parts may name patches of a texture.
+- **new** `docs/parts/kaykit-couch.json`, `kaykit-couch-pillows.json`: the sofas' parts, to set with `etch parts ID FILE`.
+- **new** `tests/unit/test_parts_files.py`: every file there is a sound list of parts.
+- `README.md`: textured parts.
+
 **A model an authoring run made can be handed in.** Asked after a run's letterbox had to be imported by hand.
 - `solid/api.py`: `POST /api/v1/models` takes a GLB with its name, category and source, and answers its number.
 - `solid/importer.py`: `submit` files it in the `authored` pack as a candidate, once per run; it is in metres with its own physics, so it is not resized.
