@@ -34,6 +34,7 @@ import {
 } from './fixtures'
 import { modelHandlers, resetModelMock } from './models/handlers'
 import { resetSoundMock, soundHandlers } from './sounds/handlers'
+import { lookHandlers, resetLookMock } from './looks'
 
 /** What the mock server holds. Writes change it, so a test can approve a picture and see it listed. */
 type TagsOut = Schema<'TagsOut'>
@@ -71,6 +72,7 @@ export function resetMock() {
   mock.regions = {}
   mock.decisions = {}
   resetModelMock()
+  resetLookMock()
   resetSoundMock()
 }
 
@@ -288,6 +290,7 @@ const PIXEL = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ
 )
 
 export const handlers = [
+  ...lookHandlers,
   ...modelHandlers,
   ...soundHandlers,
   http.get(at(paths.health), () => HttpResponse.json({ ok: true, version: systemStatus.version, commit: systemStatus.commit })),

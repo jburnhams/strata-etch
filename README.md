@@ -93,6 +93,16 @@ The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Ble
 
 In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
 
+## Looks
+
+A model can be drawn in any of the looks of `strata_python.model3d.looks` (lamplit, pencil, halftone and others), which are data: a JSON file and WGSL, run here on the graphics card with wgpu and, unchanged, by a browser. `GET /api/v1/looks` lists them by collection with their credits.
+
+- **Stills and moves.** `still.png?look=<name>&size=&yaw=&pitch=&action=&at=&ground=` (16 to 1024 pixels, cut out unless `ground=true`), and `frames`, `sheet.png` and `frames/{n}.png` for a move, under `/api/models/{id}/` and `/api/v1/models/{name}/`. Etch's own `standard` and `toon` stills keep those names, so the library's are `drawn-standard` and `drawn-toon`.
+- **Renders.** `POST /api/models/{id}/render?look=&size=1024|2048|4096`, then `GET` the same for its state and `render.png` for the file. A size the card has no room for fails with a sentence and a smaller size to try.
+- **For a browser.** `/api/v1/looks/files/{file}` and `/api/v1/models/{id}/scene.json` + `scene.bin`; `/api/v1/scenes` for the four try-out scenes (`solid/scenes.json`, their models looked up by number, so a library without one leaves it out and says so).
+
+Nothing is drawn inside a request: an undrawn picture answers 202. One worker draws stills and another renders, so a big render does not hold up the small ones; the renderer is dropped after 20 idle seconds so it holds no graphics memory. A graphics driver is needed (on Linux without a card, `mesa-vulkan-drivers` draws in software). Without one, the job fails and says so.
+
 ## Sounds
 
 Sounds live in their own library (`sounds`, `sound_decisions`, `sound_requests`), separate from visual `assets` (pictures and 3D models). Each WAV sound belongs to a `strata-taxonomy` concept, a taxonomy-governed `action` (from `GET /api/v1/lists/sound-actions`, e.g. `moo`, `bounce`, `pop`, `merge`, `walk`, `death`), and optional `asset_id`, animation `clip`, timing offset `at`, and variant/style `tags`. Multiple approved takes can coexist; `prefer` chooses the default within the same `(concept, action, asset, clip)`.

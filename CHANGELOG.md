@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (looks, scenes and renders)
+
+Asked: a looks page with collections, a few scenes to try them on, and a Render button on the model page that makes a high quality, high resolution server render in the selected look.
+
+- **new** `src/etch/solid/looks.py`, `solid/scenes.json`, `migrations/…_render_jobs.py`: looks from `strata_python.model3d.looks` drawn by wgpu in two queued workers (stills, renders). `models.py`, `server/app.py`, `solid/api.py`: the looks, scene, frames, sheet and render routes. No Blender is needed for any of them.
+- **new** web `screens/LooksScreen.tsx`, `DrawnLook.tsx`, `DrawnPicture.tsx`, `looks.ts`, `mocks/looks.ts`, `stories/looks.stories.tsx`; `ModelScreen.tsx` offers every look and a Render button; `routes.tsx`, `Layout.tsx`.
+- `pyproject.toml`: the `looks` extra of strata-python, from a git commit until it is released (must be a released version before merging). `ci.yml`: a software Vulkan driver.
+- Takes over the routes of the Blender-painted lamplit draft (never merged).
+- **new** `tests/unit/test_solid_looks.py`, `web/tests/integration/LooksScreen.test.tsx`; `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
+
 ## 2026-12-26 (materials for models)
 
 Asked: a materials library with properties that link to taxonomy, asked for like colours.

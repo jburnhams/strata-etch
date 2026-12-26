@@ -78,7 +78,7 @@ from strata_python import web
 from strata_python.client import Unavailable
 from strata_python.colours import ColourRequest, Part
 from strata_python.contracts import Page
-from strata_python.db.web import DbSession, add_database
+from strata_python.db.web import DbSession, add_database, database
 from strata_python.tasks.ticker import Ticker
 
 from etch import (
@@ -105,6 +105,7 @@ from etch import (
 from etch import requests as asks
 from etch.flags_api import add_flags
 from etch.maps_api import add_maps
+from etch.solid import looks
 from etch.solid.api import add_models
 from etch.solid.legacy import add_legacy
 from etch.solid.library import facets as model_facets
@@ -643,9 +644,27 @@ def run_deliveries(app: FastAPI) -> FastAPI:
     return app
 
 
+def run_renders(app: FastAPI) -> FastAPI:
+    """Draw the looks that are asked for while `app` serves (`solid/looks.py`): stills and renders each have a worker."""
+    inner = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def lifespan(a: Any) -> AsyncGenerator[Any]:
+        async with inner(a) as state:
+            running = [w.start() for w in looks.workers(database(app).engine())]
+            try:
+                yield state
+            finally:
+                for w in running:
+                    w.stop()
+
+    app.router.lifespan_context = lifespan
+    return app
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     web.serve(
-        run_deliveries(create_app()),
+        run_renders(run_deliveries(create_app())),
         argv,
         default_port=8376,
         banner=f"settings and records: {settings.SETTINGS.home()}",

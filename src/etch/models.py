@@ -1,6 +1,6 @@
 """The app's records: SQLAlchemy models, migrated by Alembic (`src/etch/migrations/`, declared in `src/etch/strata-db.toml`).
 
-Sixteen tables:
+Seventeen tables:
 - `looks`: a visual family (`noto`, `lucide`, and future audience variants).
 - `concepts`: what a picture shows, as a reference to strata-taxonomy (`words.py`), which holds its names and variants.
 - `specs`: versioned, look-independent `PictureSpec` JSON briefs for complex diagrams, maps and scenes.
@@ -12,6 +12,7 @@ Sixteen tables:
 - `animations` and `animation_decisions`: one asset moving in a scene, baked once, and what a person made of it.
 - `requests`: picture requests by name (and optionally look and structured `spec`).
 - `decisions`: append-only review history for assets, with status, note, operator and time. Never invented for old imports.
+- `render_jobs`: lamplit pictures waiting to be drawn (`solid/lamplit.py`; strata-python's job queue).
 - `drawing_jobs`: a drawing asked of strata-agent for one spec in one look, and what came back (`drawing.py`).
 
 Each model change comes with a reviewed revision: `uv run strata-db revision -m "..."` writes it from the difference
@@ -42,6 +43,7 @@ from strata_python.assets.store import NOT_NAMES, AssetRow, DecisionRow
 from strata_python.clients import taxonomy
 from strata_python.db import NAMING_CONVENTION
 from strata_python.db.vectors import Vector
+from strata_python.tasks.queue import jobs_table
 
 from etch.words import VOCABULARY
 
@@ -493,3 +495,7 @@ class MaterialLook(Base):
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), init=False
     )
+
+
+# Pictures waiting to be drawn outside a request (`solid/looks.py`); the queue's own table.
+RENDER_JOBS = jobs_table(Base.metadata, "render_jobs")

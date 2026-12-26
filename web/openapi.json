@@ -270,6 +270,27 @@
     "title": "CheckOut",
     "type": "object"
    },
+   "Collection": {
+    "properties": {
+     "looks": {
+      "items": {
+       "$ref": "#/components/schemas/LookInfo"
+      },
+      "title": "Looks",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "looks"
+    ],
+    "title": "Collection",
+    "type": "object"
+   },
    "Colour": {
     "description": "A set colour: the word for it and its value.",
     "properties": {
@@ -623,6 +644,29 @@
     "title": "Count",
     "type": "object"
    },
+   "CreditInfo": {
+    "properties": {
+     "by": {
+      "title": "By",
+      "type": "string"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "by",
+     "licence",
+     "source"
+    ],
+    "title": "CreditInfo",
+    "type": "object"
+   },
    "DecisionOut": {
     "description": "One immutable review event; actor is recorded, never a claim about an unknown person.",
     "properties": {
@@ -730,6 +774,29 @@
      "request"
     ],
     "title": "DetectOut",
+    "type": "object"
+   },
+   "Drawing": {
+    "description": "A picture that is not drawn yet.",
+    "properties": {
+     "job": {
+      "title": "Job",
+      "type": "integer"
+     },
+     "state": {
+      "enum": [
+       "queued",
+       "drawing"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "state",
+     "job"
+    ],
+    "title": "Drawing",
     "type": "object"
    },
    "DrawingIn": {
@@ -1530,6 +1597,107 @@
      "nearest"
     ],
     "title": "Located",
+    "type": "object"
+   },
+   "LookInfo": {
+    "properties": {
+     "about": {
+      "title": "About",
+      "type": "string"
+     },
+     "collection": {
+      "title": "Collection",
+      "type": "string"
+     },
+     "credit": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CreditInfo"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ground": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Ground",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "numbers": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        }
+       ]
+      },
+      "title": "Numbers",
+      "type": "object"
+     },
+     "still": {
+      "title": "Still",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name",
+     "still",
+     "title",
+     "about",
+     "collection",
+     "ground",
+     "version",
+     "numbers",
+     "credit"
+    ],
+    "title": "LookInfo",
+    "type": "object"
+   },
+   "Looks": {
+    "properties": {
+     "collections": {
+      "items": {
+       "$ref": "#/components/schemas/Collection"
+      },
+      "title": "Collections",
+      "type": "array"
+     }
+    },
+    "required": [
+     "collections"
+    ],
+    "title": "Looks",
     "type": "object"
    },
    "Manifest": {
@@ -4675,6 +4843,50 @@
     "title": "Range",
     "type": "object"
    },
+   "Render": {
+    "description": "Where a render on request has got to.",
+    "properties": {
+     "reason": {
+      "default": "",
+      "title": "Reason",
+      "type": "string"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     },
+     "smaller": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Smaller"
+     },
+     "state": {
+      "enum": [
+       "none",
+       "queued",
+       "working",
+       "done",
+       "failed"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "state",
+     "size",
+     "reason",
+     "smaller"
+    ],
+    "title": "Render",
+    "type": "object"
+   },
    "RequestIn": {
     "properties": {
      "audience": {
@@ -5238,6 +5450,48 @@
     "title": "Scene",
     "type": "object"
    },
+   "SceneInfo": {
+    "properties": {
+     "missing": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Missing",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "title",
+     "missing"
+    ],
+    "title": "SceneInfo",
+    "type": "object"
+   },
+   "SceneList": {
+    "properties": {
+     "scenes": {
+      "items": {
+       "$ref": "#/components/schemas/SceneInfo"
+      },
+      "title": "Scenes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "scenes"
+    ],
+    "title": "SceneList",
+    "type": "object"
+   },
    "ServiceStatus": {
     "description": "Another strata service this app calls, as its health endpoint answered just now.",
     "properties": {
@@ -5284,6 +5538,45 @@
      "detail"
     ],
     "title": "ServiceStatus",
+    "type": "object"
+   },
+   "Sheet": {
+    "description": "The frames of a move, once drawn: `sheet.png` holds them left to right, top to bottom, `columns` across.",
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "columns": {
+      "title": "Columns",
+      "type": "integer"
+     },
+     "frames": {
+      "title": "Frames",
+      "type": "integer"
+     },
+     "rows": {
+      "title": "Rows",
+      "type": "integer"
+     },
+     "seconds": {
+      "title": "Seconds",
+      "type": "number"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "action",
+     "seconds",
+     "frames",
+     "columns",
+     "rows",
+     "size"
+    ],
+    "title": "Sheet",
     "type": "object"
    },
    "Shows-Input": {
@@ -7959,6 +8252,298 @@
     "summary": "Get Export"
    }
   },
+  "/api/models/{model_id}/frames": {
+   "get": {
+    "operationId": "get_frames_api_models__model_id__frames_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "lamplit",
+       "title": "Look",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sheet"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Frames"
+   }
+  },
+  "/api/models/{model_id}/frames/{n}.png": {
+   "get": {
+    "operationId": "get_frame_api_models__model_id__frames__n__png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "n",
+      "required": true,
+      "schema": {
+       "title": "N",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "lamplit",
+       "title": "Look",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Frame"
+   }
+  },
   "/api/models/{model_id}/model.glb": {
    "get": {
     "operationId": "get_model_glb_api_models__model_id__model_glb_get",
@@ -8109,6 +8694,477 @@
     "summary": "Put Model Parts"
    }
   },
+  "/api/models/{model_id}/render": {
+   "get": {
+    "operationId": "get_render_api_models__model_id__render_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": true,
+      "schema": {
+       "title": "Look",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "default": 2048,
+       "title": "Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "title": "At",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Render"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Render"
+   },
+   "post": {
+    "operationId": "post_render_api_models__model_id__render_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": true,
+      "schema": {
+       "title": "Look",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "default": 2048,
+       "title": "Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "title": "At",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Render"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Render"
+   }
+  },
+  "/api/models/{model_id}/render.png": {
+   "get": {
+    "operationId": "get_render_png_api_models__model_id__render_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": true,
+      "schema": {
+       "title": "Look",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "default": 2048,
+       "title": "Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "title": "At",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Render Png"
+   }
+  },
+  "/api/models/{model_id}/sheet.png": {
+   "get": {
+    "operationId": "get_sheet_api_models__model_id__sheet_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "lamplit",
+       "title": "Look",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sheet"
+   }
+  },
   "/api/models/{model_id}/still.png": {
    "get": {
     "operationId": "get_model_still_api_models__model_id__still_png_get",
@@ -8128,12 +9184,6 @@
       "required": false,
       "schema": {
        "default": "standard",
-       "enum": [
-        "realistic",
-        "standard",
-        "toon",
-        "flat"
-       ],
        "title": "Look",
        "type": "string"
       }
@@ -8167,6 +9217,68 @@
        ],
        "title": "Detail",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "title": "At",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "ground",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Ground",
+       "type": "boolean"
       }
      }
     ],
@@ -11775,6 +12887,56 @@
     "summary": "Get Instance Picture"
    }
   },
+  "/api/v1/looks": {
+   "get": {
+    "operationId": "get_looks_api_v1_looks_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Looks"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Looks"
+   }
+  },
+  "/api/v1/looks/files/{file}": {
+   "get": {
+    "operationId": "get_look_file_api_v1_looks_files__file__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "file",
+      "required": true,
+      "schema": {
+       "title": "File",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Look File"
+   }
+  },
   "/api/v1/manifest": {
    "get": {
     "operationId": "get_manifest_api_v1_manifest_get",
@@ -12334,6 +13496,110 @@
     "summary": "Post Model"
    }
   },
+  "/api/v1/models/{model_id}/scene.bin": {
+   "get": {
+    "operationId": "get_scene_bin_api_v1_models__model_id__scene_bin_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "title": "At",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Scene Bin"
+   }
+  },
+  "/api/v1/models/{model_id}/scene.json": {
+   "get": {
+    "operationId": "get_scene_json_api_v1_models__model_id__scene_json_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "title": "At",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Scene Json"
+   }
+  },
   "/api/v1/models/{name}/export": {
    "get": {
     "operationId": "get_named_export_api_v1_models__name__export_get",
@@ -12448,6 +13714,318 @@
      }
     },
     "summary": "Get Named Export"
+   }
+  },
+  "/api/v1/models/{name}/frames": {
+   "get": {
+    "operationId": "get_named_frames_api_v1_models__name__frames_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "lamplit",
+       "title": "Look",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sheet"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Frames"
+   }
+  },
+  "/api/v1/models/{name}/frames/{n}.png": {
+   "get": {
+    "operationId": "get_named_frame_api_v1_models__name__frames__n__png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "n",
+      "required": true,
+      "schema": {
+       "title": "N",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "lamplit",
+       "title": "Look",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Frame"
    }
   },
   "/api/v1/models/{name}/meta": {
@@ -12602,6 +14180,158 @@
     "summary": "Get Named File"
    }
   },
+  "/api/v1/models/{name}/sheet.png": {
+   "get": {
+    "operationId": "get_named_sheet_api_v1_models__name__sheet_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": true,
+      "schema": {
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "frames",
+      "required": false,
+      "schema": {
+       "default": 8,
+       "title": "Frames",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "medium",
+        "low"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "lamplit",
+       "title": "Look",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Sheet"
+   }
+  },
   "/api/v1/models/{name}/still.png": {
    "get": {
     "operationId": "get_named_still_api_v1_models__name__still_png_get",
@@ -12631,12 +14361,6 @@
       "required": false,
       "schema": {
        "default": "standard",
-       "enum": [
-        "realistic",
-        "standard",
-        "toon",
-        "flat"
-       ],
        "title": "Look",
        "type": "string"
       }
@@ -12670,6 +14394,68 @@
        ],
        "title": "Detail",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "yaw",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaw"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pitch",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pitch"
+      }
+     },
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Action",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "at",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "title": "At",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "ground",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Ground",
+       "type": "boolean"
       }
      }
     ],
@@ -13162,6 +14948,164 @@
      }
     },
     "summary": "Post V1 Request"
+   }
+  },
+  "/api/v1/scenes": {
+   "get": {
+    "operationId": "get_scenes_api_v1_scenes_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SceneList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Scenes"
+   }
+  },
+  "/api/v1/scenes/{name}/scene.bin": {
+   "get": {
+    "operationId": "get_named_scene_bin_api_v1_scenes__name__scene_bin_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Scene Bin"
+   }
+  },
+  "/api/v1/scenes/{name}/scene.json": {
+   "get": {
+    "operationId": "get_named_scene_json_api_v1_scenes__name__scene_json_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Named Scene Json"
+   }
+  },
+  "/api/v1/scenes/{name}/still.png": {
+   "get": {
+    "operationId": "get_scene_still_api_v1_scenes__name__still_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "default": "standard",
+       "title": "Look",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Drawing"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Scene Still"
    }
   },
   "/api/v1/sound-actions": {

@@ -12,7 +12,9 @@ import {
   ButtonLink,
   DataView,
   EmptyState,
+  Field,
   format,
+  NativeSelect,
   PageHeader,
   PropertyList,
   ReviewActions,
@@ -39,6 +41,8 @@ import {
   stillUrl,
 } from '../models'
 import { api } from '../api'
+import { lookKeys } from '../looks'
+import { DrawnLook } from './DrawnLook'
 
 const ModelViewer = lazy(() => import('strata-react/model').then(m => ({ default: m.ModelViewer })))
 const ScenePlayer = lazy(() => import('strata-react/interactive').then(m => ({ default: m.ScenePlayer })))
@@ -90,7 +94,12 @@ function ModelSkeleton() {
 }
 
 function ModelView({ m }: { m: ModelDetail }) {
-  const [look] = useSearchParam<Look>('look', { default: 'standard', parse: raw => looks.some(l => l.value === raw) })
+  // One of the four the viewer draws itself, or one of the server's looks, which it draws.
+  const [chosen_look, setLook] = useSearchParam<string>('look', { default: 'standard', parse: raw => /^[a-z0-9-]+$/.test(raw) })
+  const served = useLoad({ queryKey: lookKeys.looks, queryFn: () => api.get('/api/v1/looks') })
+  const collections = served.status === 'ready' ? served.data.collections : []
+  const drawn = collections.flatMap(c => c.looks).find(l => l.still === chosen_look)
+  const look: Look = looks.find(l => l.value === chosen_look)?.value ?? 'standard'
   const isLevel = (raw: string) => levels.some(l => l.value === raw)
   // Two choices: the screen needs far less than a tool that takes the model away.
   const [asked, show] = useSearchParam<Level>('detail', { default: 'medium', parse: isLevel })
@@ -126,33 +135,53 @@ function ModelView({ m }: { m: ModelDetail }) {
             ) : (
               <>
                 <ToggleGroup label="Look" param="look" options={looks} className="justify-self-start" />
-                {m.levels.length > 0 && (
-                  // Controlled: with `param` the group takes its first option, Full, as the default.
-                  <ToggleGroup
-                    label="Detail"
-                    value={level}
-                    onChange={v => show(v as Level)}
-                    options={levels}
-                    className="justify-self-start"
-                  />
+                <Field label="Or draw it as">
+                  <NativeSelect value={drawn?.still ?? ''} onChange={e => setLook(e.target.value || 'standard')}>
+                    <option value="">None of these</option>
+                    {collections.map(c => (
+                      <optgroup key={c.name} label={c.name}>
+                        {c.looks.map(l => (
+                          <option key={l.still} value={l.still}>
+                            {l.title}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </NativeSelect>
+                </Field>
+                {drawn ? (
+                  <DrawnLook id={m.id} name={fullName(m)} look={drawn.still} title={drawn.title} />
+                ) : (
+                  <>
+                    {m.levels.length > 0 && (
+                      // Controlled: with `param` the group takes its first option, Full, as the default.
+                      <ToggleGroup
+                        label="Detail"
+                        value={level}
+                        onChange={v => show(v as Level)}
+                        options={levels}
+                        className="justify-self-start"
+                      />
+                    )}
+                    {/* A realistic picture takes a while to draw the first time, so the standard one stands in for it. */}
+                    <ModelViewer
+                      src={glbUrl(m.id, level)}
+                      // A sound with no movement to go with is only listed: the viewer never plays it by itself.
+                      sounds={m.sounds.filter(s => s.clip).map(s => ({ clip: s.clip, at: s.at, src: soundUrl(s.id) }))}
+                      still={stillUrl(m.id, look === 'realistic' ? 'standard' : look)}
+                      look={look}
+                      label={fullName(m)}
+                    />
+                    <ButtonLink
+                      href={stillUrl(m.id, look)}
+                      download={`${fullName(m)}, ${look}.png`}
+                      variant="outline"
+                      className="justify-self-start"
+                    >
+                      Download this picture
+                    </ButtonLink>
+                  </>
                 )}
-                {/* A realistic picture takes a while to draw the first time, so the standard one stands in for it. */}
-                <ModelViewer
-                  src={glbUrl(m.id, level)}
-                  // A sound with no movement to go with is only listed: the viewer never plays it by itself.
-                  sounds={m.sounds.filter(s => s.clip).map(s => ({ clip: s.clip, at: s.at, src: soundUrl(s.id) }))}
-                  still={stillUrl(m.id, look === 'realistic' ? 'standard' : look)}
-                  look={look}
-                  label={fullName(m)}
-                />
-                <ButtonLink
-                  href={stillUrl(m.id, look)}
-                  download={`${fullName(m)}, ${look}.png`}
-                  variant="outline"
-                  className="justify-self-start"
-                >
-                  Download this picture
-                </ButtonLink>
               </>
             )}
           </div>

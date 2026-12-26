@@ -21,19 +21,32 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
     GET  /api/v1/concepts/{id}/model/meta | model.glb | still.png      by strata-taxonomy's concept id
     GET  /api/v1/instances/{id}/model/meta | model.glb | still.png     one exact model
 
+    Looks (`solid/looks.py`): still.png?look=<name>&size=&yaw=&pitch=&action=&at=&ground=
+    GET  /api/models/{id}/frames?action=&frames=&look=&size=&yaw=&pitch=  what a move's sheet holds
+    GET  /api/models/{id}/sheet.png | frames/{n}.png (same query)          all frames on one sheet, or one
+    Each of these is also under /api/v1/models/{name}/. One not yet drawn answers 202; ask again.
+    GET  /api/v1/looks | looks/files/{file}                  the looks, and the files a browser runs them from
+    GET  /api/v1/models/{id}/scene.json | scene.bin?action=&at=            the arrays a look draws
+    GET  /api/v1/scenes | scenes/{name}/still.png?look=&size= | scene.json | scene.bin
+    GET | POST /api/models/{id}/render?look=&size=&yaw=&pitch=&action=&at=  a render on request, up to 4096
+    GET  /api/models/{id}/render.png (same query)                           the finished picture, to keep
+
 A model's file, still and export also take `detail=full`, `medium` or `low`. Every `model.glb` route also takes `?colour=red&colour.<part>=green` (`etch.colours`); stills and exports are as made.
 With none asked for, a file is sent medium
 (it is for a web viewer), and a still or an export is made from the full model."""
 
-from typing import Annotated, Any
+from collections.abc import Callable
+from typing import Annotated, Any, cast, get_args
 
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import Base64Bytes, BaseModel, Field
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 from strata_python.colours import ColourRequest, Part
 from strata_python.contracts import ApiModel, Page
 from strata_python.db.web import DbSession
+from strata_python.model3d import looks as library_looks
 from strata_python.model3d import still as thumbs
 from strata_python.model3d.detail import Level
 from strata_python.model3d.export import Options
@@ -41,7 +54,7 @@ from strata_python.model3d.quake2 import Kind
 
 from etch import colours, materials
 from etch.models import Model
-from etch.solid import export, importer, library
+from etch.solid import export, importer, library, looks
 
 FOREVER = "public, max-age=31536000, immutable"  # a model's id never comes to mean other bytes
 BY_NAME = "public, max-age=300"  # a name's answer can change when a person prefers another model
@@ -120,7 +133,172 @@ def _still(sha256: str, look: thumbs.Look, size: int | None, detail: Level, cach
     return FileResponse(path, media_type=PNG, headers={"Cache-Control": cache})
 
 
+waiting: dict[int | str, dict[str, Any]] = {202: {"model": looks.Drawing}}
+
+
+def _png(path: str, cache: str) -> FileResponse:
+    return FileResponse(path, media_type=PNG, headers={"Cache-Control": cache})
+
+
+def _or_wait(s: Session, a: looks.Ask, ready: Callable[[], Response]) -> Response:
+    """The answer once it is drawn; until then a 202 that says it is on its way. Ask again for the same URL."""
+    job = looks.ready_or_queued(cast("Engine", s.get_bind()), a)
+    if job is None:
+        return ready()
+    headers = {"Cache-Control": "no-store", "Retry-After": "10"}
+    return JSONResponse(job.model_dump(mode="json"), status_code=202, headers=headers)
+
+
+def _move(
+    sha: str,
+    look: str,
+    size: int | None,
+    yaw: float | None,
+    pitch: float | None,
+    action: str,
+    frames: int,
+    detail: Level,
+) -> looks.Ask:
+    if frames < 1:
+        raise ValueError(f"A move is drawn in 1 to {looks.MAX_FRAMES} frames; not {frames}.")
+    return looks.ask(sha, look, size, yaw, pitch, action, frames=frames, level=detail)
+
+
+def _frame(s: Session, a: looks.Ask, n: int, cache: str) -> Response:
+    if not 0 <= n < a.frames:
+        raise KeyError(f"The frames are 0 to {a.frames - 1}; not {n}.")
+    return _or_wait(s, a, lambda: _png(looks.frame_path(a, n), cache))
+
+
+def _a_still(
+    s: Session,
+    sha: str,
+    look: str,
+    size: int | None,
+    detail: Level,
+    cache: str,
+    yaw: float | None,
+    pitch: float | None,
+    action: str,
+    at: float,
+    ground: bool,
+) -> Response:
+    if look not in get_args(thumbs.Look):
+        a = looks.ask(sha, look, size, yaw, pitch, action, at, level=detail, ground=ground)
+        return _or_wait(s, a, lambda: _png(looks.frame_path(a), cache))
+    if yaw is not None or pitch is not None or action or at or ground:
+        raise ValueError(f"The {look} picture takes no yaw, pitch, action, at or ground.")
+    return _png(library.still_path(sha, cast("thumbs.Look", look), size, detail), cache)
+
+
+def _scene_file(a: looks.Ask, which: int, cache: str) -> FileResponse:
+    path = looks.scene_files(a)[which]
+    kind = "application/json" if which == 0 else "application/octet-stream"
+    return FileResponse(path, media_type=kind, headers={"Cache-Control": cache})
+
+
+def _moment(s: Session, model_id: int, action: str, at: float) -> looks.Ask:
+    return looks.ask(library.sha_of(s, model_id), "lamplit", action=action, at=at)
+
+
+def add_looks(app: FastAPI) -> None:
+    @app.get("/api/v1/looks")
+    def get_looks() -> looks.Looks:
+        return looks.listing()
+
+    @app.get("/api/v1/looks/files/{file}", response_class=Response)
+    def get_look_file(file: str) -> Response:
+        kind = "application/json" if file.endswith(".json") else "text/plain"
+        return Response(library_looks.text(file), media_type=kind, headers={"Cache-Control": BY_NAME})
+
+    @app.get("/api/v1/models/{model_id}/scene.json", response_class=FileResponse)
+    def get_scene_json(model_id: int, s: DbSession, action: str = "", at: float = 0.0) -> FileResponse:
+        return _scene_file(_moment(s, model_id, action, at), 0, FOREVER)
+
+    @app.get("/api/v1/models/{model_id}/scene.bin", response_class=FileResponse)
+    def get_scene_bin(model_id: int, s: DbSession, action: str = "", at: float = 0.0) -> FileResponse:
+        return _scene_file(_moment(s, model_id, action, at), 1, FOREVER)
+
+    @app.get("/api/v1/scenes")
+    def get_scenes(s: DbSession) -> looks.SceneList:
+        return looks.scene_list(s)
+
+    @app.get("/api/v1/scenes/{name}/still.png", response_class=Response, responses={**_binary(PNG), **waiting})
+    def get_scene_still(name: str, s: DbSession, look: str = "standard", size: int | None = None) -> Response:
+        a = looks.scene_ask(s, name, look, size)
+        # The scene can change (a model comes or goes), so its picture is asked after again.
+        return _or_wait(s, a, lambda: _png(looks.frame_path(a), BY_NAME))
+
+    @app.get("/api/v1/scenes/{name}/scene.json", response_class=FileResponse)
+    def get_named_scene_json(name: str, s: DbSession) -> FileResponse:
+        return _scene_file(looks.scene_ask(s, name, "lamplit"), 0, BY_NAME)
+
+    @app.get("/api/v1/scenes/{name}/scene.bin", response_class=FileResponse)
+    def get_named_scene_bin(name: str, s: DbSession) -> FileResponse:
+        return _scene_file(looks.scene_ask(s, name, "lamplit"), 1, BY_NAME)
+
+    def asked(
+        s: Session,
+        model_id: int,
+        look: str,
+        size: int,
+        yaw: float | None,
+        pitch: float | None,
+        action: str,
+        at: float,
+    ) -> looks.Ask:
+        sha = library.sha_of(s, model_id)
+        return looks.ask(sha, look, size, yaw, pitch, action, at, ground=True, render=True)
+
+    @app.get("/api/models/{model_id}/render")
+    def get_render(
+        model_id: int,
+        s: DbSession,
+        look: str,
+        size: int = 2048,
+        yaw: float | None = None,
+        pitch: float | None = None,
+        action: str = "",
+        at: float = 0.0,
+    ) -> looks.Render:
+        a = asked(s, model_id, look, size, yaw, pitch, action, at)
+        return looks.render_state(cast("Engine", s.get_bind()), a)
+
+    @app.post("/api/models/{model_id}/render")
+    def post_render(
+        model_id: int,
+        s: DbSession,
+        look: str,
+        size: int = 2048,
+        yaw: float | None = None,
+        pitch: float | None = None,
+        action: str = "",
+        at: float = 0.0,
+    ) -> looks.Render:
+        a = asked(s, model_id, look, size, yaw, pitch, action, at)
+        return looks.render(cast("Engine", s.get_bind()), a)
+
+    @app.get("/api/models/{model_id}/render.png", response_class=FileResponse, responses=_binary(PNG))
+    def get_render_png(
+        model_id: int,
+        s: DbSession,
+        look: str,
+        size: int = 2048,
+        yaw: float | None = None,
+        pitch: float | None = None,
+        action: str = "",
+        at: float = 0.0,
+    ) -> FileResponse:
+        a = asked(s, model_id, look, size, yaw, pitch, action, at)
+        if not looks.drawn(a):
+            raise KeyError("That render has not been made; ask for it first.")
+        name = f"model-{model_id}-{a.look}-{a.size}.png"
+        return FileResponse(looks.frame_path(a), media_type=PNG, filename=name, headers={"Cache-Control": FOREVER})
+
+
 def add_models(app: FastAPI) -> None:
+    add_looks(app)
+
     @app.get("/api/models")
     def get_models(
         s: DbSession,
@@ -178,12 +356,63 @@ def add_models(app: FastAPI) -> None:
     def get_model_still(
         model_id: int,
         s: DbSession,
-        look: thumbs.Look = "standard",
+        look: str = "standard",
         size: int | None = None,
         detail: Level = "full",
-    ) -> FileResponse:
-        path = library.still_path(library.sha_of(s, model_id), look, size, detail)
-        return FileResponse(path, media_type=PNG, headers={"Cache-Control": FOREVER})
+        yaw: float | None = None,
+        pitch: float | None = None,
+        action: str = "",
+        at: float = 0.0,
+        ground: bool = False,
+    ) -> Response:
+        sha = library.sha_of(s, model_id)
+        return _a_still(s, sha, look, size, detail, FOREVER, yaw, pitch, action, at, ground)
+
+    @app.get("/api/models/{model_id}/frames", response_model=looks.Sheet, responses=waiting)
+    def get_frames(
+        model_id: int,
+        s: DbSession,
+        action: str,
+        frames: int = 8,
+        size: int | None = None,
+        yaw: float | None = None,
+        pitch: float | None = None,
+        detail: Level = "full",
+        look: str = "lamplit",
+    ) -> Response:
+        a = _move(library.sha_of(s, model_id), look, size, yaw, pitch, action, frames, detail)
+        return _or_wait(s, a, lambda: JSONResponse(looks.sheet(a).model_dump(mode="json")))
+
+    @app.get("/api/models/{model_id}/sheet.png", response_class=Response, responses={**_binary(PNG), **waiting})
+    def get_sheet(
+        model_id: int,
+        s: DbSession,
+        action: str,
+        frames: int = 8,
+        size: int | None = None,
+        yaw: float | None = None,
+        pitch: float | None = None,
+        detail: Level = "full",
+        look: str = "lamplit",
+    ) -> Response:
+        a = _move(library.sha_of(s, model_id), look, size, yaw, pitch, action, frames, detail)
+        return _or_wait(s, a, lambda: _png(looks.sheet_path(a), FOREVER))
+
+    @app.get("/api/models/{model_id}/frames/{n}.png", response_class=Response, responses={**_binary(PNG), **waiting})
+    def get_frame(
+        model_id: int,
+        n: int,
+        s: DbSession,
+        action: str,
+        frames: int = 8,
+        size: int | None = None,
+        yaw: float | None = None,
+        pitch: float | None = None,
+        detail: Level = "full",
+        look: str = "lamplit",
+    ) -> Response:
+        a = _move(library.sha_of(s, model_id), look, size, yaw, pitch, action, frames, detail)
+        return _frame(s, a, n, FOREVER)
 
     @app.post("/api/v1/models")
     def post_model(b: ModelSubmitIn, s: DbSession) -> ModelSubmitted:
@@ -242,12 +471,66 @@ def add_models(app: FastAPI) -> None:
         name: str,
         s: DbSession,
         variant: str = "",
-        look: thumbs.Look = "standard",
+        look: str = "standard",
         size: int | None = None,
         detail: Level = "full",
-    ) -> FileResponse:
-        path = library.still_path(library.find(s, name, variant).sha256, look, size, detail)
-        return FileResponse(path, media_type=PNG, headers={"Cache-Control": BY_NAME})
+        yaw: float | None = None,
+        pitch: float | None = None,
+        action: str = "",
+        at: float = 0.0,
+        ground: bool = False,
+    ) -> Response:
+        sha = library.find(s, name, variant).sha256
+        return _a_still(s, sha, look, size, detail, BY_NAME, yaw, pitch, action, at, ground)
+
+    @app.get("/api/v1/models/{name}/frames", response_model=looks.Sheet, responses=waiting)
+    def get_named_frames(
+        name: str,
+        s: DbSession,
+        action: str,
+        variant: str = "",
+        frames: int = 8,
+        size: int | None = None,
+        yaw: float | None = None,
+        pitch: float | None = None,
+        detail: Level = "full",
+        look: str = "lamplit",
+    ) -> Response:
+        a = _move(library.find(s, name, variant).sha256, look, size, yaw, pitch, action, frames, detail)
+        return _or_wait(s, a, lambda: JSONResponse(looks.sheet(a).model_dump(mode="json")))
+
+    @app.get("/api/v1/models/{name}/sheet.png", response_class=Response, responses={**_binary(PNG), **waiting})
+    def get_named_sheet(
+        name: str,
+        s: DbSession,
+        action: str,
+        variant: str = "",
+        frames: int = 8,
+        size: int | None = None,
+        yaw: float | None = None,
+        pitch: float | None = None,
+        detail: Level = "full",
+        look: str = "lamplit",
+    ) -> Response:
+        a = _move(library.find(s, name, variant).sha256, look, size, yaw, pitch, action, frames, detail)
+        return _or_wait(s, a, lambda: _png(looks.sheet_path(a), BY_NAME))
+
+    @app.get("/api/v1/models/{name}/frames/{n}.png", response_class=Response, responses={**_binary(PNG), **waiting})
+    def get_named_frame(
+        name: str,
+        n: int,
+        s: DbSession,
+        action: str,
+        variant: str = "",
+        frames: int = 8,
+        size: int | None = None,
+        yaw: float | None = None,
+        pitch: float | None = None,
+        detail: Level = "full",
+        look: str = "lamplit",
+    ) -> Response:
+        a = _move(library.find(s, name, variant).sha256, look, size, yaw, pitch, action, frames, detail)
+        return _frame(s, a, n, BY_NAME)
 
     @app.get("/api/v1/match")
     def get_match(
