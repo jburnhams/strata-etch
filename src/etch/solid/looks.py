@@ -4,7 +4,8 @@ A look is drawn on the graphics card, never inside a request: a request names wh
 not there a job joins `render_jobs` and the answer says so. Two workers in the server, each with a process of its own at
 low priority, so that a big render on request never holds up the small stills. All frames of a move are drawn in one job
 with room left for every one of them, so they line up. Files are named by everything that shapes them, the look's
-version included, in the stills folder, which is a cache."""
+version and
+strata-python's included (a release can change the pictures), in the stills folder, which is a cache."""
 
 import gc
 import hashlib
@@ -15,7 +16,7 @@ import os
 import threading
 import time
 from dataclasses import asdict, dataclass
-from importlib import resources
+from importlib import metadata, resources
 from typing import Any, Literal, cast
 
 from PIL import Image
@@ -43,6 +44,7 @@ IDLE_S = 20.0  # a renderer unused this long is dropped, and its graphics memory
 CLASH = "drawn-"  # before a look's name where Etch already has a still of that name (`thumbs.Look`)
 SCENE_MARKS = 0.6  # brush marks in a scene, whose things are smaller in the picture than one model alone
 _OWN = ("standard", "realistic", "toon", "flat")
+_LIBRARY = metadata.version("strata-python")
 
 
 def still_name(name: str) -> str:
@@ -173,7 +175,7 @@ class Ask:
 
     @property
     def key(self) -> str:
-        said: dict[str, Any] = {**asdict(self), "version": library_looks.load(self.look).version}
+        said: dict[str, Any] = {**asdict(self), "version": library_looks.load(self.look).version, "library": _LIBRARY}
         if self.scene:
             said["layout"] = _scene(self.scene)
         return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()[:32]
@@ -304,7 +306,7 @@ def _folder() -> str:
 
 def scene_files(a: Ask) -> tuple[str, str]:
     """The paths of `scene.json` and `scene.bin` for what `a` shows (its look does not matter), made if missing."""
-    shape = asdict(a) | {"look": "", "size": 0, "ground": False}
+    shape = asdict(a) | {"look": "", "size": 0, "ground": False, "library": _LIBRARY}
     if a.scene:
         shape["layout"] = _scene(a.scene)
     key = hashlib.sha256(json.dumps(shape, sort_keys=True).encode()).hexdigest()[:32]

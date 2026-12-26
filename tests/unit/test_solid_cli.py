@@ -13,7 +13,7 @@ from etch.solid import importer
 @pytest.fixture
 def checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, db_env: str) -> str:
     """A checkout of the test pack, which is the only pack there is."""
-    monkeypatch.setattr(importer, "packs", lambda: {"shapes": a_pack()})
+    monkeypatch.setattr(importer, "packs", lambda **_: {"shapes": a_pack()})
     folder = tmp_path / "checkout" / "models"
     folder.mkdir(parents=True)
     for name, data in pack_files().items():
@@ -91,3 +91,35 @@ def test_a_picture_in_a_look(checkout: str, tmp_path: Path, monkeypatch: pytest.
     assert out.read_bytes()[:4] == b"\x89PNG"
     with pytest.raises(SystemExit, match="Blender"):
         cli.main(["models", "still", "car", "--look", "realistic", "-o", str(out)])
+
+
+def test_seed_taxonomy_cli(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]):
+    from strata_python.client import Rejected, Unavailable
+
+    from etch.solid import real
+
+    monkeypatch.setattr(
+        real,
+        "seed_taxonomy_sizes",
+        lambda client, **kw: real.SeedReport(
+            matched=2, seeded=1, skipped_measured=1, skipped_wildcards=1, missing=["x"]
+        ),
+    )
+    assert cli.main(["models", "seed-taxonomy"]) == 0
+    assert "would seed 1 world records" in capsys.readouterr().out
+    assert cli.main(["models", "seed-taxonomy", "--apply"]) == 0
+    assert "seeded 1 world records" in capsys.readouterr().out
+
+    def fail_down(*_a: object, **_kw: object) -> real.SeedReport:
+        raise Unavailable("down")
+
+    monkeypatch.setattr(real, "seed_taxonomy_sizes", fail_down)
+    with pytest.raises(SystemExit, match="is unavailable"):
+        cli.main(["models", "seed-taxonomy"])
+
+    def fail_rejected(*_a: object, **_kw: object) -> real.SeedReport:
+        raise Rejected(400, "bad")
+
+    monkeypatch.setattr(real, "seed_taxonomy_sizes", fail_rejected)
+    with pytest.raises(SystemExit, match="rejected sizes"):
+        cli.main(["models", "seed-taxonomy"])
