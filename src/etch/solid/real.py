@@ -117,7 +117,7 @@ def sizes_with_taxonomy(
         vocabulary = VOCABULARY
     try:
         overlay = sizes_from_concepts(vocabulary.all())
-    except (Unavailable, Rejected, OSError):
+    except (Unavailable, Rejected, OSError, ValueError):  # ValueError: an answer that cannot be read
         return table
     return table | overlay
 
