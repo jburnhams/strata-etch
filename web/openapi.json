@@ -3009,6 +3009,54 @@
     "title": "NearPlace",
     "type": "object"
    },
+   "Offer": {
+    "properties": {
+     "colour": {
+      "title": "Colour",
+      "type": "string"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "family": {
+      "title": "Family",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "metallic": {
+      "title": "Metallic",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "roughness": {
+      "title": "Roughness",
+      "type": "number"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "concept_id",
+     "name",
+     "family",
+     "colour",
+     "metallic",
+     "roughness",
+     "status"
+    ],
+    "title": "Offer",
+    "type": "object"
+   },
    "OtherPicture": {
     "description": "Another approved picture of the same concept, in whichever look: what a new candidate would sit beside.",
     "properties": {
@@ -7502,6 +7550,46 @@
     "summary": "Get Health"
    }
   },
+  "/api/materials/{look_id}/swatch.svg": {
+   "get": {
+    "operationId": "get_swatch_api_materials__look_id__swatch_svg_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "look_id",
+      "required": true,
+      "schema": {
+       "title": "Look Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/svg+xml": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Swatch"
+   }
+  },
   "/api/models": {
    "get": {
     "operationId": "get_models_api_models_get",
@@ -7919,6 +8007,22 @@
         }
        ],
        "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
       }
      }
     ],
@@ -10747,6 +10851,22 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
+      }
      }
     ],
     "responses": {
@@ -11355,6 +11475,22 @@
         }
        ],
        "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
       }
      }
     ],
@@ -12138,6 +12274,28 @@
     "summary": "Get Match"
    }
   },
+  "/api/v1/materials": {
+   "get": {
+    "operationId": "get_materials_api_v1_materials_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Offer"
+         },
+         "title": "Response Get Materials Api V1 Materials Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Materials"
+   }
+  },
   "/api/v1/models": {
    "post": {
     "operationId": "post_model_api_v1_models_post",
@@ -12399,6 +12557,22 @@
         }
        ],
        "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
       }
      }
     ],

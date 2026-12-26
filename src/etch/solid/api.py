@@ -39,7 +39,7 @@ from strata_python.model3d.detail import Level
 from strata_python.model3d.export import Options
 from strata_python.model3d.quake2 import Kind
 
-from etch import colours
+from etch import colours, materials
 from etch.models import Model
 from etch.solid import export, importer, library
 
@@ -84,21 +84,35 @@ def _asked(http: Request, colour: str | None) -> ColourRequest:
     return colours.request({**http.query_params, **({"colour": colour} if colour else {})})
 
 
-def _glb(s: Session, model_id: int, detail: Level | None, cache: str, asked: ColourRequest) -> Response:
+def _made_of(http: Request, material: str | None) -> dict[str | None, str]:
+    # As with `colour`: `material` is in the signature for the schema, `material.<part>` is read from the query.
+    return materials.asked({**http.query_params, **({"material": material} if material else {})})
+
+
+def _glb(
+    s: Session,
+    model_id: int,
+    detail: Level | None,
+    cache: str,
+    asked: ColourRequest,
+    wanted: dict[str | None, str] | None = None,
+) -> Response:
     """The model's file, painted as asked. A painted one is never kept for good: its parts can be declared again."""
     m = s.get_one(Model, model_id)
     path = library.web_glb_path(m.sha256, detail)
-    if not asked.asked():
+    if not asked.asked() and not wanted:
         return FileResponse(path, media_type=GLB, headers={"Cache-Control": cache})
     with open(path, "rb") as f:
-        body, key = colours.paint_model(m, f.read(), asked)
+        body, key = materials.paint_model(s, m, f.read(), asked, wanted or {})
     return Response(body, media_type=GLB, headers={"Cache-Control": BY_NAME, "X-Etch-Colours": key})
 
 
-def _named_glb(s: Session, model_id: int, detail: Level | None, asked: ColourRequest) -> Response:
+def _named_glb(
+    s: Session, model_id: int, detail: Level | None, asked: ColourRequest, wanted: dict[str | None, str]
+) -> Response:
     if asked.asked():
         model_id = colours.model_that_can(s, model_id, asked).id
-    return _glb(s, model_id, detail, BY_NAME, asked)
+    return _glb(s, model_id, detail, BY_NAME, asked, wanted)
 
 
 def _still(sha256: str, look: thumbs.Look, size: int | None, detail: Level, cache: str) -> FileResponse:
@@ -119,6 +133,14 @@ def add_models(app: FastAPI) -> None:
     ) -> Page[library.ModelSummary]:
         return library.page(s, q, category, pack, status, after, limit)
 
+    @app.get("/api/v1/materials")
+    def get_materials(s: DbSession) -> list[materials.Offer]:
+        return materials.listed(s)
+
+    @app.get("/api/materials/{look_id}/swatch.svg", response_class=Response, responses=_binary("image/svg+xml"))
+    def get_swatch(look_id: int, s: DbSession) -> Response:
+        return Response(materials.swatch(s, look_id), media_type="image/svg+xml")
+
     @app.get("/api/models/facets")
     def get_model_facets(s: DbSession) -> library.ModelFacets:
         return library.facets(s)
@@ -137,10 +159,15 @@ def add_models(app: FastAPI) -> None:
 
     @app.get("/api/models/{model_id}/model.glb", response_class=FileResponse, responses=_binary(GLB))
     def get_model_glb(
-        model_id: int, http: Request, s: DbSession, detail: Level | None = None, colour: str | None = None
+        model_id: int,
+        http: Request,
+        s: DbSession,
+        detail: Level | None = None,
+        colour: str | None = None,
+        material: str | None = None,
     ) -> Response:
         library.sha_of(s, model_id)  # a 404 before anything else
-        return _glb(s, model_id, detail, FOREVER, _asked(http, colour))
+        return _glb(s, model_id, detail, FOREVER, _asked(http, colour), _made_of(http, material))
 
     @app.put("/api/models/{model_id}/parts")
     def put_model_parts(model_id: int, parts: list[Part], s: DbSession) -> list[Part]:
@@ -206,8 +233,9 @@ def add_models(app: FastAPI) -> None:
         variant: str = "",
         detail: Level | None = None,
         colour: str | None = None,
+        material: str | None = None,
     ) -> Response:
-        return _named_glb(s, library.find(s, name, variant).id, detail, _asked(http, colour))
+        return _named_glb(s, library.find(s, name, variant).id, detail, _asked(http, colour), _made_of(http, material))
 
     @app.get("/api/v1/models/{name}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_named_still(
@@ -241,9 +269,10 @@ def add_models(app: FastAPI) -> None:
         variant: str = "",
         detail: Level | None = None,
         colour: str | None = None,
+        material: str | None = None,
     ) -> Response:
         model_id = library.of_concept(s, concept_id, variant).id
-        return _named_glb(s, model_id, detail, _asked(http, colour))
+        return _named_glb(s, model_id, detail, _asked(http, colour), _made_of(http, material))
 
     @app.get("/api/v1/concepts/{concept_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_concept_still(
@@ -262,10 +291,15 @@ def add_models(app: FastAPI) -> None:
 
     @app.get("/api/v1/instances/{model_id}/model.glb", response_class=FileResponse, responses=_binary(GLB))
     def get_instance_file(
-        model_id: int, http: Request, s: DbSession, detail: Level | None = None, colour: str | None = None
+        model_id: int,
+        http: Request,
+        s: DbSession,
+        detail: Level | None = None,
+        colour: str | None = None,
+        material: str | None = None,
     ) -> Response:
         library.instance(s, model_id)
-        return _glb(s, model_id, detail, FOREVER, _asked(http, colour))
+        return _glb(s, model_id, detail, FOREVER, _asked(http, colour), _made_of(http, material))
 
     @app.get("/api/v1/instances/{model_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_instance_still(

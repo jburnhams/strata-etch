@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 from sample import Sample, write_sample
 from shapes import a_pack, reader
 from sqlalchemy.orm import Session
-from strata_python.clients.taxonomy import ConceptName, ListItem, Place, Rejected, WordList
+from strata_python.clients.taxonomy import ConceptName, ListItem, Material, Place, Rejected, WordList
 from strata_python.clients.taxonomy_memory import MemoryTaxonomy
 from strata_python.model3d import animation
 
@@ -80,7 +80,11 @@ class TestTaxonomy(MemoryTaxonomy):
     def __init__(self) -> None:
         super().__init__()
         self.listed = PLACES
+        self.made_of: tuple[Material, ...] = ()
         self.word_lists: dict[str, WordList] = {"sound-actions": default_sound_actions()}
+
+    def materials(self, family: str = "") -> tuple[Material, ...]:
+        return tuple(m for m in self.made_of if not family or m.family == family)
 
     def word_list(self, name: str) -> WordList:
         self.concepts_version()
@@ -108,6 +112,8 @@ class TestTaxonomy(MemoryTaxonomy):
                 if path == "/api/v1/concepts":
                     book = memory.concepts()
                     return self._answer({"version": book.version, "concepts": [asdict(c) for c in book.concepts]})
+                if path == "/api/v1/materials":
+                    return self._answer([asdict(m) for m in memory.materials()])
                 if path == "/api/v1/places":
                     return self._answer([asdict(p) for p in memory.places()])
                 if path.startswith("/api/v1/lists/"):

@@ -226,6 +226,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/materials/{look_id}/swatch.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Swatch */
+        get: operations["get_swatch_api_materials__look_id__swatch_svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/models": {
         parameters: {
             query?: never;
@@ -1450,6 +1467,23 @@ export interface paths {
         };
         /** Get Match */
         get: operations["get_match_api_v1_match_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Materials */
+        get: operations["get_materials_api_v1_materials_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3047,6 +3081,25 @@ export interface components {
             x: number | null;
             /** Y */
             y: number | null;
+        };
+        /** Offer */
+        Offer: {
+            /** Colour */
+            colour: string;
+            /** Concept Id */
+            concept_id: number;
+            /** Family */
+            family: string;
+            /** Id */
+            id: number;
+            /** Metallic */
+            metallic: number;
+            /** Name */
+            name: string;
+            /** Roughness */
+            roughness: number;
+            /** Status */
+            status: string;
         };
         /**
          * OtherPicture
@@ -5051,6 +5104,37 @@ export interface operations {
             };
         };
     };
+    get_swatch_api_materials__look_id__swatch_svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                look_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_models_api_models_get: {
         parameters: {
             query?: {
@@ -5247,6 +5331,7 @@ export interface operations {
             query?: {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
+                material?: string | null;
             };
             header?: never;
             path: {
@@ -6973,6 +7058,7 @@ export interface operations {
                 variant?: string;
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
+                material?: string | null;
             };
             header?: never;
             path: {
@@ -7271,6 +7357,7 @@ export interface operations {
             query?: {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
+                material?: string | null;
             };
             header?: never;
             path: {
@@ -7647,6 +7734,26 @@ export interface operations {
             };
         };
     };
+    get_materials_api_v1_materials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Offer"][];
+                };
+            };
+        };
+    };
     post_model_api_v1_models_post: {
         parameters: {
             query?: never;
@@ -7757,6 +7864,7 @@ export interface operations {
                 variant?: string;
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
+                material?: string | null;
             };
             header?: never;
             path: {

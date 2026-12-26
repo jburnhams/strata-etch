@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (materials for models)
+
+Asked: a materials library with properties that link to taxonomy, asked for like colours.
+
+- **new** `src/etch/materials.py`, `seeds/materials.json`, `migrations/…_material_looks.py`: a look (colour, metal, roughness) per strata-taxonomy material, offered once approved.
+- `solid/api.py`: `?material=` and `material.<part>=` on every `model.glb` route; `GET /api/v1/materials`.
+- `review.py`: looks wait on the review page, shown as a ball of the material.
+- `cli.py`: `etch materials load|list|approve|reject`. `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
+- A part made of texture patches (the atlas-painted packs) cannot take a material yet.
+- **new** `tests/unit/test_materials.py`; `tests/conftest.py`.
+
 ## 2026-12-26 (picture regions API/CLI and Silly Theatre child-vivid cast seeds)
 
 Asked to extend `strata-etch` with named `0..1` picture regions and full-body `child-vivid` character/prop SVG masters (with regions and recolourable parts) for The Silly Theatre.

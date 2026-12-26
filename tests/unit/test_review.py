@@ -52,7 +52,7 @@ def test_every_kind_has_a_queue_that_pages_and_an_unknown_one_is_a_404():
     with TestClient(create_app()) as client:
         for kind in _waiting(client):
             assert client.get(f"/api/review/{kind}").json()["items"] == []
-        assert client.get("/api/review/materials").status_code == 404
+        assert client.get("/api/review/nothing").status_code == 404
         first, second = picture("ball"), picture("kite")
         with db.session() as s:
             for i in (first, second):
@@ -99,4 +99,4 @@ def test_models_and_sounds_are_queued_and_decided(stocked: TestClient):
     assert [i["id"] for i in queued] == [first, second]
     assert stocked.post(f"/api/review/sounds/{first}", json={"action": "approve"}).status_code == 204
     assert stocked.post(f"/api/review/sounds/{second}", json={"action": "reject"}).status_code == 204
-    assert _waiting(stocked) == {"pictures": 0, "parts": 0, "animations": 0, "models": 0, "sounds": 0}
+    assert _waiting(stocked) == {"pictures": 0, "parts": 0, "animations": 0, "models": 0, "materials": 0, "sounds": 0}
