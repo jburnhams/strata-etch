@@ -6,6 +6,7 @@ import { api } from './api'
 export type ModelSummary = Schema<'ModelSummary'>
 export type ModelDetail = Schema<'ModelDetail'>
 export type ModelPage = Schema<'Page_ModelSummary_'>
+export type Choices = Schema<'Choices'>
 export type Facets = Schema<'ModelFacets'>
 export type Candidate = Schema<'Candidate'>
 export type Contested = Schema<'Contested'>
@@ -19,6 +20,7 @@ export const keys = {
   facets: ['models', 'facets'],
   model: (id: number) => ['models', 'one', id],
   candidates: (id: number) => ['models', 'candidates', id],
+  choices: (id: number) => ['models', 'choices', id],
   contested: ['models', 'contested'],
 } as const
 
@@ -36,8 +38,8 @@ const exportDetail = (level: Level) => (level === 'full' ? '' : level)
 
 /** A model's file and its picture: the bytes behind an id never change, so the browser may keep both. */
 export const soundUrl = (id: number) => api.url(`/api/sounds/${id}.wav`)
-export const glbUrl = (id: number, level: Level = 'medium') =>
-  api.url(withQuery(`/api/models/${id}/model.glb`, { detail: fileDetail(level) }))
+export const glbUrl = (id: number, level: Level = 'medium', chosen: Record<string, string> = {}) =>
+  api.url(withQuery(`/api/models/${id}/model.glb`, { detail: fileDetail(level), ...chosen }))
 export const stillUrl = (id: number, look: Look = 'standard', level: Level = 'full') =>
   api.url(withQuery(`/api/models/${id}/still.png`, { look: look === 'standard' ? '' : look, detail: exportDetail(level) }))
 
@@ -70,8 +72,29 @@ export const exportUrl = (id: number, as: Exported, level: Level = 'full') =>
   )
 
 /** The path another app asks for this model by: its name, and its variant when it has one. */
-export function namedPath(m: Pick<ModelSummary, 'name' | 'variant'>): string {
-  return withQuery(`/api/v1/models/${encodeURIComponent(m.name)}/model.glb`, { variant: m.variant })
+export function namedPath(m: Pick<ModelSummary, 'name' | 'variant'>, chosen: Record<string, string> = {}): string {
+  return withQuery(`/api/v1/models/${encodeURIComponent(m.name)}/model.glb`, { variant: m.variant, ...chosen })
+}
+
+/** The size a surface is baked at when one is picked here: sharp enough to judge, and seconds to make. */
+const TEXTURE = 512
+
+export const materialParam = (part: string) => (part ? `material.${part}` : 'material')
+export const colourParam = (part: string) => (part ? `colour.${part}` : 'colour')
+
+/** What the page's address picks, as the query the model's file is asked with. A pick the server does not offer (an old
+ * link) is left out, and so is a colour under a surface, which brings its own. */
+export function chosenQuery(params: URLSearchParams, choices: Choices | undefined): Record<string, string> {
+  const chosen: Record<string, string> = {}
+  for (const part of choices?.parts ?? []) {
+    const material = choices?.materials.find(m => m.name === params.get(materialParam(part.id)))
+    const surface = Boolean(material?.textured && choices?.bakes)
+    if (material) chosen[materialParam(part.id)] = material.name
+    if (surface) chosen.texture = String(TEXTURE)
+    const colour = part.colours.find(c => c.name === params.get(colourParam(part.id)))
+    if (colour && !surface) chosen[colourParam(part.id)] = colour.value
+  }
+  return chosen
 }
 
 /** "carrot, chopped": what a model is, in one line. */

@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (choosing materials on a model)
+
+Asked: make it easy to choose between materials and colours, let a model with no parts take a material all over, and keep a model's own painting as one of the choices.
+
+- `src/etch/materials.py`: `choices` (parts, the colours each may be, approved materials, whether surfaces can be baked); a model with no parts is painted all over with `strata_python.materials.with_material`.
+- `src/etch/solid/api.py`: `GET /api/models/{id}/choices`.
+- `web/src/screens/ModelScreen.tsx`, `web/src/models.ts`: a material and colour picker per part, held in the address; the viewer, download and app path follow it.
+- `web/src/mocks/models/handlers.ts`, `tests/unit/test_materials.py`, `web/tests/integration/ModelScreen.test.tsx`, README.md, `web/openapi.json`, `web/src/api.generated.ts`.
+- Parts made of texture patches can now take a material (needs the new strata-python), correcting the README.
+
 ## 2026-12-26 (which way a wheel turns)
 
 Asked: the bicycle goes backwards; rotation needs a direction.

@@ -5,6 +5,7 @@ its asset id, the old number being kept as `legacy_id` and answered at `/from-th
     GET  /api/models?q=&category=&pack=&status=&after=&limit=   one page of the models (a Page: items, next)
     GET  /api/models/facets                 counts and packs, for the filters
     GET  /api/models/{id}                   one model, with its maker, licence, size and levels of detail
+    GET  /api/models/{id}/choices           the parts, colours and materials a person can pick for it
     GET  /api/models/{id}/candidates        every model of the same thing, to compare
     GET  /api/compare                       the things with more than one model
     GET  /api/models/{id}/model.glb         its file      (an id always means the same bytes, so both are kept for good)
@@ -154,6 +155,10 @@ def add_models(app: FastAPI) -> None:
     @app.get("/api/compare")
     def get_compare(s: DbSession) -> list[library.Contested]:
         return library.contested(s)
+
+    @app.get("/api/models/{model_id}/choices")
+    def get_model_choices(model_id: int, s: DbSession) -> materials.Choices:
+        return materials.choices(s, s.get_one(Model, model_id))
 
     @app.get("/api/models/{model_id}/candidates")
     def get_candidates(model_id: int, s: DbSession) -> list[library.Candidate]:
