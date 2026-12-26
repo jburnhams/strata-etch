@@ -40,7 +40,15 @@ def _box(name: str, at: tuple[float, float, float], size: tuple[float, float, fl
     return obj
 
 
-def _uv_sphere(name: str, at: tuple[float, float, float], scale: tuple[float, float, float], mat_name: str, hex_rgb: str, segs=16, rings=10):
+def _uv_sphere(
+    name: str,
+    at: tuple[float, float, float],
+    scale: tuple[float, float, float],
+    mat_name: str,
+    hex_rgb: str,
+    segs=16,
+    rings=10,
+):
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=0.5, matrix=Matrix.Diagonal((*scale, 1.0)))
@@ -55,7 +63,16 @@ def _uv_sphere(name: str, at: tuple[float, float, float], scale: tuple[float, fl
     return obj
 
 
-def _cylinder(name: str, at: tuple[float, float, float], radius: float, depth: float, mat_name: str, hex_rgb: str, segs=14, rot=(0.0, 0.0, 0.0)):
+def _cylinder(
+    name: str,
+    at: tuple[float, float, float],
+    radius: float,
+    depth: float,
+    mat_name: str,
+    hex_rgb: str,
+    segs=14,
+    rot=(0.0, 0.0, 0.0),
+):
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=radius, radius2=radius, depth=depth)
@@ -93,13 +110,17 @@ def _join_with_weights(objects_and_bones: list[tuple[object, str]], arm, name: s
     return joined
 
 
-def _pleated_curtain(name: str, x_start: float, x_end: float, y: float, height: float, pleats: int, mat_name: str, hex_rgb: str):
+def _pleated_curtain(
+    name: str, x_start: float, x_end: float, y: float, height: float, pleats: int, mat_name: str, hex_rgb: str
+):
     pieces = []
     width = (x_end - x_start) / pleats
     for i in range(pleats):
         cx = x_start + (i + 0.5) * width
         dy = 0.045 if i % 2 == 0 else -0.045
-        pieces.append(_cylinder(f"{name}-{i}", (cx, y + dy, height / 2), abs(width) * 0.62, height, mat_name, hex_rgb, segs=12))
+        pieces.append(
+            _cylinder(f"{name}-{i}", (cx, y + dy, height / 2), abs(width) * 0.62, height, mat_name, hex_rgb, segs=12)
+        )
     return pieces
 
 
@@ -122,8 +143,14 @@ def build_stage(out) -> int:
         (_box("valance", (0, -0.78, 2.66), (4.65, 0.18, 0.34), "curtains", STAGE_PALETTE["curtains"]), "root"),
         (_box("trim", (0, -0.92, 2.84), (4.9, 0.08, 0.09), "gold", STAGE_PALETTE["gold"]), "root"),
     ]
-    left_pleats = [(p, "curtain.L") for p in _pleated_curtain("curtainL", -2.30, 0.02, -0.65, 2.62, 8, "curtains", STAGE_PALETTE["curtains"])]
-    right_pleats = [(p, "curtain.R") for p in _pleated_curtain("curtainR", -0.02, 2.30, -0.65, 2.62, 8, "curtains", STAGE_PALETTE["curtains"])]
+    left_pleats = [
+        (p, "curtain.L")
+        for p in _pleated_curtain("curtainL", -2.30, 0.02, -0.65, 2.62, 8, "curtains", STAGE_PALETTE["curtains"])
+    ]
+    right_pleats = [
+        (p, "curtain.R")
+        for p in _pleated_curtain("curtainR", -0.02, 2.30, -0.65, 2.62, 8, "curtains", STAGE_PALETTE["curtains"])
+    ]
     joined = _join_with_weights([*static, *left_pleats, *right_pleats], arm, "stage")
 
     def open_clip(t: float):
@@ -159,18 +186,91 @@ def build_audience(out) -> int:
     pieces = []
     for i, (x, h) in enumerate(zip(xs, heights, strict=True)):
         # Theatre seat back
-        pieces.append((_box(f"seat-{i}", (x, 0.16, 0.26), (0.48, 0.12, 0.56), "seats", AUDIENCE_PALETTE["seats"]), "root"))
+        pieces.append(
+            (_box(f"seat-{i}", (x, 0.16, 0.26), (0.48, 0.12, 0.56), "seats", AUDIENCE_PALETTE["seats"]), "root")
+        )
         # Viewer shoulders, neck, head, and arms in silhouette
-        pieces.append((_uv_sphere(f"torso-{i}", (x, 0, 0.28), (0.44, 0.26, 0.42), "silhouette", AUDIENCE_PALETTE["silhouette"]), f"viewer.{i}"))
-        pieces.append((_uv_sphere(f"head-{i}", (x, 0, h), (0.26, 0.24, 0.29), "silhouette", AUDIENCE_PALETTE["silhouette"]), f"viewer.{i}"))
+        pieces.append(
+            (
+                _uv_sphere(
+                    f"torso-{i}", (x, 0, 0.28), (0.44, 0.26, 0.42), "silhouette", AUDIENCE_PALETTE["silhouette"]
+                ),
+                f"viewer.{i}",
+            )
+        )
+        pieces.append(
+            (
+                _uv_sphere(f"head-{i}", (x, 0, h), (0.26, 0.24, 0.29), "silhouette", AUDIENCE_PALETTE["silhouette"]),
+                f"viewer.{i}",
+            )
+        )
         if i % 3 == 0:
             # Cute hair tuft / bow silhouette variety
-            pieces.append((_uv_sphere(f"tuft-{i}", (x + 0.06, 0, h + 0.13), (0.12, 0.10, 0.12), "silhouette", AUDIENCE_PALETTE["silhouette"]), f"viewer.{i}"))
+            pieces.append(
+                (
+                    _uv_sphere(
+                        f"tuft-{i}",
+                        (x + 0.06, 0, h + 0.13),
+                        (0.12, 0.10, 0.12),
+                        "silhouette",
+                        AUDIENCE_PALETTE["silhouette"],
+                    ),
+                    f"viewer.{i}",
+                )
+            )
         elif i % 3 == 1:
-            pieces.append((_uv_sphere(f"earL-{i}", (x + 0.09, 0, h + 0.14), (0.09, 0.07, 0.10), "silhouette", AUDIENCE_PALETTE["silhouette"]), f"viewer.{i}"))
-            pieces.append((_uv_sphere(f"earR-{i}", (x - 0.09, 0, h + 0.14), (0.09, 0.07, 0.10), "silhouette", AUDIENCE_PALETTE["silhouette"]), f"viewer.{i}"))
-        pieces.append((_cylinder(f"armL-{i}", (x + 0.21, 0, h - 0.16), 0.055, 0.28, "silhouette", AUDIENCE_PALETTE["silhouette"], segs=10), f"arm.{i}.L"))
-        pieces.append((_cylinder(f"armR-{i}", (x - 0.21, 0, h - 0.16), 0.055, 0.28, "silhouette", AUDIENCE_PALETTE["silhouette"], segs=10), f"arm.{i}.R"))
+            pieces.append(
+                (
+                    _uv_sphere(
+                        f"earL-{i}",
+                        (x + 0.09, 0, h + 0.14),
+                        (0.09, 0.07, 0.10),
+                        "silhouette",
+                        AUDIENCE_PALETTE["silhouette"],
+                    ),
+                    f"viewer.{i}",
+                )
+            )
+            pieces.append(
+                (
+                    _uv_sphere(
+                        f"earR-{i}",
+                        (x - 0.09, 0, h + 0.14),
+                        (0.09, 0.07, 0.10),
+                        "silhouette",
+                        AUDIENCE_PALETTE["silhouette"],
+                    ),
+                    f"viewer.{i}",
+                )
+            )
+        pieces.append(
+            (
+                _cylinder(
+                    f"armL-{i}",
+                    (x + 0.21, 0, h - 0.16),
+                    0.055,
+                    0.28,
+                    "silhouette",
+                    AUDIENCE_PALETTE["silhouette"],
+                    segs=10,
+                ),
+                f"arm.{i}.L",
+            )
+        )
+        pieces.append(
+            (
+                _cylinder(
+                    f"armR-{i}",
+                    (x - 0.21, 0, h - 0.16),
+                    0.055,
+                    0.28,
+                    "silhouette",
+                    AUDIENCE_PALETTE["silhouette"],
+                    segs=10,
+                ),
+                f"arm.{i}.R",
+            )
+        )
 
     joined = _join_with_weights(pieces, arm, "audience")
 
@@ -178,7 +278,7 @@ def build_audience(out) -> int:
         out = {}
         for i in range(count):
             phase = 2 * math.pi * (t + i * 0.13)
-            out[f"viewer.{i}"] = (2.5 * math.sin(phase), 3.0 * math.cos(phase * 0.5), 0)
+            out[f"viewer.{i}"] = (2.5 * math.sin(phase), 3.0 * math.cos(2 * phase), 0)
         return out
 
     def applause_clip(t: float):
@@ -211,10 +311,20 @@ def build_audience(out) -> int:
 def build_tomato(out) -> int:
     """Round flat-material red tomato with leafy green stem for wrong-request throws."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    body = _uv_sphere("tomato-body", (0, 0, 0.09), (0.20, 0.20, 0.16), "skin", TOMATO_PALETTE["skin"], segs=18, rings=12)
+    body = _uv_sphere(
+        "tomato-body", (0, 0, 0.09), (0.20, 0.20, 0.16), "skin", TOMATO_PALETTE["skin"], segs=18, rings=12
+    )
     stem = _cylinder("tomato-stem", (0, 0, 0.18), 0.015, 0.055, "stem", TOMATO_PALETTE["stem"], segs=8)
     leaves = [
-        _cylinder(f"leaf-{i}", (math.cos(a) * 0.036, math.sin(a) * 0.036, 0.165), 0.022, 0.010, "stem", TOMATO_PALETTE["stem"], segs=6)
+        _cylinder(
+            f"leaf-{i}",
+            (math.cos(a) * 0.036, math.sin(a) * 0.036, 0.165),
+            0.022,
+            0.010,
+            "stem",
+            TOMATO_PALETTE["stem"],
+            segs=6,
+        )
         for i, a in enumerate([k * 2 * math.pi / 5 for k in range(5)])
     ]
     bpy.ops.object.select_all(action="DESELECT")
@@ -260,26 +370,54 @@ THEATRE_BUILDERS = {
 }
 
 
+def _hex(palette: dict[str, str], key: str) -> str:
+    return f"#{palette[key].lower()}"
+
+
 def theatre_parts(slug: str) -> list[dict]:
     if slug == "theatre-stage":
         return [
-            {"id": "curtains", "default": "#a51d33", "main": True, "any_colour": True, "materials": ["curtains"]},
-            {"id": "arch", "default": "#8c1f2e", "any_colour": True, "materials": ["arch"]},
-            {"id": "wood", "default": "#6e4326", "any_colour": True, "materials": ["wood"]},
+            {
+                "id": "curtains",
+                "default": _hex(STAGE_PALETTE, "curtains"),
+                "main": True,
+                "any_colour": True,
+                "materials": ["curtains"],
+            },
+            {"id": "arch", "default": _hex(STAGE_PALETTE, "arch"), "any_colour": True, "materials": ["arch"]},
+            {"id": "wood", "default": _hex(STAGE_PALETTE, "wood"), "any_colour": True, "materials": ["wood"]},
         ]
     if slug == "theatre-audience":
         return [
-            {"id": "silhouette", "default": "#120e17", "main": True, "any_colour": True, "materials": ["silhouette"]},
-            {"id": "seats", "default": "#3b1c26", "any_colour": True, "materials": ["seats"]},
+            {
+                "id": "silhouette",
+                "default": _hex(AUDIENCE_PALETTE, "silhouette"),
+                "main": True,
+                "any_colour": True,
+                "materials": ["silhouette"],
+            },
+            {"id": "seats", "default": _hex(AUDIENCE_PALETTE, "seats"), "any_colour": True, "materials": ["seats"]},
         ]
     if slug == "theatre-tomato":
         return [
-            {"id": "skin", "default": "#d32f2f", "main": True, "any_colour": True, "materials": ["skin"]},
-            {"id": "stem", "default": "#388e3c", "any_colour": True, "materials": ["stem"]},
+            {
+                "id": "skin",
+                "default": _hex(TOMATO_PALETTE, "skin"),
+                "main": True,
+                "any_colour": True,
+                "materials": ["skin"],
+            },
+            {"id": "stem", "default": _hex(TOMATO_PALETTE, "stem"), "any_colour": True, "materials": ["stem"]},
         ]
     if slug == "theatre-chair":
         return [
-            {"id": "frame", "default": "#7c4f2b", "main": True, "any_colour": True, "materials": ["frame"]},
-            {"id": "cushion", "default": "#8c2433", "any_colour": True, "materials": ["cushion"]},
+            {
+                "id": "frame",
+                "default": _hex(CHAIR_PALETTE, "frame"),
+                "main": True,
+                "any_colour": True,
+                "materials": ["frame"],
+            },
+            {"id": "cushion", "default": _hex(CHAIR_PALETTE, "cushion"), "any_colour": True, "materials": ["cushion"]},
         ]
     raise KeyError(f"Unknown theatre model: {slug}")

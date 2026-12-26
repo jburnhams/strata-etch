@@ -74,5 +74,4 @@ def test_all_twenty_moves_produce_finite_motion(manner_kwargs: dict[str, object]
                         min_angle[bone][j] = min(min_angle[bone][j], val)
                         max_angle[bone][j] = max(max_angle[bone][j], val)
         max_span = max(abs(max_angle[b][j] - min_angle[b][j]) for b in min_angle for j in range(3))
-        max_abs = max(abs(v) for b in max_angle for v in (*min_angle[b], *max_angle[b]))
-        assert max_span >= 5.0 or max_abs >= 5.0, (name, max_span, max_abs)
+        assert max_span >= 5.0, (name, max_span)

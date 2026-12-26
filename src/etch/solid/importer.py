@@ -10,6 +10,7 @@ model and the old one is superseded, so an id always means the same bytes; a mod
 import hashlib
 import os
 import tomllib
+from collections.abc import Sequence
 from importlib import resources
 from typing import Annotated, Any
 
@@ -148,6 +149,17 @@ def _beside(url: str, read: gltf.Read) -> gltf.Read:
     return lambda path: read(f"{url.rsplit('/', 1)[0]}/{path}")
 
 
+def validate_glb_parts(data: bytes, raw_parts: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate declarative material parts against a GLB via a trial recolour and return normalized JSON dicts."""
+    parts = [colours.Part.model_validate(part) for part in raw_parts]
+    if not parts:
+        return []
+    colours.check_parts(parts)
+    trial = {part.id: "#010203" if part.default != "#010203" else "#030201" for part in parts}
+    colours.recolour_glb(data, parts, trial)
+    return [part.model_dump(mode="json", exclude_defaults=True) for part in parts]
+
+
 def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
     """Import a pack. A file that cannot be read or kept is skipped with the reason; the rest go in."""
     if m.licence not in LICENCES:
@@ -165,12 +177,7 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
             if e.size:
                 data = real.fit(data, e.size)
             facts = gltf.Glb(data)
-            parts = [colours.Part.model_validate(part) for part in e.parts]
-            if parts:
-                colours.check_parts(parts)
-                trial = {part.id: "#010203" if part.default != "#010203" else "#030201" for part in parts}
-                colours.recolour_glb(data, parts, trial)
-            parts_json = [part.model_dump(mode="json", exclude_defaults=True) for part in parts] or None
+            parts_json = validate_glb_parts(data, e.parts) or None
         except (ValueError, OSError, RuntimeError) as err:  # RuntimeError: strata-python's HttpError
             out.skipped.append(f"{e.file}: {err}")
             continue

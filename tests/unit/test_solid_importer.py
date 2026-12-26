@@ -35,6 +35,14 @@ def test_the_packs_in_the_repository_are_whole():
     # Each name has a plain model, so asking for it without a variant is never answered with a slice of it.
     variants = {(e.name, e.variant) for m in packs.values() for e in m.models}
     assert {n for n in names if (n, "") not in variants} == set()
+    # Every declared part list must be structurally valid before import time.
+    from strata_python import colours
+
+    for m in packs.values():
+        for e in m.models:
+            if e.parts:
+                parts = [colours.Part.model_validate(part) for part in e.parts]
+                colours.check_parts(parts)
 
 
 def test_a_pack_goes_in_with_what_was_measured(db_session: Session):
@@ -372,3 +380,48 @@ def test_entry_parts_are_validated_stored_and_updated_idempotently(db_session: S
     assert m2.id == m.id
     assert m2.parts
     assert m2.parts[0].id == "renamed"
+
+
+def test_theatre_pack_defaults_match_builder_palettes():
+    import ast
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parents[2] / "makers" / "theatre.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    palettes: dict[str, dict[str, str]] = {}
+    for node in tree.body:
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id.endswith("_PALETTE")
+        ):
+            palettes[node.targets[0].id] = ast.literal_eval(node.value)
+
+    expected = {
+        "theatre stage": {
+            "curtains": f"#{palettes['STAGE_PALETTE']['curtains'].lower()}",
+            "arch": f"#{palettes['STAGE_PALETTE']['arch'].lower()}",
+            "wood": f"#{palettes['STAGE_PALETTE']['wood'].lower()}",
+        },
+        "theatre audience": {
+            "silhouette": f"#{palettes['AUDIENCE_PALETTE']['silhouette'].lower()}",
+            "seats": f"#{palettes['AUDIENCE_PALETTE']['seats'].lower()}",
+        },
+        "tomato": {
+            "skin": f"#{palettes['TOMATO_PALETTE']['skin'].lower()}",
+            "stem": f"#{palettes['TOMATO_PALETTE']['stem'].lower()}",
+        },
+        "chair": {
+            "frame": f"#{palettes['CHAIR_PALETTE']['frame'].lower()}",
+            "cushion": f"#{palettes['CHAIR_PALETTE']['cushion'].lower()}",
+        },
+    }
+    theatre_pack = importer.packs()["theatre"]
+    for entry in theatre_pack.models:
+        actual = {p["id"]: p["default"] for p in entry.parts}
+        assert actual == expected[entry.name]
+
+
+def test_validate_glb_parts_returns_empty_without_parts():
+    assert importer.validate_glb_parts(b"", []) == []
