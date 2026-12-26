@@ -70,3 +70,14 @@ def test_a_reload_on_any_screen_gets_the_app(server: str):
     with urllib.request.urlopen(server + "/requests?tab=open", timeout=10) as r:  # noqa: S310 - loopback
         assert r.status == 200
         assert '<base href="./">' in r.read().decode()
+
+
+def test_a_picture_is_rigged_and_animated_over_http(server: str, imported: Sample):
+    """With the built baker under node, as a server runs it."""
+    rig = {"x": 64, "y": 64, "radius": 60}
+    assert call(server, "PUT", "/api/pictures/1/rig", rig)[0] == 200
+    assert call(server, "PUT", "/api/assets/1/physics", {"radius": 0.15, "mass": 0.15})[0] == 200
+    status, made = call(server, "POST", "/api/animations", {"picture_id": 1, "name": "bounce"})
+    assert (status, made["status"]) == (200, "candidate")
+    kind, svg = fetch(server, f"/api/animations/{made['id']}/svg")
+    assert (kind.split(";")[0], b"@keyframes" in svg) == ("image/svg+xml", True)

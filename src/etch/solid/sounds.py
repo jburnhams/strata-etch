@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 from strata_python.model3d import animation, gltf, sound
 
+from etch import animation_media
 from etch import sounds as library
 from etch.models import Model
 
@@ -47,6 +48,8 @@ def of_model(db: Session, model_id: int, clips: list[str]) -> list[SoundOut]:
     """The approved sounds of the model (specific overrides plus concept-wide), each matched to a clip."""
     out: list[SoundOut] = []
     for s in library.for_asset(db, model_id):
+        if s.action == animation_media.ACTION:  # what animations play when a thing hits something, not a movement
+            continue
         chosen = s.clip
         if not chosen:
             idx = animation.clip_for(s.action, clips, {})
@@ -60,7 +63,7 @@ def takes(db: Session, model_id: int) -> dict[str, list[bytes]]:
 
     A game starts one sound when the movement starts, so the moments of a movement are mixed into each take, each after
     its time, the way `ModelViewer` plays them: sounds with the same time are alternatives, taken in turn."""
-    rows = library.for_asset(db, model_id)
+    rows = [s for s in library.for_asset(db, model_id) if s.action != animation_media.ACTION]
     has_specific = {s.action for s in rows if s.asset_id == model_id}
     moments: dict[str, dict[float, list[bytes]]] = {}
     for s in sorted(rows, key=lambda x: (x.action, x.id)):

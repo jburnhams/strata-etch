@@ -21,6 +21,14 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     GET    /api/requests?after=&limit=                               requests, newest first, with their answers
     POST   /api/requests {name, audience?, note?, spec?}             ask for a picture
     DELETE /api/requests/{id}                                        remove a request
+    PUT    /api/pictures/{id}/rig                                    where the moving body is in the drawing
+    GET    /api/assets/{id}/physics, PUT                             how it behaves when it moves
+    POST   /api/animations {picture_id, name, scene?}                bake a picture's motion, to approve (`animation.py`)
+    GET    /api/animations?picture_id=, /api/animations/{id}         what was baked
+    GET    /api/animations/{id}/svg                                  the moving SVG
+    POST   /api/animations/{id}/approve | /reject
+    GET    /api/animations/{id}/mp4                                  video with the thing's impact sound (`animation_media.py`)
+    POST   /api/assets/{id}/impact-sound {prompt, seed?}             generate that sound
     GET    /api/v1/manifest?look=                                    content-addressed approved manifest
     GET    /api/v1/concepts/{id}/picture?look=&tag=&format=&size=     by strata-taxonomy's concept id (and /meta)
     GET    /api/v1/instances/{id}/picture?format=&size=               one exact drawing, never changes (and /meta)
@@ -60,6 +68,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, Query, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from strata_python import web
@@ -71,6 +80,8 @@ from strata_python.tasks.ticker import Ticker
 
 from etch import (
     __version__,
+    animation,
+    animation_media,
     coded,
     coded_saved,
     colours,
@@ -113,6 +124,11 @@ class TagsIn(BaseModel):
     tags: list[str]
 
 
+class ImpactSoundIn(BaseModel):
+    prompt: str = Field(min_length=1, max_length=300)
+    seed: int = 1
+
+
 class RequestIn(BaseModel):
     name: str
     audience: str | None = None
@@ -128,7 +144,7 @@ def create_app() -> FastAPI:
     app = web.base_app("etch", __version__, settings.SETTINGS, commit=COMMIT)
     # ValueError answers 400 and KeyError 404, each with its sentence: no try/except in the routes.
     # A strata service that is down, strata-taxonomy above all, answers 503.
-    web.add_error_handlers(app, {Unavailable: 503})
+    web.add_error_handlers(app, {Unavailable: 503, animation.AnimationFailed: 503})
     # Opened and migrated on the first request that needs it, so a server nobody uses makes no database.
     records = add_database(app, db.PROJECT, default=db.default_url)
 
@@ -427,6 +443,58 @@ def create_app() -> FastAPI:
     @app.post("/api/v1/requests")
     def post_v1_request(b: RequestIn, s: DbSession) -> asks.RequestOut:
         return asks.create(s, b.name, b.audience, b.note, spec=b.spec)
+
+    @app.put("/api/pictures/{picture_id}/rig")
+    def put_rig(picture_id: int, rig: animation.Rig, s: DbSession) -> animation.Rig:
+        return animation.set_rig(s, picture_id, rig)
+
+    @app.put("/api/assets/{asset_id}/physics")
+    def put_physics(asset_id: int, body: animation.PhysicsBody, s: DbSession) -> animation.PhysicsBody:
+        return animation.set_physics(s, asset_id, body)
+
+    @app.get("/api/assets/{asset_id}/physics")
+    def get_physics(asset_id: int, s: DbSession) -> animation.PhysicsBody:
+        return animation.physics_of(s, asset_id)
+
+    @app.post("/api/animations")
+    def post_animation(b: animation.AnimationIn, s: DbSession) -> animation.AnimationOut:
+        return animation.create(s, b)
+
+    @app.get("/api/animations")
+    def get_animations(s: DbSession, picture_id: int | None = None) -> list[animation.AnimationOut]:
+        return animation.every(s, picture_id)
+
+    @app.get("/api/animations/{animation_id}")
+    def get_animation(animation_id: int, s: DbSession) -> animation.AnimationOut:
+        return animation.get(s, animation_id)
+
+    @app.get(
+        "/api/animations/{animation_id}/svg",
+        response_class=Response,
+        responses={200: {"content": {"image/svg+xml": {}}}},
+    )
+    def get_animation_svg(animation_id: int, s: DbSession) -> Response:
+        return Response(animation.svg(s, animation_id), media_type="image/svg+xml", headers=FOREVER)
+
+    @app.get(
+        "/api/animations/{animation_id}/mp4",
+        response_class=FileResponse,
+        responses={200: {"content": {"video/mp4": {}}}},
+    )
+    def get_animation_mp4(animation_id: int, s: DbSession) -> FileResponse:
+        return FileResponse(animation_media.video(s, animation_id), media_type="video/mp4")
+
+    @app.post("/api/assets/{asset_id}/impact-sound")
+    def post_impact_sound(asset_id: int, b: ImpactSoundIn, s: DbSession) -> animation_media.ImpactSound:
+        return animation_media.generate(s, asset_id, b.prompt, b.seed)
+
+    @app.post("/api/animations/{animation_id}/approve")
+    def approve_animation(animation_id: int, s: DbSession) -> animation.AnimationOut:
+        return animation.set_status(s, animation_id, "approved")
+
+    @app.post("/api/animations/{animation_id}/reject")
+    def reject_animation(animation_id: int, s: DbSession, b: ReviewDecisionIn | None = None) -> animation.AnimationOut:
+        return animation.set_status(s, animation_id, "rejected", b.note if b else "")
 
     add_maps(app, records, __version__)
     add_flags(app)
