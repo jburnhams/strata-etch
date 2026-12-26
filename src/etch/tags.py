@@ -203,6 +203,51 @@ def propose(db: Session, picture_id: int, ask: TagsIn) -> TagsOut:
     return _out(row)
 
 
+def declared(drawing: str) -> Tags | None:
+    """The parts a drawing says it has, or None when it says nothing: how the drawing agent tags as it draws.
+
+    `data-moves` on a shape or `<g>` marks a part named by its `id`, with `data-pivot="x y"`, `data-limits="low high"` and
+    `data-travel="dx dy"` as the way of moving needs. It hangs from the marked element around it, or from the id in
+    `data-on`, else from the body. Coordinates are the drawing's. ValueError when what it says does not make sense."""
+    root, found = pieces.cut(drawing)
+    marked = [e for e in root.iter() if e.get("data-moves")]
+    if not marked:
+        return None
+    up = {child: parent for parent in root.iter() for child in parent}
+
+    def nearest(element: ET.Element | None) -> ET.Element | None:
+        while element is not None and not element.get("data-moves"):
+            element = up.get(element)
+        return element
+
+    def pair(element: ET.Element, name: str) -> tuple[float, float] | None:
+        words = element.get(name, "").replace(",", " ").split()
+        if words and len(words) != 2:
+            raise ValueError(f"{name} is two numbers, not {element.get(name)!r}.")
+        return (float(words[0]), float(words[1])) if words else None
+
+    names = {e: e.get("id") or f"part {n + 1}" for n, e in enumerate(marked)}
+    body = "body" if "body" not in names.values() else "the body"
+    holds = [nearest(e) for e in found]
+    parts = [Part(name=body, moves="body", elements=[n for n, held in enumerate(holds) if held is None])]
+    for element in marked:
+        outer = nearest(up.get(element))
+        parts.append(
+            Part.model_validate(
+                {
+                    "name": names[element],
+                    "moves": element.get("data-moves"),
+                    "elements": [n for n, held in enumerate(holds) if held is element],
+                    "parent": element.get("data-on") or (names[outer] if outer is not None else body),
+                    "pivot": pair(element, "data-pivot"),
+                    "limits": pair(element, "data-limits"),
+                    "travel": pair(element, "data-travel"),
+                }
+            )
+        )
+    return Tags(parts=parts)
+
+
 def every(db: Session, picture_id: int | None = None, status: str | None = None) -> list[TagsOut]:
     """Newest first."""
     query = select(PartTags).order_by(PartTags.id.desc())

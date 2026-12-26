@@ -59,6 +59,34 @@ def test_a_shape_drawn_again_with_use_is_an_element_of_its_own():
     assert [e.tag.rpartition("}")[2] for e in pieces.cut(drawing)[1]] == ["use", "use"]
 
 
+SVG = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"'
+
+
+def test_a_drawing_says_which_of_its_parts_move():
+    drawn = (
+        f'<svg {SVG}><rect id="cart" x="10" y="10" width="50" height="20"/>'
+        '<g id="arm" data-moves="hinge" data-pivot="10 10" data-limits="-5,30"><path d="M10 10h9v3z"/>'
+        '<circle id="hand" data-moves="attached" cx="20" cy="11" r="2"/></g>'
+        '<circle id="wheel" data-moves="wheel" data-pivot="20 40" data-on="arm" cx="20" cy="40" r="5"/></svg>'
+    )
+    made = tags.declared(drawn)
+    assert made is not None
+    assert [(p.name, p.moves, p.parent, p.elements) for p in made.parts] == [
+        ("body", "body", None, [0]),
+        ("arm", "hinge", "body", [1]),
+        ("hand", "attached", "arm", [2]),
+        ("wheel", "wheel", "arm", [3]),
+    ]
+    assert made.parts[1].limits == (-5, 30)
+    assert tags.declared(f"<svg {SVG}><rect/></svg>") is None
+
+
+@pytest.mark.parametrize("marks", ['data-moves="wheel"', 'data-moves="hop"', 'data-moves="wheel" data-pivot="3"'])
+def test_a_drawing_that_marks_a_part_wrongly_is_refused(marks):
+    with pytest.raises(ValueError, match="pivot|moves|two numbers"):
+        tags.declared(f'<svg {SVG}><circle id="w" {marks} r="2"/></svg>')
+
+
 @pytest.mark.parametrize("d", ["M0 0 A 5 5 0", "M0 0 a 5 5 0 10"])
 def test_a_cut_off_arc_is_refused_like_any_other_command(d):
     with pytest.raises(ValueError, match="ends in the middle"):

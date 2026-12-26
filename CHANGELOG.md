@@ -4,6 +4,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26 (tags for moving parts)
 
+- A drawing can mark its own moving parts (`data-moves`, `data-pivot`); a drawing from the agent that does is tagged as a candidate on arrival.
 - `etch elements` and `etch tags`, with `/api/pictures/{id}/elements`, `/tags` and `/api/tags`: which elements of a drawing move, how and about which point. A migration adds `part_tags`.
 - Physics records can hold a real width and a lift.
 

@@ -19,7 +19,7 @@ separate pieces is cut apart, without changing the stored drawing). A set of tag
 and parts that are `attached` to their parent, `still` against the stage, or a `wheel`, `hinge`, `slider`, `chain` or `soft`
 part moving on it about a pivot. Anything left out belongs to the body. `etch tags add tags.json --picture ID --source NAME`
 proposes a set, `etch tags svg N -o test.svg` writes a test motion to look at, and `etch tags approve N` accepts it. The same
-is at `/api/pictures/{id}/elements`, `/api/pictures/{id}/tags` and `/api/tags`.
+is at `/api/pictures/{id}/elements`, `/api/pictures/{id}/tags` and `/api/tags`. A drawing can also say its own parts: `data-moves` on a shape or group (with `data-pivot`, `data-limits`, `data-travel`, `data-on`), which `tags.declared` reads. A drawing arriving from the drawing agent with these is proposed as a candidate set.
 
 A thing's real `width` in metres and its `lift` belong with its physics. They are recorded; the baker does not use them yet.
 
