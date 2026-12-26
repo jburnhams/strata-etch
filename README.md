@@ -36,7 +36,7 @@ uv run etch import flashtap path/to/catalogue.json --noto path/to/noto --lucide 
 uv run etch look add etch --title "Etch drawings"
 uv run etch import icons src/etch/seeds/missing-word-concepts.json --noto path/to/noto --look etch   # 11 bundled shapes + 6 Noto icons; add --look NAME (your own look) for the shapes
 uv run etch import icons src/etch/seeds/body-and-people.json --noto path/to/noto --for-review   # 43 Noto pictures of the body and people, waiting for approval
-uv run etch import maps --look etch                                                       # bundled map:uk + map:world with polygons & aliases
+uv run etch import maps --look etch                                                       # bundled countries, continents, oceans and UK seas
 uv run etch export maps -o maps.json --svg-dir maps-svg                                  # round-trippable export of approved maps
 uv run etch search pet               # find pictures; --status candidate lists those waiting for approval
 uv run etch concepts merge aeroplane airplane   # one thing under two names; both keep working (concepts show NAME lists its pictures)
@@ -109,7 +109,7 @@ Etch draws maps in code from [Natural Earth](https://www.naturalearthdata.com/) 
 - **From a request**: `POST /api/v1/requests` for a name, note or spec that asks for a map (or has `canvas.geography`) draws and files it at once, under a name such as `map:uk (capitals)`. Detection is by rules (it must say map, globe or atlas).
 - **Agents**: the MCP server at `/mcp` has `find_places` and `make_map`.
 
-The bundled `map:uk` and `map:world` seeds are drawn this way (`tools/build_map_seeds.py`); run `etch import maps` again to take them up.
+The bundled `map:uk`, `map:world`, `map:oceans` and `map:uk-seas` seeds are drawn this way (`tools/build_map_seeds.py`); run `etch import maps` again to take them up.
 
 ## Drawn from code
 
