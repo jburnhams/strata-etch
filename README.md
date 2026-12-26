@@ -8,6 +8,10 @@ What it does today: the library of pictures (searched by descriptive name, taxon
 
 The web app's **Review** screen (`/review`) takes the waiting pictures one at a time, oldest first: the picture large, its details beside it, Approve and Reject under it (keys `a`, `r`, `s` to skip, `u` to undo). A decision shows the next picture at once and is sent after the Undo window or with the next decision; the next few pictures are fetched ahead.
 
+## Colours
+
+A picture can declare parts that may be recoloured (`etch parts ID parts.json`, or `PUT /api/pictures/{id}/parts`; the format is `strata_python.colours.Part`). The picture routes then take `?colour=blue&colour.buttons=green`, as names or `#` values: a concept answers with a picture that can be them, and a colour a part cannot be is a 400 saying what it can. `GET /api/v1/colours?colour=red&concept=ID...` lists what is or could be red. The drawing itself never changes. 3D models do the same: a part names materials of the GLB (flat colours only, not textures), `PUT /api/models/{id}/parts` declares them, every `model.glb` route takes the same parameters, and `/api/v1/colours?kind=model` lists them. Stills and exports are as made. The colour names are a short list in `colours.py` until strata-taxonomy serves them.
+
 ## Quick start
 
 ```bash

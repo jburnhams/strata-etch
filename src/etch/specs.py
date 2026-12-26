@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.assets.store import NOT_NAMES
 from strata_python.clients.taxonomy import ConceptName
+from strata_python.colours import Part
 from strata_python.contracts import ApiModel
 from strata_python.scene import Colour, State
 
@@ -141,6 +142,7 @@ class PictureMeta(ApiModel):
     attribution: str
     tags: list[str]
     shows: Shows | None = None  # none until someone records it
+    parts: list[Part] = Field(default_factory=list[Part])  # what can be recoloured (`?colour=`), none when nothing can
 
 
 class Wanted(ApiModel):

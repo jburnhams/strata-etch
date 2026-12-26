@@ -4,6 +4,13 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26
 
+**Pictures and models can be asked for in other colours.** Asked: elements that can be recoloured, requested by name or value, and filtering that includes what could be a colour.
+
+- **new** `src/etch/colours.py`: repainting on request, `offering` for filtering, setting a picture's parts.
+- `src/etch/server/app.py`, `library.py`, `specs.py`, `cli.py`: `?colour=` on the picture routes, `GET /api/v1/colours`, `PUT /api/pictures/{id}/parts`, `etch parts`, `parts` in a picture's metadata.
+- `src/etch/solid/api.py`, `library.py`: the same for models (`?colour=` on the `model.glb` routes, `PUT /api/models/{id}/parts`, `parts` in a model's record, `kind=model` when filtering). Textured materials are refused; stills and exports are not recoloured. `web/src/mocks/models/fixtures.ts` follows.
+- `pyproject.toml`: strata-python 1.3.4. **new** `tests/unit/test_colours.py`; `README.md`, `web/openapi.json` and types follow.
+
 **Sounds screens and audio review UI** (branch `feat/sounds-ui`, PR 74).
 Asked: add operator web UI screens for the separate sounds library, keeping the same review workflow as visual assets and linking sounds to concepts, pictures, models, animation clips and tags.
 

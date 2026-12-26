@@ -245,7 +245,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "strata-python", extras = ["db", "svg", "model3d"], specifier = ">=1.3.3,<2" },
+    { name = "strata-python", extras = ["db", "svg", "model3d"], specifier = ">=1.3.4,<2" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
 
@@ -253,7 +253,7 @@ requires-dist = [
 dev = [
     { name = "diff-cover", specifier = ">=9" },
     { name = "hypothesis", specifier = ">=6.177.3" },
-    { name = "strata-python", extras = ["dev"], specifier = ">=1.3.2" },
+    { name = "strata-python", extras = ["dev"], specifier = ">=1.3.4" },
 ]
 
 [[package]]
@@ -1155,7 +1155,7 @@ wheels = [
 
 [[package]]
 name = "strata-python"
-version = "1.3.3"
+version = "1.3.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fastapi" },
@@ -1164,9 +1164,9 @@ dependencies = [
     { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/32/1e/ccd55deb265af3a3d7f55164d8e572a5e7cfd7083d36c99c2fec37597b14/strata_python-1.3.3.tar.gz", hash = "sha256:7bb94bb75aa444269071d47cee2907db131e5863432a670a402708485e9db2ce", size = 1788892, upload-time = "2026-12-25T21:57:54.976Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f9/e3/b2974a63ec8ee8c1df75e5dff6f2006d1cc92a30ea25fc963123175f09a3/strata_python-1.3.4.tar.gz", hash = "sha256:205ea8c5078d5a8f73f9c9fce47decd7656ec322ab8a80bbcf51f3fb46c07ea7", size = 1799088, upload-time = "2026-12-25T22:06:23.497Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6e/5f/74b104d69a8dfdcdd69b350da658b80697b9936d65fb6f83f955217fb7d9/strata_python-1.3.3-py3-none-any.whl", hash = "sha256:40eaa70dd21b0e0d52706b7c4a51286c845edfcfef25fa578342bf2c3e5f7a19", size = 1315974, upload-time = "2026-12-25T21:57:53.047Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/4d/11b81d2a1e43590b5c7cdc1fc99cfd6074cff6692f6952df308641614832/strata_python-1.3.4-py3-none-any.whl", hash = "sha256:b47c1498cd1fc4dce623072eb2afed1dcd06fcbadd32535daedfb1d5859d8a24", size = 1322948, upload-time = "2026-12-25T22:06:22.05Z" },
 ]
 
 [package.optional-dependencies]
