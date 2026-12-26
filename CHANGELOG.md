@@ -14,6 +14,15 @@ Asked: filter the main library by moving parts and other features; make the revi
 - `web/src/screens/ReviewScreen.tsx`, `ReviewQueue.tsx` (**new**), `LibraryScreen.tsx`, `web/src/api.ts`, `web/src/mocks/handlers.ts`: the kind switch, the queue screen and the five filters.
 - `tests/unit/test_review.py` (**new**), `web/tests/integration/ReviewScreen.test.tsx`: tests; `web/openapi.json`, `api.generated.ts` regenerated.
 
+## 2026-12-26 (maps and drawn objects by name)
+
+Asked: Flashtap should use Etch directly, with all the metadata it needs; maps, shapes, rulers and the like as assets.
+
+- **new** `named.py`: a `map:` or `diagram:` name is drawn and served by the picture routes, nothing stored.
+- `specs.py`, `library.py`: picture metadata says `width` and `height`.
+- `geo.py`, `mapdraw.py`, `maps_api.py`: `tap_seas` makes only those seas tap regions.
+- `README.md`, `tests/unit/test_named.py`.
+
 ## 2026-12-26 (propose paintable parts)
 
 Asked: could what may be repainted be rules based, or come from strata-taxonomy, at least for a first pass.

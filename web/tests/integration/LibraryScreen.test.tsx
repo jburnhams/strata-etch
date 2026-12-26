@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
+import { http, HttpResponse } from 'msw'
 import { facetsError, picturesEmpty, picturesError, picturesLaterPageError, picturesLong } from '../../src/mocks/handlers'
 import { openApp, screen, waitFor, within } from '../utils/render'
 import { server } from '../utils/server'
@@ -70,4 +71,18 @@ describe('Library', () => {
     expect(await screen.findByRole('button', { name: /Try again/ })).toBeInTheDocument()
     expect(within(screen.getByRole('list', { name: 'Pictures' })).getAllByRole('link')).toHaveLength(48)
   })
+})
+
+it('takes what a picture has from the address, and ignores an answer that is neither', async () => {
+  const asked: URLSearchParams[] = []
+  server.use(
+    http.get('*/api/pictures', ({ request }) => {
+      asked.push(new URL(request.url).searchParams)
+      return HttpResponse.json({ items: [], next: null, total: null })
+    }),
+  )
+  openApp('/?moving=yes&sound=perhaps')
+  await screen.findByText('No pictures match')
+  expect(asked.at(-1)?.get('moving')).toBe('yes')
+  expect(asked.at(-1)?.get('sound')).toBeNull()
 })

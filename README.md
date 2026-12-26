@@ -124,6 +124,15 @@ Etch draws maps in code from [Natural Earth](https://www.naturalearthdata.com/) 
 
 The bundled `map:uk`, `map:world`, `map:oceans` and `map:uk-seas` seeds are drawn this way (`tools/build_map_seeds.py`); run `etch import maps` again to take them up.
 
+## Maps and drawn objects as ordinary assets
+
+Ask for one by name, like any picture: `GET /api/v1/pictures/{name}` (SVG or `format=png`) and `/meta`. Nothing has to be filed or approved first; code draws it from the name, and an approved picture stored under that name wins.
+
+- `map:europe`, `map:uk tap_seas=irish sea,north sea`, `map:world by=continents view=globe` (`look=educational` or `child-vivid`).
+- `diagram:clock hours=3 minutes=15`, `diagram:ruler length=10`: the kinds and their parameters are listed by `GET /api/v1/drawings`.
+
+`/meta` gives all an app needs to use it: `width`, `height`, `alt`, `attribution`, `svg_sha256` and, for a map, `regions` (tap areas in 0..1 of the picture, with `more` for further parts). A drawn one has `picture_id` 0.
+
 ## Drawn from code
 
 Clocks (analogue and digital), fractions, number lines, ten frames, rekenreks, base-ten blocks, arrays, equal groups, number bonds, coins and notes, tally marks, thermometers, jugs, scales, length bars, fill levels, rulers (cm or inches) and flat and 3-D shapes are drawn by [strata-react](https://github.com/jburnhams/strata-react)'s own components, so they are exactly right. Plain flags are too, only when asked for as a `flag` drawing with a `code` (`POST /api/v1/drawings`), not by name. A request whose whole name is one of them ("a clock showing quarter past three", "3 by 4 array") is drawn and filed to approve. Also `uv run etch drawn "50p coin" -o coin.svg`, `uv run etch drawn --switch` (file the drawing beside every ruler, clock face and shape whose only approved pictures are imported emoji or icons, to approve, leaving out a brief with labels or elements and taking up again a drawing approved but never preferred; add `--approve` to approve each and prefer it over the emoji), and `GET`/`POST /api/v1/drawings`.

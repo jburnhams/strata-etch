@@ -116,6 +116,7 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
         label_spacing: Literal["tight", "normal", "roomy"] = "normal",
         max_labels: Annotated[int | None, Query(ge=1, le=300)] = None,
         click_seas: bool = False,
+        tap_seas: Annotated[list[str], Query()] = [],  # noqa: B006
         click_capitals: bool = False,
         click_cities: Annotated[int, Query(ge=0, le=geo.MAX_CITIES)] = 0,
         look: str | None = None,
@@ -137,6 +138,7 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
             label_spacing=label_spacing,
             max_labels=max_labels,
             click_seas=click_seas,
+            tap_seas=tap_seas,
             click_capitals=click_capitals,
             click_cities=click_cities,
             look=look,
@@ -186,6 +188,7 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
                 "label_spacing",
                 "max_labels",
                 "click_seas",
+                "tap_seas",
                 "click_capitals",
                 "click_cities",
             ):

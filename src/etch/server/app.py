@@ -93,6 +93,7 @@ from etch import (
     embeddings,
     features,
     library,
+    named,
     picmatch,
     review,
     settings,
@@ -326,7 +327,12 @@ def create_app() -> FastAPI:
         asked: ColourRequest,
         background: library.Background = "white",
     ) -> Response:
-        p = library.resolve_picture(s, name, look, tags)[0]
+        try:
+            p = library.resolve_picture(s, name, look, tags)[0]
+        except KeyError:
+            if tags or not named.is_named(name) or not library.has_look(s, look):
+                raise
+            return drawn_response(named.draw(name, look or ""), format, size, background)
         response = bytes_response(p, format, size, s, {"Cache-Control": BY_NAME_CACHE}, asked, background)
         bg_tag = ":transparent" if background == "transparent" else ""
         response.headers["ETag"] = (
@@ -334,12 +340,52 @@ def create_app() -> FastAPI:
         )
         return response
 
+    def drawn_response(
+        a: named.Asset, format: Literal["svg", "png"], size: int, background: library.Background
+    ) -> Response:
+        data = (
+            library.render(a.svg, size, background=background)
+            if format == "png"
+            else library.apply_background(a.svg, background)
+        )
+        bg_tag = ":transparent" if background == "transparent" else ""
+        headers = {"Cache-Control": BY_NAME_CACHE, "X-Etch-Sha256": a.sha256, "ETag": f'"{a.sha256}{bg_tag}"'}
+        return Response(data, media_type="image/png" if format == "png" else "image/svg+xml", headers=headers)
+
+    def meta_of(name: str, s: Session, look: str | None, tags: Sequence[str]) -> specs.PictureMeta:
+        try:
+            return library.meta_by_name(s, name, look, tags)
+        except KeyError:
+            if tags or not named.is_named(name) or not library.has_look(s, look):
+                raise
+        a = named.draw(name, look or "")
+        width, height = library.size_of(a.svg)
+        return specs.PictureMeta(
+            picture_id=0,  # drawn from its name, not stored
+            concept_id=0,
+            source_ref="drawn",
+            status="approved",
+            name=a.name,
+            heading=a.name,
+            kind=a.kind,
+            look=a.look,
+            svg_sha256=a.sha256,
+            spec_version=None,
+            regions=list(a.regions) or None,
+            width=width,
+            height=height,
+            alt=a.alt,
+            licence="",
+            attribution=a.attribution,
+            tags=[],
+        )
+
     # Query forms avoid the ambiguity between a slash-bearing name ending `/meta` and the metadata suffix.
     @app.get("/api/v1/picture/meta")
     def get_picture_meta_by_query(
         name: Annotated[str, Query(min_length=1)], s: DbSession, look: str | None = None, tag: Tags = ()
     ) -> specs.PictureMeta:
-        return library.meta_by_name(s, name, look, tag)
+        return meta_of(name, s, look, tag)
 
     @app.get(
         "/api/v1/picture",
@@ -361,7 +407,7 @@ def create_app() -> FastAPI:
 
     @app.get("/api/v1/pictures/{name:path}/meta")
     def get_picture_meta_by_name(name: str, s: DbSession, look: str | None = None, tag: Tags = ()) -> specs.PictureMeta:
-        return library.meta_by_name(s, name, look, tag)
+        return meta_of(name, s, look, tag)
 
     @app.get(
         "/api/v1/pictures/{name:path}",
