@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g id="lenses">
+    <circle cx="148" cy="256" r="88" fill="#d9f0ff" opacity="0.72"/>
+    <circle cx="364" cy="256" r="88" fill="#d9f0ff" opacity="0.72"/>
+    <path d="M98 228c14-24 38-36 62-36" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.8"/>
+    <path d="M314 228c14-24 38-36 62-36" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  <g id="frame">
+    <circle cx="148" cy="256" r="96" fill="none" stroke="#2e6ad6" stroke-width="26"/>
+    <circle cx="364" cy="256" r="96" fill="none" stroke="#2e6ad6" stroke-width="26"/>
+    <path d="M236 244c12-16 28-16 40 0" fill="none" stroke="#2e6ad6" stroke-width="24" stroke-linecap="round"/>
+    <path d="M36 244h24M452 244h24" stroke="#2e6ad6" stroke-width="24" stroke-linecap="round"/>
+  </g>
+</svg>

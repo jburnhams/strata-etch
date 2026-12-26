@@ -1,0 +1,224 @@
+[
+  {
+    "name": "bear",
+    "heading": "bear",
+    "plural": "bears",
+    "category": "animal",
+    "subject_group": "animal",
+    "ref": "seed:cast-bear",
+    "tags": ["animal", "puppet", "full-body"],
+    "svg": "svg/cast/bear.svg",
+    "regions": [
+      {"id": "head", "label": "head", "shape": "rect", "x0": 0.29, "y0": 0.16, "x1": 0.71, "y1": 0.38},
+      {"id": "eyes", "label": "eyes", "shape": "rect", "x0": 0.38, "y0": 0.28, "x1": 0.62, "y1": 0.36},
+      {"id": "mouth", "label": "mouth", "shape": "rect", "x0": 0.44, "y0": 0.39, "x1": 0.56, "y1": 0.45},
+      {"id": "hand", "label": "hand", "shape": "circle", "x": 0.76, "y": 0.71, "r": 0.07},
+      {"id": "feet", "label": "feet", "shape": "rect", "x0": 0.31, "y0": 0.85, "x1": 0.69, "y1": 0.95}
+    ]
+  },
+  {
+    "name": "frog",
+    "heading": "frog",
+    "plural": "frogs",
+    "category": "animal",
+    "subject_group": "animal",
+    "ref": "seed:cast-frog",
+    "tags": ["animal", "puppet", "full-body"],
+    "svg": "svg/cast/frog.svg",
+    "regions": [
+      {"id": "head", "label": "head", "shape": "rect", "x0": 0.26, "y0": 0.22, "x1": 0.74, "y1": 0.44},
+      {"id": "eyes", "label": "eyes", "shape": "rect", "x0": 0.32, "y0": 0.20, "x1": 0.68, "y1": 0.31},
+      {"id": "mouth", "label": "mouth", "shape": "rect", "x0": 0.37, "y0": 0.43, "x1": 0.63, "y1": 0.52},
+      {"id": "hand", "label": "hand", "shape": "circle", "x": 0.72, "y": 0.85, "r": 0.06},
+      {"id": "feet", "label": "feet", "shape": "rect", "x0": 0.22, "y0": 0.84, "x1": 0.78, "y1": 0.92}
+    ]
+  },
+  {
+    "name": "duck",
+    "heading": "duck",
+    "plural": "ducks",
+    "category": "animal",
+    "subject_group": "animal",
+    "ref": "seed:cast-duck",
+    "tags": ["animal", "bird", "puppet", "full-body"],
+    "svg": "svg/cast/duck.svg",
+    "regions": [
+      {"id": "head", "label": "head", "shape": "rect", "x0": 0.33, "y0": 0.17, "x1": 0.67, "y1": 0.38},
+      {"id": "eyes", "label": "eyes", "shape": "rect", "x0": 0.39, "y0": 0.28, "x1": 0.61, "y1": 0.35},
+      {"id": "mouth", "label": "beak", "shape": "rect", "x0": 0.41, "y0": 0.36, "x1": 0.59, "y1": 0.44},
+      {"id": "hand", "label": "wing", "shape": "circle", "x": 0.72, "y": 0.66, "r": 0.08},
+      {"id": "feet", "label": "feet", "shape": "rect", "x0": 0.30, "y0": 0.85, "x1": 0.70, "y1": 0.93}
+    ]
+  },
+  {
+    "name": "cat",
+    "heading": "cat",
+    "plural": "cats",
+    "category": "animal",
+    "subject_group": "animal",
+    "ref": "seed:cast-cat",
+    "tags": ["animal", "puppet", "full-body"],
+    "svg": "svg/cast/cat.svg",
+    "regions": [
+      {"id": "head", "label": "head", "shape": "rect", "x0": 0.30, "y0": 0.17, "x1": 0.70, "y1": 0.40},
+      {"id": "eyes", "label": "eyes", "shape": "rect", "x0": 0.39, "y0": 0.31, "x1": 0.61, "y1": 0.38},
+      {"id": "mouth", "label": "mouth", "shape": "rect", "x0": 0.44, "y0": 0.39, "x1": 0.56, "y1": 0.46},
+      {"id": "hand", "label": "paw", "shape": "circle", "x": 0.73, "y": 0.74, "r": 0.06},
+      {"id": "feet", "label": "feet", "shape": "rect", "x0": 0.34, "y0": 0.85, "x1": 0.66, "y1": 0.94}
+    ]
+  },
+  {
+    "name": "elephant",
+    "heading": "elephant",
+    "plural": "elephants",
+    "category": "animal",
+    "subject_group": "animal",
+    "ref": "seed:cast-elephant",
+    "tags": ["animal", "puppet", "full-body"],
+    "svg": "svg/cast/elephant.svg",
+    "regions": [
+      {"id": "head", "label": "head", "shape": "rect", "x0": 0.28, "y0": 0.18, "x1": 0.72, "y1": 0.40},
+      {"id": "eyes", "label": "eyes", "shape": "rect", "x0": 0.37, "y0": 0.31, "x1": 0.63, "y1": 0.38},
+      {"id": "mouth", "label": "mouth", "shape": "rect", "x0": 0.45, "y0": 0.52, "x1": 0.55, "y1": 0.60},
+      {"id": "hand", "label": "trunk", "shape": "circle", "x": 0.64, "y": 0.64, "r": 0.08},
+      {"id": "feet", "label": "feet", "shape": "rect", "x0": 0.32, "y0": 0.78, "x1": 0.68, "y1": 0.92}
+    ]
+  },
+  {
+    "name": "top hat",
+    "heading": "top hat",
+    "plural": "top hats",
+    "category": "clothing",
+    "subject_group": "clothing",
+    "ref": "seed:cast-top-hat",
+    "tags": ["hat", "wearable", "prop"],
+    "svg": "svg/cast/top-hat.svg",
+    "regions": [
+      {"id": "anchor", "label": "brim", "shape": "circle", "x": 0.50, "y": 0.78, "r": 0.08}
+    ],
+    "parts": [
+      {"id": "body", "default": "#2e3340", "main": true, "any_colour": true}
+    ]
+  },
+  {
+    "name": "crown",
+    "heading": "crown",
+    "plural": "crowns",
+    "category": "clothing",
+    "subject_group": "clothing",
+    "ref": "seed:cast-crown",
+    "tags": ["hat", "wearable", "prop"],
+    "svg": "svg/cast/crown.svg",
+    "regions": [
+      {"id": "anchor", "label": "band", "shape": "circle", "x": 0.50, "y": 0.72, "r": 0.08}
+    ]
+  },
+  {
+    "name": "glasses",
+    "heading": "glasses",
+    "plural": "glasses",
+    "category": "clothing",
+    "subject_group": "clothing",
+    "ref": "seed:cast-glasses",
+    "tags": ["wearable", "prop"],
+    "svg": "svg/cast/glasses.svg",
+    "regions": [
+      {"id": "anchor", "label": "bridge", "shape": "circle", "x": 0.50, "y": 0.50, "r": 0.08}
+    ],
+    "parts": [
+      {"id": "frame", "default": "#2e6ad6", "main": true, "any_colour": true}
+    ]
+  },
+  {
+    "name": "shortcake",
+    "heading": "shortcake",
+    "plural": "shortcakes",
+    "category": "food",
+    "subject_group": "food",
+    "ref": "seed:cast-shortcake",
+    "tags": ["cake", "food", "prop"],
+    "svg": "svg/cast/shortcake.svg",
+    "regions": [
+      {"id": "anchor", "label": "base", "shape": "circle", "x": 0.50, "y": 0.78, "r": 0.08}
+    ]
+  },
+  {
+    "name": "apple",
+    "heading": "apple",
+    "plural": "apples",
+    "category": "food",
+    "subject_group": "food",
+    "ref": "seed:cast-apple",
+    "tags": ["fruit", "food", "prop"],
+    "svg": "svg/cast/apple.svg",
+    "regions": [
+      {"id": "anchor", "label": "core", "shape": "circle", "x": 0.50, "y": 0.62, "r": 0.08}
+    ]
+  },
+  {
+    "name": "balloon",
+    "heading": "balloon",
+    "plural": "balloons",
+    "category": "toy game",
+    "subject_group": "toy-game",
+    "ref": "seed:cast-balloon",
+    "tags": ["toy", "prop"],
+    "svg": "svg/cast/balloon.svg",
+    "regions": [
+      {"id": "anchor", "label": "string", "shape": "circle", "x": 0.50, "y": 0.90, "r": 0.06}
+    ],
+    "parts": [
+      {"id": "body", "default": "#e84855", "main": true, "any_colour": true}
+    ]
+  },
+  {
+    "name": "chair",
+    "heading": "chair",
+    "plural": "chairs",
+    "category": "furniture",
+    "subject_group": "furniture",
+    "ref": "seed:cast-chair",
+    "tags": ["furniture", "prop"],
+    "svg": "svg/cast/chair.svg",
+    "regions": [
+      {"id": "seat", "label": "seat", "shape": "rect", "x0": 0.22, "y0": 0.52, "x1": 0.78, "y1": 0.64},
+      {"id": "anchor", "label": "floor", "shape": "circle", "x": 0.50, "y": 0.90, "r": 0.06}
+    ],
+    "parts": [
+      {"id": "frame", "default": "#b5723c", "main": true, "any_colour": true}
+    ]
+  },
+  {
+    "name": "bicycle",
+    "heading": "bicycle",
+    "plural": "bicycles",
+    "category": "vehicle",
+    "subject_group": "vehicle",
+    "ref": "seed:cast-bicycle",
+    "tags": ["vehicle", "prop"],
+    "svg": "svg/cast/bicycle.svg",
+    "regions": [
+      {"id": "seat", "label": "saddle", "shape": "rect", "x0": 0.30, "y0": 0.36, "x1": 0.48, "y1": 0.46},
+      {"id": "anchor", "label": "wheels", "shape": "circle", "x": 0.50, "y": 0.88, "r": 0.06}
+    ],
+    "parts": [
+      {"id": "frame", "default": "#3b82d6", "main": true, "any_colour": true}
+    ]
+  },
+  {
+    "name": "drum",
+    "heading": "drum",
+    "plural": "drums",
+    "category": "toys and music",
+    "subject_group": "toys-and-music",
+    "ref": "seed:cast-drum",
+    "tags": ["music", "prop"],
+    "svg": "svg/cast/drum.svg",
+    "regions": [
+      {"id": "anchor", "label": "base", "shape": "circle", "x": 0.50, "y": 0.78, "r": 0.08}
+    ],
+    "parts": [
+      {"id": "shell", "default": "#d9483b", "main": true, "any_colour": true}
+    ]
+  }
+]

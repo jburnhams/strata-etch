@@ -617,6 +617,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pictures/{picture_id}/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Picture Regions */
+        put: operations["put_picture_regions_api_pictures__picture_id__regions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pictures/{picture_id}/reject": {
         parameters: {
             query?: never;
@@ -2837,7 +2854,7 @@ export interface components {
             /** Picture Id */
             picture_id: number | null;
             /** Regions */
-            regions: components["schemas"]["PictureRegion"][];
+            regions: components["schemas"]["PictureRegion-Output"][];
             /** Svg */
             svg: string;
             /** Title */
@@ -3380,7 +3397,7 @@ export interface components {
             /** Preferred */
             preferred: boolean;
             /** Regions */
-            regions: components["schemas"]["PictureRegion"][] | null;
+            regions: components["schemas"]["PictureRegion-Output"][] | null;
             /** Source Ref */
             source_ref: string;
             spec: components["schemas"]["PictureSpec-Output"] | null;
@@ -3423,7 +3440,7 @@ export interface components {
             /** Picture Id */
             picture_id: number;
             /** Regions */
-            regions: components["schemas"]["PictureRegion"][] | null;
+            regions: components["schemas"]["PictureRegion-Output"][] | null;
             shows: components["schemas"]["Shows-Output"] | null;
             /** Source Ref */
             source_ref: string;
@@ -3442,7 +3459,46 @@ export interface components {
          * PictureRegion
          * @description One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).
          */
-        PictureRegion: {
+        "PictureRegion-Input": {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** More */
+            more?: [
+                number,
+                number
+            ][][] | null;
+            /** Points */
+            points?: [
+                number,
+                number
+            ][] | null;
+            /** R */
+            r?: number | null;
+            /**
+             * Shape
+             * @enum {string}
+             */
+            shape: "polygon" | "rect" | "circle";
+            /** X */
+            x?: number | null;
+            /** X0 */
+            x0?: number | null;
+            /** X1 */
+            x1?: number | null;
+            /** Y */
+            y?: number | null;
+            /** Y0 */
+            y0?: number | null;
+            /** Y1 */
+            y1?: number | null;
+        };
+        /**
+         * PictureRegion
+         * @description One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).
+         */
+        "PictureRegion-Output": {
             /** Id */
             id: string;
             /** Label */
@@ -5903,6 +5959,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConceptDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_picture_regions_api_pictures__picture_id__regions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PictureRegion-Input"][];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureRegion-Output"][];
                 };
             };
             /** @description Validation Error */

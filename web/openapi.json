@@ -2290,7 +2290,7 @@
      },
      "regions": {
       "items": {
-       "$ref": "#/components/schemas/PictureRegion"
+       "$ref": "#/components/schemas/PictureRegion-Output"
       },
       "title": "Regions",
       "type": "array"
@@ -3688,7 +3688,7 @@
       "anyOf": [
        {
         "items": {
-         "$ref": "#/components/schemas/PictureRegion"
+         "$ref": "#/components/schemas/PictureRegion-Output"
         },
         "type": "array"
        },
@@ -3835,7 +3835,7 @@
       "anyOf": [
        {
         "items": {
-         "$ref": "#/components/schemas/PictureRegion"
+         "$ref": "#/components/schemas/PictureRegion-Output"
         },
         "type": "array"
        },
@@ -3921,7 +3921,166 @@
     "title": "PictureMeta",
     "type": "object"
    },
-   "PictureRegion": {
+   "PictureRegion-Input": {
+    "description": "One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).",
+    "properties": {
+     "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+     },
+     "more": {
+      "anyOf": [
+       {
+        "items": {
+         "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+           {
+            "type": "number"
+           },
+           {
+            "type": "number"
+           }
+          ],
+          "type": "array"
+         },
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "More"
+     },
+     "points": {
+      "anyOf": [
+       {
+        "items": {
+         "maxItems": 2,
+         "minItems": 2,
+         "prefixItems": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "number"
+          }
+         ],
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Points"
+     },
+     "r": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R"
+     },
+     "shape": {
+      "enum": [
+       "polygon",
+       "rect",
+       "circle"
+      ],
+      "title": "Shape",
+      "type": "string"
+     },
+     "x": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X"
+     },
+     "x0": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X0"
+     },
+     "x1": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X1"
+     },
+     "y": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y"
+     },
+     "y0": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y0"
+     },
+     "y1": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y1"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "shape"
+    ],
+    "title": "PictureRegion",
+    "type": "object"
+   },
+   "PictureRegion-Output": {
     "description": "One named interactive area on a picture in normalised `0..1` coordinates (matching `strata_python.exercises`).",
     "properties": {
      "id": {
@@ -9083,6 +9242,63 @@
      }
     },
     "summary": "Prefer Picture"
+   }
+  },
+  "/api/pictures/{picture_id}/regions": {
+   "put": {
+    "operationId": "put_picture_regions_api_pictures__picture_id__regions_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/PictureRegion-Input"
+        },
+        "title": "Regions",
+        "type": "array"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PictureRegion-Output"
+         },
+         "title": "Response Put Picture Regions Api Pictures  Picture Id  Regions Put",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Picture Regions"
    }
   },
   "/api/pictures/{picture_id}/reject": {
