@@ -2,9 +2,9 @@
 # `etch models import movers --folder <out>`. They wait for a person (`review`), and keep the joints and masses they were
 # written with (`own_physics`).
 title = "Moving models"
-author = "strata-threedee"
+author = "strata-agent"
 licence = "CC0-1.0"
-home = "https://github.com/jburnhams/strata-threedee/tree/main/movers"
+home = "https://github.com/jburnhams/strata-agent/tree/main/movers"
 ext = ".glb"
 review = true
 own_physics = true

@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26
+
+**strata-threedee's data can be copied into Etch** (branch `claude/project-thread-fjdgd7`, PR 70), for the switch.
+
+- `src/etch/solid/adopt.py` (**new**) and `etch models adopt`: copies packs, models, decisions, sounds and their files. Concepts match on strata-taxonomy's id, each model keeps its old number as `legacy_id`, and it can be run again to pick up later decisions.
+- `src/etch/solid/packs/made.toml`, `movers.toml`: our own models now point at strata-agent, where they are made.
+- `docs/deploying.md`: how to rehearse and switch.
+
 ## 2026-12-25
 
 **The model screens are in Etch's web app** (branch `claude/project-thread-fjdgd7`, PR 70). Next step of moving strata-threedee into Etch: its four screens, on the routes this library already had ported.

@@ -5,7 +5,8 @@ etch models search [WORDS...] / get NAME [--variant V] [-o FILE]   find a model
 etch models export NAME [--format md2|obj] -o FOLDER|ZIP    write it for Quake 2 or another tool
 etch models sound add|list|remove                           the sounds a thing makes
 etch models still NAME [--look L] -o FILE                   draw it
-etch models missing [--group G]                             key things no approved model shows"""
+etch models missing [--group G]                             key things no approved model shows
+etch models adopt [--from URL] [--files DIR] [--dry-run]     bring strata-threedee's library across"""
 
 import argparse
 import json
@@ -16,12 +17,13 @@ from typing import Any, get_args
 
 from strata_python.client import Rejected, Unavailable
 from strata_python.clients.taxonomy import TaxonomyClient
+from strata_python.db.config import local_url, resolve_url
 from strata_python.model3d import still as thumbs
 from strata_python.model3d.export import FORMATS, Options
 from strata_python.model3d.quake2 import KINDS
 
 from etch import db
-from etch.solid import export, importer, library, sounds, taxonomy
+from etch.solid import adopt, export, importer, library, sounds, taxonomy
 
 
 def cmd_packs(_args: argparse.Namespace) -> int:
@@ -50,6 +52,23 @@ def cmd_import(args: argparse.Namespace) -> int:
                 print(f"  skipped {line}", file=sys.stderr)
             skipped += len(r.skipped)
     return 1 if skipped else 0
+
+
+def cmd_adopt(args: argparse.Namespace) -> int:
+    home = os.environ.get("THREEDEE_HOME") or os.path.join(os.path.expanduser("~"), ".threedee")
+    # Where strata-threedee itself would look: its variable, the shared one, the shared Postgres, else its SQLite file.
+    url = args.source or resolve_url("threedee", default=local_url(home, "threedee"))
+    with db.session() as s:
+        r = adopt.adopt(s, url, args.files or os.path.join(home, "models"), copy=not args.dry_run)
+        if not args.dry_run:
+            s.commit()
+    said = "would be " if args.dry_run else ""
+    print(
+        f"{r.added} models {said}added, {r.updated} updated; {r.decisions} decisions, {r.sounds} sounds, {r.files} files"
+    )
+    for path in r.missing:
+        print(f"  missing {path}", file=sys.stderr)
+    return 1 if r.missing else 0
 
 
 def cmd_taxonomy_missing(args: argparse.Namespace) -> int:
@@ -190,6 +209,11 @@ def add_commands(commands: Any) -> None:
     i.add_argument("pack", nargs="*")
     i.add_argument("--folder", help="read from a checkout of the pack's repository instead of GitHub")
     i.set_defaults(fn=cmd_import)
+    a = sub.add_parser("adopt", help="bring strata-threedee's library across; safe to run again")
+    a.add_argument("--from", dest="source", help="its database URL (default: from its environment or home)")
+    a.add_argument("--files", help="its folder of model files (default: models in its home)")
+    a.add_argument("--dry-run", action="store_true", help="say what would be done, and keep none of the records")
+    a.set_defaults(fn=cmd_adopt)
     tm = sub.add_parser("missing", help="what strata-taxonomy says a library should show, and no approved model does")
     tm.add_argument("--group", action="append", default=[], help="only this group, such as food or home (repeatable)")
     tm.set_defaults(fn=cmd_taxonomy_missing)
