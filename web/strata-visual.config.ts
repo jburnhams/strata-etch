@@ -22,6 +22,9 @@ export default defineVisualConfig({
   // Pages at once. The compare screen draws several 3D models in software on a CI runner, and with the default 4 they
   // were still drawing after the runner's 15 s wait.
   concurrency: 2,
+  // The compare shots draw several 3D models at once: taken after the rest, one at a time, so they finish inside the
+  // wait and the shot that ran beside them (the sounds list) can still be captured.
+  alone: ['compare'],
   app: {
     dir: 'dist-visual',
     handlers,

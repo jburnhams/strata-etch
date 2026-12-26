@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26 (ocean and UK sea maps)
+
+Asked: Etch should have maps (lessons on the oceans and the seas round the UK had none).
+
+- `seeds/maps.json`: **new** `map:oceans` (five oceans) and `map:uk-seas` (Atlantic, English Channel, Irish Sea, North Sea), tap regions from Natural Earth, no labels.
+- `tools/build_map_seeds.py`, `tests/unit/test_maps.py`.
+
 ## 2026-12-26 (tags for moving parts)
 
 - A drawing can mark its own moving parts (`data-moves`, `data-pivot`); a drawing from the agent that does is tagged as a candidate on arrival.
@@ -15,6 +22,11 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - **new** `docs/parts/kaykit-couch.json`, `kaykit-couch-pillows.json`: the sofas' parts, to set with `etch parts ID FILE`.
 - **new** `tests/unit/test_parts_files.py`: every file there is a sound list of parts.
 - `README.md`: textured parts.
+
+**The compare screenshots are taken one at a time.** CI failed on the compare shot (still drawing after 15s) and on `sounds--default` (Protocol error from `Page.captureScreenshot`), which runs beside it and shares its GPU process.
+
+- `web/package.json`, `web/package-lock.json`: strata-react 3.18.0 (`alone` in strata-visual; the office chair's seat turns with a push).
+- `web/strata-visual.config.ts`: `alone: ['compare']`.
 
 **Transparent picture background option (`?background=transparent`).** Lets games and UI consumers request SVGs and RGBA PNGs without full-canvas backdrop rectangles while keeping the default opaque white RGB output unchanged.
 

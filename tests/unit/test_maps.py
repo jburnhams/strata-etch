@@ -28,7 +28,20 @@ def _write_fake_noto(tmp_path: Path, names: list[str]) -> Path:
 def test_bundled_map_seeds_have_valid_svgs_specs_and_aliases():
     bundle = maps.MapSeedFile.model_validate_json(MAPS_SEED.read_text(encoding="utf-8"))
     by_name = {m.name: m for m in bundle.maps}
-    assert set(by_name) == {"map:uk", "map:world"}
+    assert set(by_name) == {"map:uk", "map:world", "map:oceans", "map:uk-seas"}
+    assert [r.label for r in by_name["map:oceans"].regions] == [
+        "Arctic Ocean",
+        "Atlantic Ocean",
+        "Indian Ocean",
+        "Pacific Ocean",
+        "Southern Ocean",
+    ]
+    assert [r.label for r in by_name["map:uk-seas"].regions] == [
+        "Atlantic Ocean",
+        "English Channel",
+        "Irish Sea",
+        "North Sea",
+    ]
 
     uk = by_name["map:uk"]
     assert uk.aliases == ["map:uk-countries"]
@@ -71,9 +84,9 @@ def _own(s: Session) -> str:
 def test_import_maps_is_idempotent_and_serves_v1_routes_and_manifest(client: TestClient):
     with db.session() as s:
         first = maps.import_maps(s, look=_own(s))
-        assert (first.concepts, first.specs, first.pictures, first.aliases, first.already_there) == (2, 2, 2, 2, 0)
+        assert (first.concepts, first.specs, first.pictures, first.aliases, first.already_there) == (4, 4, 4, 2, 0)
         second = maps.import_maps(s, look=_own(s))
-        assert (second.concepts, second.specs, second.pictures, second.aliases, second.already_there) == (0, 0, 0, 0, 2)
+        assert (second.concepts, second.specs, second.pictures, second.aliases, second.already_there) == (0, 0, 0, 0, 4)
 
     for query, expected_name, count in (
         ("map:uk", "map:uk", 4),
@@ -104,7 +117,7 @@ def test_import_maps_is_idempotent_and_serves_v1_routes_and_manifest(client: Tes
     payload = man.json()
     assert payload["look"] == "own"
     by_name = {item["name"]: item for item in payload["items"]}
-    assert set(by_name) == {"map:uk", "map:world"}
+    assert set(by_name) == {"map:uk", "map:world", "map:oceans", "map:uk-seas"}
     for name in ("map:uk", "map:world"):
         assert by_name[name]["kind"] == "map"
         assert len(by_name[name]["regions_hash"]) == 16
@@ -117,7 +130,7 @@ def test_export_maps_round_trips_inline_and_svg_dir(db_session: Session, tmp_pat
 
     # Inline export (no output_path, no svg_dir).
     inline_bundle = maps.export_maps(db_session, look="own")
-    assert len(inline_bundle.maps) == 2
+    assert len(inline_bundle.maps) == 4
     assert all(m.svg is not None and m.svg_file is None for m in inline_bundle.maps)
 
     # Export with svg_dir inside output_path.parent re-imports cleanly into another look.
@@ -125,7 +138,9 @@ def test_export_maps_round_trips_inline_and_svg_dir(db_session: Session, tmp_pat
     out_json = out_dir / "maps.json"
     svg_dir = out_dir / "assets"
     file_bundle = maps.write_maps_export(db_session, out_json, look="own", svg_dir=svg_dir)
-    assert [m.svg_file for m in file_bundle.maps] == ["assets/map-uk.svg", "assets/map-world.svg"]
+    assert sorted(m.svg_file or "" for m in file_bundle.maps) == [
+        f"assets/map-{n}.svg" for n in ("oceans", "uk-seas", "uk", "world")
+    ]
     assert (svg_dir / "map-uk.svg").is_file()
     assert (svg_dir / "map-world.svg").is_file()
 
@@ -175,8 +190,8 @@ def test_export_maps_round_trips_inline_and_svg_dir(db_session: Session, tmp_pat
         regions=[specs.PictureRegion(id="a", label="A", shape="rect", x0=0.0, y0=0.0, x1=1.0, y1=1.0)],
     )
     exported = maps.export_maps(db_session, look="own")
-    assert [m.name for m in exported.maps] == ["map:simple", "map:uk", "map:world"]
-    assert exported.maps[0].aspect == 1.0
+    assert [m.name for m in exported.maps] == ["map:oceans", "map:simple", "map:uk", "map:uk-seas", "map:world"]
+    assert exported.maps[1].aspect == 1.0
 
 
 def test_map_validation_and_error_paths(db_session: Session, tmp_path: Path):
@@ -401,16 +416,16 @@ def test_cli_import_export_maps_and_local_svg_icons(
     assert cli.main(["look", "add", "own", "--title", "Own"]) == 0
     capsys.readouterr()
     assert cli.main(["import", "maps", "--look", "own", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out)["pictures"] == 2
+    assert json.loads(capsys.readouterr().out)["pictures"] == 4
     assert cli.main(["import", "maps", "--look", "own"]) == 0
     assert "0 maps added" in capsys.readouterr().out
 
     # Export to stdout and to a file with standalone SVGs.
     assert cli.main(["export", "maps", "--look", "own"]) == 0
-    assert len(json.loads(capsys.readouterr().out)["maps"]) == 2
+    assert len(json.loads(capsys.readouterr().out)["maps"]) == 4
     out_file = tmp_path / "maps.json"
     assert cli.main(["export", "maps", "--look", "own", "-o", str(out_file), "--svg-dir", str(tmp_path / "svgs")]) == 0
-    assert f"exported 2 map(s) to {out_file}" in capsys.readouterr().out
+    assert f"exported 4 map(s) to {out_file}" in capsys.readouterr().out
 
     with pytest.raises(SystemExit, match="no look called"):
         cli.main(["import", "maps", "--look", "missing"])
