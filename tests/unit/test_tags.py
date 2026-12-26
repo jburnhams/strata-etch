@@ -51,6 +51,14 @@ def test_path_commands_it_cannot_read_are_refused():
     assert len(pieces.subpaths("M0 0a5 5 0 0110 0z l1 1")) == 2  # packed arc flags, and drawing on after closing
 
 
+def test_a_shape_drawn_again_with_use_is_an_element_of_its_own():
+    drawing = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+        '<defs><path id="b" d="M0 0h2v2z"/></defs><use href="#b"/><use href="#b" fill="red"/></svg>'
+    )
+    assert [e.tag.rpartition("}")[2] for e in pieces.cut(drawing)[1]] == ["use", "use"]
+
+
 @pytest.mark.parametrize("d", ["M0 0 A 5 5 0", "M0 0 a 5 5 0 10"])
 def test_a_cut_off_arc_is_refused_like_any_other_command(d):
     with pytest.raises(ValueError, match="ends in the middle"):

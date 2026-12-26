@@ -247,8 +247,12 @@ def _frames(part: Part) -> str:
 def preview(db: Session, tags_id: int, seconds: float = 2.0) -> str:
     """The drawing with every moving part moving, as one SVG with CSS keyframes."""
     row = _row(db, tags_id)
-    tags = Tags.model_validate(row.tags)
-    root, found = pieces.cut(_picture(db, row.asset_id).svg)
+    return animate(_picture(db, row.asset_id).svg, Tags.model_validate(row.tags), seconds)
+
+
+def animate(drawing: str, tags: Tags, seconds: float = 2.0) -> str:
+    """`preview` for a drawing and tags that are not stored."""
+    root, found = pieces.cut(drawing)
     by_name = {p.name: p for p in tags.parts}
     moving = {
         p.name: f"etch-part-{i}" for i, p in enumerate(tags.parts) if p.moves not in ("body", "attached", "still")
