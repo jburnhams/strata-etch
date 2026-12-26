@@ -30,7 +30,7 @@ import {
   useUndoable,
   format,
 } from 'strata-react'
-import { api, keys, pictureUrl, type PictureSummary, type Reason, reasonWord, reasons } from '../api'
+import { api, keys, pictureUrl, type PictureSummary, type Reason, reasonWord, reasons, type ReviewKind } from '../api'
 import { ReviewQueue } from './ReviewQueue'
 import { Brief, CheckSection, DrawingSection, History, Others, Provenance, Regions } from './PictureDetails'
 
@@ -47,25 +47,33 @@ const detailQuery = (id: number) => ({
 
 export function ReviewScreen() {
   const kinds = useLoad({ queryKey: keys.review, queryFn: () => api.get('/api/review') })
+  return (
+    <DataView
+      state={kinds}
+      isEmpty={found => found.length === 0}
+      skeleton={
+        <>
+          <PageHeader title="Review" scope="Everything waiting for approval, oldest first" />
+          <Skeleton className="h-10 w-full max-w-xl" />
+        </>
+      }
+      empty={<EmptyState title="Nothing is reviewed here" />}
+    >
+      {found => <Chosen kinds={found} />}
+    </DataView>
+  )
+}
+
+function Chosen({ kinds }: { kinds: ReviewKind[] }) {
   const [asked, setKind] = useSearchParam<string>('kind', { default: '' })
-  if (kinds.status !== 'ready')
-    return (
-      <>
-        <PageHeader title="Review" scope="Everything waiting for approval, oldest first" />
-        <DataView state={kinds} isEmpty={() => false} skeleton={<Skeleton className="h-10 w-full max-w-xl" />} empty={null}>
-          {() => null}
-        </DataView>
-      </>
-    )
-  const kind = kinds.data.find(k => k.kind === asked) ?? kinds.data.find(k => k.waiting > 0) ?? kinds.data[0]
-  if (!kind) return <EmptyState title="Nothing is reviewed here" />
+  const kind = kinds.find(k => k.kind === asked) ?? kinds.find(k => k.waiting > 0) ?? kinds[0]!
   const switcher = (
     <ToggleGroup
       label="Kind"
       className="flex-wrap justify-self-start"
       value={kind.kind}
       onChange={setKind}
-      options={kinds.data.map(k => ({ value: k.kind, label: `${k.label} (${format.integer(k.waiting)})` }))}
+      options={kinds.map(k => ({ value: k.kind, label: `${k.label} (${format.integer(k.waiting)})` }))}
     />
   )
   if (kind.kind === 'pictures') return <PictureReview switcher={switcher} />

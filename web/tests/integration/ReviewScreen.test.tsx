@@ -150,3 +150,97 @@ describe('Review of everything else', () => {
     await waitFor(() => expect(tags.status).toBe('approved'))
   })
 })
+
+/** One thing of `kind` waiting, shown as `preview`, and what was sent about it. */
+function onlyWaiting(kind: string, preview: string, src: string) {
+  const sent: unknown[] = []
+  server.use(
+    http.get('*/api/review', () => HttpResponse.json([{ kind, label: 'Waiting', waiting: 1 }])),
+    http.get('*/api/review/:kind', () =>
+      HttpResponse.json({
+        items: [{ id: 7, title: 'cow: moo', detail: 'a recording', preview, src, link: '/sounds/7' }],
+        next: null,
+        total: null,
+      }),
+    ),
+    http.post('*/api/review/:kind/:id', async ({ request }) => {
+      sent.push(await request.json())
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  return sent
+}
+
+describe('Review of sounds and models', () => {
+  it('takes a reason and a note with a rejected sound, and skips', async () => {
+    const sent = onlyWaiting('sounds', 'audio', '/api/sounds/7.wav')
+    const { user } = renderApp('/review')
+    await screen.findByRole('heading', { name: 'cow: moo' })
+    await user.keyboard('a')
+    await user.keyboard('u')
+    await user.keyboard('r')
+    await user.keyboard('u')
+    await user.keyboard('s')
+    await user.click(await screen.findByRole('button', { name: 'Go through them again' }))
+    await user.selectOptions(screen.getByLabelText('Reason, if rejecting'), screen.getAllByRole('option')[1]!)
+    await user.type(screen.getByLabelText('In your own words (optional)'), 'too quiet')
+    await user.keyboard('{Tab}')
+    await user.click(screen.getByRole('button', { name: 'Reject' }))
+    await screen.findByText('All decided')
+    await user.click(screen.getByRole('radio', { name: /^Waiting/ }))
+    window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    await user.keyboard('u')
+    expect(sent).toHaveLength(0)
+  })
+
+  it('shows a model, and says when a decision did not arrive', async () => {
+    onlyWaiting('models', 'model', '/api/models/7/model.glb')
+    server.use(http.post('*/api/review/:kind/:id', () => new HttpResponse(null, { status: 503 })))
+    const { user } = renderApp('/review?kind=models')
+    await screen.findByRole('heading', { name: 'cow: moo' })
+    await user.click(screen.getByRole('button', { name: 'Approve' }))
+    await screen.findByText('All decided')
+    const leaving = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(leaving)
+    expect(leaving.defaultPrevented).toBe(true)
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    await screen.findByRole('heading', { name: 'cow: moo' })
+  })
+})
+
+describe('A long queue', () => {
+  it('asks for the next page, and waits for it when the first is used up', async () => {
+    const item = (id: number) => ({ id, title: `bell ${id}`, detail: '', preview: 'image', src: '/x.svg', link: '/' })
+    server.use(
+      http.get('*/api/review', () => HttpResponse.json([{ kind: 'parts', label: 'Parts', waiting: 0 }])),
+      http.get('*/api/review/:kind', async ({ request }) => {
+        const after = new URL(request.url).searchParams.get('after')
+        if (after) await delay(50)
+        return HttpResponse.json({ items: [item(after ? 2 : 1)], next: after ? null : '1', total: null })
+      }),
+    )
+    const { user } = renderApp('/review')
+    await screen.findByRole('heading', { name: 'bell 1' })
+    expect(screen.getByText('Nothing is waiting.')).toBeInTheDocument()
+    await user.keyboard('s')
+    await screen.findByRole('heading', { name: 'bell 2' })
+  })
+})
+
+it('says of an earlier decision that it did not arrive, while the last can still be undone', async () => {
+  const item = (id: number) => ({ id, title: `bell ${id}`, detail: '', preview: 'image', src: '/x.svg', link: '/' })
+  server.use(
+    http.get('*/api/review', () => HttpResponse.json([{ kind: 'parts', label: 'Parts', waiting: 3 }])),
+    http.get('*/api/review/:kind', () => HttpResponse.json({ items: [1, 2, 3].map(item), next: null, total: null })),
+    http.post('*/api/review/:kind/:id', () => new HttpResponse(null, { status: 503 })),
+  )
+  const { user } = renderApp('/review')
+  await screen.findByRole('heading', { name: 'bell 1' })
+  await user.click(screen.getByRole('button', { name: 'Approve' }))
+  await screen.findByRole('heading', { name: 'bell 2' })
+  await user.click(screen.getByRole('button', { name: 'Approve' }))
+  await waitFor(() => expect(screen.getAllByRole('alert').some(a => a.textContent?.includes('bell 1 is back'))).toBe(true))
+  await user.keyboard('u')
+})
