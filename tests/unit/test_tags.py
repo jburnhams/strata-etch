@@ -83,7 +83,7 @@ def test_a_drawing_says_which_of_its_parts_move():
 
 @pytest.mark.parametrize("marks", ['data-moves="wheel"', 'data-moves="hop"', 'data-moves="wheel" data-pivot="3"'])
 def test_a_drawing_that_marks_a_part_wrongly_is_refused(marks):
-    with pytest.raises(ValueError, match="pivot|moves|two numbers"):
+    with pytest.raises(ValueError, match=r"pivot|moves|two numbers"):
         tags.declared(f'<svg {SVG}><circle id="w" {marks} r="2"/></svg>')
 
 
