@@ -11,6 +11,7 @@ is `candidate` until a person approves it; only approved pictures answer a reque
 import datetime
 import hashlib
 import json
+import re
 from collections import Counter
 from collections.abc import Sequence
 from typing import Literal, cast
@@ -412,9 +413,18 @@ def source_meta(db: Session, source_ref: str) -> PictureMeta:
     return _meta(db, *source_instance(db, source_ref))
 
 
+def size_of(svg: str) -> tuple[float | None, float | None]:
+    """The width and height of a drawing's viewBox."""
+    found = re.search(r'viewBox="\s*-?[\d.]+[ ,]+-?[\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)', svg[:2000])
+    return (float(found[1]), float(found[2])) if found else (None, None)
+
+
 def _meta(db: Session, p: Picture, c: Concept, lk: Look) -> PictureMeta:
     spec_version, spec = _spec_info(db, p.spec_id)
+    width, height = size_of(p.svg)
     return PictureMeta(
+        width=width,
+        height=height,
         picture_id=p.id,
         concept_id=c.said.id,
         source_ref=p.source_ref,

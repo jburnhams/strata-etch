@@ -1755,6 +1755,14 @@
       "title": "Seas",
       "type": "boolean"
      },
+     "tap_seas": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Tap Seas",
+      "type": "array"
+     },
      "view": {
       "default": "flat",
       "enum": [
@@ -1961,6 +1969,14 @@
       "title": "Seas",
       "type": "boolean"
      },
+     "tap_seas": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Tap Seas",
+      "type": "array"
+     },
      "view": {
       "default": "flat",
       "enum": [
@@ -2139,6 +2155,14 @@
       "title": "Seas",
       "type": "boolean"
      },
+     "tap_seas": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Tap Seas",
+      "type": "array"
+     },
      "view": {
       "default": "flat",
       "enum": [
@@ -2173,6 +2197,7 @@
      "label_spacing",
      "max_labels",
      "click_seas",
+     "tap_seas",
      "click_capitals",
      "click_cities",
      "look",
@@ -3705,6 +3730,17 @@
       "title": "Heading",
       "type": "string"
      },
+     "height": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Height"
+     },
      "kind": {
       "title": "Kind",
       "type": "string"
@@ -3785,6 +3821,17 @@
       },
       "title": "Tags",
       "type": "array"
+     },
+     "width": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Width"
      }
     },
     "required": [
@@ -3799,6 +3846,8 @@
      "svg_sha256",
      "spec_version",
      "regions",
+     "width",
+     "height",
      "alt",
      "licence",
      "attribution",
@@ -11172,6 +11221,19 @@
        "default": false,
        "title": "Click Seas",
        "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tap_seas",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tap Seas",
+       "type": "array"
       }
      },
      {

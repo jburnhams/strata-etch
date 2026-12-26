@@ -136,7 +136,9 @@ class PictureMeta(ApiModel):
     look: str
     svg_sha256: str
     spec_version: int | None
-    regions: list[PictureRegion] | None
+    regions: list[PictureRegion] | None  # tap areas in 0..1 of the picture's width and height
+    width: float | None = None  # the drawing's own size (its viewBox), so an app can lay it out before loading it
+    height: float | None = None
     alt: str
     licence: str
     attribution: str

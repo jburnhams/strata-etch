@@ -2434,6 +2434,8 @@ export interface components {
              * @default false
              */
             seas: boolean;
+            /** Tap Seas */
+            tap_seas?: string[];
             /**
              * View
              * @default flat
@@ -2537,6 +2539,8 @@ export interface components {
              * @default false
              */
             seas: boolean;
+            /** Tap Seas */
+            tap_seas?: string[];
             /**
              * View
              * @default flat
@@ -2629,6 +2633,8 @@ export interface components {
              * @default false
              */
             seas: boolean;
+            /** Tap Seas */
+            tap_seas: string[];
             /**
              * View
              * @default flat
@@ -3227,6 +3233,8 @@ export interface components {
             concept_id: number;
             /** Heading */
             heading: string;
+            /** Height */
+            height: number | null;
             /** Kind */
             kind: string;
             /** Licence */
@@ -3252,6 +3260,8 @@ export interface components {
             svg_sha256: string;
             /** Tags */
             tags: string[];
+            /** Width */
+            width: number | null;
         };
         /**
          * PictureRegion
@@ -7166,6 +7176,7 @@ export interface operations {
                 label_spacing?: "tight" | "normal" | "roomy";
                 max_labels?: number | null;
                 click_seas?: boolean;
+                tap_seas?: string[];
                 click_capitals?: boolean;
                 click_cities?: number;
                 look?: string | null;

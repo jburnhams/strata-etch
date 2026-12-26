@@ -76,6 +76,8 @@ class MapRequest(ApiModel):
     max_labels: int | None = Field(default=None, ge=1, le=300)
     # Extra tap areas, unnamed on the picture: the seas, and dots for capitals or the biggest cities.
     click_seas: bool = False
+    # Only these seas are tap regions, and nothing else is (a lesson on seas must not offer the land).
+    tap_seas: list[str] = Field(default_factory=list[str], max_length=40)
     click_capitals: bool = False
     click_cities: int = Field(default=0, ge=0, le=MAX_CITIES)
     look: str | None = None
