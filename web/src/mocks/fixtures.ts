@@ -162,9 +162,9 @@ export const initialTags = (): Schema<'TagsOut'>[] => [
     created: '2026-12-26T12:00:00Z',
     tags: {
       parts: [
-        { name: 'cart', moves: 'body', elements: [0], parent: null, pivot: null, limits: null, travel: null },
-        { name: 'front wheel', moves: 'wheel', elements: [1], parent: 'cart', pivot: [20, 48], limits: null, travel: null },
-        { name: 'flag', moves: 'attached', elements: [2], parent: 'cart', pivot: null, limits: null, travel: null },
+        { name: 'cart', moves: 'body', elements: [0], parent: null, pivot: null, limits: null, travel: null, turn: 'either' },
+        { name: 'front wheel', moves: 'wheel', elements: [1], parent: 'cart', pivot: [20, 48], limits: null, travel: null, turn: 'either' },
+        { name: 'flag', moves: 'attached', elements: [2], parent: 'cart', pivot: null, limits: null, travel: null, turn: 'either' },
       ],
     },
   },

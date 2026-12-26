@@ -4394,6 +4394,13 @@ export interface components {
                 number,
                 number
             ] | null;
+            /**
+             * Turn
+             * @description which way a wheel goes round, as seen on screen
+             * @default either
+             * @enum {string}
+             */
+            turn: "clockwise" | "anticlockwise" | "either";
         };
         /** Part */
         "etch__tags__Part-Output": {
@@ -4432,6 +4439,13 @@ export interface components {
                 number,
                 number
             ] | null;
+            /**
+             * Turn
+             * @description which way a wheel goes round, as seen on screen
+             * @default either
+             * @enum {string}
+             */
+            turn: "clockwise" | "anticlockwise" | "either";
         };
         /** TagsIn */
         etch__tags__TagsIn: {
