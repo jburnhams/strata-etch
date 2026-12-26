@@ -22,7 +22,7 @@ const movesWords: Record<Part['moves'], string> = {
   chain: 'Chain',
   soft: 'Soft',
 }
-const turnWords: Record<NonNullable<Part['turn']>, string> = {
+const turnWords: Record<Part['turn'], string> = {
   clockwise: 'Clockwise',
   anticlockwise: 'Anticlockwise',
   either: 'Either way',
@@ -162,7 +162,7 @@ function Editor({ id, box, saved }: { id: number; box: number[]; saved: TagsOut 
               {part.moves === 'wheel' && (
                 <NativeSelect
                   aria-label={`Which way ${part.name} turns`}
-                  value={part.turn ?? 'either'}
+                  value={part.turn}
                   onChange={e => change(part.name, p => ({ ...p, turn: e.target.value as Part['turn'] }))}
                 >
                   {Object.entries(turnWords).map(([turn, word]) => (
