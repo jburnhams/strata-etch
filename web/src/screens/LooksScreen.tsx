@@ -1,8 +1,8 @@
 // The one question: "What would our models look like drawn this way?" A scene to try the looks on, one look large with
 // what it is and whose work, and every look as a small picture of the same scene, in its collections.
 // The pictures are the server's. A live view in the browser (strata-react's LookViewer) takes the large one's place,
-// with the look's settings to move, once it is released.
-import { DataView, EmptyState, PageHeader, PropertyList, Skeleton, TextLink, ToggleGroup, useLoad, useSearchParam } from 'strata-react'
+// with the look's settings as sliders, once it is released.
+import { DataView, EmptyState, PageHeader, Skeleton, TextLink, ToggleGroup, useLoad, useSearchParam } from 'strata-react'
 import { api } from '../api'
 import { type Collection, type Look, lookKeys, sceneStillUrl } from '../looks'
 import { DrawnPicture } from './DrawnPicture'
@@ -69,10 +69,6 @@ function Gallery({ collections, scene }: { collections: Collection[]; scene: str
 }
 
 function About({ look }: { look: Look }) {
-  const numbers = Object.entries(look.numbers).map(([term, value]) => ({
-    term,
-    value: Array.isArray(value) ? value.join(', ') : String(value),
-  }))
   return (
     <section aria-labelledby="about" className="grid gap-3">
       <h2 id="about" className="type-heading">
@@ -88,7 +84,6 @@ function About({ look }: { look: Look }) {
           'Our own.'
         )}
       </p>
-      {numbers.length > 0 && <PropertyList items={numbers} />}
     </section>
   )
 }

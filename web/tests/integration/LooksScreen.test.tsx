@@ -11,7 +11,6 @@ describe('Looks', () => {
     const { user } = openApp('/looks')
     expect(await screen.findByRole('heading', { level: 2, name: 'Lamplit' })).toBeInTheDocument()
     expect(screen.getByText('Our own.')).toBeInTheDocument()
-    expect(screen.getByText('1, 0.72, 0.42')).toBeInTheDocument()
     await waitFor(() => expect(pictures()).toContain('/api/v1/scenes/shop/still.png?look=lamplit&size=1024'))
     await user.click(screen.getByRole('link', { name: 'Pencil' }))
     expect(await screen.findByRole('heading', { level: 2, name: 'Pencil' })).toBeInTheDocument()

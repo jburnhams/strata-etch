@@ -10,6 +10,7 @@ Asked: a looks page with collections, a few scenes to try them on, and a Render 
 - **new** web `screens/LooksScreen.tsx`, `DrawnLook.tsx`, `DrawnPicture.tsx`, `looks.ts`, `mocks/looks.ts`, `stories/looks.stories.tsx`; `ModelScreen.tsx` offers every look and a Render button; `routes.tsx`, `Layout.tsx`.
 - `pyproject.toml`: the `looks` extra of strata-python, from a git commit until it is released (must be a released version before merging). `ci.yml`: a software Vulkan driver.
 - Takes over the routes of the Blender-painted lamplit draft (never merged).
+- A look's settings are sent by the API but not shown yet: they arrive as sliders with the live view.
 - **new** `tests/unit/test_solid_looks.py`, `web/tests/integration/LooksScreen.test.tsx`; `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
 
 ## 2026-12-26 (materials for models)
