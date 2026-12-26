@@ -11,11 +11,12 @@ import hashlib
 import os
 import tomllib
 from importlib import resources
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from strata_python import colours
 from strata_python.assets.names import clean_name, parse_tags
 from strata_python.clients.taxonomy import ConceptName
 from strata_python.contracts import ApiModel
@@ -56,6 +57,7 @@ class Entry(_Strict):
     # maker's rigged ones are elsewhere. `file` stays the model's identity, so the new one supersedes the old.
     url: str = Field(default="", pattern=r"^(https://raw\.githubusercontent\.com/[^/]+/[^/]+/[0-9a-f]{40}/.+)?$")
     size: real.Size | None = None  # from sizes.txt (`packs`), never written in a pack
+    parts: list[dict[str, Any]] = []  # optional recolourable GLB parts (`strata_python.colours.Part`)
 
     @field_validator("url")
     @classmethod
@@ -163,6 +165,12 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
             if e.size:
                 data = real.fit(data, e.size)
             facts = gltf.Glb(data)
+            parts = [colours.Part.model_validate(part) for part in e.parts]
+            if parts:
+                colours.check_parts(parts)
+                trial = {part.id: "#010203" if part.default != "#010203" else "#030201" for part in parts}
+                colours.recolour_glb(data, parts, trial)
+            parts_json = [part.model_dump(mode="json", exclude_defaults=True) for part in parts] or None
         except (ValueError, OSError, RuntimeError) as err:  # RuntimeError: strata-python's HttpError
             out.skipped.append(f"{e.file}: {err}")
             continue
@@ -170,7 +178,10 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
         sha = settings.model_files().put(data, ".glb")
         old = list(db.scalars(select(Model).where(Model.pack_id == pack.id, Model.source_ref == e.file)))
         live = [o for o in old if o.status != "superseded"]
-        if any(o.sha256 == sha for o in live):
+        same = next((o for o in live if o.sha256 == sha), None)
+        if same is not None:
+            if same.parts != parts_json:
+                same.parts = parts_json
             out.already_there += 1
             continue
         turned_down = any(o.status == "rejected" for o in live)
@@ -194,6 +205,7 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
                 live[0].tags if live and live[0].concept_id != concept.id else parse_tags([e.variant, *meant.split()])
             )
             prior.preferred = inherits and not turned_down and target_status == "approved"
+            prior.parts = parts_json
             MODELS.record(db, prior, target_status, "Restored by pack import.", "import")
         else:
             width, height, depth = facts.size
@@ -225,6 +237,7 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
                     height=height,
                     depth=depth,
                     real_size=m.real_size or e.size is not None,
+                    parts=parts_json,
                 )
             )
         db.flush()

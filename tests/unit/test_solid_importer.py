@@ -13,12 +13,14 @@ from etch.solid import importer, library, real
 def test_the_packs_in_the_repository_are_whole():
     packs = importer.packs()
     assert set(packs) == {
+        "animals",
         "kaykit-city",
         "kaykit-furniture",
         "kaykit-restaurant",
         "low-poly",
         "made",
         "movers",
+        "theatre",
         "usdcraft",
     }
     meant: dict[str, str] = {}
@@ -289,3 +291,84 @@ def test_reverting_to_previously_rejected_superseded_bytes_returns_candidate(lib
     restored = library.detail(library_db, first.id)
     assert restored.status == "candidate"
     assert library.detail(library_db, b_model.id).status == "superseded"
+
+
+def test_entry_parts_are_validated_stored_and_updated_idempotently(db_session: Session):
+    import json
+    import struct
+
+    from strata_python import colours
+    from strata_python.model3d import gltf
+
+    files = pack_files()
+    raw = gltf.pack(files["carrot.gltf"], lambda p: files[p])
+    doc, rest = colours.read_glb(raw)
+    doc["materials"] = [{"name": "body", "pbrMetallicRoughness": {"baseColorFactor": [1.0, 0.5, 0.0, 1.0]}}]
+    body_bytes = json.dumps(doc, separators=(",", ":")).encode()
+    body_bytes += b" " * (-len(body_bytes) % 4)
+    named_glb = (
+        struct.pack("<4sIII4s", b"glTF", 2, 20 + len(body_bytes) + len(rest), len(body_bytes), b"JSON")
+        + body_bytes
+        + rest
+    )
+    files["carrot.glb"] = named_glb
+    files["carrot_cut.glb"] = named_glb
+    mat_names = ["body"]
+    entry = ENTRIES[0].model_copy(
+        update={
+            "parts": [
+                {
+                    "id": "body",
+                    "default": "#ffffff",
+                    "main": True,
+                    "any_colour": True,
+                    "materials": [mat_names[0]],
+                }
+            ]
+        }
+    )
+    bad = ENTRIES[1].model_copy(
+        update={
+            "parts": [
+                {
+                    "id": "body",
+                    "default": "#ffffff",
+                    "main": True,
+                    "any_colour": True,
+                    "materials": ["no_such_material"],
+                }
+            ]
+        }
+    )
+    manifest = a_pack(models=[entry, bad], ext=".glb")
+    r = importer.load(db_session, "shapes", manifest, lambda p: files[p])
+    assert (r.added, r.replaced, r.already_there) == (1, 0, 0)
+    assert len(r.skipped) == 1
+    assert "no_such_material" in r.skipped[0] or "not in the file" in r.skipped[0]
+
+    # Stored on new Model row.
+    m = library.find(db_session, "carrot")
+    assert m.parts
+    assert m.parts[0].id == "body"
+    assert m.parts[0].main is True
+
+    # Re-importing the exact same bytes updates parts without replacing the model.
+    updated_entry = ENTRIES[0].model_copy(
+        update={
+            "parts": [
+                {
+                    "id": "renamed",
+                    "default": "#ffffff",
+                    "main": True,
+                    "any_colour": True,
+                    "materials": [mat_names[0]],
+                }
+            ]
+        }
+    )
+    r2 = importer.load(db_session, "shapes", a_pack(models=[updated_entry], ext=".glb"), lambda p: files[p])
+    assert (r2.added, r2.replaced, r2.already_there, r2.skipped) == (0, 0, 1, [])
+    m2 = library.find(db_session, "carrot")
+    assert m2.id == m.id
+    assert m2.parts
+    assert m2.parts[0].id == "renamed"
