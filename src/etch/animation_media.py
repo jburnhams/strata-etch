@@ -154,18 +154,17 @@ def video(db: Session, animation_id: int, fps: int = FPS) -> Path:
     out = folder / f"animation-{hashlib.sha256(key.encode()).hexdigest()[:24]}.mp4"
     with _RENDERING:
         if not out.is_file():
-            _render(out, drawing, made, take, fps)
+            _render(out, drawing, made, library.path(db, take.id) if take else None, fps)
     return out
 
 
-def _render(out: Path, drawing: str, made: animation.AnimationOut, take: Sound | None, fps: int) -> None:
+def _render(out: Path, drawing: str, made: animation.AnimationOut, take: str | None, fps: int) -> None:
     folder = out.parent
     with tempfile.TemporaryDirectory(dir=folder) as work:
         audio: list[str] = []
         if take is not None:
-            data = library.path(db, take.id)
             track = Path(work) / "sound.wav"
-            track.write_bytes(soundtrack(made.motion, Path(data).read_bytes()))
+            track.write_bytes(soundtrack(made.motion, Path(take).read_bytes()))
             audio = ["-i", str(track), "-c:a", "aac", "-b:a", "160k"]
         frames = Path(work) / "frames"
         frames.mkdir()
