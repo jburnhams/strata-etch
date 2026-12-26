@@ -52,10 +52,18 @@ def of_model(db: Session, model_id: int, clips: list[str]) -> list[SoundOut]:
             continue
         chosen = s.clip
         if not chosen:
-            idx = animation.clip_for(s.action, clips, {})
-            chosen = "" if idx is None else clips[idx]
+            chosen = _clip(s.action, clips)
         out.append(SoundOut(id=s.id, action=s.action, at=s.at, clip=chosen, source=s.source, licence=s.licence))
     return out
+
+
+def _clip(action: str, clips: list[str]) -> str:
+    """The movement a sound goes with, or "" for none. strata-python knows other words for the movements a game asks for;
+    any other sound (a beep, a splash) goes only with a movement of its own name."""
+    if action in animation.WORDS:
+        found = animation.clip_for(action, clips, {})
+        return "" if found is None else clips[found]
+    return next((clip for clip in clips if clip.split("|")[-1].lower() == action), "")
 
 
 def takes(db: Session, model_id: int) -> dict[str, list[bytes]]:
