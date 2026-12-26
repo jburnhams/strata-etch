@@ -37,6 +37,11 @@ class Offer(ApiModel):
     textured: bool  # it can be asked for with `texture=`
 
 
+def _plain(name: str) -> str:
+    """strata-taxonomy says "oak material" where "oak" alone is the tree; asked for a material, "oak" will do."""
+    return name.removesuffix(" material")
+
+
 def _known() -> dict[int, Material]:
     return {m.concept_id: m for m in VOCABULARY.client.materials()}
 
@@ -66,7 +71,8 @@ def listed(db: Session, status: Status = "approved") -> list[Offer]:
 def load(db: Session, file: Path = SEED) -> list[int]:
     """Add the looks in `file` (name, colour, metallic, roughness) as candidates; one already held is not added again.
     The ids added."""
-    by_name = {m.name: m.concept_id for m in _known().values()}
+    known = _known().values()
+    by_name = {_plain(m.name): m.concept_id for m in known} | {m.name: m.concept_id for m in known}
     rows = json.loads(file.read_text(encoding="utf-8"))
     unknown = sorted(r["name"] for r in rows if r["name"] not in by_name)
     if unknown:
@@ -155,7 +161,7 @@ def _named(word: str, offers: list[Offer]) -> Offer:
     """The newest look of the material called `word`, or else of the family called it ("wood")."""
     wanted = word.strip().lower()
     for field in ("name", "family"):
-        found = next((o for o in offers if getattr(o, field) == wanted), None)
+        found = next((o for o in offers if _plain(getattr(o, field)) == _plain(wanted)), None)
         if found:
             return found
     have = ", ".join(sorted({o.name for o in offers})) or "none yet"

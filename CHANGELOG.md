@@ -10,7 +10,14 @@ Asked: make it easy to choose between materials and colours, let a model with no
 - `src/etch/solid/api.py`: `GET /api/models/{id}/choices`.
 - `web/src/screens/ModelScreen.tsx`, `web/src/models.ts`: a material and colour picker per part, held in the address; the viewer, download and app path follow it.
 - `web/src/mocks/models/handlers.ts`, `tests/unit/test_materials.py`, `web/tests/integration/ModelScreen.test.tsx`, README.md, `web/openapi.json`, `web/src/api.generated.ts`.
-- Parts made of texture patches can now take a material (needs the new strata-python), correcting the README.
+- Parts made of texture patches can now take a material (strata-python 1.6.7), correcting the README.
+- `pyproject.toml`, `uv.lock`: strata-python 1.6.7 or later.
+
+## 2026-12-26 (materials load on the live taxonomy)
+
+`etch materials load` failed: strata-taxonomy calls eleven of them "oak material", "glass material" and so on.
+
+- `src/etch/materials.py`: the " material" ending may be left off, both in the seed file and in `?material=`.
 
 ## 2026-12-26 (recolourable parts for all Silly Theatre cast SVGs)
 
@@ -18,6 +25,17 @@ Asked: `crown?colour=blue` failed because only 6 of the 14 cast SVGs declared re
 
 - `src/etch/seeds/cast.json`: added `main: true, any_colour: true` `parts` to the 8 remaining entries (`bear`, `frog`, `duck`, `cat`, `elephant`, `crown`, `shortcake`, `apple`) so all 14 cast SVGs support `?colour=`.
 - `tests/unit/test_importer.py`: verified every entry in `cast.json` exposes a main `any_colour` part and returns `#1565c0` for `colour=blue` and `#d32f2f` for `colour=red`.
+
+## 2026-12-26 (3D sizes from strata-taxonomy world facts)
+
+**Live `strata-taxonomy` world-model overlay for 3D model sizes** (branch `feat/taxonomy-world-sizes`).
+Asked: migrate `sizes.txt` onto `strata-taxonomy` concept-level world facts while preserving offline fallback and wildcards.
+
+- `pyproject.toml`, `uv.lock`: upgraded `strata-python` to `>=1.5.0,<2` (bringing `WorldFacts` and `TaxonomyClient.world*`).
+- `src/etch/solid/real.py`: extended `Size` with optional `friction` / `restitution` overrides in `fit()`, added `sizes_from_concepts()`, `sizes_with_taxonomy()` (overlays live Taxonomy world facts onto `sizes.txt` with clean offline fallback), and `seed_taxonomy_sizes()` (dry-run by default, preserves `measured` records and existing `parts`).
+- `src/etch/solid/importer.py`, `src/etch/solid/cli.py`: added `from_taxonomy=False` on `packs()` (`cmd_import` passes `from_taxonomy=True`) and added `etch models seed-taxonomy [--apply] [--create-missing] [--source ...]`.
+- `docs/overview.md`: how sizes come from strata-taxonomy and are seeded there.
+- `tests/unit/test_solid_real.py`, `tests/unit/test_solid_cli.py`: unit coverage for custom material coefficients, Taxonomy overlay/fallback, seeding, and CLI.
 
 ## 2026-12-26 (which way a wheel turns)
 
