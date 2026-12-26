@@ -268,6 +268,12 @@ def create_app() -> FastAPI:
     def put_picture_shows(picture_id: int, b: specs.Shows, s: DbSession) -> concepts.ConceptDetail:
         return concepts.set_shows(s, picture_id, b)
 
+    @app.put("/api/pictures/{picture_id}/regions")
+    def put_picture_regions(
+        picture_id: int, regions: list[specs.PictureRegion], s: DbSession
+    ) -> list[specs.PictureRegion]:
+        return concepts.set_regions(s, picture_id, regions)
+
     @app.get("/api/requests")
     def get_requests(
         s: DbSession, after: int | None = None, limit: Annotated[int, Query(ge=1, le=200)] = 20

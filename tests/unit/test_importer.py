@@ -102,3 +102,40 @@ def test_a_second_icon_for_a_concept_waits_for_a_person_to_choose(db_session: Se
     assert import_flashtap(db_session, other, sets).pictures == 1
     cat = select(Picture.status).where(Picture.concept_id == thing(db_session, "cat").id).order_by(Picture.id)
     assert list(db_session.scalars(cat)) == ["approved", "candidate"]
+
+
+def test_cast_seed_imports_regions_and_recolourable_parts(client: object, tmp_path: Path):
+    from fastapi.testclient import TestClient
+
+    from etch import db, library
+
+    with db.session() as s:
+        importer.add_look(s, "child-vivid", "Child Vivid", "CC0-1.0")
+        cast_path = Path(__file__).resolve().parents[2] / "src" / "etch" / "seeds" / "cast.json"
+        result = importer.import_icons(s, cast_path, look="child-vivid")
+        assert (result.pictures, result.skipped) == (14, [])
+
+        bear_meta = library.meta_by_name(s, "bear", "child-vivid")
+        assert [r.id for r in bear_meta.regions or []] == ["head", "eyes", "mouth", "hand", "feet"]
+
+    http = client
+    assert isinstance(http, TestClient)
+    for name in ("top hat", "glasses", "balloon", "chair", "bicycle", "drum"):
+        recoloured = http.get(f"/api/v1/pictures/{name}", params={"look": "child-vivid", "colour": "blue"})
+        assert recoloured.status_code == 200, (name, recoloured.text)
+        assert "#1565c0" in recoloured.text
+
+    # Invalid regions or parts types are rejected cleanly.
+    bad_svg = tmp_path / "dot.svg"
+    bad_svg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle r="4" fill="#ff0000"/></svg>'
+    )
+    bad_regions = tmp_path / "bad_regions.json"
+    bad_regions.write_text(json.dumps([{"name": "dot", "ref": "seed:dot", "svg": "dot.svg", "regions": "nope"}]))
+    with db.session() as s:
+        with pytest.raises(ValueError, match="'regions' must be a list"):
+            importer.import_icons(s, bad_regions, look="child-vivid")
+        bad_parts = tmp_path / "bad_parts.json"
+        bad_parts.write_text(json.dumps([{"name": "dot", "ref": "seed:dot", "svg": "dot.svg", "parts": "nope"}]))
+        with pytest.raises(ValueError, match="'parts' must be a list"):
+            importer.import_icons(s, bad_parts, look="child-vivid")

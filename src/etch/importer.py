@@ -17,13 +17,14 @@ from typing import Any, cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from strata_python import colours as colour_ops
 from strata_python.contracts import ApiModel
 
 from etch import settings
 from etch.iconsets import SETS, refuse_icon_set
 from etch.library import digest
 from etch.models import Look, Picture
-from etch.specs import add_words, hold_concept, name_tags, named_concept
+from etch.specs import add_words, hold_concept, name_tags, named_concept, parse_regions
 
 
 class ImportResult(ApiModel):
@@ -163,6 +164,24 @@ def _import_entries(
             name = (_opt_str(entry, "name", idx) or icon).strip().lower()
             slug = re.sub(r"[^a-z0-9]+", "-", name).strip("-") or "asset"
             origin, source_ref = "seeded", f"seed:{slug}:{svg_sha[:12]}"
+            raw_regions = entry.get("regions")
+            if raw_regions is not None and not isinstance(raw_regions, list):
+                raise ValueError(f"Entry {idx}: 'regions' must be a list.")
+            parsed_regions = parse_regions(cast("list[dict[str, Any]] | None", raw_regions))
+            regions_json = (
+                [r.model_dump(mode="json", exclude_none=True) for r in parsed_regions] if parsed_regions else None
+            )
+            raw_parts = entry.get("parts")
+            parts_json: list[dict[str, Any]] | None = None
+            if raw_parts is not None:
+                if not isinstance(raw_parts, list):
+                    raise ValueError(f"Entry {idx}: 'parts' must be a list.")
+                validated_parts = [colour_ops.Part.model_validate(p) for p in cast("list[Any]", raw_parts)]
+                colour_ops.check_parts(validated_parts)
+                if validated_parts:
+                    trial = {p.id: "#010203" if p.default != "#010203" else "#030201" for p in validated_parts}
+                    colour_ops.recolour_svg(svg, validated_parts, trial)
+                    parts_json = [p.model_dump(mode="json", exclude_defaults=True) for p in validated_parts]
         else:
             svg = _svg(sets[set_name], icon) if set_name in sets else None
             if svg is None:
@@ -172,6 +191,8 @@ def _import_entries(
             look = looks[set_name]
             name = (_opt_str(entry, "name", idx) or icon).strip().lower()
             origin, source_ref = "imported", ref
+            regions_json = None
+            parts_json = None
         heading = _opt_str(entry, "heading", idx).strip()
         subject_group = _opt_str(entry, "subject_group", idx).strip()
         made_concepts += named_concept(db, name) is None
@@ -228,6 +249,8 @@ def _import_entries(
                 source_ref=source_ref,
                 status="candidate" if taken or for_review else "approved",
                 tags=tags,
+                regions=regions_json,
+                parts=parts_json,
             )
         )
         made_pictures += 1

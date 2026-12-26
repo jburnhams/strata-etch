@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 from sample import Sample, thing
@@ -135,6 +137,41 @@ def test_what_a_picture_shows_is_recorded_and_told_to_apps(planes: Session):
         Shows(state="whole", part="wing")
     with pytest.raises(KeyError):
         concepts.set_shows(planes, 999, Shows(state="whole"))
+
+
+def test_picture_regions_route_and_cli(client: object, tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    from fastapi.testclient import TestClient
+
+    from etch import db
+
+    with db.session() as s:
+        importer.add_look(s, "own", "Own")
+        _put(s, "aeroplane", 1)
+
+    http = client
+    assert isinstance(http, TestClient)
+    head = {"id": "head", "label": "head", "shape": "rect", "x0": 0.2, "y0": 0.1, "x1": 0.8, "y1": 0.4}
+    saved = http.put("/api/pictures/1/regions", json=[head])
+    assert saved.status_code == 200, saved.text
+    assert [{k: v for k, v in r.items() if v is not None} for r in saved.json()] == [head]
+    meta = http.get("/api/v1/pictures/aeroplane/meta", params={"look": "own"}).json()
+    assert [{k: v for k, v in r.items() if v is not None} for r in meta["regions"]] == [head]
+    assert http.put("/api/pictures/999/regions", json=[head]).status_code == 404
+    assert http.put("/api/pictures/1/regions", json=[{**head, "x0": 1.5}]).status_code == 422
+
+    reg_file = tmp_path / "regions.json"
+    anchor = {"id": "anchor", "label": "base", "shape": "circle", "x": 0.5, "y": 0.9, "r": 0.05}
+    reg_file.write_text(f"[{repr(anchor).replace(chr(39), chr(34))}]", encoding="utf-8")
+    assert cli.main(["regions", "1", str(reg_file)]) == 0
+    assert '"anchor"' in capsys.readouterr().out
+    assert cli.main(["regions", "1"]) == 0
+    assert '"anchor"' in capsys.readouterr().out
+    assert cli.main(["regions", "1", "--clear"]) == 0
+    assert capsys.readouterr().out.strip() == "[]"
+    with db.session() as s:
+        assert s.get_one(Picture, 1).regions is None
+    with pytest.raises(SystemExit, match="no picture 999"):
+        cli.main(["regions", "999"])
 
 
 def test_the_list_finds_narrows_and_pages(planes: Session):

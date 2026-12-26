@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g id="plate">
+    <ellipse cx="256" cy="404" rx="206" ry="44" fill="#e6ecf2"/>
+    <ellipse cx="256" cy="396" rx="176" ry="30" fill="#f7f9fc"/>
+  </g>
+  <g id="cake">
+    <path d="M104 236h304v144c0 18-16 32-34 32H138c-18 0-34-14-34-32z" fill="#f7cf86"/>
+    <path d="M256 236h152v144c0 18-16 32-34 32H256z" fill="#000000" opacity="0.1"/>
+    <rect x="104" y="302" width="304" height="32" fill="#f27d9b"/>
+    <rect x="104" y="330" width="304" height="22" fill="#fff7e6"/>
+    <path d="M98 228c0-28 24-46 56-46h204c32 0 56 18 56 46v28c0 20-26 24-34 4c-10-22-30-22-40 4c-10 26-34 26-44 0c-10-22-30-22-40 4c-10 26-34 26-44 0c-10-22-30-22-40 4c-8 22-34 22-34-4z" fill="#fff5fa"/>
+    <path d="M126 202h260c14 0 22 10 20 20c-8-14-26-10-34 8c-12 24-32 24-44 0c-10-18-30-18-40 2c-12 24-32 24-44 0c-10-18-30-18-40 2c-12 24-32 24-44 0c-10-20-28-24-38-10c-2-10 6-22 24-22z" fill="#f27d9b"/>
+  </g>
+  <g id="strawberry">
+    <path d="M256 196c-38 0-48-48-34-70c14-18 54-18 68 0c14 22 4 70-34 70z" fill="#e63946"/>
+    <path d="M236 106c14 14 26 14 40 0l-20-16z" fill="#43a047"/>
+    <circle cx="242" cy="146" r="4" fill="#ffe66d"/>
+    <circle cx="268" cy="142" r="4" fill="#ffe66d"/>
+    <circle cx="256" cy="168" r="4" fill="#ffe66d"/>
+    <path d="M234 134c4-10 12-16 20-18" fill="none" stroke="#ff9aa2" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+  </g>
+</svg>

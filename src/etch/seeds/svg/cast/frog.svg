@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g id="back-legs">
+    <ellipse cx="164" cy="404" rx="54" ry="44" transform="rotate(-18 164 404)" fill="#4ca64c"/>
+    <ellipse cx="348" cy="404" rx="54" ry="44" transform="rotate(18 348 404)" fill="#4ca64c"/>
+    <path d="M112 456c0-18 22-26 48-26s40 8 42 26c-12 10-26 10-44 6c-18 4-34 4-46-6z" fill="#3a863a"/>
+    <path d="M310 456c2-18 18-26 42-26s48 8 48 26c-12 10-28 10-46 6c-18 4-32 4-44-6z" fill="#3a863a"/>
+  </g>
+  <g id="body">
+    <ellipse cx="256" cy="342" rx="112" ry="104" fill="#63bf56"/>
+    <path d="M256 238a112 104 0 0 1 0 208a62 104 0 0 0 0-208z" fill="#000000" opacity="0.12"/>
+    <ellipse cx="256" cy="358" rx="68" ry="66" fill="#d9f09c"/>
+  </g>
+  <g id="arms">
+    <path d="M174 316l-28 112" stroke="#4ca64c" stroke-width="26" stroke-linecap="round"/>
+    <path d="M338 316l28 112" stroke="#4ca64c" stroke-width="26" stroke-linecap="round"/>
+    <circle cx="144" cy="436" r="18" fill="#3a863a"/>
+    <circle cx="368" cy="436" r="18" fill="#3a863a"/>
+  </g>
+  <g id="head">
+    <circle cx="190" cy="134" r="46" fill="#63bf56"/>
+    <circle cx="322" cy="134" r="46" fill="#63bf56"/>
+    <ellipse cx="256" cy="212" rx="130" ry="84" fill="#63bf56"/>
+    <path d="M256 128a130 84 0 0 1 0 168a70 84 0 0 0 0-168z" fill="#000000" opacity="0.12"/>
+    <path d="M168 184c14-16 32-24 54-26" fill="none" stroke="#9be082" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+    <circle cx="190" cy="132" r="28" fill="#ffffff"/>
+    <circle cx="192" cy="134" r="14" fill="#222629"/>
+    <circle cx="187" cy="129" r="5" fill="#ffffff"/>
+    <circle cx="322" cy="132" r="28" fill="#ffffff"/>
+    <circle cx="320" cy="134" r="14" fill="#222629"/>
+    <circle cx="315" cy="129" r="5" fill="#ffffff"/>
+    <ellipse cx="176" cy="222" rx="22" ry="12" fill="#f29ca3" opacity="0.7"/>
+    <ellipse cx="336" cy="222" rx="22" ry="12" fill="#f29ca3" opacity="0.7"/>
+    <path d="M192 224c34 40 94 40 128 0" fill="none" stroke="#225626" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>

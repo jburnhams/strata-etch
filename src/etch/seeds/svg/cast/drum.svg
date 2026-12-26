@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g id="sticks">
+    <path d="M110 112l168 78" stroke="#c89253" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="282" cy="192" r="18" fill="#f3e6cf"/>
+    <path d="M402 112l-168 78" stroke="#c89253" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="230" cy="192" r="18" fill="#f3e6cf"/>
+  </g>
+  <g id="shell">
+    <rect x="92" y="214" width="328" height="196" rx="22" fill="#d9483b"/>
+    <path d="M256 214h142a22 22 0 0 1 22 22v152a22 22 0 0 1-22 22H256z" fill="#000000" opacity="0.14"/>
+  </g>
+  <g id="head-and-cords">
+    <path d="M118 232l44 160l44-160l50 160l50-160l44 160l44-160" fill="none" stroke="#f7cf4e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="256" cy="214" rx="164" ry="44" fill="#f7eed6"/>
+    <ellipse cx="256" cy="214" rx="132" ry="30" fill="#ffffff" opacity="0.65"/>
+    <ellipse cx="256" cy="408" rx="164" ry="26" fill="#000000" opacity="0.16"/>
+    <rect x="86" y="210" width="340" height="22" rx="11" fill="#e6b635"/>
+    <rect x="86" y="392" width="340" height="22" rx="11" fill="#e6b635"/>
+  </g>
+</svg>
