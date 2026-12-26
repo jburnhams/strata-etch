@@ -249,6 +249,8 @@ def test_a_body_that_does_not_bounce_still_lands_and_one_still_spinning_is_not_a
     assert len(animation.bake(animation.Scene(vx=0, spin=0), dead).impacts) == 1
     ice = BODY.model_copy(update={"friction": 0.0, "angular_damping": 0.0, "restitution": 0.0})
     assert animation.bake(animation.Scene(vx=0, spin=20, seconds=3, y=0.2), ice).duration > 3
+    moon = animation.bake(animation.Scene(vx=0, spin=0, y=1, gravity=0.01, seconds=3), BODY)
+    assert moon.duration > 3  # slow in mid-air is not at rest: it runs the whole scene
     far = animation.bake(animation.Scene(x=500, vx=0, spin=0, y=0.5), BODY)
     assert far.keys[-1][2] == pytest.approx(540 - 54, abs=1)
 
