@@ -76,8 +76,16 @@ function Chosen({ kinds }: { kinds: ReviewKind[] }) {
       options={kinds.map(k => ({ value: k.kind, label: `${k.label} (${format.integer(k.waiting)})` }))}
     />
   )
-  if (kind.kind === 'pictures') return <PictureReview switcher={switcher} />
-  return <ReviewQueue key={kind.kind} kind={kind.kind} waiting={kind.waiting} switcher={switcher} />
+  // The page's spacing again: the panel is inside the DataView, which the layout's own gap does not reach.
+  return (
+    <div className="grid gap-8">
+      {kind.kind === 'pictures' ? (
+        <PictureReview switcher={switcher} />
+      ) : (
+        <ReviewQueue key={kind.kind} kind={kind.kind} waiting={kind.waiting} switcher={switcher} />
+      )}
+    </div>
+  )
 }
 
 function PictureReview({ switcher }: { switcher: ReactNode }) {
