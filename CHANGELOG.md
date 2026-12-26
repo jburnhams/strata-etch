@@ -4,6 +4,10 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-26
 
+**A pushed chair goes straight on the model page** (branch `claude/project-thread-db51p5`). The live office chair walked round in an arc when pushed forward or back.
+
+- `web/package.json`, `web/package-lock.json`: strata-react 3.16.1 (from ^3.12.0), which has the fix and the push and steer controls for anything on wheels that strata-threedee had (its PR 31). No code change here.
+
 **Pictures and models can be asked for in other colours.** Asked: elements that can be recoloured, requested by name or value, and filtering that includes what could be a colour.
 
 - **new** `src/etch/colours.py`: repainting on request, `offering` for filtering, setting a picture's parts.
