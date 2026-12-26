@@ -299,7 +299,7 @@ def create_app() -> FastAPI:
         try:
             p = library.resolve_picture(s, name, look, tags)[0]
         except KeyError:
-            if tags or not named.is_named(name):
+            if tags or not named.is_named(name) or not library.has_look(s, look):
                 raise
             return drawn_response(named.draw(name, look or ""), format, size, background)
         response = bytes_response(p, format, size, s, {"Cache-Control": BY_NAME_CACHE}, asked, background)
@@ -325,7 +325,7 @@ def create_app() -> FastAPI:
         try:
             return library.meta_by_name(s, name, look, tags)
         except KeyError:
-            if tags or not named.is_named(name):
+            if tags or not named.is_named(name) or not library.has_look(s, look):
                 raise
         a = named.draw(name, look or "")
         width, height = library.size_of(a.svg)

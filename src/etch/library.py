@@ -308,6 +308,12 @@ def decisions(db: Session, picture_id: int) -> list[DecisionOut]:
     ]
 
 
+def has_look(db: Session, look: str | None) -> bool:
+    """Whether `look` is one Etch has; an ask that names none has it."""
+    wanted = (look or "").strip()
+    return not wanted or db.scalar(select(Look.id).where(Look.name == wanted)) is not None
+
+
 def resolve_picture(
     db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()
 ) -> tuple[Picture, Concept, Look]:
