@@ -2,7 +2,39 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26
+
+**strata-threedee's data can be copied into Etch** (branch `claude/project-thread-fjdgd7`, PR 70), for the switch.
+
+- `src/etch/solid/adopt.py` (**new**) and `etch models adopt`: copies packs, models, decisions, sounds and their files. Concepts match on strata-taxonomy's id, each model keeps its old number as `legacy_id`, and it can be run again to pick up later decisions.
+- `src/etch/solid/packs/made.toml`, `movers.toml`: our own models now point at strata-agent, where they are made.
+- `docs/deploying.md`: how to rehearse and switch.
+
 ## 2026-12-25
+
+**The model screens are in Etch's web app** (branch `claude/project-thread-fjdgd7`, PR 70). Next step of moving strata-threedee into Etch: its four screens, on the routes this library already had ported.
+
+- `web/src/screens/`: **new** `ModelsScreen` (`/models`), `ModelScreen` (`/models/:id`), `ContestedScreen` (`/models/compare`), `CompareScreen` (`/models/compare/:id`); **Models** added to the menu.
+- `web/src/models.ts` (**new**) and `web/src/mocks/models/` (**new**): their types, addresses and mock server, apart from the pictures' because several names are the same.
+- `web/package.json`: `three` and Babylon (`core`, `loaders`, `havok`), the optional peers of strata-react that the viewer and physics player need, as strata-threedee had them; strata-react to 3.12.
+- `web/stories/`, `web/tests/`, `web/strata-visual.config.ts`: threedee's stories, tests and shots. Every earlier baseline with the app's frame changed, for the new menu entry.
+- `src/etch/solid/legacy.py`: old `/`, `/compare` and `/compare/{id}` pages redirect too.
+
+**3D models in Etch.** Asked: move strata-threedee into Etch and retire it; 2D or 3D is an attribute of an asset. This is its backend; the screens follow.
+
+- `src/etch/models.py`: **new** `Model`, an asset like `Picture` (same ids, statuses and decisions), with **new** `Pack` and `Sound`; `legacy_id` keeps the number strata-threedee gave a model.
+- **new** `src/etch/migrations/20261225_e2cefe99c98f_3d_models_their_packs_and_sounds.py`: the columns and tables; a picture's `look_id` and `svg` are no longer required by the database, since a model has neither.
+- **new** `src/etch/solid/`: the importer and packs, real sizes, sounds, exports, routes (`api.py`), commands (`etch models ...`) and old-link redirects (`legacy.py`, `/from-threedee/`). Drawing and reading GLB files is `strata_python.model3d`. Metadata by id is at `.../model/meta`, so it does not clash with the pictures'.
+- `src/etch/concepts.py`: merging two concepts moves their models and sounds, which removing the old concept would otherwise have deleted.
+- `src/etch/settings.py`: `quake2_palette`; `ETCH_MODELS_DIR` for where model files are kept, `ETCH_BLENDER_PYTHON` for realistic stills.
+- `pyproject.toml`: the `model3d` extra of strata-python 1.3.3.
+- `tests/`: strata-threedee's tests, ported. Of two equally good models the newest now answers, as for pictures.
+
+**One assets table, ready for 3D models.** Asked: Etch and strata-threedee become one asset library in which 2D or 3D is an attribute of an asset. First step: pictures move into it; nothing a caller sees changes.
+
+- `src/etch/models.py`: `pictures` is now `assets`, with a `kind` and a `parts` column (colour parts); `Picture` is its first kind, `svg_sha256` is `sha256`, and `decisions.picture_id` is `asset_id`.
+- **new** `src/etch/migrations/20261225_b1a5e7c4d9f2_one_assets_table.py`: renames and adds only, so every id and decision is kept.
+- `src/etch/*.py`, `tests/unit/`: follow the names; a test carries a filled database across.
 
 **strata-taxonomy reads requests; Etch keeps the pictures.** Asked: taxonomy should own the understanding of a request.
 

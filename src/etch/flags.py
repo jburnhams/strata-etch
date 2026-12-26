@@ -143,7 +143,7 @@ def _file(db: Session, country: places.Country, info: dict[str, str], data: byte
     if db.scalar(
         select(Picture.id)
         .join(Look, Look.id == Picture.look_id)
-        .where(Picture.concept_id.in_(concept_ids(db, name)), Look.name == LOOK, Picture.svg_sha256 == digest)
+        .where(Picture.concept_id.in_(concept_ids(db, name)), Look.name == LOOK, Picture.sha256 == digest)
     ):
         return False
     source = Source(

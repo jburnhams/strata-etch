@@ -80,7 +80,7 @@ def test_a_picture_that_matches_its_own_concept_is_said_to(library: Session, cli
         concept_id=target.concept_id,
         look_id=target.look_id,
         svg=target.svg,
-        svg_sha256=target.svg_sha256,
+        sha256=target.sha256,
         origin="generated",
         status="candidate",
         source_ref="t:twin",

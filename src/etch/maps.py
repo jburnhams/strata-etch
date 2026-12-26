@@ -188,9 +188,7 @@ def import_maps(db: Session, path: Path | None = None, *, look: str | None = Non
                 Picture.status == "approved",
             )
         ).all()
-        if any(
-            p.svg_sha256 == sha and regions_hash(p.regions) == r_hash and p.spec_id == spec_rec.id for p in approved
-        ):
+        if any(p.sha256 == sha and regions_hash(p.regions) == r_hash and p.spec_id == spec_rec.id for p in approved):
             existing += 1
             continue
         # Demote superseded seeded approvals so manifest/resolver (one approval a slot) serve the updated map.
@@ -204,7 +202,7 @@ def import_maps(db: Session, path: Path | None = None, *, look: str | None = Non
                 concept_id=concept.id,
                 look_id=target_look.id,
                 svg=svg_text,
-                svg_sha256=sha,
+                sha256=sha,
                 origin="seeded",
                 source_ref=f"seed:{clean}:{sha[:12]}:{r_hash[:8]}",
                 status="approved",

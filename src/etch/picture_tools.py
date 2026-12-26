@@ -132,7 +132,7 @@ def save_variant_of(db: Session, args: SaveVariantIn) -> dict[str, object]:
         raise ValueError(f"The SVG is over {MAX_SVG} characters; simplify it.")
     validate_and_measure_svg(svg)
     merged = " ".join(sorted({*source.tags.split(), *tags.split()}))
-    same = db.scalar(select(Picture).where(Picture.concept_id == concept.id, Picture.svg_sha256 == library.digest(svg)))
+    same = db.scalar(select(Picture).where(Picture.concept_id == concept.id, Picture.sha256 == library.digest(svg)))
     if same is None:
         same = put_picture(
             db, concept.name, _edited_look(db, db.get_one(Look, source.look_id)), svg, source_ref=f"derived:{source.id}"

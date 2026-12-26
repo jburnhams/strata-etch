@@ -33,13 +33,30 @@ uv run etch taxonomy missing --level 1    # the commonest things a picture libra
 uv run etch serve                    # the web app and API on http://127.0.0.1:8376/
 ```
 
-The server code comes from [strata-python](https://github.com/jburnhams/strata-python) on PyPI (`strata-python[db,svg]`): settings, the server skeleton, shared error answers, `/api/system`, the database layer, the CLI commands and the SVG renderer (resvg, no system fonts, so the same SVG gives the same bitmap everywhere). Pictures are kept in a SQLite file in the app's home (`~/.etch/etch.db`, moved with `ETCH_HOME`) unless `STRATA_DB_URL` or `ETCH_DATABASE_URL` names a database (the shared Postgres in a deployment). The API is typed end to end: `uv run etch openapi` writes `web/openapi.json` and `cd web && npm run api-types` turns it into `web/src/api.generated.ts`.
+The server code comes from [strata-python](https://github.com/jburnhams/strata-python) on PyPI (`strata-python[db,svg,model3d]`): settings, the server skeleton, shared error answers, `/api/system`, the database layer, the CLI commands and the SVG renderer (resvg, no system fonts, so the same SVG gives the same bitmap everywhere). Pictures are kept in a SQLite file in the app's home (`~/.etch/etch.db`, moved with `ETCH_HOME`) unless `STRATA_DB_URL` or `ETCH_DATABASE_URL` names a database (the shared Postgres in a deployment). The API is typed end to end: `uv run etch openapi` writes `web/openapi.json` and `cd web && npm run api-types` turns it into `web/src/api.generated.ts`.
 
 For hot-reload frontend development, run `./etch serve` in one terminal and `cd web && npm run dev` in another (Vite proxies `/api` to `127.0.0.1:8376`).
 
 The API (see `/api/docs` on a running server): `GET /api/pictures` (search, paged), `GET /api/pictures/facets`, `GET /api/pictures/{id}`, `GET /api/pictures/{id}/svg` and `/png?size=`, `GET /api/pictures/{id}/decisions`, and `POST /api/pictures/{id}/approve`, `/unapprove` or `/reject`. Rejection accepts `{reason, note}` (a quick reason, and up to 500 characters). `GET`/`POST /api/requests` and `DELETE /api/requests/{id}` retain the original CLI/workflows. The compatible public contract is `GET /api/v1/manifest?look=`, `GET /api/v1/pictures/{name:path}/meta?look=`, `GET /api/v1/pictures/{name:path}?look=&format=svg|png&size=`, and `POST /api/v1/requests`. The older `/api/v1/pictures/{name:path}` forms remain for ordinary names; slash-bearing names use `GET /api/v1/picture?name=` and `/api/v1/picture/meta?name=`, avoiding ambiguous metadata suffixes and encoded-slash proxy restrictions. Metadata carries both ids: `concept_id` (strata-taxonomy's, the same thing in every app) and `picture_id` (one drawing). Ask by them with `GET /api/v1/concepts/{concept_id}/picture?look=&tag=&format=&size=`, which follows approvals (`fallback=` names the look to take when there is none in `look`, rather than the default), or `GET /api/v1/instances/{picture_id}/picture`, which never changes (each has `/meta`); `POST /api/v1/status` with `{"items": [{"concept_id": 1, "look": "noto"}]}` says which would be served; `GET /api/v1/sources/noto:red-apple/meta` finds an imported picture by where it came from. The hash in metadata and `X-Etch-Sha256` identifies the immutable SVG master; PNG responses use it as their source identifier, with cache entries still scoped by format and size. Manifests and metadata identify the selected immutable picture. Live name lookups may change with later approval or restoration; consumers retain pinned bytes rather than resolving `latest` on replay.
 
 Release-backed client interoperability uses strata-python>=1.0.16 from PyPI: its shared client carries the v1 methods, unambiguous slash/query routing and the default port documented above. The earlier temporary `[tool.uv.sources]` pin was removed after [strata-python#283](https://github.com/jburnhams/strata-python/pull/283) was released; the lockfile records the released package rather than a second client implementation.
+
+## 3D models
+
+Models are assets like pictures, found by the same names and approved the same way. They come from packs (`src/etch/solid/packs/`, openly licensed: CC0-1.0, CC-BY-4.0 or Apache-2.0 only) as GLB files kept in `~/.etch/models` (`ETCH_MODELS_DIR` moves it), never in git.
+
+```
+uv run etch models adopt --dry-run          # bring strata-threedee's library across (docs/deploying.md)
+uv run etch models packs                    # what can be imported
+uv run etch models import kaykit-furniture  # fetch, size and file a pack
+uv run etch models search chair
+uv run etch models still chair -o chair.png
+uv run etch models export chair --format obj -o out/
+```
+
+The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
+
+In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
 
 ## Flags
 

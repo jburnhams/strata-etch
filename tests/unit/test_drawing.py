@@ -137,7 +137,7 @@ def test_a_finished_drawing_is_kept_as_an_unapproved_candidate_and_handed_back(r
     assert done.picture_id is not None
     pic = ready.get(Picture, done.picture_id)
     assert pic is not None
-    assert (pic.status, pic.origin, pic.source_ref, pic.svg_sha256) == (
+    assert (pic.status, pic.origin, pic.source_ref, pic.sha256) == (
         "candidate",
         "generated",
         "strata-agent:run-1",

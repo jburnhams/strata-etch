@@ -223,7 +223,7 @@ def _import_entries(
                 concept_id=concept.id,
                 look_id=look.id,
                 svg=svg,
-                svg_sha256=svg_sha,
+                sha256=svg_sha,
                 origin=origin,
                 source_ref=source_ref,
                 status="candidate" if taken or for_review else "approved",

@@ -1,5 +1,5 @@
 """What the System page adds to strata-python's `GET /api/system` (versions, start time, each folder's disk): how many
-pictures and requests are kept and how much the app's own folder holds, which the page draws against its disk."""
+pictures, models and requests are kept and how much the app's own folder holds, which the page draws against its disk."""
 
 import contextlib
 import os
@@ -13,6 +13,7 @@ class AppNumbers(ApiModel):
     pictures: int
     approved: int
     requests: int
+    models: int
     home_bytes: int
 
 

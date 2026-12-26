@@ -45,6 +45,8 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
 The two image routes answer bytes, not an `ApiModel`, so they are not in the generated types: the web app puts their
 URL (`api.url`) in an `<img>`. A picture's drawn content never changes, so they are cached for a year per id and size.
 
+3D models have their own routes, listed in `solid/api.py`.
+
 Every other path serves the web app (`src/etch/server/static/index.html` when built with `cd web && npm run build`,
 else the plain stand-in `landing.html`), so a reload or a shared link opens that screen. The routes are typed (response
 models from `library` and `requests`), so `./etch openapi` writes `web/openapi.json` and the web app's types come from it."""
@@ -80,6 +82,9 @@ from etch import (
 from etch import requests as asks
 from etch.flags_api import add_flags
 from etch.maps_api import add_maps
+from etch.solid.api import add_models
+from etch.solid.legacy import add_legacy
+from etch.solid.library import facets as model_facets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
@@ -138,6 +143,7 @@ def create_app() -> FastAPI:
                 pictures=facets.total,
                 approved=approved,
                 requests=asks.count(s),
+                models=model_facets(s).models,
                 home_bytes=system.folder_bytes(settings.SETTINGS.home()),
             )
 
@@ -313,7 +319,7 @@ def create_app() -> FastAPI:
     ) -> Response:
         data = library.png(s, p.id, size) if format == "png" else p.svg
         media = "image/png" if format == "png" else "image/svg+xml"
-        return Response(data, media_type=media, headers={**headers, "X-Etch-Sha256": p.svg_sha256})
+        return Response(data, media_type=media, headers={**headers, "X-Etch-Sha256": p.sha256})
 
     images: dict[int | str, dict[str, Any]] = {200: {"content": {"image/svg+xml": {}, "image/png": {}}}}
 
@@ -363,6 +369,8 @@ def create_app() -> FastAPI:
 
     add_maps(app, records, __version__)
     add_flags(app)
+    add_models(app)
+    add_legacy(app)
 
     @app.get("/api/v1/drawings")
     def get_drawings() -> list[coded.DrawnKind]:

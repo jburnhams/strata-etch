@@ -196,7 +196,7 @@ def _detail(db: Session, p: Picture, c: Concept, look: Look) -> PictureDetail:
         licence=look.licence,
         attribution=look.attribution,
         source_ref=p.source_ref,
-        svg_sha256=p.svg_sha256,
+        svg_sha256=p.sha256,
         created=as_utc(p.created),
         decided=None if p.decided is None else as_utc(p.decided),
         drawing=_drawing_info(db, p),
@@ -401,7 +401,7 @@ def _meta(db: Session, p: Picture, c: Concept, lk: Look) -> PictureMeta:
         heading=c.heading,
         kind=c.kind,
         look=lk.name,
-        svg_sha256=p.svg_sha256,
+        svg_sha256=p.sha256,
         spec_version=spec_version,
         regions=parse_regions(p.regions),
         alt=spec.alt if spec is not None else "",
@@ -415,7 +415,7 @@ def _meta(db: Session, p: Picture, c: Concept, lk: Look) -> PictureMeta:
 def svg_by_name(db: Session, name: str, look: str | None = None, tags: Sequence[str] = ()) -> tuple[str, str]:
     """`(svg, svg_sha256)` for an approved picture resolved by descriptive name."""
     p, _, _ = resolve_picture(db, name, look, tags)
-    return p.svg, p.svg_sha256
+    return p.svg, p.sha256
 
 
 def png_by_name(
@@ -454,7 +454,7 @@ def manifest(db: Session, look: str | None = None) -> Manifest:
 
     def item(name: str, heading: str, p: Picture, c: Concept) -> ManifestItem:
         return ManifestItem(
-            name=name, heading=heading, kind=c.kind, svg_sha256=p.svg_sha256, regions_hash=regions_hash(p.regions)
+            name=name, heading=heading, kind=c.kind, svg_sha256=p.sha256, regions_hash=regions_hash(p.regions)
         )
 
     items = [item(c.name, c.heading, p, c) for p, c in (held[0] for held in by_thing.values())]

@@ -171,6 +171,7 @@ def test_the_system_page_counts_pictures_and_requests_and_settings_roundtrip(loa
         "agent_runs_url": "",
         "author_model": "",
         "judge_model": "",
+        "quake2_palette": "",
     }
     assert loaded.put("/api/settings", json={"default_look": "  "}).status_code == 400
     assert loaded.put("/api/settings", json={"default_look": "lucide"}).json() == {
@@ -179,6 +180,7 @@ def test_the_system_page_counts_pictures_and_requests_and_settings_roundtrip(loa
         "agent_runs_url": "",
         "author_model": "",
         "judge_model": "",
+        "quake2_palette": "",
     }
 
 

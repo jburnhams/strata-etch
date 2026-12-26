@@ -24,7 +24,7 @@ def test_imports_names_svg_and_licences_and_skips_what_has_no_icon(db_session: S
     assert pic.origin == "imported"
     assert pic.source_ref == "noto:cat"
     assert pic.svg.startswith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"')
-    assert len(pic.svg_sha256) == 64
+    assert len(pic.sha256) == 64
     looks = {lk.name: lk for lk in db_session.scalars(select(Look))}
     assert looks["noto"].licence == "Apache-2.0"
     assert looks["lucide"].licence == "ISC"
