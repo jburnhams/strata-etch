@@ -15,6 +15,7 @@
     etch approve ID / etch unapprove ID / etch reject ID [--reason WHY] [--note TEXT]                                        set a picture's status
     etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
     etch parts ID [FILE]                                                       show or set what can be recoloured
+    etch propose-parts [--sheet F] [--apply] [--leave ID]                      propose parts by rule, for a person to check
     etch decisions ID [--json]                                               show the picture's review audit history
     etch requests                                                              list requests and their answers
     etch manifest [--look NAME]                                                content-addressed approved manifest
@@ -68,6 +69,7 @@ from etch import (
     maps,
     maps_saved,
     picmatch,
+    propose,
     settings,
     specs,
     specwriter,
@@ -412,6 +414,21 @@ def cmd_parts(args: argparse.Namespace) -> int:
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]))
     print(json.dumps([p.model_dump(mode="json", exclude_defaults=True) for p in found], indent=1))
+    return 0
+
+
+def cmd_parts_propose(args: argparse.Namespace) -> int:
+    """Propose a recolourable body for each approved picture without parts; nothing changes without `--apply`."""
+    client = TaxonomyClient(app="strata-etch")
+    with db.session() as s:
+        found = propose.propose(s, client.colouring, args.concept or None)
+        if args.sheet:
+            Path(args.sheet).write_text(propose.sheet(found), encoding="utf-8")
+        done = propose.apply(s, found, set(args.leave)) if args.apply else []
+    for p in found:
+        print(f"{p.asset_id:>6}  {p.name:<30} {'body' if p.part else '-':<4} {p.why}")
+    offered = sum(p.part is not None for p in found)
+    print(f"{offered} of {len(found)} pictures have a part to offer; {len(done)} declared.")
     return 0
 
 
@@ -908,6 +925,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     pa.add_argument("id", type=int)
     pa.add_argument("file", nargs="?", help="JSON list of parts (strata_python.colours.Part)")
     pa.set_defaults(fn=cmd_parts)
+    pp = sub.add_parser("propose-parts", help="propose what can be recoloured, by rule, for a person to look over")
+    pp.add_argument("--concept", type=int, action="append", help="a strata-taxonomy id; repeatable (default: all)")
+    pp.add_argument("--sheet", help="write an HTML page showing each proposal in colour")
+    pp.add_argument("--apply", action="store_true", help="declare the proposed parts")
+    pp.add_argument("--leave", type=int, action="append", default=[], help="an asset id not to declare; repeatable")
+    pp.set_defaults(fn=cmd_parts_propose)
 
     el = sub.add_parser("elements", help="number a drawing's elements, for tagging what moves")
     el.add_argument("id", type=int)
