@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 
 import pytest
 from sample import Sample
@@ -56,3 +56,17 @@ def test_applying_declares_all_but_those_left_out(library: Session) -> None:
     assert propose.apply(library, found, {offered[0]}) == offered[1:]
     again = propose.propose(library, lambda ids: [Colouring(i, True) for i in ids])
     assert [p.asset_id for p in again if p.part] == offered[:1]
+
+
+def test_no_transaction_is_left_open_while_drawings_are_measured(library: Session) -> None:
+    def colouring(ids: Sequence[int]) -> list[Colouring]:
+        assert not library.in_transaction()
+        return [Colouring(i, True) for i in ids]
+
+    assert propose.propose(library, colouring)
+
+
+def test_only_what_was_looked_over_is_declared(library: Session) -> None:
+    found = propose.propose(library, lambda ids: [Colouring(i, True) for i in ids])
+    offered = [p.asset_id for p in found if p.part]
+    assert propose.apply(library, found, only={offered[0]}) == offered[:1]
