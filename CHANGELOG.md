@@ -14,6 +14,14 @@ Asked: filter the main library by moving parts and other features; make the revi
 - `web/src/screens/ReviewScreen.tsx`, `ReviewQueue.tsx` (**new**), `LibraryScreen.tsx`, `web/src/api.ts`, `web/src/mocks/handlers.ts`: the kind switch, the queue screen and the five filters.
 - `tests/unit/test_review.py` (**new**), `web/tests/integration/ReviewScreen.test.tsx`: tests; `web/openapi.json`, `api.generated.ts` regenerated.
 
+## 2026-12-26 (propose-parts on the live database)
+
+The first live run died with an idle-in-transaction timeout.
+
+- `src/etch/propose.py`: the pictures are read and the transaction ended before the drawings are measured.
+- `propose.py`, `cli.py`, `README.md`: `--only FILE` declares nothing but the ids that were looked over.
+- `tests/unit/test_propose.py`.
+
 ## 2026-12-26 (maps and drawn objects by name)
 
 Asked: Flashtap should use Etch directly, with all the metadata it needs; maps, shapes, rulers and the like as assets.
