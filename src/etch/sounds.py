@@ -201,6 +201,12 @@ def add(
         )
     ).first()
     if found is not None:
+        if status == "approved" and found.status != "approved":
+            found.status = "approved"
+            found.decided = datetime.datetime.now(datetime.UTC)
+            if record_decision:
+                SOUNDS.record(db, found, "approved", "Added as approved.", actor)
+            db.flush()
         return found
     row = Sound(
         concept_id=concept.id,
@@ -451,8 +457,8 @@ def page(
         query = query.where(Concept.ref.in_(refs))
     if q.strip():
         query = SOUNDS.matching(query, q, Sound.action, Sound.clip, Sound.source)
-    rows = list(db.execute(query.where(Sound.id > after) if after is not None else query).all())
-    rows.sort(key=lambda r: r[0].id)
+    paged = query.where(Sound.id > after) if after is not None else query
+    rows = list(db.execute(paged.order_by(Sound.id).limit(limit + 1)).all())
     more = len(rows) > limit
     chosen = rows[:limit]
     kinds = _asset_kinds(db, [r[0] for r in chosen])
@@ -482,15 +488,18 @@ def facets(db: Session) -> SoundFacets:
         if fam:
             fam_counts[fam] += entry.count
     cat_counts: Counter[str] = Counter()
-    for concept_id, n in db.execute(select(Sound.concept_id, func.count(Sound.id)).group_by(Sound.concept_id)):
-        concept = db.get(Concept, concept_id)
-        if concept is not None and concept.category:
-            cat_counts[concept.category] += n
+    for ref, n in db.execute(
+        select(Concept.ref, func.count(Sound.id)).join(Concept, Concept.id == Sound.concept_id).group_by(Concept.ref)
+    ):
+        category = VOCABULARY.get(ref).category
+        if category:
+            cat_counts[category] += n
+    categories = [Count(name=k, count=v) for k, v in sorted(cat_counts.items())]
     return SoundFacets(
         statuses=statuses,
         actions=actions,
         families=[Count(name=k, count=v) for k, v in sorted(fam_counts.items())],
-        categories=[Count(name=k, count=v) for k, v in sorted(cat_counts.items())],
+        categories=categories,
     )
 
 

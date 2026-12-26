@@ -9362,7 +9362,7 @@
   },
   "/api/v1/sound-actions": {
    "get": {
-    "operationId": "get_v1_sound_actions_api_v1_sound_actions_get",
+    "operationId": "get_sound_actions_api_v1_sound_actions_get",
     "parameters": [
      {
       "in": "query",
@@ -9383,7 +9383,7 @@
          "items": {
           "$ref": "#/components/schemas/SoundAction"
          },
-         "title": "Response Get V1 Sound Actions Api V1 Sound Actions Get",
+         "title": "Response Get Sound Actions Api V1 Sound Actions Get",
          "type": "array"
         }
        }
@@ -9401,12 +9401,12 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Get V1 Sound Actions"
+    "summary": "Get Sound Actions"
    }
   },
   "/api/v1/sound-requests": {
    "post": {
-    "operationId": "post_v1_sound_request_api_v1_sound_requests_post",
+    "operationId": "post_sound_request_api_v1_sound_requests_post",
     "requestBody": {
      "content": {
       "application/json": {
@@ -9439,7 +9439,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Post V1 Sound Request"
+    "summary": "Post Sound Request"
    }
   },
   "/api/v1/sounds": {
@@ -9625,7 +9625,7 @@
   },
   "/api/v1/sounds/{sound_id}.wav": {
    "get": {
-    "operationId": "get_v1_sound_wav_api_v1_sounds__sound_id__wav_get",
+    "operationId": "get_sound_wav_api_v1_sounds__sound_id__wav_get",
     "parameters": [
      {
       "in": "path",
@@ -9660,7 +9660,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Get V1 Sound Wav"
+    "summary": "Get Sound Wav"
    }
   },
   "/api/v1/sounds/{sound_id}/meta": {

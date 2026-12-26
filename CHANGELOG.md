@@ -14,6 +14,7 @@ Asked: keep `assets` strictly for visual assets (`Picture` and `Model`), give `s
 - `src/etch/solid/sounds.py`, `src/etch/solid/adopt.py`, `src/etch/solid/api.py`, `src/etch/server/app.py`, `src/etch/cli.py`: `solid/sounds.py` delegates to `etch.sounds`; `solid/adopt.py` matches `Sound.asset_id.is_(None)` and inserts adopted `strata-threedee` sounds with `status="approved"`; removed duplicate `/api/sounds/{sound_id}.wav` from `solid/api.py`; registered sound routes and CLI commands.
 - `tests/conftest.py`, `tests/unit/test_solid_sounds.py`, `tests/unit/test_solid_adopt.py`, **new** `tests/unit/test_sounds.py`: served `sound-actions` in `TestTaxonomy`, replaced `"moo"` with `"zorkblat"` in invalid-action tests, asserted adopted sounds are `approved`, and added unit coverage for actions, review workflow, specificity, HTTP routes, requests, and CLI.
 - `web/openapi.json`, `web/src/api.generated.ts`: regenerated for the new sound routes. Web UI screens follow in a separate PR.
+- Addressed `strata-agent` review `6513640769`: honored requested approval when re-adding an existing unapproved sound in `src/etch/sounds.py` (with regression test in `tests/unit/test_sounds.py`), pushed `order_by`/`limit` into SQL in `sounds.page()`, replaced the N+1 concept lookup in `sounds.facets()` with a joined `group_by` on `Concept.ref`, and shared the duplicated public/operator route handlers in `src/etch/sounds_api.py`.
 
 **strata-threedee's data can be copied into Etch** (branch `claude/project-thread-fjdgd7`, PR 70), for the switch.
 

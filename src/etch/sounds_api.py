@@ -104,6 +104,7 @@ def _decode_wav(encoded: str) -> bytes:
 def add_sounds(app: FastAPI) -> None:
     # Literal paths before /{sound_id} so FastAPI never parses "actions", "facets" or "best" as ints.
     @app.get("/api/sounds/actions")
+    @app.get("/api/v1/sound-actions")
     def get_sound_actions(family: str = "") -> list[words.SoundAction]:
         items = words.sound_actions()
         return [a for a in items if not family or a.family == family]
@@ -177,7 +178,21 @@ def add_sounds(app: FastAPI) -> None:
         s.commit()
         return sounds.detail(s, row.id)
 
+    @app.get("/api/v1/sounds/best.wav", response_class=FileResponse, responses=_binary(WAV))
+    def get_v1_best_sound_wav(
+        s: DbSession,
+        name: str,
+        action: str = "",
+        asset_id: int | None = None,
+        clip: str = "",
+        tag: Annotated[list[str], Query()] = [],  # noqa: B006
+    ) -> FileResponse:
+        chosen = sounds.best(s, name, action=action, asset_id=asset_id, clip=clip, tags=tag)
+        return _wav_response(sounds.path(s, chosen.id), chosen.sha256, BY_NAME, chosen.id)
+
+    # Registered after /api/v1/sounds/best.wav so FastAPI never parses "best" as an int sound_id.
     @app.get("/api/sounds/{sound_id}.wav", response_class=FileResponse, responses=_binary(WAV))
+    @app.get("/api/v1/sounds/{sound_id}.wav", response_class=FileResponse, responses=_binary(WAV))
     def get_sound_wav(sound_id: int, s: DbSession) -> FileResponse:
         return _wav_response(sounds.path(s, sound_id), sounds.sha_of(s, sound_id), FOREVER, sound_id)
 
@@ -224,6 +239,7 @@ def add_sounds(app: FastAPI) -> None:
         return sounds.list_requests(s, after=after, limit=limit)
 
     @app.post("/api/sound-requests")
+    @app.post("/api/v1/sound-requests")
     def post_sound_request(b: SoundRequestIn, s: DbSession) -> sounds.SoundRequestOut:
         return sounds.create_request(s, b.name, b.action, asset_id=b.asset_id, clip=b.clip, tags=b.tags, note=b.note)
 
@@ -231,24 +247,7 @@ def add_sounds(app: FastAPI) -> None:
     def delete_sound_request(request_id: int, s: DbSession) -> sounds.SoundRequestOut:
         return sounds.delete_request(s, request_id)
 
-    # Public /api/v1/ contract
-    @app.get("/api/v1/sound-actions")
-    def get_v1_sound_actions(family: str = "") -> list[words.SoundAction]:
-        items = words.sound_actions()
-        return [a for a in items if not family or a.family == family]
-
-    @app.get("/api/v1/sounds/best.wav", response_class=FileResponse, responses=_binary(WAV))
-    def get_v1_best_sound_wav(
-        s: DbSession,
-        name: str,
-        action: str = "",
-        asset_id: int | None = None,
-        clip: str = "",
-        tag: Annotated[list[str], Query()] = [],  # noqa: B006
-    ) -> FileResponse:
-        chosen = sounds.best(s, name, action=action, asset_id=asset_id, clip=clip, tags=tag)
-        return _wav_response(sounds.path(s, chosen.id), chosen.sha256, BY_NAME, chosen.id)
-
+    # Public /api/v1/ contract (actions, best WAV, sound WAV and sound-requests share handlers above)
     @app.get("/api/v1/sounds")
     def get_v1_sounds(
         s: DbSession,
@@ -264,10 +263,6 @@ def add_sounds(app: FastAPI) -> None:
     def get_v1_sound_meta(sound_id: int, s: DbSession) -> sounds.SoundSummary:
         d = sounds.detail(s, sound_id)
         return sounds.SoundSummary(**{k: getattr(d, k) for k in sounds.SoundSummary.model_fields})
-
-    @app.get("/api/v1/sounds/{sound_id}.wav", response_class=FileResponse, responses=_binary(WAV))
-    def get_v1_sound_wav(sound_id: int, s: DbSession) -> FileResponse:
-        return _wav_response(sounds.path(s, sound_id), sounds.sha_of(s, sound_id), FOREVER, sound_id)
 
     @app.get("/api/v1/concepts/{concept_id}/sounds")
     def get_v1_concept_sounds(
@@ -290,7 +285,3 @@ def add_sounds(app: FastAPI) -> None:
         include_concept: bool = True,
     ) -> list[sounds.SoundSummary]:
         return sounds.for_asset(s, asset_id, action=action, clip=clip, tags=tag, include_concept=include_concept)
-
-    @app.post("/api/v1/sound-requests")
-    def post_v1_sound_request(b: SoundRequestIn, s: DbSession) -> sounds.SoundRequestOut:
-        return sounds.create_request(s, b.name, b.action, asset_id=b.asset_id, clip=b.clip, tags=b.tags, note=b.note)

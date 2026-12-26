@@ -1258,8 +1258,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get V1 Sound Actions */
-        get: operations["get_v1_sound_actions_api_v1_sound_actions_get"];
+        /** Get Sound Actions */
+        get: operations["get_sound_actions_api_v1_sound_actions_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1277,8 +1277,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Post V1 Sound Request */
-        post: operations["post_v1_sound_request_api_v1_sound_requests_post"];
+        /** Post Sound Request */
+        post: operations["post_sound_request_api_v1_sound_requests_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1326,8 +1326,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get V1 Sound Wav */
-        get: operations["get_v1_sound_wav_api_v1_sounds__sound_id__wav_get"];
+        /** Get Sound Wav */
+        get: operations["get_sound_wav_api_v1_sounds__sound_id__wav_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5854,7 +5854,7 @@ export interface operations {
             };
         };
     };
-    get_v1_sound_actions_api_v1_sound_actions_get: {
+    get_sound_actions_api_v1_sound_actions_get: {
         parameters: {
             query?: {
                 family?: string;
@@ -5885,7 +5885,7 @@ export interface operations {
             };
         };
     };
-    post_v1_sound_request_api_v1_sound_requests_post: {
+    post_sound_request_api_v1_sound_requests_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -5988,7 +5988,7 @@ export interface operations {
             };
         };
     };
-    get_v1_sound_wav_api_v1_sounds__sound_id__wav_get: {
+    get_sound_wav_api_v1_sounds__sound_id__wav_get: {
         parameters: {
             query?: never;
             header?: never;

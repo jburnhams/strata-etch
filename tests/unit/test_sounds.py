@@ -92,7 +92,7 @@ def test_add_dedup_validation_and_by_name_creates_concept(db_session: Session, t
     assert row.duration_s > 0
     assert row.concept_id == sounds.SOUNDS.rows(db_session, tax_cow)[0].id
 
-    # Exact duplicate returns existing row.
+    # Exact duplicate returns existing row, and honors requested approval when it was not yet approved.
     again = sounds.add(
         db_session,
         row.concept_id,
@@ -102,7 +102,20 @@ def test_add_dedup_validation_and_by_name_creates_concept(db_session: Session, t
         "CC0-1.0",
         tags=("toy", "gentle"),
     )
-    assert again.id == row.id
+    assert (again.id, again.status) == (row.id, "candidate")
+    approved_again = sounds.add(
+        db_session,
+        row.concept_id,
+        "bounce",
+        a_wav(),
+        "recorded",
+        "CC0-1.0",
+        tags=("toy", "gentle"),
+        status="approved",
+        record_decision=True,
+    )
+    assert (approved_again.id, approved_again.status) == (row.id, "approved")
+    assert len(sounds.decisions(db_session, row.id)) == 1
 
     # Infer concept from asset_id when name is blank.
     _, pic = _make_picture(db_session, taxonomy, "duck")
