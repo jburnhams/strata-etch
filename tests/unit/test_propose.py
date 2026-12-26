@@ -70,3 +70,10 @@ def test_only_what_was_looked_over_is_declared(library: Session) -> None:
     found = propose.propose(library, lambda ids: [Colouring(i, True) for i in ids])
     offered = [p.asset_id for p in found if p.part]
     assert propose.apply(library, found, only={offered[0]}) == offered[:1]
+
+
+def test_a_shade_of_another_hue_leaves_the_picture_as_drawn() -> None:
+    """A red thing with something orange-red on it: close enough to group, too far apart to be sure it is one thing."""
+    part, why = propose.part_for(_svg(("#fc513e", 0, 60), ("#e47001", 60, 20)), ANY)
+    assert part is None
+    assert "differ in hue" in why
