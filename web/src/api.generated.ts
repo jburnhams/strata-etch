@@ -4330,8 +4330,9 @@ export interface components {
         /**
          * Part
          * @description One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`
-         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may
-         *     be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
+         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name, or,
+         *     with `swatches`, only those patches of the textures they are painted from (packs often colour a whole model from
+         *     one atlas, a patch for each colour). What it may be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
          */
         "strata_python__colours__Part-Input": {
             /**
@@ -4358,12 +4359,20 @@ export interface components {
             shades?: string[];
             /** Shapes */
             shapes?: number[];
+            /** Swatches */
+            swatches?: [
+                number,
+                number,
+                number,
+                number
+            ][];
         };
         /**
          * Part
          * @description One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`
-         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may
-         *     be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
+         *     are positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name, or,
+         *     with `swatches`, only those patches of the textures they are painted from (packs often colour a whole model from
+         *     one atlas, a patch for each colour). What it may be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.
          */
         "strata_python__colours__Part-Output": {
             /**
@@ -4390,6 +4399,13 @@ export interface components {
             shades: string[];
             /** Shapes */
             shapes: number[];
+            /** Swatches */
+            swatches: [
+                number,
+                number,
+                number,
+                number
+            ][];
         };
     };
     responses: never;

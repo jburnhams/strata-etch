@@ -1,0 +1,6 @@
+[
+  {"id": "body", "main": true, "default": "#f79945", "any_colour": true,
+   "materials": ["furniture_texture"], "swatches": [[0, 0.25, 0.125, 0.5]]},
+  {"id": "cushions", "default": "#538cc5", "any_colour": true,
+   "materials": ["furniture_texture"], "swatches": [[0.25, 0.25, 0.375, 0.5]]}
+]

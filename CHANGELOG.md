@@ -17,6 +17,12 @@ Asked: Etch should have maps (lessons on the oceans and the seas round the UK ha
 
 ## 2026-12-26
 
+**Textured models can be recoloured.** The furniture pack is painted from one texture, so its sofas could not take a colour.
+- `pyproject.toml`, `uv.lock`: strata-python 1.6.1, whose parts may name patches of a texture.
+- **new** `docs/parts/kaykit-couch.json`, `kaykit-couch-pillows.json`: the sofas' parts, to set with `etch parts ID FILE`.
+- **new** `tests/unit/test_parts_files.py`: every file there is a sound list of parts.
+- `README.md`: textured parts.
+
 **The compare screenshots are taken one at a time.** CI failed on the compare shot (still drawing after 15s) and on `sounds--default` (Protocol error from `Page.captureScreenshot`), which runs beside it and shares its GPU process.
 
 - `web/package.json`, `web/package-lock.json`: strata-react 3.18.0 (`alone` in strata-visual; the office chair's seat turns with a push).

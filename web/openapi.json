@@ -6311,7 +6311,7 @@
     "type": "object"
    },
    "strata_python__colours__Part-Input": {
-    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name, or,\nwith `swatches`, only those patches of the textures they are painted from (packs often colour a whole model from\none atlas, a patch for each colour). What it may be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
     "properties": {
      "any_colour": {
       "default": false,
@@ -6365,6 +6365,29 @@
       },
       "title": "Shapes",
       "type": "array"
+     },
+     "swatches": {
+      "items": {
+       "maxItems": 4,
+       "minItems": 4,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Swatches",
+      "type": "array"
      }
     },
     "required": [
@@ -6375,7 +6398,7 @@
     "type": "object"
    },
    "strata_python__colours__Part-Output": {
-    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name. What it may\nbe: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
+    "description": "One colourable part. `default` is the base shade as drawn and `shades` the others that move with it. `shapes`\nare positions (from 0, over the file's drawn elements) that belong to this part whatever their shade; in a GLB, a part is its `materials`, by name, or,\nwith `swatches`, only those patches of the textures they are painted from (packs often colour a whole model from\none atlas, a patch for each colour). What it may be: any of `colours`, anything inside one of `ranges`, or, with `any_colour`, anything.",
     "properties": {
      "any_colour": {
       "default": false,
@@ -6429,6 +6452,29 @@
       },
       "title": "Shapes",
       "type": "array"
+     },
+     "swatches": {
+      "items": {
+       "maxItems": 4,
+       "minItems": 4,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Swatches",
+      "type": "array"
      }
     },
     "required": [
@@ -6440,7 +6486,8 @@
      "any_colour",
      "shades",
      "shapes",
-     "materials"
+     "materials",
+     "swatches"
     ],
     "title": "Part",
     "type": "object"
