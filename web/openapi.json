@@ -6367,6 +6367,20 @@
        "title": "Size",
        "type": "integer"
       }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -6538,6 +6552,20 @@
       "schema": {
        "title": "Picture Id",
        "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
       }
      }
     ],
@@ -8137,6 +8165,20 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -8802,6 +8844,20 @@
         }
        ],
        "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
       }
      }
     ],
@@ -9782,6 +9838,20 @@
        ],
        "title": "Colour"
       }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -9955,6 +10025,20 @@
         }
        ],
        "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": "white",
+       "enum": [
+        "white",
+        "transparent"
+       ],
+       "title": "Background",
+       "type": "string"
       }
      }
     ],

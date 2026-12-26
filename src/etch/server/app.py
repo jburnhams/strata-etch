@@ -179,12 +179,19 @@ def create_app() -> FastAPI:
     @app.get(
         "/api/pictures/{picture_id}/svg", response_class=Response, responses={200: {"content": {"image/svg+xml": {}}}}
     )
-    def get_picture_svg(picture_id: int, s: DbSession) -> Response:
-        return Response(library.svg(s, picture_id), media_type="image/svg+xml", headers=FOREVER)
+    def get_picture_svg(picture_id: int, s: DbSession, background: library.Background = "white") -> Response:
+        return Response(library.svg(s, picture_id, background=background), media_type="image/svg+xml", headers=FOREVER)
 
     @app.get("/api/pictures/{picture_id}/png", response_class=Response, responses={200: {"content": {"image/png": {}}}})
-    def get_picture_png(picture_id: int, s: DbSession, size: Annotated[int, Query()] = 256) -> Response:
-        return Response(library.png(s, picture_id, size), media_type="image/png", headers=FOREVER)
+    def get_picture_png(
+        picture_id: int,
+        s: DbSession,
+        size: Annotated[int, Query()] = 256,
+        background: library.Background = "white",
+    ) -> Response:
+        return Response(
+            library.png(s, picture_id, size, background=background), media_type="image/png", headers=FOREVER
+        )
 
     @app.post("/api/pictures/{picture_id}/approve")
     def approve_picture(picture_id: int, s: DbSession) -> library.PictureDetail:
@@ -269,10 +276,14 @@ def create_app() -> FastAPI:
         size: int,
         tags: Sequence[str],
         asked: ColourRequest,
+        background: library.Background = "white",
     ) -> Response:
         p = library.resolve_picture(s, name, look, tags)[0]
-        response = bytes_response(p, format, size, s, {"Cache-Control": BY_NAME_CACHE}, asked)
-        response.headers["ETag"] = f'"{response.headers["X-Etch-Sha256"]}{response.headers.get("X-Etch-Colours", "")}"'
+        response = bytes_response(p, format, size, s, {"Cache-Control": BY_NAME_CACHE}, asked, background)
+        bg_tag = ":transparent" if background == "transparent" else ""
+        response.headers["ETag"] = (
+            f'"{response.headers["X-Etch-Sha256"]}{response.headers.get("X-Etch-Colours", "")}{bg_tag}"'
+        )
         return response
 
     # Query forms avoid the ambiguity between a slash-bearing name ending `/meta` and the metadata suffix.
@@ -296,8 +307,9 @@ def create_app() -> FastAPI:
         size: Annotated[int, Query()] = 256,
         tag: Tags = (),
         colour: str | None = None,
+        background: library.Background = "white",
     ) -> Response:
-        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour))
+        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour), background)
 
     @app.get("/api/v1/pictures/{name:path}/meta")
     def get_picture_meta_by_name(name: str, s: DbSession, look: str | None = None, tag: Tags = ()) -> specs.PictureMeta:
@@ -317,8 +329,9 @@ def create_app() -> FastAPI:
         size: Annotated[int, Query()] = 256,
         tag: Tags = (),
         colour: str | None = None,
+        background: library.Background = "white",
     ) -> Response:
-        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour))
+        return picture_response(name, s, look, format, size, tag, asked_colours(http, colour), background)
 
     # By id. A concept's answer changes when a picture is approved, so it is held only briefly; one drawing never does.
     # `colour` is in each signature for the API's schema; `colour.<part>` cannot be, so both are read from the query.
@@ -332,9 +345,14 @@ def create_app() -> FastAPI:
         s: Session,
         headers: dict[str, str],
         asked: ColourRequest,
+        background: library.Background = "white",
     ) -> Response:
         svg_text, key = colours.paint(p, asked) if asked.asked() else (p.svg, "")
-        data = library.render(svg_text, size) if format == "png" else svg_text
+        data = (
+            library.render(svg_text, size, background=background)
+            if format == "png"
+            else library.apply_background(svg_text, background)
+        )
         media = "image/png" if format == "png" else "image/svg+xml"
         if asked.asked():
             # A picture's parts can be corrected, so a repainted one is not for ever.
@@ -360,10 +378,11 @@ def create_app() -> FastAPI:
         tag: Tags = (),
         fallback: str | None = None,
         colour: str | None = None,
+        background: library.Background = "white",
     ) -> Response:
         asked = asked_colours(http, colour)
         p = library.resolve_concept_picture(s, concept_id, look, tag, fallback, asked)[0]
-        return bytes_response(p, format, size, s, {"Cache-Control": BY_ID_CACHE}, asked)
+        return bytes_response(p, format, size, s, {"Cache-Control": BY_ID_CACHE}, asked, background)
 
     @app.get("/api/v1/instances/{picture_id}/meta")
     def get_instance_meta(picture_id: int, s: DbSession) -> specs.PictureMeta:
@@ -377,9 +396,10 @@ def create_app() -> FastAPI:
         format: Literal["svg", "png"] = "svg",
         size: Annotated[int, Query()] = 256,
         colour: str | None = None,
+        background: library.Background = "white",
     ) -> Response:
         p = library.instance(s, picture_id)[0]
-        return bytes_response(p, format, size, s, FOREVER, asked_colours(http, colour))
+        return bytes_response(p, format, size, s, FOREVER, asked_colours(http, colour), background)
 
     @app.get("/api/v1/colours")
     def get_coloured(

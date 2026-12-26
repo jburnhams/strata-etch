@@ -4195,6 +4195,7 @@ export interface operations {
         parameters: {
             query?: {
                 size?: number;
+                background?: "white" | "transparent";
             };
             header?: never;
             path: {
@@ -4327,7 +4328,9 @@ export interface operations {
     };
     get_picture_svg_api_pictures__picture_id__svg_get: {
         parameters: {
-            query?: never;
+            query?: {
+                background?: "white" | "transparent";
+            };
             header?: never;
             path: {
                 picture_id: number;
@@ -5286,6 +5289,7 @@ export interface operations {
                 tag?: string[];
                 fallback?: string | null;
                 colour?: string | null;
+                background?: "white" | "transparent";
             };
             header?: never;
             path: {
@@ -5644,6 +5648,7 @@ export interface operations {
                 format?: "svg" | "png";
                 size?: number;
                 colour?: string | null;
+                background?: "white" | "transparent";
             };
             header?: never;
             path: {
@@ -6070,6 +6075,7 @@ export interface operations {
                 size?: number;
                 tag?: string[];
                 colour?: string | null;
+                background?: "white" | "transparent";
             };
             header?: never;
             path?: never;
@@ -6139,6 +6145,7 @@ export interface operations {
                 size?: number;
                 tag?: string[];
                 colour?: string | null;
+                background?: "white" | "transparent";
             };
             header?: never;
             path: {
