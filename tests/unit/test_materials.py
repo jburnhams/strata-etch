@@ -106,3 +106,19 @@ def test_a_candidate_look_waits_on_the_review_page_and_is_decided_there(
 def test_the_seed_looks_are_all_drawable() -> None:
     rows = json.loads(materials.SEED.read_text(encoding="utf-8"))
     assert len({Look.model_validate(r).name for r in rows}) == 23
+
+
+def test_a_material_taxonomy_calls_something_material_is_loaded_and_asked_for_by_its_plain_name() -> None:
+    offer = materials.Offer(
+        id=1,
+        concept_id=901,
+        name="oak material",
+        family="wood",
+        colour="#b58a55",
+        metallic=0,
+        roughness=0.6,
+        status="approved",
+        textured=False,
+    )
+    assert materials._named("Oak", [offer]) is offer
+    assert materials._named("oak material", [offer]) is offer
