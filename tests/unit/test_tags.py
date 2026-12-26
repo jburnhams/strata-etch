@@ -174,6 +174,7 @@ def test_a_drawing_says_which_way_its_wheel_goes():
         '<circle id="w" data-moves="wheel" data-pivot="10 10" data-turn="anticlockwise" cx="10" cy="10" r="5"/></svg>'
     )
     said = tags.declared(drawing)
-    assert said is not None and said.parts[1].turn == "anticlockwise"
+    assert said is not None
+    assert said.parts[1].turn == "anticlockwise"
     with pytest.raises(ValueError, match="clockwise"):
         tags.declared(drawing.replace("anticlockwise", "Backwards"))
