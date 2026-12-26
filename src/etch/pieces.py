@@ -21,6 +21,8 @@ Box = tuple[float, float, float, float]
 def _arc_flags(tokens: list[str], at: int) -> None:
     """An arc's two flags may be written against what follows ("0010" is 0, 0, 10): cut them apart."""
     for flag in (3, 4):
+        if at + flag >= len(tokens):
+            return  # cut off; the caller says so
         word = tokens[at + flag]
         if len(word) > 1 and word[0] in "01":
             tokens[at + flag : at + flag + 1] = [word[0], word[1:]]

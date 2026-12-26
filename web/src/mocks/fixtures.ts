@@ -1,3 +1,4 @@
+import type { Schema } from '../api.generated'
 // Sample data for the mock server (handlers.ts): the same records answer the unit and integration
 // tests, every Storybook story and the visual suite's screenshots, so a screen looks the same in
 // each. Dates are fixed, so screenshots do not change from day to day.
@@ -149,3 +150,22 @@ export const systemStatus: SystemStatus = {
 
 /** The same server with its disk past the "nearly full" threshold. */
 export const systemNearlyFull: SystemStatus = { ...systemStatus, home_bytes: 2.4 * GB, folders: home(512 * GB, 20 * GB) }
+
+/** A cart with two wheels and a flag fixed to it, as a model would propose it for picture 1. */
+export const initialTags = (): Schema<'TagsOut'>[] => [
+  {
+    id: 1,
+    picture_id: 1,
+    status: 'candidate',
+    source: 'claude-sonnet',
+    note: '',
+    created: '2026-12-26T12:00:00Z',
+    tags: {
+      parts: [
+        { name: 'cart', moves: 'body', elements: [0], parent: null, pivot: null, limits: null, travel: null },
+        { name: 'front wheel', moves: 'wheel', elements: [1], parent: 'cart', pivot: [20, 48], limits: null, travel: null },
+        { name: 'flag', moves: 'attached', elements: [2], parent: 'cart', pivot: null, limits: null, travel: null },
+      ],
+    },
+  },
+]

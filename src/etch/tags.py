@@ -6,6 +6,7 @@ about its pivot. Tags are proposed (by a person, a model or the drawing agent) a
 approved set is the drawing's. How heavy and how big the thing is belongs to the thing (`animation.PhysicsBody`), not here."""
 
 import datetime
+import copy
 import math
 import xml.etree.ElementTree as ET
 from typing import Literal
@@ -131,15 +132,24 @@ def elements(drawing: str) -> Elements:
     )
 
 
+def _leaves(copied: ET.Element, found: list[ET.Element], root: ET.Element) -> list[ET.Element]:
+    """The elements of a copied drawing that stand where ``found`` stands in the original."""
+    at = {id(e): i for i, e in enumerate(root.iter())}
+    every = list(copied.iter())
+    return [every[at[id(e)]] for e in found]
+
+
 def sheet(drawing: str, cell: int = 200) -> str:
     """One cell per element, with that element in magenta and the rest faint."""
-    count = len(pieces.cut(drawing)[1])
+    root, found = pieces.cut(drawing)
+    for element in found:
+        element.attrib.pop("style", None)
+    count = len(found)
     across = math.ceil(math.sqrt(count)) or 1
     out: list[str] = []
     for n in range(count):
-        root, found = pieces.cut(drawing)
-        for m, element in enumerate(found):
-            element.attrib.pop("style", None)
+        cut = copy.deepcopy(root)
+        for m, element in enumerate(_leaves(cut, found, root)):
             if m == n:
                 element.set("fill", "#ff00ff")
                 element.set("stroke", "#ff00ff")
