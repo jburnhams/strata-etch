@@ -46,6 +46,7 @@ from strata_python.svg.render import render_svg_to_png
 
 from etch import (
     __version__,
+    animation,
     assets,
     briefs,
     coded,
@@ -403,6 +404,62 @@ def cmd_parts(args: argparse.Namespace) -> int:
     except (KeyError, ValueError) as e:
         sys.exit(str(e.args[0]))
     print(json.dumps([p.model_dump(mode="json", exclude_defaults=True) for p in found], indent=1))
+    return 0
+
+
+def cmd_rig(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            rig = animation.set_rig(s, args.id, animation.Rig.model_validate_json(Path(args.file).read_bytes()))
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    print(rig.model_dump_json(indent=1))
+    return 0
+
+
+def cmd_physics(args: argparse.Namespace) -> int:
+    """Show how an asset behaves, or set it from a JSON file."""
+    try:
+        with db.session() as s:
+            if args.file:
+                body = animation.PhysicsBody.model_validate_json(Path(args.file).read_bytes())
+                found = animation.set_physics(s, args.id, body)
+            else:
+                found = animation.physics_of(s, args.id)
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    print(found.model_dump_json(indent=1))
+    return 0
+
+
+def cmd_animate(args: argparse.Namespace) -> int:
+    try:
+        scene = animation.Scene.model_validate_json(Path(args.scene).read_bytes()) if args.scene else animation.Scene()
+        with db.session() as s:
+            made = animation.create(s, animation.AnimationIn(picture_id=args.id, name=args.name, scene=scene))
+            if args.out:
+                Path(args.out).write_text(animation.svg(s, made.id), encoding="utf-8")
+    except (KeyError, ValueError, RuntimeError) as e:
+        sys.exit(str(e.args[0]))
+    hits = len(made.motion.impacts)
+    print(f"animation #{made.id}: {made.name!r}, {made.motion.duration} s, {hits} impacts, {made.status}")
+    return 0
+
+
+def cmd_animation(args: argparse.Namespace) -> int:
+    try:
+        with db.session() as s:
+            if args.action == "svg":
+                drawn = animation.svg(s, args.id)
+                if args.out:
+                    Path(args.out).write_text(drawn, encoding="utf-8")
+                else:
+                    print(drawn)
+                return 0
+            done = animation.set_status(s, args.id, "approved" if args.action == "approve" else "rejected")
+    except (KeyError, ValueError) as e:
+        sys.exit(str(e.args[0]))
+    print(f"animation #{done.id}: {done.status}")
     return 0
 
 
@@ -793,6 +850,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     pa.add_argument("id", type=int)
     pa.add_argument("file", nargs="?", help="JSON list of parts (strata_python.colours.Part)")
     pa.set_defaults(fn=cmd_parts)
+
+    rg = sub.add_parser("rig", help="say where the moving body is in a picture's drawing")
+    rg.add_argument("id", type=int)
+    rg.add_argument("file", help="JSON: {x, y, radius, fixed?} (etch.animation.Rig)")
+    rg.set_defaults(fn=cmd_rig)
+
+    ph = sub.add_parser("physics", help="show or set how an asset behaves when it moves")
+    ph.add_argument("id", type=int)
+    ph.add_argument("file", nargs="?", help="JSON (etch.animation.PhysicsBody)")
+    ph.set_defaults(fn=cmd_physics)
+
+    an = sub.add_parser("animate", help="bake a rigged picture moving in a scene, to approve")
+    an.add_argument("id", type=int)
+    an.add_argument("name")
+    an.add_argument("--scene", help="JSON (etch.animation.Scene); the default is a throw from the left")
+    an.add_argument("-o", "--out", help="also write the moving SVG here")
+    an.set_defaults(fn=cmd_animate)
+
+    av = sub.add_parser("animation", help="approve or reject an animation, or write its SVG")
+    av.add_argument("id", type=int)
+    av.add_argument("action", choices=("approve", "reject", "svg"))
+    av.add_argument("-o", "--out", help="where to write the SVG")
+    av.set_defaults(fn=cmd_animation)
 
     rq = sub.add_parser("request", help="ask for a picture")
     rq.add_argument("name")

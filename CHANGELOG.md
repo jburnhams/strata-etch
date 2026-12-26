@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-26
+
+**Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG. Sound and MP4 are not in yet.
+
+- **new** `src/etch/animation.py`: physics records linked to assets and shared by a thing's assets, a picture's rig, baking a scene into keyframes and impact events, composing the moving SVG, approve and reject.
+- **new** `web/render/bake.ts` and `web/vite.bake.config.ts`: the Rapier 2D bake, built beside the picture renderer by `npm run build:render`. `web/package.json` adds `@dimforge/rapier2d-deterministic-compat`.
+- `src/etch/models.py` and **new** `src/etch/migrations/20261226_e2ac766e2291_animations_physics_and_rigs.py`: `physics`, `physics_links`, `animations`, `animation_decisions`, and `assets.rig`.
+- `src/etch/server/app.py`, `cli.py`: the routes and `etch rig`, `physics`, `animate`, `animation`. **new** `tests/unit/test_animation.py`; `README.md`, `web/openapi.json` and types follow.
+
 ## 2026-12-25 (colours)
 
 **Pictures can be asked for in other colours.** Asked: elements that can be recoloured, requested by name or value, and filtering that includes what could be a colour.

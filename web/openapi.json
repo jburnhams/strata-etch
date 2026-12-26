@@ -1,6 +1,85 @@
 {
  "components": {
   "schemas": {
+   "AnimationIn": {
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "scene": {
+      "$ref": "#/components/schemas/Scene-Input"
+     }
+    },
+    "required": [
+     "picture_id",
+     "name"
+    ],
+    "title": "AnimationIn",
+    "type": "object"
+   },
+   "AnimationOut": {
+    "description": "Its drawing is at `/api/animations/{id}/svg`.",
+    "properties": {
+     "created": {
+      "format": "date-time",
+      "title": "Created",
+      "type": "string"
+     },
+     "engine": {
+      "title": "Engine",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "motion": {
+      "$ref": "#/components/schemas/Motion"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "physics": {
+      "$ref": "#/components/schemas/PhysicsBody-Output"
+     },
+     "picture_id": {
+      "title": "Picture Id",
+      "type": "integer"
+     },
+     "rig": {
+      "$ref": "#/components/schemas/Rig-Output"
+     },
+     "scene": {
+      "$ref": "#/components/schemas/Scene-Output"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "picture_id",
+     "name",
+     "status",
+     "engine",
+     "scene",
+     "physics",
+     "rig",
+     "motion",
+     "created"
+    ],
+    "title": "AnimationOut",
+    "type": "object"
+   },
    "Candidate": {
     "description": "One of the models of a thing, with what tells it from the others.",
     "properties": {
@@ -1098,6 +1177,34 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Impact": {
+    "properties": {
+     "seconds": {
+      "title": "Seconds",
+      "type": "number"
+     },
+     "speed": {
+      "title": "Speed",
+      "type": "number"
+     },
+     "squash": {
+      "title": "Squash",
+      "type": "number"
+     },
+     "t": {
+      "title": "T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t",
+     "speed",
+     "seconds",
+     "squash"
+    ],
+    "title": "Impact",
     "type": "object"
    },
    "LevelOut": {
@@ -2508,6 +2615,51 @@
     "title": "ModelSummary",
     "type": "object"
    },
+   "Motion": {
+    "properties": {
+     "duration": {
+      "title": "Duration",
+      "type": "number"
+     },
+     "impacts": {
+      "items": {
+       "$ref": "#/components/schemas/Impact"
+      },
+      "title": "Impacts",
+      "type": "array"
+     },
+     "keys": {
+      "items": {
+       "maxItems": 4,
+       "minItems": 4,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Keys",
+      "type": "array"
+     }
+    },
+    "required": [
+     "duration",
+     "keys",
+     "impacts"
+    ],
+    "title": "Motion",
+    "type": "object"
+   },
    "NearPlace": {
     "properties": {
      "country": {
@@ -2915,6 +3067,137 @@
      "materials"
     ],
     "title": "Part",
+    "type": "object"
+   },
+   "PhysicsBody-Input": {
+    "properties": {
+     "angular_damping": {
+      "default": 0.8,
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Angular Damping",
+      "type": "number"
+     },
+     "friction": {
+      "default": 0.6,
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Friction",
+      "type": "number"
+     },
+     "linear_damping": {
+      "default": 0.4,
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Linear Damping",
+      "type": "number"
+     },
+     "mass": {
+      "description": "kilograms",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Mass",
+      "type": "number"
+     },
+     "radius": {
+      "description": "metres",
+      "exclusiveMinimum": 0.005,
+      "maximum": 5.0,
+      "title": "Radius",
+      "type": "number"
+     },
+     "restitution": {
+      "default": 0.8,
+      "description": "bounciness",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Restitution",
+      "type": "number"
+     },
+     "squash": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Squash-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "radius",
+     "mass"
+    ],
+    "title": "PhysicsBody",
+    "type": "object"
+   },
+   "PhysicsBody-Output": {
+    "properties": {
+     "angular_damping": {
+      "default": 0.8,
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Angular Damping",
+      "type": "number"
+     },
+     "friction": {
+      "default": 0.6,
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Friction",
+      "type": "number"
+     },
+     "linear_damping": {
+      "default": 0.4,
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Linear Damping",
+      "type": "number"
+     },
+     "mass": {
+      "description": "kilograms",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Mass",
+      "type": "number"
+     },
+     "radius": {
+      "description": "metres",
+      "exclusiveMinimum": 0.005,
+      "maximum": 5.0,
+      "title": "Radius",
+      "type": "number"
+     },
+     "restitution": {
+      "default": 0.8,
+      "description": "bounciness",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Restitution",
+      "type": "number"
+     },
+     "squash": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Squash-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "radius",
+     "mass",
+     "friction",
+     "restitution",
+     "linear_damping",
+     "angular_damping",
+     "squash"
+    ],
+    "title": "PhysicsBody",
     "type": "object"
    },
    "PictureDetail": {
@@ -3934,6 +4217,276 @@
     "title": "ReviewDecisionIn",
     "type": "object"
    },
+   "Rig-Input": {
+    "description": "The body's circle in the drawing's own units, and the shapes that must not turn or squash with it being lit from\none side: a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1` is the last).",
+    "properties": {
+     "fixed": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 50,
+      "title": "Fixed",
+      "type": "array"
+     },
+     "radius": {
+      "exclusiveMinimum": 0.0,
+      "title": "Radius",
+      "type": "number"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "radius"
+    ],
+    "title": "Rig",
+    "type": "object"
+   },
+   "Rig-Output": {
+    "description": "The body's circle in the drawing's own units, and the shapes that must not turn or squash with it being lit from\none side: a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1` is the last).",
+    "properties": {
+     "fixed": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 50,
+      "title": "Fixed",
+      "type": "array"
+     },
+     "radius": {
+      "exclusiveMinimum": 0.0,
+      "title": "Radius",
+      "type": "number"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "radius",
+     "fixed"
+    ],
+    "title": "Rig",
+    "type": "object"
+   },
+   "Scene-Input": {
+    "description": "The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.",
+    "properties": {
+     "background": {
+      "default": "#ffffff",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "Background",
+      "type": "string"
+     },
+     "floor": {
+      "default": 540,
+      "description": "pixels from the top",
+      "minimum": 1.0,
+      "title": "Floor",
+      "type": "integer"
+     },
+     "gravity": {
+      "default": 9.81,
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Gravity",
+      "type": "number"
+     },
+     "ground": {
+      "default": "#e8eef4",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "Ground",
+      "type": "string"
+     },
+     "height": {
+      "default": 600,
+      "maximum": 1920.0,
+      "minimum": 64.0,
+      "title": "Height",
+      "type": "integer"
+     },
+     "pixels_per_metre": {
+      "default": 360,
+      "exclusiveMinimum": 1.0,
+      "maximum": 5000.0,
+      "title": "Pixels Per Metre",
+      "type": "number"
+     },
+     "seconds": {
+      "default": 10,
+      "description": "the most to simulate; it stops sooner once still",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Seconds",
+      "type": "number"
+     },
+     "spin": {
+      "default": -1,
+      "title": "Spin",
+      "type": "number"
+     },
+     "vx": {
+      "default": 0.55,
+      "title": "Vx",
+      "type": "number"
+     },
+     "vy": {
+      "default": 0,
+      "title": "Vy",
+      "type": "number"
+     },
+     "width": {
+      "default": 900,
+      "maximum": 1920.0,
+      "minimum": 64.0,
+      "title": "Width",
+      "type": "integer"
+     },
+     "x": {
+      "default": 0.25,
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "default": 1.25,
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "title": "Scene",
+    "type": "object"
+   },
+   "Scene-Output": {
+    "description": "The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.",
+    "properties": {
+     "background": {
+      "default": "#ffffff",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "Background",
+      "type": "string"
+     },
+     "floor": {
+      "default": 540,
+      "description": "pixels from the top",
+      "minimum": 1.0,
+      "title": "Floor",
+      "type": "integer"
+     },
+     "gravity": {
+      "default": 9.81,
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Gravity",
+      "type": "number"
+     },
+     "ground": {
+      "default": "#e8eef4",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "Ground",
+      "type": "string"
+     },
+     "height": {
+      "default": 600,
+      "maximum": 1920.0,
+      "minimum": 64.0,
+      "title": "Height",
+      "type": "integer"
+     },
+     "pixels_per_metre": {
+      "default": 360,
+      "exclusiveMinimum": 1.0,
+      "maximum": 5000.0,
+      "title": "Pixels Per Metre",
+      "type": "number"
+     },
+     "seconds": {
+      "default": 10,
+      "description": "the most to simulate; it stops sooner once still",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Seconds",
+      "type": "number"
+     },
+     "spin": {
+      "default": -1,
+      "title": "Spin",
+      "type": "number"
+     },
+     "vx": {
+      "default": 0.55,
+      "title": "Vx",
+      "type": "number"
+     },
+     "vy": {
+      "default": 0,
+      "title": "Vy",
+      "type": "number"
+     },
+     "width": {
+      "default": 900,
+      "maximum": 1920.0,
+      "minimum": 64.0,
+      "title": "Width",
+      "type": "integer"
+     },
+     "x": {
+      "default": 0.25,
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "default": 1.25,
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "width",
+     "height",
+     "floor",
+     "pixels_per_metre",
+     "gravity",
+     "seconds",
+     "x",
+     "y",
+     "vx",
+     "vy",
+     "spin",
+     "background",
+     "ground"
+    ],
+    "title": "Scene",
+    "type": "object"
+   },
    "ServiceStatus": {
     "description": "Another strata service this app calls, as its health endpoint answered just now.",
     "properties": {
@@ -4181,6 +4734,67 @@
     "title": "SoundOut",
     "type": "object"
    },
+   "Squash-Input": {
+    "description": "How far it flattens on impact. Laid over the simulation, which is rigid.",
+    "properties": {
+     "max": {
+      "default": 0.3,
+      "maximum": 0.6,
+      "minimum": 0.0,
+      "title": "Max",
+      "type": "number"
+     },
+     "per_metre_per_second": {
+      "default": 0.085,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Per Metre Per Second",
+      "type": "number"
+     },
+     "seconds": {
+      "default": 0.13,
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Seconds",
+      "type": "number"
+     }
+    },
+    "title": "Squash",
+    "type": "object"
+   },
+   "Squash-Output": {
+    "description": "How far it flattens on impact. Laid over the simulation, which is rigid.",
+    "properties": {
+     "max": {
+      "default": 0.3,
+      "maximum": 0.6,
+      "minimum": 0.0,
+      "title": "Max",
+      "type": "number"
+     },
+     "per_metre_per_second": {
+      "default": 0.085,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Per Metre Per Second",
+      "type": "number"
+     },
+     "seconds": {
+      "default": 0.13,
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Seconds",
+      "type": "number"
+     }
+    },
+    "required": [
+     "per_metre_per_second",
+     "max",
+     "seconds"
+    ],
+    "title": "Squash",
+    "type": "object"
+   },
    "StatusIn": {
     "properties": {
      "items": {
@@ -4324,6 +4938,347 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/animations": {
+   "get": {
+    "operationId": "get_animations_api_animations_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "picture_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Picture Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AnimationOut"
+         },
+         "title": "Response Get Animations Api Animations Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Animations"
+   },
+   "post": {
+    "operationId": "post_animation_api_animations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnimationIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Animation"
+   }
+  },
+  "/api/animations/{animation_id}": {
+   "get": {
+    "operationId": "get_animation_api_animations__animation_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Animation"
+   }
+  },
+  "/api/animations/{animation_id}/approve": {
+   "post": {
+    "operationId": "approve_animation_api_animations__animation_id__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve Animation"
+   }
+  },
+  "/api/animations/{animation_id}/reject": {
+   "post": {
+    "operationId": "reject_animation_api_animations__animation_id__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/ReviewDecisionIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "B"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reject Animation"
+   }
+  },
+  "/api/animations/{animation_id}/svg": {
+   "get": {
+    "operationId": "get_animation_svg_api_animations__animation_id__svg_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animation_id",
+      "required": true,
+      "schema": {
+       "title": "Animation Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/svg+xml": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Animation Svg"
+   }
+  },
+  "/api/assets/{asset_id}/physics": {
+   "get": {
+    "operationId": "get_physics_api_assets__asset_id__physics_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PhysicsBody-Output"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Physics"
+   },
+   "put": {
+    "operationId": "put_physics_api_assets__asset_id__physics_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PhysicsBody-Input"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PhysicsBody-Output"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Physics"
+   }
+  },
   "/api/compare": {
    "get": {
     "operationId": "get_compare_api_compare_get",
@@ -5556,6 +6511,55 @@
      }
     },
     "summary": "Reject Picture"
+   }
+  },
+  "/api/pictures/{picture_id}/rig": {
+   "put": {
+    "operationId": "put_rig_api_pictures__picture_id__rig_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "picture_id",
+      "required": true,
+      "schema": {
+       "title": "Picture Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Rig-Input"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Rig-Output"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Rig"
    }
   },
   "/api/pictures/{picture_id}/shows": {

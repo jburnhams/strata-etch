@@ -12,6 +12,15 @@ The web app's **Review** screen (`/review`) takes the waiting pictures one at a 
 
 A picture can declare parts that may be recoloured (`etch parts ID parts.json`, or `PUT /api/pictures/{id}/parts`; the format is `strata_python.colours.Part`). The picture routes then take `?colour=blue&colour.buttons=green`, as names or `#` values: a concept answers with a picture that can be them, and a colour a part cannot be is a 400 saying what it can. `GET /api/v1/colours?colour=red&concept=ID...` lists what is or could be red. The drawing itself never changes. The colour names are a short list in `colours.py` until strata-taxonomy serves them.
 
+## Animations
+
+A picture can be made to move. It takes two things, kept apart from the drawing, which never changes:
+
+- **a rig** (`etch rig ID rig.json`): the moving body's circle in the drawing's units (`{"x": 256, "y": 256, "radius": 232}`), and in `fixed` the top-level shapes that stay with the light, such as a shine, by `id` or by position;
+- **physics** (`etch physics ID physics.json`): radius in metres, mass, friction, bounciness and how far it squashes (`animation.PhysicsBody`). The other assets of the same thing share it until they have their own.
+
+`etch animate ID "beach ball bounce" -o ball.svg` throws it onto a floor (`animation.Scene`), runs Rapier 2D once under Node and keeps the keyframes and impacts as a candidate; `etch animation N approve` accepts it. The SVG moves by itself, also in an `<img>`. Only one round body bouncing and rolling is baked today: no joints or other shapes, no sound, no review screen.
+
 ## Quick start
 
 ```bash

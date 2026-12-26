@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vp dev",
     "build": "npm run typecheck && vp build && npm run build:render",
-    "build:render": "vp build -c vite.render.config.ts",
+    "build:render": "vp build -c vite.render.config.ts && vp build -c vite.bake.config.ts",
     "typecheck": "node node_modules/typescript7/bin/tsc --noEmit",
     "test": "vp test",
     "test:unit": "vp test run --project unit",
@@ -28,6 +28,7 @@
     "api-types:check": "strata-api-types openapi.json -o src/api.generated.ts --check"
   },
   "dependencies": {
+    "@dimforge/rapier2d-deterministic-compat": "^0.21.0",
     "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/source-sans-3": "^5.3.2",

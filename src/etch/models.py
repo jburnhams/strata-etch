@@ -1,6 +1,6 @@
 """The app's records: SQLAlchemy models, migrated by Alembic (`src/etch/migrations/`, declared in `src/etch/strata-db.toml`).
 
-Twelve tables:
+Sixteen tables:
 - `looks`: a visual family (`noto`, `lucide`, and future audience variants).
 - `concepts`: what a picture shows, as a reference to strata-taxonomy (`words.py`), which holds its names and variants.
 - `specs`: versioned, look-independent `PictureSpec` JSON briefs for complex diagrams, maps and scenes.
@@ -8,6 +8,8 @@ Twelve tables:
   (`0..1` polygons/rects/circles for interactive `Hotspots`).
 - `packs`: a set of models published together by one maker under one licence (`solid/`).
 - `sounds`: a sound a thing makes when it does one of the game actions, for every asset of the thing.
+- `physics` and `physics_links`: how a thing behaves when it moves (size, mass, bounce), linked to any number of assets.
+- `animations` and `animation_decisions`: one asset moving in a scene, baked once, and what a person made of it.
 - `requests`: picture requests by name (and optionally look and structured `spec`).
 - `decisions`: append-only review history for assets, with status, note, operator and time. Never invented for old imports.
 - `drawing_jobs`: a drawing asked of strata-agent for one spec in one look, and what came back (`drawing.py`).
@@ -155,6 +157,8 @@ class Asset(AssetRow, Base, kw_only=True):
     source_ref: Mapped[str] = mapped_column(String(160), default="")  # where an import came from: "noto:cat"
     # The recolourable parts, when it has any: a list of {id, default, ...}, the same shape for every kind.
     parts: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON(none_as_null=True), default=None)
+    # How it moves (`animation.Rig`): its shape for physics and what stays with the light. None: not rigged.
+    rig: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), default=None)
 
     __mapper_args__ = {"polymorphic_on": "kind"}  # noqa: RUF012 - SQLAlchemy reads it from the class
 
@@ -369,3 +373,59 @@ class DrawingVerdict(Base):
     updated: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), default_factory=lambda: datetime.datetime.now(datetime.UTC)
     )
+
+
+def _now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.UTC)
+
+
+class Physics(Base):
+    """How a thing behaves when it moves (`animation.PhysicsBody`). Its own record, not a column, so that every picture
+    and model of a thing can share it. A change is a new record: animations keep the values they were baked with."""
+
+    __tablename__ = "physics"
+    __table_args__ = {"sqlite_autoincrement": True}  # noqa: RUF012 - SQLAlchemy reads it from the class
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    body: Mapped[dict[str, Any]] = mapped_column(JSON)
+    created: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), default_factory=_now)
+
+
+class PhysicsLink(Base):
+    """An asset behaves as this record says; an asset has at most one."""
+
+    __tablename__ = "physics_links"
+
+    asset_id: Mapped[int] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"), primary_key=True)
+    physics_id: Mapped[int] = mapped_column(ForeignKey("physics.id", ondelete="CASCADE"), index=True)
+
+
+class Animation(Base):
+    """One asset moving in a scene. Everything needed to draw it again is kept: the scene, the physics and rig it was
+    baked with, and the baked motion, so later changes to either leave it as it was approved."""
+
+    __tablename__ = "animations"
+    __table_args__ = {"sqlite_autoincrement": True}  # noqa: RUF012 - SQLAlchemy reads it from the class
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    asset_id: Mapped[int] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    scene: Mapped[dict[str, Any]] = mapped_column(JSON)
+    physics: Mapped[dict[str, Any]] = mapped_column(JSON)
+    rig: Mapped[dict[str, Any]] = mapped_column(JSON)
+    motion: Mapped[dict[str, Any]] = mapped_column(JSON)
+    engine: Mapped[str] = mapped_column(String(60))
+    status: Mapped[str] = mapped_column(String(20), default="candidate", index=True)
+    created: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), default_factory=_now)
+
+
+class AnimationDecision(Base):
+    """An audit record of a person's review of an animation."""
+
+    __tablename__ = "animation_decisions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    animation_id: Mapped[int] = mapped_column(ForeignKey("animations.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str] = mapped_column(String(500), default="")
+    created: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), default_factory=_now)

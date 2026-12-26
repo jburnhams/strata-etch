@@ -3,6 +3,110 @@
 // regenerate with `strata-api-types <schema> -o <this file>`; CI runs it with --check.
 
 export interface paths {
+    "/api/animations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Animations */
+        get: operations["get_animations_api_animations_get"];
+        put?: never;
+        /** Post Animation */
+        post: operations["post_animation_api_animations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/animations/{animation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Animation */
+        get: operations["get_animation_api_animations__animation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/animations/{animation_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Animation */
+        post: operations["approve_animation_api_animations__animation_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/animations/{animation_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Animation */
+        post: operations["reject_animation_api_animations__animation_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/animations/{animation_id}/svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Animation Svg */
+        get: operations["get_animation_svg_api_animations__animation_id__svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{asset_id}/physics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Physics */
+        get: operations["get_physics_api_assets__asset_id__physics_get"];
+        /** Put Physics */
+        put: operations["put_physics_api_assets__asset_id__physics_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/compare": {
         parameters: {
             query?: never;
@@ -388,6 +492,23 @@ export interface paths {
         put?: never;
         /** Reject Picture */
         post: operations["reject_picture_api_pictures__picture_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pictures/{picture_id}/rig": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Rig */
+        put: operations["put_rig_api_pictures__picture_id__rig_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1099,6 +1220,39 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnimationIn */
+        AnimationIn: {
+            /** Name */
+            name: string;
+            /** Picture Id */
+            picture_id: number;
+            scene?: components["schemas"]["Scene-Input"];
+        };
+        /**
+         * AnimationOut
+         * @description Its drawing is at `/api/animations/{id}/svg`.
+         */
+        AnimationOut: {
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Engine */
+            engine: string;
+            /** Id */
+            id: number;
+            motion: components["schemas"]["Motion"];
+            /** Name */
+            name: string;
+            physics: components["schemas"]["PhysicsBody-Output"];
+            /** Picture Id */
+            picture_id: number;
+            rig: components["schemas"]["Rig-Output"];
+            scene: components["schemas"]["Scene-Output"];
+            /** Status */
+            status: string;
+        };
         /**
          * Candidate
          * @description One of the models of a thing, with what tells it from the others.
@@ -1507,6 +1661,17 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Impact */
+        Impact: {
+            /** Seconds */
+            seconds: number;
+            /** Speed */
+            speed: number;
+            /** Squash */
+            squash: number;
+            /** T */
+            t: number;
         };
         /**
          * LevelOut
@@ -2154,6 +2319,20 @@ export interface components {
             /** Variant */
             variant: string;
         };
+        /** Motion */
+        Motion: {
+            /** Duration */
+            duration: number;
+            /** Impacts */
+            impacts: components["schemas"]["Impact"][];
+            /** Keys */
+            keys: [
+                number,
+                number,
+                number,
+                number
+            ][];
+        };
         /** NearPlace */
         NearPlace: {
             /** Country */
@@ -2295,6 +2474,76 @@ export interface components {
             shades: string[];
             /** Shapes */
             shapes: number[];
+        };
+        /** PhysicsBody */
+        "PhysicsBody-Input": {
+            /**
+             * Angular Damping
+             * @default 0.8
+             */
+            angular_damping: number;
+            /**
+             * Friction
+             * @default 0.6
+             */
+            friction: number;
+            /**
+             * Linear Damping
+             * @default 0.4
+             */
+            linear_damping: number;
+            /**
+             * Mass
+             * @description kilograms
+             */
+            mass: number;
+            /**
+             * Radius
+             * @description metres
+             */
+            radius: number;
+            /**
+             * Restitution
+             * @description bounciness
+             * @default 0.8
+             */
+            restitution: number;
+            squash?: components["schemas"]["Squash-Input"] | null;
+        };
+        /** PhysicsBody */
+        "PhysicsBody-Output": {
+            /**
+             * Angular Damping
+             * @default 0.8
+             */
+            angular_damping: number;
+            /**
+             * Friction
+             * @default 0.6
+             */
+            friction: number;
+            /**
+             * Linear Damping
+             * @default 0.4
+             */
+            linear_damping: number;
+            /**
+             * Mass
+             * @description kilograms
+             */
+            mass: number;
+            /**
+             * Radius
+             * @description metres
+             */
+            radius: number;
+            /**
+             * Restitution
+             * @description bounciness
+             * @default 0.8
+             */
+            restitution: number;
+            squash: components["schemas"]["Squash-Output"] | null;
         };
         /**
          * PictureDetail
@@ -2689,6 +2938,182 @@ export interface components {
             reason: "" | "incorrect" | "unclear" | "too_hard" | "too_easy" | "looks_wrong" | "off_brief" | "not_needed" | "other";
         };
         /**
+         * Rig
+         * @description The body's circle in the drawing's own units, and the shapes that must not turn or squash with it being lit from
+         *     one side: a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1` is the last).
+         */
+        "Rig-Input": {
+            /** Fixed */
+            fixed?: (number | string)[];
+            /** Radius */
+            radius: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * Rig
+         * @description The body's circle in the drawing's own units, and the shapes that must not turn or squash with it being lit from
+         *     one side: a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1` is the last).
+         */
+        "Rig-Output": {
+            /** Fixed */
+            fixed: (number | string)[];
+            /** Radius */
+            radius: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * Scene
+         * @description The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.
+         */
+        "Scene-Input": {
+            /**
+             * Background
+             * @default #ffffff
+             */
+            background: string;
+            /**
+             * Floor
+             * @description pixels from the top
+             * @default 540
+             */
+            floor: number;
+            /**
+             * Gravity
+             * @default 9.81
+             */
+            gravity: number;
+            /**
+             * Ground
+             * @default #e8eef4
+             */
+            ground: string;
+            /**
+             * Height
+             * @default 600
+             */
+            height: number;
+            /**
+             * Pixels Per Metre
+             * @default 360
+             */
+            pixels_per_metre: number;
+            /**
+             * Seconds
+             * @description the most to simulate; it stops sooner once still
+             * @default 10
+             */
+            seconds: number;
+            /**
+             * Spin
+             * @default -1
+             */
+            spin: number;
+            /**
+             * Vx
+             * @default 0.55
+             */
+            vx: number;
+            /**
+             * Vy
+             * @default 0
+             */
+            vy: number;
+            /**
+             * Width
+             * @default 900
+             */
+            width: number;
+            /**
+             * X
+             * @default 0.25
+             */
+            x: number;
+            /**
+             * Y
+             * @default 1.25
+             */
+            y: number;
+        };
+        /**
+         * Scene
+         * @description The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.
+         */
+        "Scene-Output": {
+            /**
+             * Background
+             * @default #ffffff
+             */
+            background: string;
+            /**
+             * Floor
+             * @description pixels from the top
+             * @default 540
+             */
+            floor: number;
+            /**
+             * Gravity
+             * @default 9.81
+             */
+            gravity: number;
+            /**
+             * Ground
+             * @default #e8eef4
+             */
+            ground: string;
+            /**
+             * Height
+             * @default 600
+             */
+            height: number;
+            /**
+             * Pixels Per Metre
+             * @default 360
+             */
+            pixels_per_metre: number;
+            /**
+             * Seconds
+             * @description the most to simulate; it stops sooner once still
+             * @default 10
+             */
+            seconds: number;
+            /**
+             * Spin
+             * @default -1
+             */
+            spin: number;
+            /**
+             * Vx
+             * @default 0.55
+             */
+            vx: number;
+            /**
+             * Vy
+             * @default 0
+             */
+            vy: number;
+            /**
+             * Width
+             * @default 900
+             */
+            width: number;
+            /**
+             * X
+             * @default 0.25
+             */
+            x: number;
+            /**
+             * Y
+             * @default 1.25
+             */
+            y: number;
+        };
+        /**
          * ServiceStatus
          * @description Another strata service this app calls, as its health endpoint answered just now.
          */
@@ -2754,6 +3179,48 @@ export interface components {
             /** Source */
             source: string;
         };
+        /**
+         * Squash
+         * @description How far it flattens on impact. Laid over the simulation, which is rigid.
+         */
+        "Squash-Input": {
+            /**
+             * Max
+             * @default 0.3
+             */
+            max: number;
+            /**
+             * Per Metre Per Second
+             * @default 0.085
+             */
+            per_metre_per_second: number;
+            /**
+             * Seconds
+             * @default 0.13
+             */
+            seconds: number;
+        };
+        /**
+         * Squash
+         * @description How far it flattens on impact. Laid over the simulation, which is rigid.
+         */
+        "Squash-Output": {
+            /**
+             * Max
+             * @default 0.3
+             */
+            max: number;
+            /**
+             * Per Metre Per Second
+             * @default 0.085
+             */
+            per_metre_per_second: number;
+            /**
+             * Seconds
+             * @default 0.13
+             */
+            seconds: number;
+        };
         /** StatusIn */
         StatusIn: {
             /** Items */
@@ -2814,6 +3281,264 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_animations_api_animations_get: {
+        parameters: {
+            query?: {
+                picture_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_animation_api_animations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnimationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_animation_api_animations__animation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_animation_api_animations__animation_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_animation_api_animations__animation_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecisionIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_animation_svg_api_animations__animation_id__svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_physics_api_assets__asset_id__physics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhysicsBody-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_physics_api_assets__asset_id__physics_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhysicsBody-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhysicsBody-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_compare_api_compare_get: {
         parameters: {
             query?: never;
@@ -3513,6 +4238,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PictureDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_rig_api_pictures__picture_id__rig_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Rig-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rig-Output"];
                 };
             };
             /** @description Validation Error */
