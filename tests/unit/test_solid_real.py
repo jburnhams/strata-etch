@@ -119,6 +119,175 @@ def test_a_skinned_mesh_inside_a_part_is_moved_to_the_root():
     assert "children" not in fitted["nodes"][3]
 
 
+def test_fit_overrides_friction_and_restitution_when_given():
+    doc, _ = gltf.split_glb(real.fit(glb(), real.Size("h", 1.0, 2.0, friction=0.9, restitution=0.4)))
+    assert doc["extensions"]["KHR_physics_rigid_bodies"]["physicsMaterials"] == [
+        {"staticFriction": 0.9, "dynamicFriction": 0.9, "restitution": 0.4}
+    ]
+
+
+def test_sizes_from_concepts_and_taxonomy_overlay():
+    from strata_python.client import Unavailable
+    from strata_python.clients.taxonomy import Concept, ConceptName, WorldFacts
+
+    def make_concept(
+        cid: int,
+        name: str,
+        world: WorldFacts | None = None,
+        variants: dict[str, WorldFacts] | None = None,
+        names: tuple[ConceptName, ...] = (),
+    ) -> Concept:
+        return Concept(
+            id=cid,
+            name=name,
+            heading=name,
+            plural="",
+            kind="illustration",
+            category="",
+            subject_group="",
+            meaning="",
+            description="",
+            variants="",
+            names=names,
+            merged={},
+            world=world,
+            world_variants=variants or {},
+        )
+
+    dog = make_concept(
+        1,
+        "dog",
+        WorldFacts(measure="h", size_m=0.65, mass_kg=28.0, friction=0.7, restitution=0.1),
+        {"pug": WorldFacts(measure="h", size_m=0.33, mass_kg=7.5)},
+        names=(
+            ConceptName("hound", "", "synonym"),
+            ConceptName("pug", "pug", "variant"),
+        ),
+    )
+    incomplete = make_concept(2, "cloud", WorldFacts(measure="h", size_m=None, mass_kg=None))
+    extracted = real.sizes_from_concepts([dog, incomplete])
+    assert extracted == {
+        ("dog", ""): real.Size("h", 0.65, 28.0, friction=0.7, restitution=0.1),
+        ("hound", ""): real.Size("h", 0.65, 28.0, friction=0.7, restitution=0.1),
+        ("dog", "pug"): real.Size("h", 0.33, 7.5),
+        ("hound", "pug"): real.Size("h", 0.33, 7.5),
+        ("pug", ""): real.Size("h", 0.33, 7.5),
+    }
+
+    class FakeVocab:
+        def __init__(self, fail: bool = False) -> None:
+            self.fail = fail
+
+        def all(self) -> list[Concept]:
+            if self.fail:
+                raise Unavailable("offline")
+            return [dog]
+
+    sample = "l 1.5 0.5 = flag:*\nh 0.6 25 = dog\n"
+    overlaid = real.sizes_with_taxonomy(FakeVocab(), text=sample)  # type: ignore[arg-type]
+    assert overlaid[("flag:*", "")] == real.Size("l", 1.5, 0.5)
+    assert overlaid[("dog", "")] == real.Size("h", 0.65, 28.0, friction=0.7, restitution=0.1)
+    assert overlaid[("dog", "pug")] == real.Size("h", 0.33, 7.5)
+
+    fallback = real.sizes_with_taxonomy(FakeVocab(fail=True), text=sample)  # type: ignore[arg-type]
+    assert fallback[("dog", "")] == real.Size("h", 0.6, 25.0)
+
+
+def test_seed_taxonomy_sizes_dry_run_apply_and_preserve_measured():
+    from strata_python.clients.taxonomy import Concept, ConceptBook, ConceptName, Ensured, TaxonomyClient, WorldFacts
+
+    def make_concept(
+        cid: int, name: str, world: WorldFacts | None = None, names: tuple[ConceptName, ...] = ()
+    ) -> Concept:
+        return Concept(
+            id=cid,
+            name=name,
+            heading=name,
+            plural="",
+            kind="illustration",
+            category="",
+            subject_group="",
+            meaning="",
+            description="",
+            variants="",
+            names=names,
+            merged={},
+            world=world,
+            world_variants={},
+        )
+
+    dog = make_concept(1, "dog", names=(ConceptName("hound", "", "synonym"), ConceptName("pug", "pug", "variant")))
+    ball = make_concept(2, "ball", WorldFacts(measure="d", size_m=0.24, mass_kg=0.41, basis="measured", source="lab"))
+    written: list[tuple[int, WorldFacts, str, object]] = []
+    ensured_names: list[str] = []
+
+    class FakeClient(TaxonomyClient):
+        def __init__(self) -> None:
+            pass
+
+        def concepts(self) -> ConceptBook:
+            return ConceptBook(
+                version=1,
+                concepts=(dog, ball),
+                called={"dog": (1, ""), "hound": (1, ""), "pug": (1, "pug"), "ball": (2, "")},
+            )
+
+        def ensure_concept(self, name: str, **fields: object) -> Ensured:
+            ensured_names.append(name)
+            return Ensured(concept=make_concept(3, name), tags="", created=True)
+
+        def set_world(
+            self, concept_id: int, facts: WorldFacts, *, variant: str = "", parts: object = None
+        ) -> WorldFacts:
+            written.append((concept_id, facts, variant, parts))
+            return facts
+
+    sample = "l 1.5 0.5 = flag:*\nh 0.6 25 = dog\nd 0.22 0.45 = ball\nh 5.0 0 = house\nd 0.1 0.05 = marble\nh 0.32 7.0 = pug\n"
+    dry = real.seed_taxonomy_sizes(FakeClient(), text=sample, create_missing=False, apply=False)
+    assert (dry.matched, dry.seeded, dry.skipped_measured, dry.skipped_wildcards) == (3, 2, 1, 1)
+    assert dry.missing == ["house", "marble"]
+    assert written == []
+
+    dry_create = real.seed_taxonomy_sizes(FakeClient(), text=sample, create_missing=True, apply=False)
+    assert dry_create.seeded == 4
+    assert dry_create.missing == []
+    assert ensured_names == []
+
+    applied = real.seed_taxonomy_sizes(FakeClient(), text=sample, source="etch-sizes", create_missing=True, apply=True)
+    assert (applied.seeded, applied.skipped_measured) == (4, 1)
+    assert ensured_names == ["house", "marble"]
+    assert written[0][0] == 1
+    assert written[0][1].size_m == 0.6
+    assert written[0][3] is None  # preserves existing parts on the server
+    assert written[1][0] == 3
+    assert written[1][1].affordances == ("immovable",)
+    assert written[2][1].restitution == real.BOUNCY["restitution"]
+    assert written[3][0] == 1
+    assert written[3][2] == "pug"
+    # Round-trip seeded pug alias back via sizes_from_concepts.
+    round_trip = real.sizes_from_concepts(
+        [
+            Concept(
+                id=1,
+                name="dog",
+                heading="dog",
+                plural="",
+                kind="illustration",
+                category="",
+                subject_group="",
+                meaning="",
+                description="",
+                variants="",
+                names=dog.names,
+                merged={},
+                world=written[0][1],
+                world_variants={"pug": written[3][1]},
+            )
+        ]
+    )
+    assert round_trip[("pug", "")] == real.Size("h", 0.32, 7.0)
+
+
 def test_a_file_with_no_scene_is_fitted_from_its_parentless_nodes():
     doc, binary = gltf.split_glb(glb())
     del doc["scenes"], doc["scene"]

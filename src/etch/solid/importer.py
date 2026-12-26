@@ -23,7 +23,7 @@ from strata_python.http import Http
 from strata_python.model3d import gltf
 
 from etch import __version__, settings
-from etch.models import Concept, Model, Pack
+from etch.models import Concept, Model, Pack, PictureDecision
 from etch.solid import real
 from etch.solid.library import MODELS
 from etch.words import VOCABULARY
@@ -88,11 +88,11 @@ class ImportResult(ApiModel):
     skipped: list[str]
 
 
-def packs() -> dict[str, Manifest]:
+def packs(*, from_taxonomy: bool = False) -> dict[str, Manifest]:
     """The packs the library knows, by slug."""
     folder = resources.files("etch.solid") / "packs"
     found = {p.name.removesuffix(".toml"): p for p in folder.iterdir() if p.name.endswith(".toml")}
-    table = real.sizes()
+    table = real.sizes_with_taxonomy() if from_taxonomy else real.sizes()
     out: dict[str, Manifest] = {}
     for slug in sorted(found):
         m = Manifest.model_validate(tomllib.loads(found[slug].read_text("utf-8")))
@@ -168,42 +168,64 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
         concept, meant = _concept(db, e, out)
         sha = settings.model_files().put(data, ".glb")
         old = list(db.scalars(select(Model).where(Model.pack_id == pack.id, Model.source_ref == e.file)))
-        if any(o.sha256 == sha for o in old):
+        live = [o for o in old if o.status != "superseded"]
+        if any(o.sha256 == sha for o in live):
             out.already_there += 1
             continue
-        live = [o for o in old if o.status != "superseded"]
         turned_down = any(o.status == "rejected" for o in live)
         waiting = any(o.status == "candidate" for o in live)
         inherits = any(o.preferred for o in live)
         for o in live:
             MODELS.record(db, o, "superseded", "Its pack has a newer version.", "import")
-        width, height, depth = facts.size
-        db.add(
-            Model(
-                # A person may have moved the model to a better concept than the pack's name; new bytes keep it.
-                concept_id=live[0].concept_id if live else concept.id,
-                pack_id=pack.id,
-                source_ref=e.file,
-                sha256=sha,
-                origin="imported",
-                # The pack's variant and meaning describe the pack's name for it, so a moved model keeps the tags it had.
-                tags=live[0].tags
-                if live and live[0].concept_id != concept.id
-                else parse_tags([e.variant, *meant.split()]),
-                author=e.author or m.author,
-                source=e.source
-                or (f"https://github.com/{m.repo}/blob/{m.revision}/{m.folder}/{e.file}{m.ext}" if m.repo else m.home),
-                # New bytes of a model somebody turned down deserve a look, not a pass.
-                status="candidate" if turned_down or waiting or m.review else "approved",
-                preferred=inherits and not turned_down,
-                size_bytes=len(data),
-                triangles=facts.triangles,
-                width=width,
-                height=height,
-                depth=depth,
-                real_size=m.real_size or e.size is not None,
+        prior = next((o for o in old if o.sha256 == sha), None)
+        if prior is not None:
+            prior_rejected = (
+                db.scalar(
+                    select(PictureDecision.id)
+                    .where(PictureDecision.asset_id == prior.id, PictureDecision.status == "rejected")
+                    .limit(1)
+                )
+                is not None
             )
-        )
+            target_status = "candidate" if turned_down or waiting or m.review or prior_rejected else "approved"
+            prior.concept_id = live[0].concept_id if live else concept.id
+            prior.tags = (
+                live[0].tags if live and live[0].concept_id != concept.id else parse_tags([e.variant, *meant.split()])
+            )
+            prior.preferred = inherits and not turned_down and target_status == "approved"
+            MODELS.record(db, prior, target_status, "Restored by pack import.", "import")
+        else:
+            width, height, depth = facts.size
+            db.add(
+                Model(
+                    # A person may have moved the model to a better concept than the pack's name; new bytes keep it.
+                    concept_id=live[0].concept_id if live else concept.id,
+                    pack_id=pack.id,
+                    source_ref=e.file,
+                    sha256=sha,
+                    origin="imported",
+                    # The pack's variant and meaning describe the pack's name for it, so a moved model keeps the tags it had.
+                    tags=live[0].tags
+                    if live and live[0].concept_id != concept.id
+                    else parse_tags([e.variant, *meant.split()]),
+                    author=e.author or m.author,
+                    source=e.source
+                    or (
+                        f"https://github.com/{m.repo}/blob/{m.revision}/{m.folder}/{e.file}{m.ext}"
+                        if m.repo
+                        else m.home
+                    ),
+                    # New bytes of a model somebody turned down deserve a look, not a pass.
+                    status="candidate" if turned_down or waiting or m.review else "approved",
+                    preferred=inherits and not turned_down,
+                    size_bytes=len(data),
+                    triangles=facts.triangles,
+                    width=width,
+                    height=height,
+                    depth=depth,
+                    real_size=m.real_size or e.size is not None,
+                )
+            )
         db.flush()
         if live:
             out.replaced += 1
