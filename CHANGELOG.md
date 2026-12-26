@@ -13,6 +13,13 @@ Asked: a materials library with properties that link to taxonomy, asked for like
 - A part made of texture patches (the atlas-painted packs) cannot take a material yet.
 - **new** `tests/unit/test_materials.py`; `tests/conftest.py`.
 
+## 2026-12-26 (a sound that is no movement)
+
+Asked: why an approved model answered 404. Its thing had a "beep" sound, and only movements such as walk and jump could be matched to a clip.
+
+- `src/etch/solid/sounds.py`: any other sound goes with a movement of its own name, or with none.
+- `tests/unit/test_solid_sounds.py`.
+
 ## 2026-12-26 (library filters and one review screen)
 
 **Filter the library by what a picture has, and review everything in one place**
