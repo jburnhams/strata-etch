@@ -120,10 +120,35 @@ def test_cast_seed_imports_regions_and_recolourable_parts(client: object, tmp_pa
 
     http = client
     assert isinstance(http, TestClient)
-    for name in ("top hat", "glasses", "balloon", "chair", "bicycle", "drum"):
-        recoloured = http.get(f"/api/v1/pictures/{name}", params={"look": "child-vivid", "colour": "blue"})
-        assert recoloured.status_code == 200, (name, recoloured.text)
-        assert "#1565c0" in recoloured.text
+    cast_entries = json.loads(cast_path.read_text(encoding="utf-8"))
+    assert len(cast_entries) == 14
+    for entry in cast_entries:
+        name = entry["name"]
+        meta_resp = http.get(f"/api/v1/pictures/{name}/meta", params={"look": "child-vivid"})
+        assert meta_resp.status_code == 200, (name, meta_resp.text)
+        parts = meta_resp.json()["parts"]
+        assert any(p["main"] and p["any_colour"] for p in parts), (name, parts)
+
+        default_svg = http.get(
+            f"/api/v1/pictures/{name}",
+            params={"format": "svg", "background": "transparent", "look": "child-vivid"},
+        )
+        assert default_svg.status_code == 200, (name, default_svg.text)
+        blue_svg = http.get(
+            f"/api/v1/pictures/{name}",
+            params={"format": "svg", "background": "transparent", "look": "child-vivid", "colour": "blue"},
+        )
+        red_svg = http.get(
+            f"/api/v1/pictures/{name}",
+            params={"format": "svg", "background": "transparent", "look": "child-vivid", "colour": "red"},
+        )
+        for colour_resp in (blue_svg, red_svg):
+            assert colour_resp.status_code == 200, (name, colour_resp.text)
+            assert colour_resp.headers["content-type"].startswith("image/svg+xml"), (name, colour_resp.headers)
+        assert "#1565c0" in blue_svg.text, name
+        assert "#d32f2f" in red_svg.text, name
+        assert blue_svg.text != default_svg.text, name
+        assert red_svg.text != default_svg.text, name
 
     # Invalid regions or parts types are rejected cleanly.
     bad_svg = tmp_path / "dot.svg"

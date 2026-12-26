@@ -109,23 +109,29 @@ def _glb(
     cache: str,
     asked: ColourRequest,
     wanted: dict[str | None, str] | None = None,
+    texture: int | None = None,
 ) -> Response:
     """The model's file, painted as asked. A painted one is never kept for good: its parts can be declared again."""
     m = s.get_one(Model, model_id)
     path = library.web_glb_path(m.sha256, detail)
-    if not asked.asked() and not wanted:
+    if not asked.asked() and not wanted and texture is None:
         return FileResponse(path, media_type=GLB, headers={"Cache-Control": cache})
     with open(path, "rb") as f:
-        body, key = materials.paint_model(s, m, f.read(), asked, wanted or {})
+        body, key = materials.paint_model(s, m, f.read(), asked, wanted or {}, texture)
     return Response(body, media_type=GLB, headers={"Cache-Control": BY_NAME, "X-Etch-Colours": key})
 
 
 def _named_glb(
-    s: Session, model_id: int, detail: Level | None, asked: ColourRequest, wanted: dict[str | None, str]
+    s: Session,
+    model_id: int,
+    detail: Level | None,
+    asked: ColourRequest,
+    wanted: dict[str | None, str],
+    texture: int | None = None,
 ) -> Response:
     if asked.asked():
         model_id = colours.model_that_can(s, model_id, asked).id
-    return _glb(s, model_id, detail, BY_NAME, asked, wanted)
+    return _glb(s, model_id, detail, BY_NAME, asked, wanted, texture)
 
 
 def _still(sha256: str, look: thumbs.Look, size: int | None, detail: Level, cache: str) -> FileResponse:
@@ -343,9 +349,10 @@ def add_models(app: FastAPI) -> None:
         detail: Level | None = None,
         colour: str | None = None,
         material: str | None = None,
+        texture: int | None = None,
     ) -> Response:
         library.sha_of(s, model_id)  # a 404 before anything else
-        return _glb(s, model_id, detail, FOREVER, _asked(http, colour), _made_of(http, material))
+        return _glb(s, model_id, detail, FOREVER, _asked(http, colour), _made_of(http, material), texture)
 
     @app.put("/api/models/{model_id}/parts")
     def put_model_parts(model_id: int, parts: list[Part], s: DbSession) -> list[Part]:
@@ -463,8 +470,11 @@ def add_models(app: FastAPI) -> None:
         detail: Level | None = None,
         colour: str | None = None,
         material: str | None = None,
+        texture: int | None = None,
     ) -> Response:
-        return _named_glb(s, library.find(s, name, variant).id, detail, _asked(http, colour), _made_of(http, material))
+        return _named_glb(
+            s, library.find(s, name, variant).id, detail, _asked(http, colour), _made_of(http, material), texture
+        )
 
     @app.get("/api/v1/models/{name}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_named_still(
@@ -553,9 +563,10 @@ def add_models(app: FastAPI) -> None:
         detail: Level | None = None,
         colour: str | None = None,
         material: str | None = None,
+        texture: int | None = None,
     ) -> Response:
         model_id = library.of_concept(s, concept_id, variant).id
-        return _named_glb(s, model_id, detail, _asked(http, colour), _made_of(http, material))
+        return _named_glb(s, model_id, detail, _asked(http, colour), _made_of(http, material), texture)
 
     @app.get("/api/v1/concepts/{concept_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_concept_still(
@@ -580,9 +591,10 @@ def add_models(app: FastAPI) -> None:
         detail: Level | None = None,
         colour: str | None = None,
         material: str | None = None,
+        texture: int | None = None,
     ) -> Response:
         library.instance(s, model_id)
-        return _glb(s, model_id, detail, FOREVER, _asked(http, colour), _made_of(http, material))
+        return _glb(s, model_id, detail, FOREVER, _asked(http, colour), _made_of(http, material), texture)
 
     @app.get("/api/v1/instances/{model_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_instance_still(

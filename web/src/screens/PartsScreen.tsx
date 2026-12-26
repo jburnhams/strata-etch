@@ -22,6 +22,11 @@ const movesWords: Record<Part['moves'], string> = {
   chain: 'Chain',
   soft: 'Soft',
 }
+const turnWords: Record<Part['turn'], string> = {
+  clockwise: 'Clockwise',
+  anticlockwise: 'Anticlockwise',
+  either: 'Either way',
+}
 const pivoted: readonly Part['moves'][] = ['wheel', 'hinge', 'soft', 'chain']
 
 /** A part moving `moves` way, with what that way needs: a pivot in the middle, or a short slide, to be dragged into place. */
@@ -154,6 +159,19 @@ function Editor({ id, box, saved }: { id: number; box: number[]; saved: TagsOut 
                 {part.name}
                 {part.parent ? <span className="text-muted-foreground"> on {part.parent}</span> : null}
               </span>
+              {part.moves === 'wheel' && (
+                <NativeSelect
+                  aria-label={`Which way ${part.name} turns`}
+                  value={part.turn}
+                  onChange={e => change(part.name, p => ({ ...p, turn: e.target.value as Part['turn'] }))}
+                >
+                  {Object.entries(turnWords).map(([turn, word]) => (
+                    <option key={turn} value={turn}>
+                      {word}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
               {part.parent ? (
                 <NativeSelect
                   aria-label={`How ${part.name} moves`}

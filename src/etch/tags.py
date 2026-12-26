@@ -20,6 +20,7 @@ from etch import pieces
 from etch.models import PartTags, Picture
 
 Moves = Literal["body", "attached", "still", "wheel", "hinge", "slider", "chain", "soft"]
+Turn = Literal["clockwise", "anticlockwise", "either"]
 _PIVOTED = ("wheel", "hinge", "soft", "chain")
 STATUSES = ("candidate", "approved", "rejected")
 
@@ -32,6 +33,7 @@ class Part(ApiModel):
     pivot: tuple[float, float] | None = Field(default=None, description="drawing units; where it turns about")
     limits: tuple[float, float] | None = Field(default=None, description="degrees from the drawn pose, hinge and soft")
     travel: tuple[float, float] | None = Field(default=None, description="a slider's far end, from where it is drawn")
+    turn: Turn = Field(default="either", description="which way a wheel goes round, as seen on screen")
 
     @model_validator(mode="after")
     def _has_what_it_needs(self) -> "Part":
@@ -207,7 +209,7 @@ def declared(drawing: str) -> Tags | None:
     """The parts a drawing says it has, or None when it says nothing: how the drawing agent tags as it draws.
 
     `data-moves` on a shape or `<g>` marks a part named by its `id`, with `data-pivot="x y"`, `data-limits="low high"` and
-    `data-travel="dx dy"` as the way of moving needs. It hangs from the marked element around it, or from the id in
+    `data-travel="dx dy"` as the way of moving needs; a wheel may say `data-turn="clockwise"` or "anticlockwise". It hangs from the marked element around it, or from the id in
     `data-on`, else from the body. Coordinates are the drawing's. ValueError when what it says does not make sense."""
     root, found = pieces.cut(drawing)
     marked = [e for e in root.iter() if e.get("data-moves")]
@@ -242,6 +244,7 @@ def declared(drawing: str) -> Tags | None:
                     "pivot": pair(element, "data-pivot"),
                     "limits": pair(element, "data-limits"),
                     "travel": pair(element, "data-travel"),
+                    "turn": element.get("data-turn") or "either",
                 }
             )
         )
@@ -277,7 +280,10 @@ def set_status(db: Session, tags_id: int, status: str, note: str = "") -> TagsOu
 def _frames(part: Part) -> str:
     """One second of each way of moving, for looking at: not physics."""
     if part.moves == "wheel":
-        return "from{transform:rotate(0deg)}to{transform:rotate(360deg)}"
+        if part.turn == "either":  # round one way and back
+            return "0%,100%{transform:rotate(0deg)}50%{transform:rotate(360deg)}"
+        degrees = 360 if part.turn == "clockwise" else -360
+        return f"from{{transform:rotate(0deg)}}to{{transform:rotate({degrees}deg)}}"
     if part.moves == "slider" and part.travel:
         return (
             f"0%,100%{{transform:translate(0,0)}}50%{{transform:translate({part.travel[0]:g}px,{part.travel[1]:g}px)}}"

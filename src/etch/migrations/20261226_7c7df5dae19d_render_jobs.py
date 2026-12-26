@@ -1,7 +1,7 @@
 """render jobs
 
 Revision ID: 7c7df5dae19d
-Revises: c91d5a2f7b34
+Revises: a4f7d19c6e52
 Create Date: 2026-12-26 20:27:59.345255
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "7c7df5dae19d"
-down_revision: str | Sequence[str] | None = "c91d5a2f7b34"
+down_revision: str | Sequence[str] | None = "a4f7d19c6e52"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

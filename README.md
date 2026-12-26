@@ -23,7 +23,7 @@ separate pieces is cut apart, without changing the stored drawing). A set of tag
 and parts that are `attached` to their parent, `still` against the stage, or a `wheel`, `hinge`, `slider`, `chain` or `soft`
 part moving on it about a pivot. Anything left out belongs to the body. `etch tags add tags.json --picture ID --source NAME`
 proposes a set, `etch tags svg N -o test.svg` writes a test motion to look at, and `etch tags approve N` accepts it. The same
-is at `/api/pictures/{id}/elements`, `/api/pictures/{id}/tags` and `/api/tags`. A drawing can also say its own parts: `data-moves` on a shape or group (with `data-pivot`, `data-limits`, `data-travel`, `data-on`), which `tags.declared` reads. A drawing arriving from the drawing agent with these is proposed as a candidate set.
+is at `/api/pictures/{id}/elements`, `/api/pictures/{id}/tags` and `/api/tags`. A drawing can also say its own parts: `data-moves` on a shape or group (with `data-pivot`, `data-limits`, `data-travel`, `data-turn` for which way a wheel goes, `data-on`), which `tags.declared` reads. A drawing arriving from the drawing agent with these is proposed as a candidate set.
 
 A thing's real `width` in metres and its `lift` belong with its physics. They are recorded; the baker does not use them yet.
 
@@ -90,6 +90,8 @@ uv run etch models export chair --format obj -o out/
 ```
 
 The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
+
+Materials with a surface are baked onto the model's own shape, so no tile repeats: `…/model.glb?material=oak&texture=256` (128, 256 or 512 take seconds on a CPU; 1024 and 2048 take minutes and are made when first asked for). Each is kept and served as a file after that; `etch materials bake [ID ...] [--size N]` makes the small ones ahead. The baker is [Infinigen](https://github.com/princeton-vl/infinigen), which needs Python 3.11 of its own (`python3.11 -m venv DIR && DIR/bin/pip install infinigen==1.27.0`, about 2 GB); `ETCH_INFINIGEN_PYTHON` names that Python. Without it, `texture=` answers 400. `RUN_INFINIGEN=DIR/bin/python` also runs the one test that uses the real baker.
 
 In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
 

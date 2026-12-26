@@ -13,6 +13,31 @@ Asked: a looks page with collections, a few scenes to try them on, and a Render 
 - A look's settings are sent by the API but not shown yet: they arrive as sliders with the live view.
 - **new** `tests/unit/test_solid_looks.py`, `web/tests/integration/LooksScreen.test.tsx`; `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
 
+## 2026-12-26 (recolourable parts for all Silly Theatre cast SVGs)
+
+Asked: `crown?colour=blue` failed because only 6 of the 14 cast SVGs declared recolourable parts.
+
+- `src/etch/seeds/cast.json`: added `main: true, any_colour: true` `parts` to the 8 remaining entries (`bear`, `frog`, `duck`, `cat`, `elephant`, `crown`, `shortcake`, `apple`) so all 14 cast SVGs support `?colour=`.
+- `tests/unit/test_importer.py`: verified every entry in `cast.json` exposes a main `any_colour` part and returns `#1565c0` for `colour=blue` and `#d32f2f` for `colour=red`.
+
+## 2026-12-26 (which way a wheel turns)
+
+Asked: the bicycle goes backwards; rotation needs a direction.
+
+- `tags.py`: a part has `turn` (`clockwise`, `anticlockwise`, `either`, the default), read from `data-turn` too; the preview follows it, and `either` goes round and back.
+- `web/src/screens/PartsScreen.tsx`: a direction for each wheel.
+
+## 2026-12-26 (textured materials, baked on request)
+
+**A model's part can be asked for in a material with a surface, without a repeating tile.** Asked for small sizes made ahead and high quality on demand.
+
+- **new** `src/etch/textures.py`: sizes, the cache (by the painted file, recipes and size, one bake of a thing at a time) and the run of the baker under `ETCH_INFINIGEN_PYTHON`.
+- **new** `src/etch/bake_worker.py`: unwraps each named part and bakes an Infinigen shader preset's colour, roughness and relief into the GLB. Type checkers cannot read Blender, so it is checked by running it.
+- `src/etch/materials.py`, **new** `migrations/20261226_a4f7d19c6e52_material_recipes.py`: a look may name a recipe; `GET /api/v1/materials` says which are `textured`; `bake_ahead`.
+- `src/etch/seeds/materials.json`: recipes for oak, pine, walnut, birch, leather, marble, brick, cotton and wool.
+- `src/etch/solid/api.py`: `texture=` on the model.glb routes. `src/etch/cli.py`: `etch materials bake`. `src/etch/settings.py`: `ETCH_INFINIGEN_PYTHON`.
+- **new** `tests/unit/test_textures.py`, `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
+
 ## 2026-12-26 (materials for models)
 
 Asked: a materials library with properties that link to taxonomy, asked for like colours.

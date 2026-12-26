@@ -151,3 +151,30 @@ def test_the_api_and_command_line(tmp_path, capsys):
     assert cli.main(["tags", "approve", "2"]) == 0
     assert cli.main(["tags", "svg", "2", "-o", str(tmp_path / "p.svg")]) == 0
     assert cli.main(["tags", "list", "--picture", str(ball)]) == 0
+
+
+@pytest.mark.parametrize(
+    ("turn", "drawn"),
+    [
+        ("clockwise", "rotate(360deg)}"),
+        ("anticlockwise", "rotate(-360deg)}"),
+        ("either", "50%{transform:rotate(360deg)}"),
+    ],
+)
+def test_a_wheel_goes_the_way_it_says(turn, drawn):
+    said = parts()
+    said.parts[1].turn = turn
+    said.parts[2].turn = turn
+    assert drawn in tags.animate(CART, tags._complete(said, 3))
+
+
+def test_a_drawing_says_which_way_its_wheel_goes():
+    drawing = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
+        '<circle id="w" data-moves="wheel" data-pivot="10 10" data-turn="anticlockwise" cx="10" cy="10" r="5"/></svg>'
+    )
+    said = tags.declared(drawing)
+    assert said is not None
+    assert said.parts[1].turn == "anticlockwise"
+    with pytest.raises(ValueError, match="clockwise"):
+        tags.declared(drawing.replace("anticlockwise", "Backwards"))

@@ -3433,6 +3433,8 @@ export interface components {
             roughness: number;
             /** Status */
             status: string;
+            /** Textured */
+            textured: boolean;
         };
         /**
          * OtherPicture
@@ -4888,6 +4890,13 @@ export interface components {
                 number,
                 number
             ] | null;
+            /**
+             * Turn
+             * @description which way a wheel goes round, as seen on screen
+             * @default either
+             * @enum {string}
+             */
+            turn: "clockwise" | "anticlockwise" | "either";
         };
         /** Part */
         "etch__tags__Part-Output": {
@@ -4926,6 +4935,13 @@ export interface components {
                 number,
                 number
             ] | null;
+            /**
+             * Turn
+             * @description which way a wheel goes round, as seen on screen
+             * @default either
+             * @enum {string}
+             */
+            turn: "clockwise" | "anticlockwise" | "either";
         };
         /** TagsIn */
         etch__tags__TagsIn: {
@@ -5814,6 +5830,7 @@ export interface operations {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
                 material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -7708,6 +7725,7 @@ export interface operations {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
                 material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -8007,6 +8025,7 @@ export interface operations {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
                 material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {
@@ -8726,6 +8745,7 @@ export interface operations {
                 detail?: ("full" | "medium" | "low") | null;
                 colour?: string | null;
                 material?: string | null;
+                texture?: number | null;
             };
             header?: never;
             path: {

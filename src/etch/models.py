@@ -491,6 +491,7 @@ class MaterialLook(Base):
     colour: Mapped[str] = mapped_column(String(7))
     metallic: Mapped[float] = mapped_column(Float)
     roughness: Mapped[float] = mapped_column(Float)
+    recipe: Mapped[str | None] = mapped_column(String(100), default=None)  # a shader preset (`textures`)
     status: Mapped[str] = mapped_column(String(20), default="candidate")
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), init=False
