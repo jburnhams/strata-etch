@@ -12,7 +12,7 @@ The web app's **Review** screen (`/review`) takes the waiting pictures one at a 
 
 A picture can declare parts that may be recoloured (`etch parts ID parts.json`, or `PUT /api/pictures/{id}/parts`; the format is `strata_python.colours.Part`). The picture routes then take `?colour=blue&colour.buttons=green`, as names or `#` values: a concept answers with a picture that can be them, and a colour a part cannot be is a 400 saying what it can. `GET /api/v1/colours?colour=red&concept=ID...` lists what is or could be red. The drawing itself never changes. 3D models do the same: a part names materials of the GLB, or, where the colour is a patch of a texture atlas, those patches (`swatches`; [docs/parts/](docs/parts/) has the KayKit sofas), `PUT /api/models/{id}/parts` declares them, every `model.glb` route takes the same parameters, and `/api/v1/colours?kind=model` lists them. Stills and exports are as made. The colour names are a short list in `colours.py` until strata-taxonomy serves them.
 
-`etch propose-parts --sheet proposals.html` proposes a recolourable body for every approved picture without one, by rule: strata-taxonomy says which colours the thing may be, and the drawing is offered only when one hue clearly is its body. Look the sheet over, then run it again with `--apply` (`--leave ID` for each one that is wrong).
+`etch propose-parts --sheet proposals.html` proposes a recolourable body for every approved picture without one, by rule: strata-taxonomy says which colours the thing may be, and the drawing is offered only when one hue clearly is its body. Look the sheet over, then run it again with `--apply` (`--only FILE` of the ids you accept, or `--leave ID` for each one that is wrong).
 
 ## Tags for moving parts
 

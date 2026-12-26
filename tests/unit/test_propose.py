@@ -64,3 +64,9 @@ def test_no_transaction_is_left_open_while_drawings_are_measured(library: Sessio
         return [Colouring(i, True) for i in ids]
 
     assert propose.propose(library, colouring)
+
+
+def test_only_what_was_looked_over_is_declared(library: Session) -> None:
+    found = propose.propose(library, lambda ids: [Colouring(i, True) for i in ids])
+    offered = [p.asset_id for p in found if p.part]
+    assert propose.apply(library, found, only={offered[0]}) == offered[:1]

@@ -7,6 +7,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 The first live run died with an idle-in-transaction timeout.
 
 - `src/etch/propose.py`: the pictures are read and the transaction ended before the drawings are measured.
+- `propose.py`, `cli.py`, `README.md`: `--only FILE` declares nothing but the ids that were looked over.
 - `tests/unit/test_propose.py`.
 
 ## 2026-12-26 (propose paintable parts)

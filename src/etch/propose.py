@@ -150,11 +150,14 @@ def propose(
     return out
 
 
-def apply(db: Session, proposals: Sequence[Proposal], leave: Collection[int] = ()) -> list[int]:
-    """Declare the proposed parts, except for the assets in `leave`; the ids changed."""
+def apply(
+    db: Session, proposals: Sequence[Proposal], leave: Collection[int] = (), only: Collection[int] | None = None
+) -> list[int]:
+    """Declare the proposed parts, except for the assets in `leave`, and of `only` when given: the ones somebody has
+    looked over, so that a proposal made since is not declared unseen. The ids changed."""
     done: list[int] = []
     for p in proposals:
-        if p.part is not None and p.asset_id not in leave:
+        if p.part is not None and p.asset_id not in leave and (only is None or p.asset_id in only):
             set_parts(db, p.asset_id, [p.part])
             done.append(p.asset_id)
     return done
