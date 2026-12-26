@@ -19,6 +19,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from xml.sax.saxutils import quoteattr
 
 from pydantic import Field, model_validator
 from sqlalchemy import select
@@ -33,6 +34,10 @@ SVG = "http://www.w3.org/2000/svg"
 TIMEOUT_S = 60
 HOLD_S = 1.2  # the rest at the end before it starts again
 STATUSES = ("candidate", "approved", "rejected")
+
+
+class AnimationFailed(RuntimeError):
+    """A tool or service an animation needs is missing or failed: node, ffmpeg or strata-models."""
 
 
 class Squash(ApiModel):
@@ -209,9 +214,9 @@ def set_rig(db: Session, picture_id: int, rig: Rig) -> Rig:
 def bake(scene: Scene, body: PhysicsBody) -> Motion:
     node = os.environ.get("ETCH_NODE") or shutil.which("node")
     if not node:
-        raise RuntimeError("Animating needs Node: install it, or set ETCH_NODE to the node program.")
+        raise AnimationFailed("Animating needs Node: install it, or set ETCH_NODE to the node program.")
     if not BAKER.is_file():
-        raise RuntimeError("The physics baker is not built: cd web && npm ci && npm run build:render")
+        raise AnimationFailed("The physics baker is not built: cd web && npm ci && npm run build:render")
     give = body.squash
     ask = {
         "scene": {
@@ -236,7 +241,7 @@ def bake(scene: Scene, body: PhysicsBody) -> Motion:
         check=False,
     )
     if done.returncode:
-        raise RuntimeError(f"The physics baker failed: {done.stderr.strip()[:500]}")
+        raise AnimationFailed(f"The physics baker failed: {done.stderr.strip()[:500]}")
     made = json.loads(done.stdout)
     return Motion(duration=round(made["keys"][-1][0] + HOLD_S, 3), keys=made["keys"], impacts=made["impacts"])
 
@@ -324,6 +329,15 @@ def svg(db: Session, animation_id: int) -> str:
     return compose(_picture(db, row.asset_id).svg, out.scene, out.physics, out.rig, out.motion)
 
 
+_OWN = ("viewBox", "width", "height", "id", "version", "preserveAspectRatio", "x", "y")
+
+
+def _inherited(drawing: str) -> str:
+    """The attributes on the drawing's root that its shapes take from it (fill, stroke, font), to put round them again."""
+    root = ET.fromstring(drawing)  # noqa: S314 - a drawing this library stored
+    return "".join(f" {k}={quoteattr(v)}" for k, v in root.attrib.items() if k not in _OWN and not k.startswith("{"))
+
+
 def _text(elements: list[ET.Element]) -> str:
     return "".join(ET.tostring(e, encoding="unicode").replace(f' xmlns="{SVG}"', "").strip() for e in elements)
 
@@ -340,9 +354,7 @@ class _Art:
         assert rig.radius is not None  # noqa: S101
         self.radius = body.radius * scene.pixels_per_metre
         self.place = f"scale({self.radius / rig.radius:.5f}) translate({-rig.x:g} {-rig.y:g})"
-        root = ET.fromstring(drawing)  # noqa: S314 - a drawing this library stored
-        font = root.get("font-family")
-        self.family = f' font-family="{font}"' if font else ""
+        self.inherited = _inherited(drawing)
         self.scene = scene
 
     def shade(self, y: float) -> tuple[float, float]:
@@ -354,13 +366,13 @@ class _Art:
         """The stage, with the attributes (`id="..."` or `transform="..."`) of each moving group."""
         scene, r = self.scene, self.radius
         return (
-            f'<svg xmlns="{SVG}" viewBox="0 0 {scene.width} {scene.height}" width="{scene.width}" height="{scene.height}"{self.family}>'
+            f'<svg xmlns="{SVG}" viewBox="0 0 {scene.width} {scene.height}" width="{scene.width}" height="{scene.height}">'
             f"{style}{self.definitions}"
             f'<rect width="{scene.width}" height="{scene.height}" fill="{scene.background}"/>'
             f'<rect y="{scene.floor}" width="{scene.width}" height="{max(0, scene.height - scene.floor)}" fill="{scene.ground}"/>'
             f'<ellipse {shadow} rx="{r * 0.9:.1f}" ry="{r * 0.16:.1f}" fill="#000000"/>'
-            f'<g {move}><g {give}><g {turn}><g transform="{self.place}">{self.moving}</g></g>'
-            f'<g transform="{self.place}">{self.lit}</g></g></g></svg>'
+            f'<g {move}><g {give}><g {turn}><g transform="{self.place}"><g{self.inherited}>{self.moving}</g></g></g>'
+            f'<g transform="{self.place}"><g{self.inherited}>{self.lit}</g></g></g></g></svg>'
         )
 
 

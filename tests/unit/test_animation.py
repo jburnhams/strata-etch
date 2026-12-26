@@ -232,3 +232,47 @@ def test_a_rig_is_one_way_of_moving_and_physics_must_suit_it():
         animation.set_physics(s, ball, animation.PhysicsBody(mass=1, length=1))
         with pytest.raises(ValueError, match="needs a radius"):
             animation.create(s, animation.AnimationIn(picture_id=ball, name="x"))
+
+
+def test_what_the_drawing_takes_from_its_root_goes_with_its_shapes():
+    outlined = BALL.replace(
+        'viewBox="0 0 512 512"', 'viewBox="0 0 512 512" fill="none" font-family="&quot;A&amp;B&quot;, serif"'
+    )
+    motion = animation.Motion(duration=1, keys=[(0, 10, 10, 0)], impacts=[])
+    drawn = animation.compose(outlined, animation.Scene(), BODY, RIG, motion)
+    inner = ET.fromstring(drawn).findall(".//*[@fill='none']")  # noqa: S314 - our own drawing
+    assert [g.get("font-family") for g in inner] == ['"A&B", serif'] * 2
+
+
+def test_a_body_that_does_not_bounce_still_lands_and_one_still_spinning_is_not_at_rest():
+    dead = BODY.model_copy(update={"restitution": 0.0})
+    assert len(animation.bake(animation.Scene(vx=0, spin=0), dead).impacts) == 1
+    ice = BODY.model_copy(update={"friction": 0.0, "angular_damping": 0.0, "restitution": 0.0})
+    assert animation.bake(animation.Scene(vx=0, spin=20, seconds=3, y=0.2), ice).duration > 3
+    far = animation.bake(animation.Scene(x=500, vx=0, spin=0, y=0.5), BODY)
+    assert far.keys[-1][2] == pytest.approx(540 - 54, abs=1)
+
+
+def test_a_take_made_again_is_the_one_played_and_a_missing_tool_is_said(client: TestClient, monkeypatch):
+    ball = picture()
+    with db.session() as s:
+        concept = s.get_one(Asset, ball).concept_id
+        first = take()
+        other = first[:-200]
+        other = (
+            other[:4]
+            + (len(other) - 8).to_bytes(4, "little")
+            + other[8:40]
+            + (len(other) - 44).to_bytes(4, "little")
+            + other[44:]
+        )
+        animation_media.keep(s, concept, first, "a")
+        animation_media.keep(s, concept, other, "b")
+        again = animation_media.keep(s, concept, first, "a")
+        assert animation_media._latest(s, concept).id == again.id  # pyright: ignore[reportPrivateUsage]
+        animation.set_rig(s, ball, RIG)
+        animation.set_physics(s, ball, BODY)
+    monkeypatch.setenv("ETCH_NODE", "/nowhere/node")
+    monkeypatch.setattr(animation, "BAKER", animation.BAKER.with_name("gone.mjs"))
+    said = client.post("/api/animations", json={"picture_id": ball, "name": "x"})
+    assert (said.status_code, "not built" in said.json()["detail"]) == (503, True)
