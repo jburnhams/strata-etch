@@ -186,3 +186,49 @@ def test_a_sound_is_generated_by_strata_models(monkeypatch: pytest.MonkeyPatch, 
                 animation_media.generate(s, ball, "a knock")
         else:
             assert animation_media.generate(s, ball, "a knock", seed=3).source == "stable-audio, seed 3: a knock"
+
+
+SWING = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+    '<rect data-bg="1" width="64" height="64" fill="#ffffff"/><rect id="bar" x="4" y="4" width="56" height="6"/>'
+    '<rect id="rope" x="30" y="10" width="4" height="40"/><rect id="seat" x="20" y="50" width="24" height="6"/></svg>'
+)
+
+
+@pytest.mark.parametrize("depth", [False, True])
+def test_a_hinged_part_swings_and_the_rest_stays(depth: bool):
+    with db.session() as s:
+        importer.add_look(s, "vivid", "vivid", "", "")
+        swing = put_picture(s, "swing", "vivid", SWING, status="approved").id
+        hinge = animation.Hinge(x=32, y=10, moving=["rope", "seat"], depth=depth)
+        animation.set_rig(s, swing, animation.Rig(hinge=hinge))
+        animation.set_physics(s, swing, animation.PhysicsBody(mass=20, length=2, angular_damping=0.1))
+        scene = animation.Scene(seconds=6, angle=30)
+        made = animation.create(s, animation.AnimationIn(picture_id=swing, name="swinging", scene=scene))
+        drawn = animation.svg(s, made.id)
+    angles = [k[3] for k in made.motion.keys]
+    assert angles[0] == pytest.approx(30, abs=0.1)
+    assert min(angles) < -15  # it goes past the middle
+    assert max(abs(a) for a in angles[len(angles) // 2 :]) < 30  # and dies down
+    root = ET.fromstring(drawn)  # noqa: S314 - our own drawing
+    hung = [[e.get("id") for e in g] for g in root.findall("{http://www.w3.org/2000/svg}g")]
+    assert hung == [["rope"], ["seat"]]
+    assert ("scale(" in drawn) == depth
+    frames = list(animation.stills(SWING, made.scene, made.physics, made.rig, made.motion, 5))
+    assert len(frames) == int(made.motion.duration * 5)
+    assert len(set(frames)) > 10
+
+
+def test_a_rig_is_one_way_of_moving_and_physics_must_suit_it():
+    with pytest.raises(ValueError, match="either a radius or a hinge"):
+        animation.Rig(x=1, y=1)
+    ball = picture()
+    with db.session() as s:
+        animation.set_rig(s, ball, animation.Rig(hinge=animation.Hinge(x=256, y=0, moving=["skin"])))
+        animation.set_physics(s, ball, BODY)
+        with pytest.raises(ValueError, match="needs a length"):
+            animation.create(s, animation.AnimationIn(picture_id=ball, name="x"))
+        animation.set_rig(s, ball, RIG)
+        animation.set_physics(s, ball, animation.PhysicsBody(mass=1, length=1))
+        with pytest.raises(ValueError, match="needs a radius"):
+            animation.create(s, animation.AnimationIn(picture_id=ball, name="x"))

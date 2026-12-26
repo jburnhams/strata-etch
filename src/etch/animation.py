@@ -6,12 +6,13 @@
   keyframes and impact events, so nothing that plays it needs a physics engine. Sound and video are
 `animation_media`'s.
 
-The stored picture is never changed: the animated SVG is composed from it when asked for. Only one round body falling,
-bouncing and rolling on a flat floor is baked today; joints and other shapes are not."""
+The stored picture is never changed: the animated SVG is composed from it when asked for. Two things are baked: a round body falling,
+bouncing and rolling on a flat floor, and part of a drawing swinging from one hinge."""
 
 import bisect
 import datetime
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -19,7 +20,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
@@ -43,7 +44,8 @@ class Squash(ApiModel):
 
 
 class PhysicsBody(ApiModel):
-    radius: float = Field(gt=0.005, le=5, description="metres")
+    radius: float | None = Field(default=None, gt=0.005, le=5, description="metres, of a round thing")
+    length: float | None = Field(default=None, gt=0.05, le=50, description="metres from the pivot, of a hanging thing")
     mass: float = Field(gt=0, le=1000, description="kilograms")
     friction: float = Field(default=0.6, ge=0, le=2)
     restitution: float = Field(default=0.8, ge=0, le=1, description="bounciness")
@@ -52,14 +54,34 @@ class PhysicsBody(ApiModel):
     squash: Squash | None = None
 
 
-class Rig(ApiModel):
-    """The body's circle in the drawing's own units, and the shapes that must not turn or squash with it being lit from
-    one side: a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1` is the last)."""
+class Hinge(ApiModel):
+    """Where part of a drawing hangs from, in the drawing's units, and which top-level shapes hang there."""
 
     x: float
     y: float
-    radius: float = Field(gt=0)
+    moving: list[int | str] = Field(min_length=1, max_length=200)
+    depth: bool = Field(
+        default=False,
+        description="it swings towards and away from the viewer (a swing seen from the front), not across the picture",
+    )
+
+
+class Rig(ApiModel):
+    """How a drawing moves: either a whole round body (`x`, `y`, `radius`: its circle in the drawing's own units) or a
+    `hinge`. A shape is named by a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1`
+    is the last). `fixed` shapes of a round body do not turn or squash with it, being lit from one side."""
+
+    x: float = 0
+    y: float = 0
+    radius: float | None = Field(default=None, gt=0)
     fixed: list[int | str] = Field(default_factory=list[int | str], max_length=50)
+    hinge: Hinge | None = None
+
+    @model_validator(mode="after")
+    def _one_way(self) -> "Rig":
+        if (self.radius is None) == (self.hinge is None):
+            raise ValueError("A rig has either a radius or a hinge.")
+        return self
 
 
 class Scene(ApiModel):
@@ -76,6 +98,7 @@ class Scene(ApiModel):
     vx: float = 0.55
     vy: float = 0
     spin: float = -1
+    angle: float = Field(default=35, ge=-80, le=80, description="degrees a hanging thing is let go from")
     background: str = Field(default="#ffffff", pattern=r"^#[0-9a-fA-F]{6}$")
     ground: str = Field(default="#e8eef4", pattern=r"^#[0-9a-fA-F]{6}$")
 
@@ -177,7 +200,7 @@ def _split(shapes: list[ET.Element], fixed: list[int | str]) -> tuple[list[ET.El
 
 def set_rig(db: Session, picture_id: int, rig: Rig) -> Rig:
     picture = _picture(db, picture_id)
-    _split(_shapes(picture.svg)[1], rig.fixed)
+    _split(_shapes(picture.svg)[1], rig.hinge.moving if rig.hinge else rig.fixed)
     picture.rig = rig.model_dump(mode="json")
     db.commit()
     return rig
@@ -192,11 +215,11 @@ def bake(scene: Scene, body: PhysicsBody) -> Motion:
     give = body.squash
     ask = {
         "scene": {
-            **{k: getattr(scene, k) for k in ("floor", "gravity", "seconds", "x", "y", "vx", "vy", "spin")},
+            **{k: getattr(scene, k) for k in ("floor", "gravity", "seconds", "x", "y", "vx", "vy", "spin", "angle")},
             "pixelsPerMetre": scene.pixels_per_metre,
         },
         "physics": {
-            **{k: getattr(body, k) for k in ("radius", "mass", "friction", "restitution")},
+            **{k: getattr(body, k) for k in ("radius", "length", "mass", "friction", "restitution")},
             "linearDamping": body.linear_damping,
             "angularDamping": body.angular_damping,
             "squash": give
@@ -239,6 +262,13 @@ def create(db: Session, ask: AnimationIn) -> AnimationOut:
     if picture.rig is None:
         raise ValueError(f"Picture {picture.id} has no rig: set one first.")
     body = physics_of(db, picture.id)
+    rig = Rig.model_validate(picture.rig)
+    if rig.hinge and body.length is None:
+        raise ValueError("A hinged picture's physics needs a length, from the pivot to its weight.")
+    if not rig.hinge and body.radius is None:
+        raise ValueError("A round body's physics needs a radius.")
+    # Only what this way of moving uses, so the baker cannot take the other.
+    body = body.model_copy(update={"radius": None} if rig.hinge else {"length": None})
     row = Animation(
         asset_id=picture.id,
         name=ask.name,
@@ -306,6 +336,8 @@ class _Art:
         definitions, shapes = _shapes(drawing)
         moving, lit = _split(shapes, rig.fixed)
         self.definitions, self.moving, self.lit = _text(definitions), _text(moving), _text(lit)
+        assert body.radius is not None  # noqa: S101 - a round body: `create` saw to it
+        assert rig.radius is not None  # noqa: S101
         self.radius = body.radius * scene.pixels_per_metre
         self.place = f"scale({self.radius / rig.radius:.5f}) translate({-rig.x:g} {-rig.y:g})"
         root = ET.fromstring(drawing)  # noqa: S314 - a drawing this library stored
@@ -375,12 +407,65 @@ def still(art: _Art, motion: Motion, squash: list[tuple[float, float]], t: float
 
 
 def stills(drawing: str, scene: Scene, body: PhysicsBody, rig: Rig, motion: Motion, fps: int) -> Iterator[str]:
+    if rig.hinge:
+        for n in range(int(motion.duration * fps)):
+            (angle,) = _at([(k[0], k[3]) for k in motion.keys], n / fps)
+            yield _hung(drawing, rig.hinge, _swung(rig.hinge, angle))
+        return
     art, squash = _Art(drawing, scene, body, rig), _squash(motion)
     for n in range(int(motion.duration * fps)):
         yield still(art, motion, squash, n / fps)
 
 
+def _swung(hinge: Hinge, angle: float) -> str:
+    """The SVG transform of a hanging part at `angle` degrees. Towards the viewer it is seen as shorter and, on the near
+    side, a little bigger."""
+    if not hinge.depth:
+        move = f"rotate({angle:.2f})"
+    else:
+        a = math.radians(angle)
+        near = 1 + 0.18 * math.sin(a)
+        move = f"scale({near:.4f} {near * math.cos(a):.4f})"
+    return f"translate({hinge.x:g} {hinge.y:g}) {move} translate({-hinge.x:g} {-hinge.y:g})"
+
+
+def _hung(drawing: str, hinge: Hinge, transform: str, style: str = "") -> str:
+    """The drawing itself with its hanging shapes, in their place in the drawing order, under `transform`."""
+    ET.register_namespace("", SVG)
+    root = ET.fromstring(drawing)  # noqa: S314 - a drawing this library stored
+    _, shapes = _shapes(drawing)
+    moving = {ET.tostring(e) for e in _split(shapes, hinge.moving)[1]}
+    for n, shape in enumerate(list(root)):
+        if ET.tostring(shape) in moving:
+            group = ET.Element(f"{{{SVG}}}g", {"class": "etch-hung"} | ({"transform": transform} if transform else {}))
+            root.remove(shape)
+            group.append(shape)
+            root.insert(n, group)
+    text = ET.tostring(root, encoding="unicode")
+    head = text.index(">") + 1
+    return text[:head] + style + text[head:]
+
+
 def compose(drawing: str, scene: Scene, body: PhysicsBody, rig: Rig, motion: Motion) -> str:
+    if rig.hinge:
+        h = rig.hinge
+
+        # CSS turns about the pivot with `transform-origin`, so each key is only the turn or the foreshortening.
+        def rule(angle: float) -> str:
+            if not h.depth:
+                return f"transform:rotate({angle}deg)"
+            a = math.radians(angle)
+            near = 1 + 0.18 * math.sin(a)
+            return f"transform:scale({near:.4f},{near * math.cos(a):.4f})"
+
+        total = motion.duration
+        steps = "".join(f"{100 * k[0] / total:.3f}%{{{rule(k[3])}}}" for k in motion.keys)
+        css = (
+            f".etch-hung{{transform-origin:{h.x:g}px {h.y:g}px;animation:etch-swing {total}s linear infinite}}"
+            f"@keyframes etch-swing{{{steps}100%{{{rule(motion.keys[-1][3])}}}}}"
+            "@media (prefers-reduced-motion:reduce){.etch-hung{animation:none}}"
+        )
+        return _hung(drawing, h, "", f"<style>{css}</style>")
     art = _Art(drawing, scene, body, rig)
     total = motion.duration
     last = motion.keys[-1]

@@ -9,6 +9,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - `web/package.json`, `web/package-lock.json`: strata-react 3.16.1 (from ^3.12.0), which has the fix and the push and steer controls for anything on wheels that strata-threedee had (its PR 31). No code change here.
 **Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG. Sound and MP4 are not in yet.
 **Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG, and as MP4 with a generated impact sound.
+**Pictures that bounce.** Asked: after a trial with the beach ball, build animation, physics and sound into Etch. This is the first step: physics, rigs and baked animations served as animated SVG, and as MP4 with a generated impact sound. A round thing bounces; part of a drawing swings from a hinge.
 
 - **new** `src/etch/animation.py`: physics records linked to assets and shared by a thing's assets, a picture's rig, baking a scene into keyframes and impact events, composing the moving SVG, approve and reject.
 - **new** `web/render/bake.ts` and `web/vite.bake.config.ts`: the Rapier 2D bake, built beside the picture renderer by `npm run build:render`. `web/package.json` adds `@dimforge/rapier2d-deterministic-compat`.
