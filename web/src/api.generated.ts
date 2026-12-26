@@ -1696,6 +1696,42 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * Hinge
+         * @description Where part of a drawing hangs from, in the drawing's units, and which top-level shapes hang there.
+         */
+        "Hinge-Input": {
+            /**
+             * Depth
+             * @description it swings towards and away from the viewer (a swing seen from the front), not across the picture
+             * @default false
+             */
+            depth: boolean;
+            /** Moving */
+            moving: (number | string)[];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * Hinge
+         * @description Where part of a drawing hangs from, in the drawing's units, and which top-level shapes hang there.
+         */
+        "Hinge-Output": {
+            /**
+             * Depth
+             * @description it swings towards and away from the viewer (a swing seen from the front), not across the picture
+             * @default false
+             */
+            depth: boolean;
+            /** Moving */
+            moving: (number | string)[];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
         /** Impact */
         Impact: {
             /** Seconds */
@@ -2541,6 +2577,11 @@ export interface components {
              */
             friction: number;
             /**
+             * Length
+             * @description metres from the pivot, of a hanging thing
+             */
+            length?: number | null;
+            /**
              * Linear Damping
              * @default 0.4
              */
@@ -2552,9 +2593,9 @@ export interface components {
             mass: number;
             /**
              * Radius
-             * @description metres
+             * @description metres, of a round thing
              */
-            radius: number;
+            radius?: number | null;
             /**
              * Restitution
              * @description bounciness
@@ -2576,6 +2617,11 @@ export interface components {
              */
             friction: number;
             /**
+             * Length
+             * @description metres from the pivot, of a hanging thing
+             */
+            length: number | null;
+            /**
              * Linear Damping
              * @default 0.4
              */
@@ -2587,9 +2633,9 @@ export interface components {
             mass: number;
             /**
              * Radius
-             * @description metres
+             * @description metres, of a round thing
              */
-            radius: number;
+            radius: number | null;
             /**
              * Restitution
              * @description bounciness
@@ -2992,32 +3038,48 @@ export interface components {
         };
         /**
          * Rig
-         * @description The body's circle in the drawing's own units, and the shapes that must not turn or squash with it being lit from
-         *     one side: a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1` is the last).
+         * @description How a drawing moves: either a whole round body (`x`, `y`, `radius`: its circle in the drawing's own units) or a
+         *     `hinge`. A shape is named by a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1`
+         *     is the last). `fixed` shapes of a round body do not turn or squash with it, being lit from one side.
          */
         "Rig-Input": {
             /** Fixed */
             fixed?: (number | string)[];
+            hinge?: components["schemas"]["Hinge-Input"] | null;
             /** Radius */
-            radius: number;
-            /** X */
+            radius?: number | null;
+            /**
+             * X
+             * @default 0
+             */
             x: number;
-            /** Y */
+            /**
+             * Y
+             * @default 0
+             */
             y: number;
         };
         /**
          * Rig
-         * @description The body's circle in the drawing's own units, and the shapes that must not turn or squash with it being lit from
-         *     one side: a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1` is the last).
+         * @description How a drawing moves: either a whole round body (`x`, `y`, `radius`: its circle in the drawing's own units) or a
+         *     `hinge`. A shape is named by a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1`
+         *     is the last). `fixed` shapes of a round body do not turn or squash with it, being lit from one side.
          */
         "Rig-Output": {
             /** Fixed */
             fixed: (number | string)[];
+            hinge: components["schemas"]["Hinge-Output"] | null;
             /** Radius */
-            radius: number;
-            /** X */
+            radius: number | null;
+            /**
+             * X
+             * @default 0
+             */
             x: number;
-            /** Y */
+            /**
+             * Y
+             * @default 0
+             */
             y: number;
         };
         /**
@@ -3025,6 +3087,12 @@ export interface components {
          * @description The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.
          */
         "Scene-Input": {
+            /**
+             * Angle
+             * @description degrees a hanging thing is let go from
+             * @default 35
+             */
+            angle: number;
             /**
              * Background
              * @default #ffffff
@@ -3098,6 +3166,12 @@ export interface components {
          * @description The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.
          */
         "Scene-Output": {
+            /**
+             * Angle
+             * @description degrees a hanging thing is let go from
+             * @default 35
+             */
+            angle: number;
             /**
              * Background
              * @default #ffffff

@@ -145,7 +145,9 @@ def video(db: Session, animation_id: int, fps: int = FPS) -> Path:
         frames.mkdir()
         stills = animation.stills(drawing, made.scene, made.physics, made.rig, made.motion, fps)
         for n, frame in enumerate(stills):
-            (frames / f"{n:05d}.png").write_bytes(render_svg_to_png(frame, width=made.scene.width, font_files=FONTS))
+            (frames / f"{n:05d}.png").write_bytes(
+                render_svg_to_png(frame, width=made.scene.width if made.rig.radius else 512, font_files=FONTS)
+            )
         part = Path(work) / "video.mp4"
         done = subprocess.run(  # noqa: S603 - our own files and flags
             [media.tool("ffmpeg"), "-v", "error", "-framerate", str(fps), "-i", str(frames / "%05d.png"), *audio,

@@ -14,9 +14,11 @@ type Ask = {
     vx: number
     vy: number
     spin: number
+    angle: number
   }
   physics: {
-    radius: number
+    radius: number | null
+    length: number | null
     mass: number
     friction: number
     restitution: number
@@ -34,6 +36,58 @@ await RAPIER.init()
 const { scene, physics } = JSON.parse(readFileSync(0, 'utf8')) as Ask
 const world = new RAPIER.World({ x: 0, y: -scene.gravity })
 world.timestep = STEP
+type Frame = [number, number, number, number]
+const scale = scene.pixelsPerMetre
+
+// Keyframes: only those a straight line cannot stand in for (0.6 px, 1.5 degrees).
+const round = (n: number) => Math.round(n * 1000) / 1000
+function thin(frames: Frame[]) {
+  const keep = new Set([0, frames.length - 1])
+  const spans: [number, number][] = [[0, frames.length - 1]]
+  while (spans.length) {
+    const [a, z] = spans.pop()!
+    let worst = 1
+    let at = -1
+    for (let i = a + 1; i < z; i++) {
+      const u = (i - a) / (z - a)
+      const off = (k: 1 | 2 | 3) => Math.abs(frames[i]![k] - (frames[a]![k] + u * (frames[z]![k] - frames[a]![k])))
+      const error = Math.max(off(1) / 0.6, off(2) / 0.6, off(3) / 1.5)
+      if (error > worst) [worst, at] = [error, i]
+    }
+    if (at >= 0) {
+      keep.add(at)
+      spans.push([a, at], [at, z])
+    }
+  }
+  return [...keep].sort((a, b) => a - b).map(i => frames[i]!.map(round))
+}
+
+// Something hung from a pivot: let go at the scene's angle and left to swing for the scene's seconds. Each key is the
+// time and, last, the angle from hanging straight, in degrees; x and y are unused.
+if (physics.length !== null) {
+  const start = (scene.angle * Math.PI) / 180
+  const pivot = world.createRigidBody(RAPIER.RigidBodyDesc.fixed())
+  const at = { x: physics.length * Math.sin(start), y: -physics.length * Math.cos(start) }
+  const weight = world.createRigidBody(
+    RAPIER.RigidBodyDesc.dynamic()
+      .setTranslation(at.x, at.y)
+      .setRotation(start)
+      .setAngularDamping(physics.angularDamping)
+      .setLinearDamping(physics.linearDamping),
+  )
+  world.createCollider(RAPIER.ColliderDesc.ball(0.05).setMass(physics.mass), weight)
+  world.createImpulseJoint(RAPIER.JointData.revolute({ x: 0, y: 0 }, { x: 0, y: physics.length }), pivot, weight, true)
+  const swung: Frame[] = []
+  for (let step = 0; step * STEP <= scene.seconds; step++) {
+    const p = weight.translation()
+    swung.push([step * STEP, 0, 0, (Math.atan2(p.x, -p.y) * 180) / Math.PI])
+    world.step()
+  }
+  process.stdout.write(JSON.stringify({ keys: thin(swung), impacts: [] }))
+  process.exit(0)
+}
+const radius = physics.radius!
+
 // The floor runs far past both edges of the stage; its top is at y = 0.
 world.createCollider(
   RAPIER.ColliderDesc.cuboid(100, 0.05).setTranslation(0, -0.05).setFriction(physics.friction).setRestitution(physics.restitution),
@@ -48,14 +102,12 @@ const ball = world.createRigidBody(
     .setCcdEnabled(true),
 )
 world.createCollider(
-  RAPIER.ColliderDesc.ball(physics.radius).setMass(physics.mass).setFriction(physics.friction).setRestitution(physics.restitution),
+  RAPIER.ColliderDesc.ball(radius).setMass(physics.mass).setFriction(physics.friction).setRestitution(physics.restitution),
   ball,
 )
 
-type Frame = [number, number, number, number]
 const frames: Frame[] = []
 const impacts: { t: number; speed: number; seconds: number; squash: number }[] = []
-const scale = scene.pixelsPerMetre
 let held = 0 // time added while the ball gives on impact
 let angle = 0
 let falling = 0
@@ -81,26 +133,7 @@ for (let step = 0; step * STEP <= scene.seconds; step++) {
   world.step()
 }
 
-// Only the keyframes a straight line cannot stand in for (0.6 px, 1.5 degrees).
-const keep = new Set([0, frames.length - 1])
-const spans: [number, number][] = [[0, frames.length - 1]]
-while (spans.length) {
-  const [a, z] = spans.pop()!
-  let worst = 1
-  let at = -1
-  for (let i = a + 1; i < z; i++) {
-    const u = (i - a) / (z - a)
-    const off = (k: 1 | 2 | 3) => Math.abs(frames[i]![k] - (frames[a]![k] + u * (frames[z]![k] - frames[a]![k])))
-    const error = Math.max(off(1) / 0.6, off(2) / 0.6, off(3) / 1.5)
-    if (error > worst) [worst, at] = [error, i]
-  }
-  if (at >= 0) {
-    keep.add(at)
-    spans.push([a, at], [at, z])
-  }
-}
-const round = (n: number) => Math.round(n * 1000) / 1000
-const keys = [...keep].sort((a, b) => a - b).map(i => frames[i]!.map(round))
+const keys = thin(frames)
 process.stdout.write(
   JSON.stringify({
     keys,

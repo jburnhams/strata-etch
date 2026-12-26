@@ -1179,6 +1179,91 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "Hinge-Input": {
+    "description": "Where part of a drawing hangs from, in the drawing's units, and which top-level shapes hang there.",
+    "properties": {
+     "depth": {
+      "default": false,
+      "description": "it swings towards and away from the viewer (a swing seen from the front), not across the picture",
+      "title": "Depth",
+      "type": "boolean"
+     },
+     "moving": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Moving",
+      "type": "array"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "moving"
+    ],
+    "title": "Hinge",
+    "type": "object"
+   },
+   "Hinge-Output": {
+    "description": "Where part of a drawing hangs from, in the drawing's units, and which top-level shapes hang there.",
+    "properties": {
+     "depth": {
+      "default": false,
+      "description": "it swings towards and away from the viewer (a swing seen from the front), not across the picture",
+      "title": "Depth",
+      "type": "boolean"
+     },
+     "moving": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Moving",
+      "type": "array"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "moving",
+     "depth"
+    ],
+    "title": "Hinge",
+    "type": "object"
+   },
    "Impact": {
     "properties": {
      "seconds": {
@@ -3128,6 +3213,20 @@
       "title": "Friction",
       "type": "number"
      },
+     "length": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.05,
+        "maximum": 50.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres from the pivot, of a hanging thing",
+      "title": "Length"
+     },
      "linear_damping": {
       "default": 0.4,
       "maximum": 10.0,
@@ -3143,11 +3242,18 @@
       "type": "number"
      },
      "radius": {
-      "description": "metres",
-      "exclusiveMinimum": 0.005,
-      "maximum": 5.0,
-      "title": "Radius",
-      "type": "number"
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.005,
+        "maximum": 5.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres, of a round thing",
+      "title": "Radius"
      },
      "restitution": {
       "default": 0.8,
@@ -3169,7 +3275,6 @@
      }
     },
     "required": [
-     "radius",
      "mass"
     ],
     "title": "PhysicsBody",
@@ -3191,6 +3296,20 @@
       "title": "Friction",
       "type": "number"
      },
+     "length": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.05,
+        "maximum": 50.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres from the pivot, of a hanging thing",
+      "title": "Length"
+     },
      "linear_damping": {
       "default": 0.4,
       "maximum": 10.0,
@@ -3206,11 +3325,18 @@
       "type": "number"
      },
      "radius": {
-      "description": "metres",
-      "exclusiveMinimum": 0.005,
-      "maximum": 5.0,
-      "title": "Radius",
-      "type": "number"
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.005,
+        "maximum": 5.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "metres, of a round thing",
+      "title": "Radius"
      },
      "restitution": {
       "default": 0.8,
@@ -3233,6 +3359,7 @@
     },
     "required": [
      "radius",
+     "length",
      "mass",
      "friction",
      "restitution",
@@ -4261,7 +4388,7 @@
     "type": "object"
    },
    "Rig-Input": {
-    "description": "The body's circle in the drawing's own units, and the shapes that must not turn or squash with it being lit from\none side: a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1` is the last).",
+    "description": "How a drawing moves: either a whole round body (`x`, `y`, `radius`: its circle in the drawing's own units) or a\n`hinge`. A shape is named by a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1`\nis the last). `fixed` shapes of a round body do not turn or squash with it, being lit from one side.",
     "properties": {
      "fixed": {
       "items": {
@@ -4278,30 +4405,44 @@
       "title": "Fixed",
       "type": "array"
      },
+     "hinge": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Hinge-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "radius": {
-      "exclusiveMinimum": 0.0,
-      "title": "Radius",
-      "type": "number"
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Radius"
      },
      "x": {
+      "default": 0,
       "title": "X",
       "type": "number"
      },
      "y": {
+      "default": 0,
       "title": "Y",
       "type": "number"
      }
     },
-    "required": [
-     "x",
-     "y",
-     "radius"
-    ],
     "title": "Rig",
     "type": "object"
    },
    "Rig-Output": {
-    "description": "The body's circle in the drawing's own units, and the shapes that must not turn or squash with it being lit from\none side: a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1` is the last).",
+    "description": "How a drawing moves: either a whole round body (`x`, `y`, `radius`: its circle in the drawing's own units) or a\n`hinge`. A shape is named by a top-level shape's `id`, or its place among the top-level shapes counting from 0 (`-1`\nis the last). `fixed` shapes of a round body do not turn or squash with it, being lit from one side.",
     "properties": {
      "fixed": {
       "items": {
@@ -4318,16 +4459,35 @@
       "title": "Fixed",
       "type": "array"
      },
+     "hinge": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Hinge-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "radius": {
-      "exclusiveMinimum": 0.0,
-      "title": "Radius",
-      "type": "number"
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Radius"
      },
      "x": {
+      "default": 0,
       "title": "X",
       "type": "number"
      },
      "y": {
+      "default": 0,
       "title": "Y",
       "type": "number"
      }
@@ -4336,7 +4496,8 @@
      "x",
      "y",
      "radius",
-     "fixed"
+     "fixed",
+     "hinge"
     ],
     "title": "Rig",
     "type": "object"
@@ -4344,6 +4505,14 @@
    "Scene-Input": {
     "description": "The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.",
     "properties": {
+     "angle": {
+      "default": 35,
+      "description": "degrees a hanging thing is let go from",
+      "maximum": 80.0,
+      "minimum": -80.0,
+      "title": "Angle",
+      "type": "number"
+     },
      "background": {
       "default": "#ffffff",
       "pattern": "^#[0-9a-fA-F]{6}$",
@@ -4431,6 +4600,14 @@
    "Scene-Output": {
     "description": "The stage in pixels and how the thing is thrown onto it, in metres from the left edge and up from the floor.",
     "properties": {
+     "angle": {
+      "default": 35,
+      "description": "degrees a hanging thing is let go from",
+      "maximum": 80.0,
+      "minimum": -80.0,
+      "title": "Angle",
+      "type": "number"
+     },
      "background": {
       "default": "#ffffff",
       "pattern": "^#[0-9a-fA-F]{6}$",
@@ -4524,6 +4701,7 @@
      "vx",
      "vy",
      "spin",
+     "angle",
      "background",
      "ground"
     ],
