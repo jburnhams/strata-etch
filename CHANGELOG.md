@@ -13,6 +13,15 @@ Asked: a looks page with collections, a few scenes to try them on, and a Render 
 - A look's settings are sent by the API but not shown yet: they arrive as sliders with the live view.
 - **new** `tests/unit/test_solid_looks.py`, `web/tests/integration/LooksScreen.test.tsx`; `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
 
+## 2026-12-26 (shared rigged standing animals and Silly Theatre 3D models)
+
+Asked: move the Potion Shop standing animal generator into `strata-etch` with optional headgear, expanded moves, multi-part colourable materials, 4 more animals, and 3D theatre models (opening curtain, MST3K silhouette audience, tomato, flat-material chair).
+
+- `src/etch/solid/importer.py`: added optional `Entry.parts` validated via `colours.Part`, `colours.check_parts`, and trial `colours.recolour_glb`, persisted on new `Model` rows and updated idempotently on matching `sha256`.
+- **new** `makers/{sculpt,moves,animals,theatre,build}.py`, `makers/README.md`: shared 29-bone SDF sculptor with clean flat Principled BSDF materials; pure-Python 20-move library (10 Potion Shop + 10 theatre moves); 14 standing animals (`goat`, `frog`, `toad`, `owl`, `penguin`, `hedgehog`, `bear`, `cow`, `fox`, `dragon`, `duck`, `cat`, `elephant`, `rabbit`) with `headgear: bool = False`; `theatre-stage.glb` (`open` clip), `theatre-audience.glb` (`idle`, `applause`, `boo` clips), `theatre-tomato.glb`, and `theatre-chair.glb`.
+- **new** `src/etch/solid/packs/animals.toml`, `src/etch/solid/packs/theatre.toml`: pack manifests with declarative `parts` (`toad` plain + `shopper`, other 13 `standing` + 9 `shopper`, `theatre stage`/`theatre audience` plain, `tomato`/`chair` variant `theatre`).
+- `tests/unit/test_solid_importer.py`, **new** `tests/unit/test_makers_moves.py`.
+
 ## 2026-12-26 (materials load on the live taxonomy)
 
 `etch materials load` failed: strata-taxonomy calls eleven of them "oak material", "glass material" and so on.
