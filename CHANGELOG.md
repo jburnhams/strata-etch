@@ -7,6 +7,18 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - `highlight=` colours seas as well as countries.
 - A named map may join its words with `+` (`map:uk+highlight=irish+sea`), for places that need one word.
 
+## 2026-12-26 (looks, scenes and renders)
+
+Asked: a looks page with collections, a few scenes to try them on, and a Render button on the model page that makes a high quality, high resolution server render in the selected look.
+
+- **new** `src/etch/solid/looks.py`, `solid/scenes.json`, `migrations/…_render_jobs.py`: looks from `strata_python.model3d.looks` drawn by wgpu in two queued workers (stills, renders). `models.py`, `server/app.py`, `solid/api.py`: the looks, scene, frames, sheet and render routes. No Blender is needed for any of them.
+- **new** web `screens/LooksScreen.tsx`, `DrawnLook.tsx`, `DrawnPicture.tsx`, `looks.ts`, `mocks/looks.ts`, `stories/looks.stories.tsx`; `ModelScreen.tsx` offers every look and a Render button; `routes.tsx`, `Layout.tsx`.
+- `pyproject.toml`: the `looks` extra of strata-python, from release 1.7.1. `ci.yml`: a software Vulkan driver.
+- Takes over the routes of the Blender-painted lamplit draft (never merged).
+- Live view: the large picture on the Looks page and a drawn look on a model page are strata-react's `LookViewer` (WebGPU), with the server's still behind it (`screens/LiveLook.tsx`). It does not play a model's movements. A look's settings are not adjustable yet.
+- The potion shop scene's camera is nearer (2.4).
+- **new** `tests/unit/test_solid_looks.py`, `web/tests/integration/LooksScreen.test.tsx`; `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
+
 ## 2026-12-27 (canonical colours from strata-taxonomy, live sizing default and shows-check)
 
 - `pyproject.toml`, `uv.lock`: upgraded `strata-python` to `>=1.7.0,<2`.
