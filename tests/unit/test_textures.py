@@ -2,6 +2,7 @@ import json
 import os
 import struct
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ from fastapi.testclient import TestClient
 from strata_python.colours import read_glb
 
 from etch import cli, db, materials, textures
+from etch.models import Model
 from tests.conftest import TestTaxonomy
 from tests.unit.test_colours import BODY, _flat_cars
 from tests.unit.test_materials import _known
@@ -106,6 +108,29 @@ def test_small_sizes_are_baked_ahead(
     assert [line.split()[0] for line in baker.read_text().splitlines()] == ["128", "256", "512"]
     assert cli.main(["materials", "bake", "3", "--size", "1024"]) == 1
     assert "out of memory" in capsys.readouterr().out
+
+
+def test_no_transaction_is_open_while_a_texture_bakes(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, baker: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _car(client, taxonomy, tmp_path)
+    bake = textures.bake
+    open_during: list[bool] = []
+    heard: list[str] = []
+    with db.session() as s:
+        m = s.get_one(Model, 3)
+        glb = client.get("/api/models/3/model.glb").content
+
+        def watched(body: bytes, recipes: Mapping[str, str], size: int) -> str:
+            open_during.append(s.in_transaction())
+            return bake(body, recipes, size)
+
+        monkeypatch.setattr(textures, "bake", watched)
+        failed = materials.bake_ahead(s, [(m, glb)], (128, 256, 1024), heard.append)
+    assert open_during == [False, False, False]
+    assert heard == failed
+    assert len(failed) == 1
+    assert "out of memory" in failed[0]
 
 
 @pytest.mark.skipif(

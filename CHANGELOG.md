@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27 (a long texture bake lost its database)
+
+Asked: `etch materials bake` stopped partway through 1,053 textures when Postgres dropped a connection left idle in a transaction, and its failures were only listed at the end.
+
+- `src/etch/materials.py`: the transaction ends before each bake (so for a request's on-demand bake too); `bake_ahead` reports each refusal as it happens.
+- `src/etch/cli.py`: prints each refusal at once.
+- `tests/unit/test_textures.py`: no transaction open during a bake.
+
 ## 2026-12-27 (recolourable cast SVGs for fox, penguin, and dragon)
 
 - **new** `src/etch/seeds/svg/cast/{fox,penguin,dragon}.svg`; updated `src/etch/seeds/cast.json`: added `child-vivid` recolourable cast SVGs (`fur`, `coat`, `scale` with `main: true, any_colour: true`) and regions for `fox`, `penguin`, and `dragon`, bringing `cast.json` to 17 entries.
