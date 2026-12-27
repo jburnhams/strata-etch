@@ -100,6 +100,66 @@
     ]
   },
   {
+    "name": "fox",
+    "heading": "fox",
+    "plural": "foxes",
+    "category": "animal",
+    "subject_group": "animal",
+    "ref": "seed:cast-fox",
+    "tags": ["animal", "puppet", "full-body"],
+    "svg": "svg/cast/fox.svg",
+    "regions": [
+      {"id": "head", "label": "head", "shape": "rect", "x0": 0.28, "y0": 0.16, "x1": 0.72, "y1": 0.42},
+      {"id": "eyes", "label": "eyes", "shape": "rect", "x0": 0.37, "y0": 0.30, "x1": 0.63, "y1": 0.38},
+      {"id": "mouth", "label": "mouth", "shape": "rect", "x0": 0.44, "y0": 0.40, "x1": 0.56, "y1": 0.47},
+      {"id": "hand", "label": "paw", "shape": "circle", "x": 0.73, "y": 0.74, "r": 0.06},
+      {"id": "feet", "label": "feet", "shape": "rect", "x0": 0.34, "y0": 0.85, "x1": 0.66, "y1": 0.94}
+    ],
+    "parts": [
+      {"id": "fur", "default": "#d96528", "shades": ["#b34a16", "#f08b4d"], "main": true, "any_colour": true}
+    ]
+  },
+  {
+    "name": "penguin",
+    "heading": "penguin",
+    "plural": "penguins",
+    "category": "animal",
+    "subject_group": "animal",
+    "ref": "seed:cast-penguin",
+    "tags": ["animal", "bird", "puppet", "full-body"],
+    "svg": "svg/cast/penguin.svg",
+    "regions": [
+      {"id": "head", "label": "head", "shape": "rect", "x0": 0.31, "y0": 0.17, "x1": 0.69, "y1": 0.41},
+      {"id": "eyes", "label": "eyes", "shape": "rect", "x0": 0.39, "y0": 0.29, "x1": 0.61, "y1": 0.36},
+      {"id": "mouth", "label": "beak", "shape": "rect", "x0": 0.44, "y0": 0.36, "x1": 0.56, "y1": 0.44},
+      {"id": "hand", "label": "flipper", "shape": "circle", "x": 0.72, "y": 0.64, "r": 0.07},
+      {"id": "feet", "label": "feet", "shape": "rect", "x0": 0.32, "y0": 0.84, "x1": 0.68, "y1": 0.94}
+    ],
+    "parts": [
+      {"id": "coat", "default": "#2f3645", "shades": ["#1f2430", "#495369"], "main": true, "any_colour": true}
+    ]
+  },
+  {
+    "name": "dragon",
+    "heading": "dragon",
+    "plural": "dragons",
+    "category": "animal",
+    "subject_group": "animal",
+    "ref": "seed:cast-dragon",
+    "tags": ["animal", "puppet", "full-body"],
+    "svg": "svg/cast/dragon.svg",
+    "regions": [
+      {"id": "head", "label": "head", "shape": "rect", "x0": 0.30, "y0": 0.18, "x1": 0.70, "y1": 0.43},
+      {"id": "eyes", "label": "eyes", "shape": "rect", "x0": 0.38, "y0": 0.30, "x1": 0.62, "y1": 0.37},
+      {"id": "mouth", "label": "snout", "shape": "rect", "x0": 0.41, "y0": 0.38, "x1": 0.59, "y1": 0.47},
+      {"id": "hand", "label": "claw", "shape": "circle", "x": 0.68, "y": 0.66, "r": 0.06},
+      {"id": "feet", "label": "feet", "shape": "rect", "x0": 0.34, "y0": 0.85, "x1": 0.66, "y1": 0.94}
+    ],
+    "parts": [
+      {"id": "scale", "default": "#4fa66c", "shades": ["#388251", "#78c992"], "main": true, "any_colour": true}
+    ]
+  },
+  {
     "name": "top hat",
     "heading": "top hat",
     "plural": "top hats",

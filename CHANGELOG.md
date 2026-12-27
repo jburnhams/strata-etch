@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27 (recolourable cast SVGs for fox, penguin, and dragon)
+
+- **new** `src/etch/seeds/svg/cast/{fox,penguin,dragon}.svg`; updated `src/etch/seeds/cast.json`: added `child-vivid` recolourable cast SVGs (`fur`, `coat`, `scale` with `main: true, any_colour: true`) and regions for `fox`, `penguin`, and `dragon`, bringing `cast.json` to 17 entries.
+- `README.md`: updated `cast.json` import count from 14 to 17.
+- `tests/unit/test_importer.py`: updated cast seed assertion from 14 to 17 entries, verifying default, `blue`, and `red` SVG recolouring for all 17.
+
 ## 2026-12-27: a map can colour in a sea or ocean
 
 - `highlight=` colours seas as well as countries.

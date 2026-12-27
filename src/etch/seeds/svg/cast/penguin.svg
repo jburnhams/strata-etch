@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g id="feet">
+    <path d="M168 464c0-20 22-32 46-32s44 12 44 32c-20 12-70 12-90 0z" fill="#f0822b"/>
+    <path d="M254 464c0-20 20-32 44-32s46 12 46 32c-20 12-70 12-90 0z" fill="#f0822b"/>
+    <path d="M188 452c14-6 36-6 48 0" fill="none" stroke="#ffb054" stroke-width="6" stroke-linecap="round"/>
+    <path d="M276 452c14-6 36-6 48 0" fill="none" stroke="#ffb054" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g id="wings">
+    <ellipse cx="144" cy="328" rx="32" ry="82" transform="rotate(18 144 328)" fill="#1f2430"/>
+    <ellipse cx="368" cy="328" rx="32" ry="82" transform="rotate(-18 368 328)" fill="#1f2430"/>
+  </g>
+  <g id="body">
+    <ellipse cx="256" cy="336" rx="108" ry="120" fill="#2f3645"/>
+    <path d="M256 216a108 120 0 0 1 0 240a56 120 0 0 0 0-240z" fill="#000000" opacity="0.12"/>
+    <ellipse cx="256" cy="350" rx="72" ry="96" fill="#f7f9fc"/>
+  </g>
+  <g id="head">
+    <ellipse cx="256" cy="176" rx="94" ry="88" fill="#2f3645"/>
+    <path d="M256 88a94 88 0 0 1 0 176a50 88 0 0 0 0-176z" fill="#000000" opacity="0.12"/>
+    <path d="M204 120c18-16 42-22 68-16" fill="none" stroke="#495369" stroke-width="12" stroke-linecap="round"/>
+    <path d="M188 186c0-42 26-66 52-66c10 0 16 12 16 20c0-8 6-20 16-20c26 0 52 24 52 66c0 40-30 62-68 62s-68-22-68-62z" fill="#f7f9fc"/>
+    <circle cx="218" cy="166" r="14" fill="#232528"/>
+    <circle cx="213" cy="161" r="5" fill="#ffffff"/>
+    <circle cx="294" cy="166" r="14" fill="#232528"/>
+    <circle cx="289" cy="161" r="5" fill="#ffffff"/>
+    <path d="M226 196c16-14 44-14 60 0c-12 24-22 34-30 34s-18-10-30-34z" fill="#f0822b"/>
+    <path d="M236 194c12-8 28-8 40 0c-10 8-30 8-40 0z" fill="#ffb054"/>
+    <path d="M184 242c44 20 100 20 144 0c6 12 4 24-4 32c-42 18-94 18-136 0c-8-8-10-20-4-32z" fill="#2f8a96"/>
+    <path d="M300 258l28 66l-28 8l-14-64z" fill="#246f7a"/>
+    <path d="M204 252c34 12 70 12 104 0" fill="none" stroke="#42a5b3" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>
