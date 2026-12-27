@@ -2,6 +2,10 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27: app-refresh can see that Etch is idle
+
+- `GET /api/jobs` and its siblings (strata-python's queue routes) over the render queue. Since the looks workers keep idle job processes, app-refresh had no answer from `/api/jobs?state=running` and always counted Etch as busy.
+
 ## 2026-12-27 (recolourable cast SVGs for fox, penguin, and dragon)
 
 - **new** `src/etch/seeds/svg/cast/{fox,penguin,dragon}.svg`; updated `src/etch/seeds/cast.json`: added `child-vivid` recolourable cast SVGs (`fur`, `coat`, `scale` with `main: true, any_colour: true`) and regions for `fox`, `penguin`, and `dragon`, bringing `cast.json` to 17 entries.

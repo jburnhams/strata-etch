@@ -32,6 +32,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     POST   /api/animations/{id}/approve | /reject
     GET    /api/animations/{id}/mp4                                  video with the thing's impact sound (`animation_media.py`)
     POST   /api/assets/{id}/impact-sound {prompt, seed?}             generate that sound
+    GET    /api/jobs?state=&kind=, /api/jobs/counts                  the render queue (strata-python's routes)
     GET    /api/v1/manifest?look=                                    content-addressed approved manifest
     GET    /api/v1/concepts/{id}/picture?look=&tag=&format=&size=     by strata-taxonomy's concept id (and /meta)
     GET    /api/v1/instances/{id}/picture?format=&size=               one exact drawing, never changes (and /meta)
@@ -80,6 +81,7 @@ from strata_python.colours import ColourRequest, Part
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession, add_database, database
 from strata_python.tasks.ticker import Ticker
+from strata_python.tasks.web import add_jobs
 
 from etch import (
     __version__,
@@ -614,6 +616,9 @@ def create_app() -> FastAPI:
     add_models(app)
     add_sounds(app)
     add_legacy(app)
+    # The render queue at /api/jobs: app-refresh asks what is running there before it restarts Etch. Work done inside a
+    # request (ffmpeg, Blender, node) shows to it as a process of its own.
+    add_jobs(app, lambda: looks.queue(database(app).engine()))
 
     @app.get("/api/v1/drawings")
     def get_drawings() -> list[coded.DrawnKind]:
