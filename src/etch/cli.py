@@ -437,8 +437,7 @@ def _bake(s: "Session", ids: list[int], sizes: tuple[int, ...]) -> int:
     for m in s.scalars(query):
         if colours.parts_of(m):
             models.append((m, Path(solid.web_glb_path(m.sha256, None)).read_bytes()))
-    failed = materials.bake_ahead(s, models, sizes)
-    print(*failed, sep="\n") if failed else None
+    failed = materials.bake_ahead(s, models, sizes, lambda said: print(said, flush=True))
     print(f"{len(models)} models looked at, {len(failed)} bakes refused.")
     return 1 if failed else 0
 

@@ -4,7 +4,7 @@ Which materials there are, and their names and families, are strata-taxonomy's; 
 the factors a part is drawn with (`strata_python.materials`). One is offered once a person has approved it."""
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Literal
 
@@ -213,6 +213,8 @@ def paint_model(
     body = colours.recolour_glb(glb, parts, {k: v for k, v in chosen.items() if k not in looks})
     body = materials.with_material(body, whole) if whole else materials.with_materials(body, parts, looks)
     if texture is not None:
+        # A bake takes seconds to minutes, and Postgres drops a connection left idle in a transaction.
+        db.commit()
         with open(textures.bake(body, recipes, texture), "rb") as f:
             body = f.read()
     words = [colours.key(parts, chosen), *(f"{PART_PREFIX}{part}={name}" for part, name in sorted(said.items()))]
@@ -221,9 +223,14 @@ def paint_model(
     return body, ";".join(w for w in words if w)
 
 
-def bake_ahead(db: Session, models: list[tuple[Model, bytes]], sizes: tuple[int, ...] = textures.AHEAD) -> list[str]:
+def bake_ahead(
+    db: Session,
+    models: list[tuple[Model, bytes]],
+    sizes: tuple[int, ...] = textures.AHEAD,
+    report: Callable[[str], None] = lambda _: None,
+) -> list[str]:
     """Bake the main part of each model in every textured look, so that the first request is already a file. What could
-    not be baked, and why."""
+    not be baked, and why; `report` hears each as it happens, so a run that dies has still said."""
     failed: list[str] = []
     textured = [o for o in listed(db) if o.textured]
     for m, glb in models:
@@ -233,4 +240,5 @@ def bake_ahead(db: Session, models: list[tuple[Model, bytes]], sizes: tuple[int,
                     paint_model(db, m, glb, colours.ColourRequest(), {None: o.name}, size)
                 except ValueError as e:
                     failed.append(f"model {m.id}, {o.name}, {size}: {e}")
+                    report(failed[-1])
     return failed
