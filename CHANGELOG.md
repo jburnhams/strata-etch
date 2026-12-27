@@ -11,7 +11,7 @@ Asked: everything to originate from data, expanded into quick endpoints per cons
 - The browser shows the light scene first; the small pictures use it alone.
 - What Etch builds or bakes itself is slimmed before it is stored (stored models are not rewritten).
 - The try-out scenes use the smaller ten customers.
-- strata-python 1.7.8, strata-react 3.20.5.
+- strata-python 1.7.8, strata-react 3.20.6. Its scene player moved to `@babylonjs/lite` (now a dependency, replacing `@babylonjs/core` and `loaders`), and needs WebGPU.
 
 ## 2026-12-27: the whole Looks page is drawn in the browser, and models move in every look
 
