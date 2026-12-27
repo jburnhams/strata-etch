@@ -113,7 +113,7 @@ def test_cast_seed_imports_regions_and_recolourable_parts(client: object, tmp_pa
         importer.add_look(s, "child-vivid", "Child Vivid", "CC0-1.0")
         cast_path = Path(__file__).resolve().parents[2] / "src" / "etch" / "seeds" / "cast.json"
         result = importer.import_icons(s, cast_path, look="child-vivid")
-        assert (result.pictures, result.skipped) == (14, [])
+        assert (result.pictures, result.skipped) == (17, [])
 
         bear_meta = library.meta_by_name(s, "bear", "child-vivid")
         assert [r.id for r in bear_meta.regions or []] == ["head", "eyes", "mouth", "hand", "feet"]
@@ -121,7 +121,7 @@ def test_cast_seed_imports_regions_and_recolourable_parts(client: object, tmp_pa
     http = client
     assert isinstance(http, TestClient)
     cast_entries = json.loads(cast_path.read_text(encoding="utf-8"))
-    assert len(cast_entries) == 14
+    assert len(cast_entries) == 17
     for entry in cast_entries:
         name = entry["name"]
         meta_resp = http.get(f"/api/v1/pictures/{name}/meta", params={"look": "child-vivid"})
