@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
+from strata_python.files import write_text_atomic
+
 from etch.generators.building import GeneratedBuilding, generate_building
 from etch.generators.building_params import BuildingType, StyleRegion, sample_building_params
 from etch.generators.taxonomy import TaxonomyWorldSource
@@ -141,5 +143,5 @@ def build_curated_pack(
 
     if write_pack:
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
-        manifest_path.write_text(render_manifest_toml(manifest_entries), encoding="utf-8")
+        write_text_atomic(manifest_path, render_manifest_toml(manifest_entries))
     return built_all

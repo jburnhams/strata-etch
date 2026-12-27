@@ -133,6 +133,12 @@ def _should_drop(name: str, role: str, p: BuildingParams, missing: set[str], rng
     return rng.chance(lvl * thresholds.get(role, 0.0))
 
 
+def _drop_any(names: tuple[str, ...], role: str, p: BuildingParams, missing: set[str], rng: SeededRNG) -> bool:
+    if any(n in missing for n in names):
+        return True
+    return _should_drop(names[0], role, p, missing, rng)
+
+
 def _bay_positions(
     width: float,
     bays: int,
@@ -227,24 +233,28 @@ def _add_rect_floor_walls(
             )
             door_base = wall_point(origin, u_dir, v_dir, n_dir, door_u, 0.0, 0.0)
             door_anchor = door_base
-            kit.add_panelled_door(
-                scene,
-                parent=part_name,
-                name=f"{prefix}_door",
-                bottom_center=door_base,
-                width=dw,
-                height=dh,
-                depth=thick,
-                facing=facing,
-                frame_mat="frame",
-                door_mat="door",
-                hardware_mat="metal",
-                style=p.entrance.style,
-                arch_height=p.entrance.arch_height_m,
-                fanlight=p.entrance.fanlight,
-                glass_mat="glass_lit" if lit_rng.chance(0.5) else "glass",
-                detail=detail,
-            )
+            d_name = f"{prefix}_door"
+            if not _drop_any(
+                (d_name, f"{d_name}.leaf", f"{d_name}.leaf_L", f"{d_name}.leaf_R"), "door", p, missing, dmg_rng
+            ):
+                kit.add_panelled_door(
+                    scene,
+                    parent=part_name,
+                    name=d_name,
+                    bottom_center=door_base,
+                    width=dw,
+                    height=dh,
+                    depth=thick,
+                    facing=facing,
+                    frame_mat="frame",
+                    door_mat="door",
+                    hardware_mat="metal",
+                    style=p.entrance.style,
+                    arch_height=p.entrance.arch_height_m,
+                    fanlight=p.entrance.fanlight,
+                    glass_mat="glass_lit" if lit_rng.chance(0.5) else "glass",
+                    detail=detail,
+                )
 
         if label == "front" and is_ground and has_shopfront and door_u is not None:
             # Tall display glazing beside the entrance on shopfront ground floors.
@@ -277,7 +287,7 @@ def _add_rect_floor_walls(
             w_center = wall_point(origin, u_dir, v_dir, n_dir, uc, vc, 0.0)
             is_lit = lit_rng.chance(p.facade.lit_ratio)
             is_shop_win = "shop_win" in w_name
-            broken = _should_drop(w_name, "window_glass", p, missing, dmg_rng)
+            broken = _drop_any((w_name, f"{w_name}.glass"), "window_glass", p, missing, dmg_rng)
             shutters_on = (
                 p.facade.shutters
                 and not is_shop_win
@@ -601,22 +611,25 @@ def _add_landmark_clock_tower(
     # Entrance door and lower lancets mounted proud of the solid shaft with stone portal surround.
     scene.mesh(shaft, "trim").add_beveled_box((0.0, fh + 1.375, hd + 0.06), (1.65, 2.75, 0.12), 0.025)
     door_base = (0.0, fh, hd + 0.19)
-    kit.add_panelled_door(
-        scene,
-        parent=shaft,
-        name="tower_door",
-        bottom_center=door_base,
-        width=1.25,
-        height=2.45,
-        depth=0.14,
-        facing="pz",
-        frame_mat="trim",
-        door_mat="door",
-        hardware_mat="metal",
-        style="arched",
-        arch_height=0.45,
-        detail=detail,
-    )
+    if not _drop_any(
+        ("tower_door", "tower_door.leaf", "tower_door.leaf_L", "tower_door.leaf_R"), "door", p, missing, dmg_rng
+    ):
+        kit.add_panelled_door(
+            scene,
+            parent=shaft,
+            name="tower_door",
+            bottom_center=door_base,
+            width=1.25,
+            height=2.45,
+            depth=0.14,
+            facing="pz",
+            frame_mat="trim",
+            door_mat="door",
+            hardware_mat="metal",
+            style="arched",
+            arch_height=0.45,
+            detail=detail,
+        )
     if p.entrance.steps > 0 and fh > 0.05:
         scene.mesh(root, "trim").add_stairs((0.0, 0.0, hd + 0.16), 2.1, fh, 0.75, p.entrance.steps, facing="pz")
     slit_faces: tuple[tuple[Facing, Vec3], ...] = (
@@ -626,10 +639,13 @@ def _add_landmark_clock_tower(
         ("nx", (-hw - 0.09, fh + 5.6, 0.0)),
     )
     for facing, pos in slit_faces:
+        s_name = f"slit_{facing}"
+        if s_name in missing:
+            continue
         kit.add_framed_window(
             scene,
             parent=shaft,
-            name=f"slit_{facing}",
+            name=s_name,
             center=pos,
             width=0.82,
             height=1.85,
@@ -641,6 +657,7 @@ def _add_landmark_clock_tower(
             mullions_y=2,
             arch_height=0.3,
             detail=min(detail, 3),
+            damaged=_drop_any((s_name, f"{s_name}.glass"), "window_glass", p, missing, dmg_rng),
         )
 
     # 4-sided clock stage with spinning hour and minute hands.
@@ -654,10 +671,13 @@ def _add_landmark_clock_tower(
         ("nx", (-hw - 0.05, clock_y, 0.0)),
     )
     for facing, pos in clock_faces:
+        c_name = f"clock_{facing}"
+        if _drop_any((c_name, f"{c_name}.hour_hand", f"{c_name}.minute_hand"), "clock", p, missing, dmg_rng):
+            continue
         kit.add_clock_face(
             scene,
             parent=shaft,
-            name=f"clock_{facing}",
+            name=c_name,
             center=pos,
             radius=clock_r,
             facing=facing,
@@ -769,30 +789,36 @@ def _add_landmark_windmill(
     scene.mesh(body, "wall").add_box((0.0, fh + 1.20, vest_z), (1.45, 2.40, 0.65))
     scene.mesh(body, "trim").add_beveled_box((0.0, fh + 2.44, vest_z), (1.58, 0.14, 0.78), 0.025)
     door_base = (0.0, fh, vest_z + 0.325 + 0.08)
-    kit.add_panelled_door(
-        scene,
-        parent=body,
-        name="mill_door",
-        bottom_center=door_base,
-        width=1.1,
-        height=2.15,
-        depth=0.14,
-        facing="pz",
-        frame_mat="trim",
-        door_mat="door",
-        hardware_mat="metal",
-        style="arched",
-        arch_height=0.32,
-        detail=p.complexity,
-    )
+    if not _drop_any(
+        ("mill_door", "mill_door.leaf", "mill_door.leaf_L", "mill_door.leaf_R"), "door", p, missing, dmg_rng
+    ):
+        kit.add_panelled_door(
+            scene,
+            parent=body,
+            name="mill_door",
+            bottom_center=door_base,
+            width=1.1,
+            height=2.15,
+            depth=0.14,
+            facing="pz",
+            frame_mat="trim",
+            door_mat="door",
+            hardware_mat="metal",
+            style="arched",
+            arch_height=0.32,
+            detail=p.complexity,
+        )
     for wy in (fh + 3.4, fh + 6.2):
         frac = (wy - fh) / tower_h
         rz = r_bot + (r_top - r_bot) * frac
+        mw_name = f"mill_win_{int(wy)}"
+        if mw_name in missing:
+            continue
         scene.mesh(body, "trim").add_box((0.0, wy, rz * 0.96 + 0.02), (0.98, 1.26, 0.14))
         kit.add_framed_window(
             scene,
             parent=body,
-            name=f"mill_win_{int(wy)}",
+            name=mw_name,
             center=(0.0, wy, rz * 0.96 + 0.155),
             width=0.82,
             height=1.1,
@@ -801,6 +827,7 @@ def _add_landmark_windmill(
             frame_mat="frame",
             glass_mat="glass_lit",
             detail=min(p.complexity, 3),
+            damaged=_drop_any((mw_name, f"{mw_name}.glass"), "window_glass", p, missing, dmg_rng),
         )
 
     cap_y = fh + tower_h
@@ -876,20 +903,21 @@ def _add_landmark_lighthouse(
     scene.mesh(shaft, "wall").add_box((0.0, fh + 1.17, vest_z), (1.36, 2.34, 0.60))
     scene.mesh(shaft, "trim").add_beveled_box((0.0, fh + 2.38, vest_z), (1.48, 0.14, 0.72), 0.025)
     door_base = (0.0, fh, vest_z + 0.30 + 0.08)
-    kit.add_panelled_door(
-        scene,
-        parent=shaft,
-        name="lh_door",
-        bottom_center=door_base,
-        width=1.02,
-        height=2.1,
-        depth=0.14,
-        facing="pz",
-        frame_mat="trim",
-        door_mat="door",
-        hardware_mat="metal",
-        detail=p.complexity,
-    )
+    if not _drop_any(("lh_door", "lh_door.leaf", "lh_door.leaf_L", "lh_door.leaf_R"), "door", p, missing, dmg_rng):
+        kit.add_panelled_door(
+            scene,
+            parent=shaft,
+            name="lh_door",
+            bottom_center=door_base,
+            width=1.02,
+            height=2.1,
+            depth=0.14,
+            facing="pz",
+            frame_mat="trim",
+            door_mat="door",
+            hardware_mat="metal",
+            detail=p.complexity,
+        )
 
     top_y = fh + total_h
     if _should_drop("gallery", "balcony", p, missing, dmg_rng):
@@ -967,28 +995,32 @@ def _add_landmark_castle(
 
     scene.mesh(keep, "trim").add_beveled_box((0.0, fh + 1.825, hd + 0.06), (2.8, 3.65, 0.12), 0.025)
     door_base = (0.0, fh, hd + 0.19)
-    kit.add_panelled_door(
-        scene,
-        parent=keep,
-        name="gate_door",
-        bottom_center=door_base,
-        width=2.3,
-        height=3.2,
-        depth=0.14,
-        facing="pz",
-        frame_mat="trim",
-        door_mat="door",
-        hardware_mat="metal",
-        style="arched",
-        arch_height=0.85,
-        detail=p.complexity,
-    )
+    if not _drop_any(
+        ("gate_door", "gate_door.leaf", "gate_door.leaf_L", "gate_door.leaf_R"), "door", p, missing, dmg_rng
+    ):
+        kit.add_panelled_door(
+            scene,
+            parent=keep,
+            name="gate_door",
+            bottom_center=door_base,
+            width=2.3,
+            height=3.2,
+            depth=0.14,
+            facing="pz",
+            frame_mat="trim",
+            door_mat="door",
+            hardware_mat="metal",
+            style="arched",
+            arch_height=0.85,
+            detail=p.complexity,
+        )
     for ox in (-w * 0.24, 0.0, w * 0.24):
-        if ox != 0.0:
+        kw_name = f"keep_win_{ox:+.1f}"
+        if ox != 0.0 and kw_name not in missing:
             kit.add_framed_window(
                 scene,
                 parent=keep,
-                name=f"keep_win_{ox:+.1f}",
+                name=kw_name,
                 center=(ox, fh + keep_h * 0.68, hd + 0.10),
                 width=0.72,
                 height=1.5,
@@ -998,6 +1030,7 @@ def _add_landmark_castle(
                 glass_mat="glass_lit",
                 arch_height=0.28,
                 detail=min(p.complexity, 3),
+                damaged=_drop_any((kw_name, f"{kw_name}.glass"), "window_glass", p, missing, dmg_rng),
             )
     return door_base
 
@@ -1180,36 +1213,42 @@ def _add_landmark_church(
     # Stone portal + arched church door mounted proud on the front face of the tower.
     scene.mesh(tower, "trim").add_beveled_box((0.0, fh + 1.475, hd + tw * 0.02 + 0.06), (1.85, 2.95, 0.12), 0.025)
     door_anchor: Vec3 = (0.0, fh, hd + tw * 0.02 + 0.19)
-    kit.add_panelled_door(
-        scene,
-        parent=tower,
-        name="church_door",
-        bottom_center=door_anchor,
-        width=1.42,
-        height=2.65,
-        depth=0.14,
-        facing="pz",
-        frame_mat="trim",
-        door_mat="door",
-        hardware_mat="metal",
-        style="arched",
-        arch_height=0.52,
-        detail=p.complexity,
-    )
+    if not _drop_any(
+        ("church_door", "church_door.leaf", "church_door.leaf_L", "church_door.leaf_R"), "door", p, missing, dmg_rng
+    ):
+        kit.add_panelled_door(
+            scene,
+            parent=tower,
+            name="church_door",
+            bottom_center=door_anchor,
+            width=1.42,
+            height=2.65,
+            depth=0.14,
+            facing="pz",
+            frame_mat="trim",
+            door_mat="door",
+            hardware_mat="metal",
+            style="arched",
+            arch_height=0.52,
+            detail=p.complexity,
+        )
     clock_c = (0.0, fh + tower_h - 1.5, hd + tw * 0.02 + 0.03)
-    kit.add_clock_face(
-        scene,
-        parent=tower,
-        name="church_clock",
-        center=clock_c,
-        radius=0.95,
-        facing="pz",
-        rim_mat="metal",
-        face_mat="dial",
-        hand_mat="clock_hand",
-        hour=p.detail.clock_hour,
-        minute=p.detail.clock_minute,
-    )
+    if not _drop_any(
+        ("church_clock", "church_clock.hour_hand", "church_clock.minute_hand"), "clock", p, missing, dmg_rng
+    ):
+        kit.add_clock_face(
+            scene,
+            parent=tower,
+            name="church_clock",
+            center=clock_c,
+            radius=0.95,
+            facing="pz",
+            rim_mat="metal",
+            face_mat="dial",
+            hand_mat="clock_hand",
+            hour=p.detail.clock_hour,
+            minute=p.detail.clock_minute,
+        )
     if not _should_drop("church_spire", "spire", p, missing, dmg_rng):
         spire = scene.add_part(
             "church_spire",
@@ -1312,7 +1351,9 @@ def generate_building(
             y_cur += floor_h
 
         # Optional L-shape or T-shape rear wing on larger houses/cottages/schools/inns.
-        if params.massing.footprint in ("l_shape", "t_shape") and detail >= 2:
+        if params.massing.footprint in ("l_shape", "t_shape") and not _should_drop(
+            "wing", "wing", params, missing, dmg_rng
+        ):
             ww = round(w * params.massing.wing_ratio, 2)
             wd = round(d * 0.52, 2)
             wx = 0.0 if params.massing.footprint == "t_shape" else hw - ww * 0.5

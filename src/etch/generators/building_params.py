@@ -451,7 +451,7 @@ def _apply_dependencies(
     # Keep door comfortably inside front wall, accounting for its horizontal offset.
     edge_clearance = m.width_m * (0.5 - abs(e.offset_ratio))
     max_by_offset = 2.0 * (edge_clearance - 0.25)
-    if max_by_offset < 0.75:
+    if max_by_offset < 0.85:
         raise ValueError(f"Door offset_ratio={e.offset_ratio} leaves insufficient clearance on width_m={m.width_m}.")
     max_door_w = min(max(0.85, m.width_m * 0.48), max_by_offset)
     e.width_m = round(min(e.width_m, max_door_w), 3)

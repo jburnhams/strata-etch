@@ -176,6 +176,32 @@ def test_coderabbit_building_regressions() -> None:
     assert len(three_chim.anchors.smoke) == 3
     assert len([p for p in three_chim.physics_parts if p.role == "chimney"]) == 3
 
+    # Follow-up: t_shape and l_shape emit rear wing even at complexity=1.
+    for fp in ("t_shape", "l_shape"):
+        simple_wing = generate_building(
+            sample_building_params("house", seed=7, complexity=1, overrides={"massing": {"footprint": fp}})
+        )
+        assert any(p.name == "wing" for p in simple_wing.physics_parts)
+
+    # Follow-up: door offset enforces 0.85 m minimum width boundary.
+    with pytest.raises(ValueError, match="insufficient clearance"):
+        modify_building_params(house, {"massing": {"width_m": 5.5}, "entrance": {"offset_ratio": 0.38}})
+    narrow_ok = modify_building_params(house, {"massing": {"width_m": 5.7}, "entrance": {"offset_ratio": 0.38}})
+    assert narrow_ok.entrance.width_m >= 0.85
+
+    # Follow-up: landmark kit-created parts (door leaf, clock hands, slit glass) are removable via missing_parts.
+    ch_no_door = generate_building(modify_building_params(ch, {"damage": {"missing_parts": ["church_door.leaf"]}}))
+    assert not any(p.name == "church_door.leaf" for p in ch_no_door.physics_parts)
+    ch_doc, _ = read_glb(ch_no_door.glb)
+    ch_joints = ch_doc.get("extensions", {}).get("KHR_physics_rigid_bodies", {}).get("physicsJoints", [])
+    assert not any("church_door" in j.get("name", "") for j in ch_joints)
+
+    ct_dmg = generate_building(
+        modify_building_params(ct, {"damage": {"missing_parts": ["clock_pz.minute_hand", "slit_pz.glass"]}})
+    )
+    assert not any(p.name == "clock_pz.minute_hand" for p in ct_dmg.physics_parts)
+    assert not any(p.name == "slit_pz.glass" for p in ct_dmg.physics_parts)
+
 
 def test_overrides_and_seeded_determinism() -> None:
     a = sample_building_params("bakery", seed=77, complexity="ornate")
