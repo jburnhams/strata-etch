@@ -2,7 +2,7 @@
 // models and sounds (pictures have their own panel, ReviewScreen, with the brief and the check beside them). The server
 // says how each is shown (a picture, a model or a sound), so a new kind needs nothing here.
 import { useQueryClient } from '@tanstack/react-query'
-import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   apiPage,
   Button,
@@ -24,8 +24,7 @@ import {
   useUndoable,
 } from 'strata-react'
 import { api, keys, type Reason, reasonWord, reasons, type ReviewItem } from '../api'
-
-const ModelViewer = lazy(() => import('strata-react/model').then(m => ({ default: m.ModelViewer })))
+import { ModelLook } from './ModelLook'
 
 const PAGE = 24
 const AHEAD = 3
@@ -173,11 +172,8 @@ const frame = 'aspect-square h-auto w-full rounded-surface border border-border 
 function Shown({ item }: { item: ReviewItem }) {
   if (item.preview === 'audio')
     return <MediaPlayer kind="audio" controls="strata" shortcuts={false} src={api.url(item.src)} label={item.title} />
+  // A model's item is numbered as its model is.
   if (item.preview === 'model')
-    return (
-      <Suspense fallback={<Skeleton className="aspect-square w-full" />}>
-        <ModelViewer src={api.url(item.src)} still={api.url(item.src.replace(/model\.glb$/, 'still.png'))} label={item.title} />
-      </Suspense>
-    )
+    return <ModelLook id={item.id} look="standard" still={api.url(item.src.replace(/model\.glb$/, 'still.png'))} label={item.title} />
   return <img src={api.url(item.src)} alt={item.title} className={frame} />
 }
