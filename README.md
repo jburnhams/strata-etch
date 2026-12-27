@@ -91,7 +91,7 @@ uv run etch models export chair --format obj -o out/
 
 The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
 
-Materials with a surface are baked onto the model's own shape, so no tile repeats: `…/model.glb?material=oak&texture=256` (128, 256 or 512 take seconds on a CPU; 1024 and 2048 take minutes and are made when first asked for). Each is kept and served as a file after that; `etch materials bake [ID ...] [--size N]` makes the small ones ahead. The baker is [Infinigen](https://github.com/princeton-vl/infinigen), which needs Python 3.11 of its own (`python3.11 -m venv DIR && DIR/bin/pip install infinigen==1.27.0`, about 2 GB); `ETCH_INFINIGEN_PYTHON` names that Python. Without it, `texture=` answers 400. `RUN_INFINIGEN=DIR/bin/python` also runs the one test that uses the real baker.
+Materials with a surface are baked onto the model's own shape, so no tile repeats: `…/model.glb?material=oak&texture=256` (128, 256 or 512 take seconds on a CPU; 1024 and 2048 take minutes and are made when first asked for). Each is kept and served as a file after that; `etch materials bake [ID ...] [--size N]` makes the small ones ahead. Pure-Python `procedural:*` recipes bake in-process with zero Blender or Infinigen dependency. Shader-preset recipes use [Infinigen](https://github.com/princeton-vl/infinigen), which needs Python 3.11 of its own (`python3.11 -m venv DIR && DIR/bin/pip install infinigen==1.27.0`, about 2 GB); `ETCH_INFINIGEN_PYTHON` names that Python. Without it, `texture=` on an Infinigen-only material answers 400. `RUN_INFINIGEN=DIR/bin/python` also runs the one test that uses the real baker.
 
 In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
 
@@ -106,15 +106,19 @@ A model can be drawn in any of the looks of `strata_python.model3d.looks` (lampl
 
 Nothing is drawn inside a request: an undrawn picture answers 202. One worker draws stills and another renders, so a big render does not hold up the small ones; the renderer is dropped after 20 idle seconds so it holds no graphics memory. A graphics driver is needed (on Linux without a card, `mesa-vulkan-drivers` draws in software). Without one, the job fails and says so.
 
-Procedural multi-part buildings and townscapes live in `src/etch/generators/` (built on `strata_python.model3d.{builder,kit,params}` and `strata-taxonomy` world facts, with no `strata-agent` dependency). Every building emits discrete `KHR_physics_rigid_bodies` parts and joints so doors, shutters, signs, clock hands, windmill sails and breakable roofs/walls/chimneys can move or be damaged individually:
+Procedural multi-part buildings, street furniture, signs, kerbstones, procedural PBR materials, and townscapes live in `src/etch/generators/` (built on `strata_python.model3d.{builder,kit,params,textures,town}` and `strata-taxonomy` world facts, with no `strata-agent` dependency). Every building and prop emits discrete `KHR_physics_rigid_bodies` parts and joints so doors, shutters, signs, clock hands, windmill sails, landing bells and breakable parts can move or be damaged individually:
 
 ```bash
-uv run etch generate building bakery --seed 42 --complexity 4 --animate -o bakery.glb
-uv run etch generate town --preset turn_the_day --layout-out town.json -o town.glb
-uv run etch generate pack --write-pack --out /path/to/buildings-out   # writes buildings.toml (never commits GLBs)
+uv run etch generate building bakery --seed 42 --complexity 4 --texture-size 256 --animate -o bakery.glb
+uv run etch generate prop postbox --seed 7 --texture-size 256 -o postbox.glb
+uv run etch generate material brick --size 256 --maps-dir ./maps -o brick.glb
+uv run etch generate town --preset turn_the_day --layout-out town.json --doc-out town.doc.json -o town.glb
+uv run etch generate town --from town.doc.json -o preview.glb
+uv run etch generate pack --write-pack --out /path/to/buildings-out        # writes buildings.toml (never commits GLBs)
+uv run etch generate street-pack --write-pack --out /path/to/street-out  # writes streetscape.toml (never commits GLBs)
 ```
 
-`src/etch/seeds/materials.json` defines 34 materials (including `slate`, `limestone`, `sandstone`, `concrete`, `cobblestone`, `terracotta`, `plaster`, `thatch`, `zinc`, `cedar` and `timber`) with verified Infinigen 2 shader recipes.
+`src/etch/seeds/materials.json` defines 42 materials (including 11 architectural and 8 streetscape materials such as `asphalt`, `gravel`, `flagstone`, `cast iron`, `bronze`, `enamel`, `bark` and `soil`), all 42 backed by verified Infinigen 2 or pure-Python `procedural:*` PBR texture recipes.
 
 ## Sounds
 

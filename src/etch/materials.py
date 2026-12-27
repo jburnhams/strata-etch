@@ -145,10 +145,18 @@ def _offered(part: colours.Part) -> list[colours.Colour]:
     return [colours.Colour(name=name, value=value) for value, name in named.items()]
 
 
+def _can_bake(recipe: str | None) -> bool:
+    return recipe is not None and (textures.is_procedural_recipe(recipe) or bool(settings.infinigen_python()))
+
+
 def choices(db: Session, m: Model) -> Choices:
     parts = sorted(parts_of(m), key=lambda p: not p.main)
     found = [PartChoice(id=p.id, colours=_offered(p)) for p in parts] or [PartChoice(id=WHOLE, colours=[])]
-    return Choices(parts=found, materials=listed(db), bakes=bool(settings.infinigen_python()))
+    recipe_by_id = dict(
+        db.execute(select(MaterialLook.id, MaterialLook.recipe).where(MaterialLook.status == "approved")).all()
+    )
+    offers = [o.model_copy(update={"textured": _can_bake(recipe_by_id.get(o.id))}) for o in listed(db)]
+    return Choices(parts=found, materials=offers, bakes=any(o.textured for o in offers))
 
 
 def asked(params: Mapping[str, str]) -> dict[str | None, str]:

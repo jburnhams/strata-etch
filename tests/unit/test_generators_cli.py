@@ -86,3 +86,61 @@ def test_cli_generate_pack_writes_selected_glbs_and_manifest(
     assert "real_size = true" in text
     assert "own_physics = true" in text
     assert len(CURATED_BUILDINGS) == 26
+
+
+def test_cli_generate_prop_material_street_pack_and_from_doc(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    p_out = tmp_path / "postbox.glb"
+    assert (
+        cli.main(["generate", "prop", "postbox", "--seed", "3", "--texture-size", "128", "--json", "-o", str(p_out)])
+        == 0
+    )
+    assert p_out.exists()
+    assert json.loads(capsys.readouterr().out)["prop_type"] == "postbox"
+
+    assert cli.main(["generate", "material", "--list"]) == 0
+    assert "brick" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="Specify a procedural material"):
+        cli.main(["generate", "material"])
+    maps_dir = tmp_path / "maps"
+    sw_out = tmp_path / "brick.glb"
+    assert (
+        cli.main(["generate", "material", "brick", "--size", "64", "--maps-dir", str(maps_dir), "-o", str(sw_out)]) == 0
+    )
+    assert (maps_dir / "brick_albedo.png").exists()
+    assert (maps_dir / "brick_orm.png").exists()
+    assert sw_out.exists()
+
+    sp_dir = tmp_path / "street_glbs"
+    assert cli.main(["generate", "street-pack", "--out", str(sp_dir), "--only", "bollard", "duck-pond"]) == 0
+    assert "3 curated streetscape prop(s) generated" in capsys.readouterr().out
+    assert (sp_dir / "bollard.glb").exists()
+    assert (sp_dir / "bollard-row.glb").exists()
+    assert (sp_dir / "duck-pond.glb").exists()
+
+    doc_out = tmp_path / "town_doc.json"
+    t1_out = tmp_path / "t1.glb"
+    assert (
+        cli.main(
+            [
+                "generate",
+                "town",
+                "--preset",
+                "village_green",
+                "--count",
+                "4",
+                "--complexity",
+                "2",
+                "--doc-out",
+                str(doc_out),
+                "-o",
+                str(t1_out),
+            ]
+        )
+        == 0
+    )
+    assert doc_out.exists()
+    t2_out = tmp_path / "t2.glb"
+    assert cli.main(["generate", "town", "--from", str(doc_out), "-o", str(t2_out)]) == 0
+    assert t2_out.exists()

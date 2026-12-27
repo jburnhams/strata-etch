@@ -2,6 +2,20 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27 (streetscape generators, procedural PBR materials, and 6-layer Turn the Day TownDocument)
+
+**Street furniture, signs, kerbstones, park/rail/river generators (`streetscape` pack), dual-backend pure-Python procedural PBR baking (42/42 materials textured), and the 6-layer `TownDocument` for `turn_the_day` and future town/city builders.**
+
+- `src/etch/textures.py`, `src/etch/materials.py`: extended `check_recipe()` and `bake()` to accept `procedural:<name>[?k=v&...]` recipes backed in-process by `strata_python.model3d.textures` (zero Blender dependency), while preserving Infinigen 2 baking (`ETCH_INFINIGEN_PYTHON`), `slim.slim()` on baked outputs, and `choices().bakes` behavior when approved looks have no recipes.
+- `src/etch/seeds/materials.json`: expanded from 34 to 42 materials (adding `asphalt`, `gravel`, `flagstone`, `cast iron`, `bronze`, `enamel`, `bark`, `soil`) and gave all 8 new and 8 previously-untextured materials verified `procedural:*` recipes (42/42 textured).
+- **new** `src/etch/generators/{street_params,street,curated_street}.py`, `src/etch/solid/packs/streetscape.toml`: 37 parameterized multi-part physics-enabled props (kerbstones, pavements, zebra crossings + Belisha beacons, road drains, manhole covers, arched stone bridge, river jetty + swinging brass bell, fingerpost, signs, noticeboard, A-frame sign, bus shelter, postbox, phone box, street lamp, bollards, litter bin, bench, picnic table, planter box, fountain, bike rack, fences/railings/walls/gates/hedgerows, village pump, handcart, football goal, railway track, duck pond), with `variant = "town"` on colliding pack names (`pavement`, `postbox`, `bench`, `fountain`, `railway track`).
+- `src/etch/generators/building.py`: added optional `texture_size` for in-process procedural PBR texture baking onto opaque building materials.
+- `src/etch/generators/{town_params,town}.py`: added `include_street_furniture`, `PropPlacement`, full 6-layer `TownDocument` output (`document`), `generate_town(..., document=...)` to render hand-authored town JSONs, arched stone bridge replacing the flat bridge slab, street furniture/kerbstones/signs, duck pond, football pitch + goals, railway track past the Station, owl tree, and river jetty; all 21 `turn-the-day` `JOBS` are mapped and A*-reachable.
+- `src/etch/generators/{cli,taxonomy,__init__}.py`: added `etch generate prop`, `etch generate street-pack`, `etch generate material`, `building --texture-size`, and `town --doc-out`/`--from`.
+- `tests/unit/{test_generators_street,test_generators_building,test_generators_town,test_generators_cli,test_materials,test_textures,test_solid_importer}.py`.
+- `README.md`, `docs/overview.md`: documented Stage 2 generators, `TownDocument`, and 42 textured materials.
+- Depends on `strata-python 1.8.0` (pure-Python PBR textures, 27 streetscape kit helpers + `add_chain_span`, `TownDocument`, `SceneBuilder.remove_part`).
+
 ## 2026-12-27: compare and review draw models with WebGPU
 
 **The model page draws with WebGPU.** The last screen on the three.js viewer; asked for as part of moving everything to WebGPU.

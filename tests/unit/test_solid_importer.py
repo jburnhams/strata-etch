@@ -21,6 +21,7 @@ def test_the_packs_in_the_repository_are_whole():
         "low-poly",
         "made",
         "movers",
+        "streetscape",
         "theatre",
         "usdcraft",
     }

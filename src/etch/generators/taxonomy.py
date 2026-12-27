@@ -80,6 +80,116 @@ DEFAULT_DENSITIES: dict[str, tuple[str, float]] = {
     "plaster": ("plaster", 1800.0),
     "thatch": ("plant", 250.0),
     "cardboard": ("paper", 700.0),
+    "asphalt": ("stone", 2300.0),
+    "gravel": ("stone", 1600.0),
+    "flagstone": ("stone", 2500.0),
+    "cast iron": ("metal", 7200.0),
+    "bronze": ("metal", 8800.0),
+    "enamel": ("ceramic", 2600.0),
+    "bark": ("plant", 550.0),
+    "soil": ("earth", 1400.0),
+}
+
+PROCEDURAL_GENERATOR_FOR_MATERIAL: dict[str, str] = {
+    "oak": "wood_planks",
+    "pine": "wood_planks",
+    "walnut": "wood_grain",
+    "birch": "wood_planks",
+    "plywood": "wood_grain",
+    "cedar": "wood_planks",
+    "timber": "wood_planks",
+    "steel": "brushed_metal",
+    "iron": "cast_iron",
+    "cast iron": "cast_iron",
+    "aluminium": "brushed_metal",
+    "brass": "brass",
+    "copper": "copper",
+    "bronze": "bronze",
+    "zinc": "brushed_metal",
+    "gold metal": "gold_metal",
+    "silver metal": "silver_metal",
+    "cotton": "fabric_weave",
+    "wool": "fabric_weave",
+    "leather": "leather",
+    "plastic": "plastic",
+    "rubber": "rubber",
+    "glass": "glass",
+    "marble": "marble",
+    "granite": "granite",
+    "slate": "slate_shingles",
+    "limestone": "limestone",
+    "sandstone": "sandstone",
+    "concrete": "concrete",
+    "cobblestone": "cobblestone",
+    "flagstone": "flagstone",
+    "brick": "brick",
+    "terracotta": "terracotta_tiles",
+    "porcelain": "porcelain",
+    "plaster": "plaster",
+    "thatch": "thatch",
+    "cardboard": "cardboard",
+    "asphalt": "asphalt",
+    "gravel": "gravel",
+    "enamel": "enamel",
+    "bark": "bark",
+    "soil": "soil",
+    "foliage": "hedge_foliage",
+    "grass": "grass_turf",
+    "kerb": "kerb_granite",
+}
+
+
+def procedural_generator_for(name: str) -> str | None:
+    """Return the built-in `strata_python.model3d.textures` generator key for `name`, if any."""
+    return PROCEDURAL_GENERATOR_FOR_MATERIAL.get(_plain_material(name))
+
+
+@dataclass(frozen=True)
+class StreetPropWorldProfile:
+    """World facts for one streetscape prop type, pulled from strata-taxonomy with offline fallbacks."""
+
+    name: str
+    size_m: float
+    mass_kg: float
+    typical_materials: tuple[str, ...]
+    usual_colours: tuple[str, ...]
+
+
+DEFAULT_STREET_PROP_SPECS: dict[str, tuple[float, float, tuple[str, ...], tuple[str, ...]]] = {
+    "kerb stone": (0.9, 95.0, ("granite", "concrete", "limestone"), ("grey",)),
+    "pavement": (2.4, 0.0, ("flagstone", "concrete", "cobblestone"), ("grey",)),
+    "zebra crossing": (5.0, 0.0, ("asphalt", "enamel", "cast iron"), ("black", "white", "yellow")),
+    "road drain": (0.52, 22.0, ("cast iron", "granite", "concrete"), ("black", "grey")),
+    "manhole cover": (0.68, 42.0, ("cast iron", "steel"), ("black", "grey")),
+    "stone bridge": (7.5, 0.0, ("limestone", "sandstone", "asphalt", "granite"), ("grey", "brown")),
+    "river jetty": (4.2, 0.0, ("timber", "oak", "brass"), ("brown", "yellow")),
+    "fingerpost": (2.75, 65.0, ("cast iron", "timber", "enamel"), ("black", "white")),
+    "street sign": (2.2, 28.0, ("cast iron", "enamel", "aluminium"), ("black", "white", "red")),
+    "road sign": (2.25, 24.0, ("steel", "enamel", "aluminium"), ("red", "white", "blue")),
+    "village sign": (2.5, 58.0, ("oak", "timber", "enamel"), ("brown", "white", "green")),
+    "noticeboard": (2.1, 70.0, ("oak", "timber", "glass", "slate"), ("brown", "green")),
+    "a frame sign": (0.92, 11.0, ("pine", "oak", "timber"), ("brown", "black")),
+    "bus shelter": (3.4, 420.0, ("cast iron", "glass", "timber", "zinc"), ("green", "grey", "black")),
+    "postbox": (1.62, 110.0, ("cast iron", "enamel", "brass"), ("red", "black")),
+    "phone box": (2.66, 380.0, ("cast iron", "enamel", "glass"), ("red",)),
+    "street lamp": (3.4, 48.0, ("cast iron", "glass", "brass"), ("black", "yellow")),
+    "bollard": (0.92, 32.0, ("cast iron", "granite", "timber"), ("black", "grey", "brown")),
+    "litter bin": (0.98, 24.0, ("cast iron", "timber", "enamel"), ("black", "green", "brown")),
+    "park bench": (1.8, 38.0, ("oak", "cast iron", "timber"), ("brown", "black")),
+    "picnic table": (1.8, 58.0, ("pine", "oak", "timber"), ("brown",)),
+    "planter box": (1.1, 65.0, ("timber", "limestone", "soil"), ("brown", "grey", "green")),
+    "fountain": (3.6, 0.0, ("limestone", "granite", "marble"), ("grey", "white")),
+    "bike rack": (2.8, 60.0, ("steel", "concrete", "cast iron"), ("grey", "black")),
+    "picket fence": (2.4, 34.0, ("pine", "timber"), ("white", "brown")),
+    "iron railing": (2.4, 52.0, ("cast iron", "iron"), ("black",)),
+    "stone wall": (2.4, 0.0, ("limestone", "granite", "sandstone"), ("grey", "brown")),
+    "garden gate": (1.15, 22.0, ("pine", "oak", "cast iron"), ("white", "brown", "black")),
+    "hedgerow": (2.4, 0.0, ("bark", "soil"), ("green",)),
+    "village pump": (1.44, 95.0, ("cast iron", "limestone"), ("black", "grey")),
+    "handcart": (1.6, 44.0, ("oak", "timber", "iron"), ("brown", "black")),
+    "football goal": (3.2, 38.0, ("steel", "cotton"), ("white",)),
+    "railway track": (8.0, 0.0, ("gravel", "timber", "steel"), ("grey", "brown")),
+    "duck pond": (5.2, 0.0, ("granite", "soil"), ("blue", "green", "grey")),
 }
 
 DEFAULT_PART_SIZES: dict[str, float] = {
@@ -301,4 +411,27 @@ class TaxonomyWorldSource:
             part_materials=part_mats,
             part_sizes=part_sizes,
             part_joints=part_joints,
+        )
+
+    def street_prop_profile(self, prop_type: str) -> StreetPropWorldProfile:
+        """Resolve world facts for a streetscape prop type (snake_case or spaced name)."""
+        self._ensure_live()
+        key = prop_type.replace("_", " ").strip().lower()
+        default_size, default_mass, default_mats, default_cols = DEFAULT_STREET_PROP_SPECS.get(
+            key, (1.5, 40.0, ("cast iron", "timber", "limestone"), ("black", "grey", "brown"))
+        )
+        concept = self._concepts.get(key)
+        size_m, mass_kg, mats, cols = default_size, default_mass, default_mats, default_cols
+        if concept is not None and concept.world is not None:
+            w = concept.world
+            if w.size_m is not None and w.size_m > 0:
+                size_m = w.size_m
+            if w.mass_kg is not None:
+                mass_kg = w.mass_kg
+            if w.typical_materials:
+                mats = tuple(_plain_material(m) for m in w.typical_materials)
+            if w.usual_colours:
+                cols = tuple(w.usual_colours)
+        return StreetPropWorldProfile(
+            name=key, size_m=size_m, mass_kg=mass_kg, typical_materials=mats, usual_colours=cols
         )

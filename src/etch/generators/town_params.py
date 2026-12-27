@@ -25,6 +25,7 @@ class TownParams(ApiModel):
     include_river: bool = False
     include_trees: bool = True
     include_lamps: bool = True
+    include_street_furniture: bool = True
 
     @model_validator(mode="after")
     def _validate_preset_capacity(self) -> TownParams:
@@ -53,9 +54,21 @@ class BuildingPlacement(ApiModel):
     params: BuildingParams
 
 
+class PropPlacement(ApiModel):
+    """One street-furniture, sign, kerb, park, rail, or riverside prop placed in town coordinates."""
+
+    id: str
+    label: str
+    prop_type: str
+    x: float
+    z: float
+    yaw_deg: float = 0.0
+    y: float = 0.0
+
+
 class GroundZone(ApiModel):
     name: str
-    kind: Literal["grass", "cobble", "road", "water", "bridge", "park"]
+    kind: Literal["grass", "cobble", "road", "water", "bridge", "park", "pitch"]
     x: float
     z: float
     width_m: float
@@ -72,6 +85,7 @@ class TownLayout(ApiModel):
     size_m: tuple[float, float]
     zones: list[GroundZone]
     placements: list[BuildingPlacement]
+    props: list[PropPlacement] = Field(default_factory=list[PropPlacement])
 
 
 def sample_town_params(
