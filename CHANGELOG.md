@@ -4,6 +4,13 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-27: compare and review draw models with WebGPU
 
+**The model page draws with WebGPU.** The last screen on the three.js viewer; asked for as part of moving everything to WebGPU.
+
+- `src/etch/solid/api.py`: `/api/v1/models/{id}/viewed` takes `material`, `colour` and `texture`, as `model.glb` does.
+- `src/etch/solid/ahead.py`, `looks.py`: a repainted model's scene files are made when asked for, named by the repainted file, and dropped by the same tidying a day later.
+- `web/src/screens/ModelScreen.tsx`, `ModelLook.tsx`, `DrawnLook.tsx`, `web/src/looks.ts`: every look is drawn by the WebGPU viewer, in the material and colour picked. The view's Detail toggle is gone (a screen always gets medium); "About this model" now gives the full file's triangles and size. A big render is still of the model as made.
+- `web/openapi.json`, `api.generated.ts`, tests and the model page's visual baselines.
+
 Asked: standardise on WebGPU. These two screens drew with the WebGL model viewer.
 
 - **new** `web/src/screens/ModelLook.tsx`: a model in one of the server's looks, from its prepared scene files (light first, then medium).

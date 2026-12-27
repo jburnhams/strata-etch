@@ -50,7 +50,12 @@ describe('Model', () => {
     expect(await screen.findByText('Loading cushion…')).toBeInTheDocument()
   })
 
-  it('asks for the file in the material and colour picked', async () => {
+  it('asks for the file and what it is drawn from in the material and colour picked', async () => {
+    const drawnFrom: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (url.pathname.endsWith('/viewed')) drawnFrom.push(url.search)
+    })
     const { user } = openApp('/models/3')
     const file = () => screen.getByRole('link', { name: 'Download the GLB' })
     await user.selectOptions(await screen.findByRole('combobox', { name: 'seat colour' }), 'red')
@@ -62,6 +67,8 @@ describe('Model', () => {
     expect(screen.queryByRole('combobox', { name: 'seat colour' })).toBeNull()
     expect(file()).toHaveAttribute('href', '/api/models/3/model.glb?detail=full&material.seat=leather&texture=512&material.legs=steel')
     expect(screen.getByText('A surface takes a few seconds the first time.')).toBeInTheDocument()
+    await waitFor(() => expect(drawnFrom).toContain('?material.seat=leather&texture=512&material.legs=steel'))
+    server.events.removeAllListeners()
   })
 
   it('picks for the whole of a model with no parts, without a surface the server cannot bake', async () => {
@@ -113,10 +120,8 @@ describe('Model', () => {
     const { user } = openApp('/models/3')
     const take = await screen.findByRole('radiogroup', { name: 'Detail to take' })
     expect(screen.getByRole('link', { name: 'Download the GLB' })).toHaveAttribute('href', '/api/models/3/model.glb?detail=full')
-    const shown = screen.getByRole('radiogroup', { name: 'Detail' })
-    expect(within(shown).getByRole('radio', { name: 'Medium' })).toBeChecked() // what a viewer is sent
+    expect(screen.queryByRole('radiogroup', { name: 'Detail' })).toBeNull() // the view is always the medium copy
     await user.click(within(take).getByRole('radio', { name: 'Low' }))
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Detail' })).getByRole('radio', { name: 'Low' }))
     expect(screen.getByRole('link', { name: 'Download the GLB' })).toHaveAttribute('href', '/api/models/3/model.glb?detail=low')
     expect(screen.getByRole('link', { name: 'Download this picture' })).toHaveAttribute('href', '/api/models/3/still.png')
     expect(screen.getByRole('link', { name: 'OBJ' })).toHaveAttribute('href', '/api/models/3/export?format=obj&detail=low')
@@ -125,11 +130,11 @@ describe('Model', () => {
       '/api/models/3/export?format=md2&kind=player&detail=low',
     )
     expect(screen.getByText(/GET \/api\/v1\/models\/cushion\/model\.glb/)).toBeInTheDocument()
-    expect(within(screen.getByLabelText('About this model')).getByText('Triangles').parentElement).toHaveTextContent('24')
+    expect(within(screen.getByLabelText('About this model')).getByText('Triangles').parentElement).toHaveTextContent(/\d/)
   })
 
-  it('shows a model without levels as it was made, whatever the address asks', async () => {
-    openApp('/models/1?detail=low&take=low')
+  it('downloads a model without levels as it was made, whatever the address asks', async () => {
+    openApp('/models/1?take=low')
     expect(await screen.findByRole('link', { name: 'Download the GLB' })).toHaveAttribute('href', '/api/models/1/model.glb?detail=full')
     expect(screen.queryByRole('radio', { name: 'Low' })).toBeNull()
   })

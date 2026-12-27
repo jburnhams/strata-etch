@@ -14401,6 +14401,54 @@
        "title": "Model Id",
        "type": "integer"
       }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
      }
     ],
     "responses": {

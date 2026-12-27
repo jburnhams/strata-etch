@@ -4,7 +4,7 @@ import type { LookViewerProps } from 'strata-react/looks'
 import { lazy, Suspense } from 'react'
 import { DataView, Skeleton, useLoad } from 'strata-react'
 import { api } from '../api'
-import { lookKeys, viewedUrls } from '../looks'
+import { looksLoad, viewedLoad, viewedUrls } from '../looks'
 import type { Look } from '../models'
 
 // Its own chunk, with the viewer it needs.
@@ -15,17 +15,16 @@ type Props = Pick<LookViewerProps, 'label' | 'view' | 'onViewChange' | 'sounds'>
   look: Look
   /** The server's picture, for a browser with no WebGPU. */
   still: string
+  /** The materials and colours to draw it in (`chosenQuery`). */
+  choices?: Record<string, string>
 }
 
 const waiting = <Skeleton className="aspect-square w-full" />
 
-export function ModelLook({ id, ...props }: Props) {
+export function ModelLook({ id, choices, ...props }: Props) {
   // The one file of every look, whose address changes when any of them does.
-  const served = useLoad({ queryKey: lookKeys.looks, queryFn: () => api.get('/api/v1/looks') })
-  const viewed = useLoad({
-    queryKey: lookKeys.viewed(id),
-    queryFn: () => api.get('/api/v1/models/{model_id}/viewed', { path: { model_id: id } }),
-  })
+  const served = useLoad(looksLoad)
+  const viewed = useLoad(viewedLoad(id, choices))
   return (
     <DataView state={served} isEmpty={() => false} empty={null} skeleton={waiting}>
       {({ files }) => (

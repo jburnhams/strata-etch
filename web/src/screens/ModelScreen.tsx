@@ -1,6 +1,6 @@
 // The one question: "Is this the model we want, and may an app be given it?" The model itself, to turn round; what
 // was decided and the buttons that change it; then what an app asks for to get it, and where it came from.
-// The viewer brings three.js, most of a megabyte that no other screen needs, so it is loaded with this page.
+// The model is drawn with WebGPU from files the server prepared, in the material and colour picked, at medium detail.
 // A model whose file has a body with a mass can be played with under Physics: dragged, thrown, its joints worked, and
 // ridden if it is a vehicle. That is strata-react's player, on Babylon.js and Havok, loaded only when somebody asks.
 import havokUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url'
@@ -45,10 +45,10 @@ import {
   stillUrl,
 } from '../models'
 import { api } from '../api'
-import { lookKeys } from '../looks'
+import { looksLoad } from '../looks'
 import { DrawnLook } from './DrawnLook'
+import { ModelLook } from './ModelLook'
 
-const ModelViewer = lazy(() => import('strata-react/model').then(m => ({ default: m.ModelViewer })))
 const ScenePlayer = lazy(() => import('strata-react/interactive').then(m => ({ default: m.ScenePlayer })))
 
 const views = [
@@ -100,7 +100,7 @@ function ModelSkeleton() {
 function ModelView({ m }: { m: ModelDetail }) {
   // One of the four the viewer draws itself, or one of the server's looks, which it draws.
   const [chosen_look, setLook] = useSearchParam<string>('look', { default: 'standard', parse: raw => /^[a-z0-9-]+$/.test(raw) })
-  const served = useLoad({ queryKey: lookKeys.looks, queryFn: () => api.get('/api/v1/looks') })
+  const served = useLoad(looksLoad)
   const collections = served.status === 'ready' ? served.data.collections : []
   // With it, where the one file of them all is.
   const drawn = (served.status === 'ready' ? [served.data] : [])
@@ -108,12 +108,8 @@ function ModelView({ m }: { m: ModelDetail }) {
     .find(l => l.still === chosen_look)
   const look: Look = looks.find(l => l.value === chosen_look)?.value ?? 'standard'
   const isLevel = (raw: string) => levels.some(l => l.value === raw)
-  // Two choices: the screen needs far less than a tool that takes the model away.
-  const [asked, show] = useSearchParam<Level>('detail', { default: 'medium', parse: isLevel })
+  // What is taken away: a screen is shown the medium copy, so only a download chooses.
   const [wanted] = useSearchParam<Level>('take', { default: 'full', parse: isLevel })
-  // A link may ask for a level this model does not have: it is shown as it was made.
-  const chosen = m.levels.find(l => l.level === asked)
-  const level = chosen?.level ?? 'full'
   const taken = m.levels.find(l => l.level === wanted)?.level ?? 'full'
   const candidates = useLoad({
     queryKey: keys.candidates(m.id),
@@ -174,25 +170,17 @@ function ModelView({ m }: { m: ModelDetail }) {
                     title={drawn.title}
                     files={drawn.files}
                     sounds={tied}
+                    choices={chosenFile}
                   />
                 ) : (
                   <>
-                    {m.levels.length > 0 && (
-                      // Controlled: with `param` the group takes its first option, Full, as the default.
-                      <ToggleGroup
-                        label="Detail"
-                        value={level}
-                        onChange={v => show(v as Level)}
-                        options={levels}
-                        className="justify-self-start"
-                      />
-                    )}
                     {/* A realistic picture takes a while to draw the first time, so the standard one stands in for it. */}
-                    <ModelViewer
-                      src={glbUrl(m.id, level, chosenFile)}
+                    <ModelLook
+                      id={m.id}
+                      look={look}
+                      choices={chosenFile}
                       sounds={tied}
                       still={stillUrl(m.id, look === 'realistic' ? 'standard' : look)}
-                      look={look}
                       label={fullName(m)}
                     />
                     {offered && <Choose choices={offered} chosen={chosenFile} />}
@@ -260,8 +248,8 @@ function ModelView({ m }: { m: ModelDetail }) {
               { term: 'Category', value: m.category },
               { term: 'Goes with', value: m.tags.join(', ') || null },
               { term: 'Width, height, depth', value: sizeWords(m) },
-              { term: 'Triangles', value: format.integer(chosen?.triangles ?? m.triangles) },
-              { term: 'File', value: format.bytes(chosen?.size_bytes ?? m.size_bytes) },
+              { term: 'Triangles', value: format.integer(m.triangles) },
+              { term: 'File', value: format.bytes(m.size_bytes) },
               { term: 'Made by', value: m.author },
               { term: 'Licence', value: m.licence },
               { term: 'Pack', value: m.pack_title },

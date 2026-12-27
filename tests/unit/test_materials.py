@@ -57,6 +57,16 @@ def test_a_look_is_offered_once_approved_and_a_model_part_drawn_in_it(
     by_concept = client.get(f"/api/v1/concepts/{concept}/model.glb?material=oak")
     assert by_concept.headers["X-Etch-Colours"] == "material.body=oak"
 
+    # What a browser draws from is prepared for the choice asked, and named by what is in the repainted file.
+    plain = client.get("/api/v1/models/3/viewed").json()
+    painted = client.get("/api/v1/models/3/viewed?material=oak").json()
+    assert painted != plain
+    assert painted["scene"].startswith("/api/v1/looks/ahead/")
+    assert painted["light_scene"] != painted["scene"]
+    assert all(client.get(url).status_code == 200 for url in painted.values())
+    assert client.get("/api/v1/models/3/viewed?material=oak").json() == painted
+    assert client.get("/api/v1/models/3/viewed?material=cheese").status_code == 400
+
     refused = client.get("/api/models/3/model.glb?material=cheese")
     assert refused.status_code == 400
     assert "oak, steel" in refused.json()["detail"]
