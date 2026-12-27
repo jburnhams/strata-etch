@@ -318,7 +318,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "strata-python", extras = ["db", "svg", "model3d", "looks"], specifier = ">=1.7.1,<2" },
+    { name = "strata-python", extras = ["db", "svg", "model3d", "looks"], specifier = ">=1.7.3,<2" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
 
@@ -326,7 +326,7 @@ requires-dist = [
 dev = [
     { name = "diff-cover", specifier = ">=9" },
     { name = "hypothesis", specifier = ">=6.177.3" },
-    { name = "strata-python", extras = ["dev"], specifier = ">=1.7.1" },
+    { name = "strata-python", extras = ["dev"], specifier = ">=1.7.3" },
 ]
 
 [[package]]
@@ -1258,7 +1258,7 @@ wheels = [
 
 [[package]]
 name = "strata-python"
-version = "1.7.1"
+version = "1.7.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fastapi" },
@@ -1267,9 +1267,9 @@ dependencies = [
     { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/31/ec/6dc5355777aa6a58f081e2f23770c10654e87a0dd6f1fef318916eff203c/strata_python-1.7.1.tar.gz", hash = "sha256:abf202c5dc0e5f19b7f081bc084f78709798198948671938062fad5fbb43c715", size = 1951544, upload-time = "2026-12-27T01:54:42.459Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/f1/fa4204a642e9ff0a20fc82055487d5e3a4465cec93660a15a83de052e173/strata_python-1.7.3.tar.gz", hash = "sha256:e4e985fe330f57a6b1fbfa6601a49a54c0af1ea2730065c737549f3f276bc1f6", size = 1963585, upload-time = "2026-12-27T09:35:30.217Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/63/5f/c98e5f82b5adcfc593de8aac1566c8ccab919b943c60c95623983395d67e/strata_python-1.7.1-py3-none-any.whl", hash = "sha256:a128cc0fbd585f040dd754ddd49377b46a59cbb6b61175d8ff2edbf649f1cc45", size = 1517533, upload-time = "2026-12-27T01:54:40.684Z" },
+    { url = "https://files.pythonhosted.org/packages/83/3d/db2461ccbfc56780d6e3f946e81aff120a41a6b079afb4bc2304b02ba03e/strata_python-1.7.3-py3-none-any.whl", hash = "sha256:85c1f8ba2f0f3342933b9aeaf8621e55ec44925cf22f90b6ee4a5c6a84dcb33f", size = 1528073, upload-time = "2026-12-27T09:35:28.218Z" },
 ]
 
 [package.optional-dependencies]

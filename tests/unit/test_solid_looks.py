@@ -126,11 +126,33 @@ def test_what_cannot_be_drawn_is_refused(client: TestClient, walker: int, query:
     assert said in answer.json()["detail"]
 
 
+def test_a_browser_gets_a_models_moves_and_the_shader_that_poses_them(client: TestClient, walker: int):
+    assert client.get("/api/v1/looks/files/move.wgsl").status_code == 200
+    facts = client.get(f"/api/v1/models/{walker}/scene.json").json()
+    assert [c["name"] for c in facts["moves"]["clips"]] == ["Walk"]
+
+
+def test_more_bones_than_can_move_together_leaves_the_moves_out(
+    client: TestClient, walker: int, monkeypatch: pytest.MonkeyPatch
+):
+    real = looks.scenes_3d.prepare
+
+    def too_many(*args: Any, **kwargs: Any) -> Any:
+        if kwargs.get("moves"):
+            raise ValueError("The things here have too many bones to move together.")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(looks.scenes_3d, "prepare", too_many)
+    assert "moves" not in client.get(f"/api/v1/models/{walker}/scene.json").json()
+
+
 def test_the_scene_files_hold_what_a_browser_draws(client: TestClient, walker: int):
     facts = client.get(f"/api/v1/models/{walker}/scene.json?action=Walk&at=1").json()
     data = client.get(f"/api/v1/models/{walker}/scene.bin?action=Walk&at=1").content
     pictures = sum(4 * i["width"] * i["height"] for i in facts["images"].values())
-    assert len(data) == facts["points"] * 14 * 4 + facts["corners"] * 4 + pictures
+    still = facts["points"] * 14 * 4 + facts["corners"] * 4 + pictures
+    assert len(data) > still  # the moves' own arrays follow
+    assert facts["moves"]["clips"]
 
 
 def test_a_scene_leaves_out_what_the_library_lacks_and_says_so(client: TestClient, walker: int):

@@ -255,11 +255,11 @@ def _glb(sha256: str, level: str = "full") -> bytes:
         return f.read()
 
 
-def _model_scene(a: Ask) -> scenes_3d.Scene:
+def _model_scene(a: Ask, moves: bool = False) -> scenes_3d.Scene:
     """The model alone, seen from the ask's angle. For a move's frames, room is left for every one of them."""
     glb = _glb(a.sha256, a.level)
     camera = scenes_3d.Camera(a.yaw, a.pitch)
-    return scenes_3d.prepare([scenes_3d.Thing(glb, clip=a.action or None, time=a.at)], camera=camera)
+    return scenes_3d.prepare([scenes_3d.Thing(glb, clip=a.action or None, time=a.at)], camera=camera, moves=moves)
 
 
 def _frame_scenes(a: Ask) -> list[scenes_3d.Scene]:
@@ -270,7 +270,7 @@ def _frame_scenes(a: Ask) -> list[scenes_3d.Scene]:
     return [scenes_3d.prepare([thing], camera=camera, fit=every) for thing in every]
 
 
-def _named_scene(a: Ask) -> scenes_3d.Scene:
+def _named_scene(a: Ask, moves: bool = False) -> scenes_3d.Scene:
     one = _scene(a.scene)
     held = dict(a.things)
     things = [
@@ -297,6 +297,7 @@ def _named_scene(a: Ask) -> scenes_3d.Scene:
         scenes_3d.Camera(yaw, pitch, away),
         fit_slabs=one.get("fit") == "all",
         marks=one.get("marks", SCENE_MARKS),
+        moves=moves,
     )
 
 
@@ -304,17 +305,31 @@ def _folder() -> str:
     return os.path.join(settings.stills(), "looks")
 
 
+def _for_browser(a: Ask) -> scenes_3d.Scene:
+    """The scene with its things' moves, for a browser to play in any look. Without them where they hold more bones
+    than can move together."""
+    make = _named_scene if a.scene else _model_scene
+    try:
+        return make(a, moves=True)
+    except ValueError:
+        return make(a)
+
+
+_PREPARING = threading.Lock()  # a browser asks for both files at once: one of the two asks makes them
+
+
 def scene_files(a: Ask) -> tuple[str, str]:
     """The paths of `scene.json` and `scene.bin` for what `a` shows (its look does not matter), made if missing."""
-    shape = asdict(a) | {"look": "", "size": 0, "ground": False, "library": _LIBRARY}
+    shape = asdict(a) | {"look": "", "size": 0, "ground": False, "library": _LIBRARY, "moves": True}
     if a.scene:
         shape["layout"] = _scene(a.scene)
     key = hashlib.sha256(json.dumps(shape, sort_keys=True).encode()).hexdigest()[:32]
     facts, data = os.path.join(_folder(), f"{key}-scene.json"), os.path.join(_folder(), f"{key}-scene.bin")
-    if not (os.path.isfile(facts) and os.path.isfile(data)):
-        made = _named_scene(a) if a.scene else _model_scene(a)
-        write_bytes_atomic(data, made.data)
-        write_bytes_atomic(facts, made.json().encode())
+    with _PREPARING:
+        if not (os.path.isfile(facts) and os.path.isfile(data)):
+            made = _for_browser(a)
+            write_bytes_atomic(data, made.data)
+            write_bytes_atomic(facts, made.json().encode())
     return facts, data
 
 

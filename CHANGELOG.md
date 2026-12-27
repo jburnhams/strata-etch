@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27: the whole Looks page is drawn in the browser, and models move in every look
+
+Asked: the page itself running on WebGPU from the look data, and movements in every look.
+
+- Every picture on `/looks` is drawn by the browser (strata-react's `LookPictures`), turning with the large one. Server stills are asked for only where the browser has no WebGPU (`screens/gpu.ts`). A look that fails to draw says "No picture" rather than asking the server.
+- The scene files keep each thing's moves (`prepare(moves=True)`), so the viewer offers them in any look, with the model's sounds. The Render button still draws the model at rest.
+- strata-python 1.7.3 (61 looks, with `flat` and `realistic`).
+
 ## 2026-12-27 (recolourable cast SVGs for fox, penguin, and dragon)
 
 - **new** `src/etch/seeds/svg/cast/{fox,penguin,dragon}.svg`; updated `src/etch/seeds/cast.json`: added `child-vivid` recolourable cast SVGs (`fur`, `coat`, `scale` with `main: true, any_colour: true`) and regions for `fox`, `penguin`, and `dragon`, bringing `cast.json` to 17 entries.

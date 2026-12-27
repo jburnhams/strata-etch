@@ -123,6 +123,8 @@ function ModelView({ m }: { m: ModelDetail }) {
   const offered = choices.status === 'ready' ? choices.data : undefined
   const [params] = useSearchParams()
   const chosenFile = chosenQuery(params, offered)
+  // A sound with no movement to go with is only listed: a viewer never plays it by itself.
+  const tied = m.sounds.filter(s => s.clip).map(s => ({ clip: s.clip, at: s.at, src: soundUrl(s.id) }))
   const others = candidates.status === 'ready' ? candidates.data.filter(c => c.id !== m.id).length : 0
   const [view] = useSearchParam<'look' | 'physics'>('view', { default: 'look', parse: raw => views.some(v => v.value === raw) })
   const playing = m.physics && view === 'physics'
@@ -161,7 +163,7 @@ function ModelView({ m }: { m: ModelDetail }) {
                   </NativeSelect>
                 </Field>
                 {drawn ? (
-                  <DrawnLook id={m.id} name={fullName(m)} look={drawn.still} file={drawn.name} title={drawn.title} />
+                  <DrawnLook id={m.id} name={fullName(m)} look={drawn.still} file={drawn.name} title={drawn.title} sounds={tied} />
                 ) : (
                   <>
                     {m.levels.length > 0 && (
@@ -177,8 +179,7 @@ function ModelView({ m }: { m: ModelDetail }) {
                     {/* A realistic picture takes a while to draw the first time, so the standard one stands in for it. */}
                     <ModelViewer
                       src={glbUrl(m.id, level, chosenFile)}
-                      // A sound with no movement to go with is only listed: the viewer never plays it by itself.
-                      sounds={m.sounds.filter(s => s.clip).map(s => ({ clip: s.clip, at: s.at, src: soundUrl(s.id) }))}
+                      sounds={tied}
                       still={stillUrl(m.id, look === 'realistic' ? 'standard' : look)}
                       look={look}
                       label={fullName(m)}
