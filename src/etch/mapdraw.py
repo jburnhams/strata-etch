@@ -238,7 +238,10 @@ def slug(name: str) -> str:
 
 def _region(rid: str, label: str, rings: list[list[Point]], width: int, height: int) -> PictureRegion:
     def unit(r: list[Point]) -> list[tuple[float, float]]:
-        return [(round(min(1, max(0, x / width)), 4), round(min(1, max(0, y / height)), 4)) for x, y in r]
+        pts = [(round(min(1, max(0, x / width)), 4), round(min(1, max(0, y / height)), 4)) for x, y in r]
+        # Points off the frame are all pinned to its edge, hundreds on one corner for an ocean: keep one of each run.
+        kept = [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
+        return kept if len(kept) >= 3 else pts  # a speck stays a polygon
 
     return PictureRegion(
         id=rid, label=label, shape="polygon", points=unit(rings[0]), more=[unit(r) for r in rings[1:]] or None
