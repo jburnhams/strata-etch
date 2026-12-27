@@ -15,7 +15,7 @@ from strata_python.clients.taxonomy import Material
 from strata_python.contracts import ApiModel
 
 from etch import settings, textures
-from etch.colours import NAMES, parts_of
+from etch.colours import names, names_for, parts_of
 from etch.models import MaterialLook, Model
 from etch.words import VOCABULARY
 
@@ -139,7 +139,7 @@ def _offered(part: colours.Part) -> list[colours.Colour]:
     if part.colours:
         return part.colours
     named: dict[str, str] = {}
-    for name, value in NAMES.items():
+    for name, value in names().items():
         if part.allows(value):
             named.setdefault(value, name)  # grey and gray are one colour
     return [colours.Colour(name=name, value=value) for value, name in named.items()]
@@ -179,7 +179,8 @@ def paint_model(
     """A model's file in the colours and materials asked, and one spelling of the choice. A part given both is drawn in
     the material, in that colour. With `texture` (a size in pixels) the materials that have a surface are baked on."""
     parts = parts_of(m)
-    chosen = colours.resolve(parts, colour.asked(), NAMES)
+    values = colour.asked()
+    chosen = colours.resolve(parts, values, names_for(values.values()))
     main = next((p for p in parts if p.main), parts[0] if len(parts) == 1 else None)
     offers = listed(db)
     looks: dict[str, materials.Look] = {}

@@ -3,36 +3,54 @@ what is or could be a colour. The stored drawing never changes; a coloured one i
 A model's parts name materials of its file; a picture's name shades and shapes of its drawing.
 
 A request is already structured (a main colour and colours for named parts); reading words into one is
-strata-taxonomy's. So is the list of colour words, which it does not serve yet: `NAMES` stands in until it does."""
+strata-taxonomy's, and so is the list of colour words (`GET /api/v1/colours`, read via `names()`)."""
 
 from collections.abc import Collection, Mapping
-from typing import Literal
+from typing import Literal, get_args
+from weakref import WeakKeyDictionary
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, defer
 from strata_python import colours
+from strata_python.clients.taxonomy import TaxonomyClient
 from strata_python.contracts import ApiModel
+from strata_python.scene import State
 
 from etch import settings
 from etch.models import Asset, Concept, Model, Picture
 
-# Temporary, for the colours `specs.Colour` names: replace with strata-taxonomy's list once it serves one.
-NAMES = {
-    "red": "#d32f2f",
-    "orange": "#f57c00",
-    "yellow": "#fbc02d",
-    "green": "#388e3c",
-    "blue": "#1565c0",
-    "purple": "#7b1fa2",
-    "pink": "#f06292",
-    "brown": "#6d4c41",
-    "black": "#212121",
-    "white": "#fafafa",
-    "grey": "#9e9e9e",
-    "gray": "#9e9e9e",
-    "silver": "#b8bec6",
-    "gold": "#f2bc1a",
-}
+_NAMES_CACHE: WeakKeyDictionary[object, dict[str, str]] = WeakKeyDictionary()
+
+
+def clear_names_cache() -> None:
+    """Clear cached colour name maps read from `strata-taxonomy`."""
+    _NAMES_CACHE.clear()
+
+
+def names(client: TaxonomyClient | None = None) -> dict[str, str]:
+    """Canonical colour name (and alias) -> hex map read directly from `strata-taxonomy` (`GET /api/v1/colours`)."""
+    if client is None:
+        from etch.words import VOCABULARY
+
+        client = VOCABULARY.client
+    cached = _NAMES_CACHE.get(client)
+    if cached is not None:
+        return cached
+    found: dict[str, str] = {}
+    for entry in client.colours():
+        found[entry.name] = entry.hex
+        for alias in entry.aliases:
+            found[alias] = entry.hex
+    _NAMES_CACHE[client] = found
+    return found
+
+
+def names_for(values: Collection[str], client: TaxonomyClient | None = None) -> dict[str, str]:
+    """Return canonical colour names only when at least one requested value is not an explicit `#` hex value."""
+    if all(v.strip().startswith("#") for v in values):
+        return {}
+    return names(client)
+
 
 PART_PREFIX = "colour."
 Kind = Literal["picture", "model"]
@@ -64,20 +82,23 @@ def paint(p: Picture, asked: colours.ColourRequest) -> tuple[str, str]:
     """The picture's SVG as asked, and one spelling of the choice ("" as drawn). `ColourError` (a 400) says what each
     part allows."""
     parts = parts_of(p)
-    chosen = colours.resolve(parts, asked.asked(), NAMES)
+    values = asked.asked()
+    chosen = colours.resolve(parts, values, names_for(values.values()))
     return colours.recolour_svg(p.svg, parts, chosen), colours.key(parts, chosen)
 
 
 def paint_model(m: Model, glb: bytes, asked: colours.ColourRequest) -> tuple[bytes, str]:
     """A model's file (at any level of detail) as asked, and one spelling of the choice."""
     parts = parts_of(m)
-    chosen = colours.resolve(parts, asked.asked(), NAMES)
+    values = asked.asked()
+    chosen = colours.resolve(parts, values, names_for(values.values()))
     return colours.recolour_glb(glb, parts, chosen), colours.key(parts, chosen)
 
 
 def can(p: Asset, asked: colours.ColourRequest) -> bool:
     try:
-        colours.resolve(parts_of(p), asked.asked(), NAMES)
+        values = asked.asked()
+        colours.resolve(parts_of(p), values, names_for(values.values()))
     except colours.ColourError:
         return False
     return True
@@ -85,13 +106,14 @@ def can(p: Asset, asked: colours.ColourRequest) -> bool:
 
 def _offer(p: Asset, colour: str, part: str | None) -> tuple[str, str, bool] | None:
     parts = parts_of(p)
+    palette = names()
     if parts:
-        offer = colours.offers(parts, colour, NAMES, part)
+        offer = colours.offers(parts, colour, palette, part)
         return (offer.part, offer.value, offer.as_drawn) if offer else None
     # No parts: only the colour a person recorded for the picture can be matched.
     word = " ".join(colour.casefold().split()).replace("gray", "grey")
     recorded = (p.shows or {}).get("colour") if isinstance(p, Picture) else None
-    return ("", NAMES.get(word, ""), True) if part is None and recorded == word else None
+    return ("", palette.get(word, ""), True) if part is None and recorded == word else None
 
 
 def offering(
@@ -103,8 +125,9 @@ def offering(
 ) -> list[Coloured]:
     """One approved picture (or model) for each concept that is or could be `colour` (a name or a `#` value), of `concept_ids`
     (strata-taxonomy's) or of all. One already that colour wins over one repainted, then the newest."""
-    if not colour.startswith("#") and colour.casefold().strip() not in NAMES:
-        raise ValueError(f"{colour!r} is not a known colour; use one of {', '.join(NAMES)} or a # value.")
+    palette = names()
+    if not colour.startswith("#") and colour.casefold().strip() not in palette:
+        raise ValueError(f"{colour!r} is not a known colour; use one of {', '.join(palette)} or a # value.")
     if colour.startswith("#"):
         colour = colours.hex_value(colour)
     table = Picture if kind == "picture" else Model
@@ -167,3 +190,28 @@ def model_that_can(db: Session, model_id: int, asked: colours.ColourRequest) -> 
         .order_by(Model.id.desc())
     )
     return next((m for m in others if can(m, asked)), first)
+
+
+def check_shows(db: Session, client: TaxonomyClient | None = None) -> list[dict[str, object]]:
+    """Validate recorded picture `shows` colours against `strata-taxonomy` canonical colours and valid scene states."""
+    palette = names(client)
+    valid_states = set(get_args(State))
+    issues: list[dict[str, object]] = []
+    rows = db.execute(
+        select(Picture.id, Concept, Picture.shows)
+        .join(Concept, Picture.concept_id == Concept.id)
+        .where(Picture.shows.is_not(None))
+        .order_by(Picture.id)
+    )
+    for pic_id, concept, shows in rows:
+        if not shows:
+            continue
+        colour = shows.get("colour")
+        if colour is not None:
+            clean = " ".join(str(colour).casefold().split())
+            if clean not in palette:
+                issues.append({"picture_id": pic_id, "concept": concept.name, "issue": f"unknown colour {colour!r}"})
+        state = shows.get("state")
+        if state is not None and str(state) not in valid_states:
+            issues.append({"picture_id": pic_id, "concept": concept.name, "issue": f"unknown state {state!r}"})
+    return issues
