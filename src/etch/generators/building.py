@@ -20,6 +20,7 @@ from strata_python.model3d.builder import (
     PartMeta,
     PhysicsJoint,
     RoofGeometry,
+    RoofStyle,
     SceneBuilder,
     Vec2,
     Vec3,
@@ -411,11 +412,19 @@ def _add_gable_walls_and_roof(
     r = p.roof
     hw, hd = width * 0.5, depth * 0.5
     thick = p.massing.wall_thickness_m
-    roof_style = roof_style_for(r.style)
     span_half = hd if r.axis == "x" else hw
     ridge_h = 0.0 if r.style == "flat" else max(0.75, span_half * math.tan(math.radians(max(12.0, r.pitch_deg))))
     detail = p.complexity
     roof_parts: list[str] = []
+
+    fallback_style: RoofStyle = (
+        r.style if r.style in ("gable", "hip", "gambrel", "mansard", "shed", "pyramid") else "gable"
+    )
+    # Check roof removal before constructing flat, conical, dome, or pitched geometry.
+    if _should_drop("roof_main", "roof_slope", p, missing, dmg_rng):
+        return RoofGeometry(
+            y_eave, y_eave + ridge_h, hw, hd, math.atan2(ridge_h, max(span_half, 0.1)), fallback_style, r.axis
+        ), []
 
     roof_node = "roof_main"
     scene.add_part(
@@ -443,11 +452,25 @@ def _add_gable_walls_and_roof(
             tm.add_box((-hw + 0.12, y_eave + 0.24 + ph * 0.5, 0.0), (0.24, ph, depth + 0.2))
         return RoofGeometry(y_eave, y_eave + 0.24, hw, hd, 0.0, "gable", r.axis), roof_parts
 
-    # Drop roof visually when heavily damaged.
-    if _should_drop("roof_main", "roof_slope", p, missing, dmg_rng):
+    if r.style == "conical":
+        rad = math.hypot(hw, hd) + r.overhang_m
+        cone_h = max(1.4, span_half * math.tan(math.radians(max(24.0, r.pitch_deg))))
+        rm = scene.mesh(roof_node, "roof")
+        rm.add_cylinder((0.0, y_eave + 0.09, 0.0), rad, rad, 0.18, segments=16)
+        rm.add_cone((0.0, y_eave + 0.18 + cone_h * 0.5, 0.0), rad, cone_h, segments=16)
         return RoofGeometry(
-            y_eave, y_eave + ridge_h, hw, hd, math.atan2(ridge_h, max(span_half, 0.1)), roof_style, r.axis
-        ), []
+            y_eave, y_eave + 0.18 + cone_h, hw, hd, math.atan2(cone_h, max(rad, 0.1)), "pyramid", r.axis
+        ), roof_parts
+
+    if r.style == "dome":
+        rad = max(hw, hd) + r.overhang_m * 0.5
+        dome_h = max(1.2, rad * 0.85)
+        rm = scene.mesh(roof_node, "roof")
+        rm.add_box((0.0, y_eave + 0.09, 0.0), (width + 0.2, 0.18, depth + 0.2))
+        rm.add_dome((0.0, y_eave + 0.18, 0.0), rad, dome_h, segments=16, rings=8)
+        return RoofGeometry(y_eave, y_eave + 0.18 + dome_h, hw, hd, 0.6, "pyramid", r.axis), roof_parts
+
+    roof_style = roof_style_for(r.style)
 
     rg = scene.mesh(roof_node, "roof").add_roof(
         width,
@@ -547,7 +570,9 @@ def _add_gable_walls_and_roof(
     return rg, roof_parts
 
 
-def _add_landmark_clock_tower(scene: SceneBuilder, p: BuildingParams, root: str) -> tuple[Vec3, Vec3 | None]:
+def _add_landmark_clock_tower(
+    scene: SceneBuilder, p: BuildingParams, root: str, missing: set[str], dmg_rng: SeededRNG
+) -> tuple[Vec3, Vec3 | None]:
     w, d = p.massing.width_m, p.massing.depth_m
     hw, hd = w * 0.5, d * 0.5
     fh = p.massing.foundation_height_m
@@ -555,6 +580,8 @@ def _add_landmark_clock_tower(scene: SceneBuilder, p: BuildingParams, root: str)
     detail = p.complexity
 
     scene.mesh(root, "foundation").add_beveled_box((0.0, fh * 0.5, 0.0), (w + 0.8, fh, d + 0.8), 0.05)
+    if _should_drop("tower_shaft", "wall", p, missing, dmg_rng):
+        return (0.0, fh, hd), None
     shaft = scene.add_part("tower_shaft", parent=root, mass=18000.0, origin=(0.0, fh + shaft_h * 0.5, 0.0), role="wall")
     scene.add_joint(PhysicsJoint("tower_shaft.joint", "fixed", root, shaft, origin=(0.0, fh, 0.0)))
     scene.mesh(shaft, "wall").add_box((0.0, fh + shaft_h * 0.5, 0.0), (w, shaft_h, d))
@@ -644,6 +671,8 @@ def _add_landmark_clock_tower(scene: SceneBuilder, p: BuildingParams, root: str)
     # Open pillared belfry + hinged bell + spire.
     belfry_y = fh + shaft_h
     belfry_h = 2.4
+    if _should_drop("belfry", "belfry", p, missing, dmg_rng):
+        return door_base, clock_anchor
     belfry = scene.add_part(
         "belfry",
         parent=shaft,
@@ -667,49 +696,59 @@ def _add_landmark_clock_tower(scene: SceneBuilder, p: BuildingParams, root: str)
                 mat="trim",
                 detail=detail,
             )
-    bell = scene.add_part("bell", parent=belfry, mass=320.0, origin=(0.0, belfry_y + belfry_h - 0.45, 0.0), role="bell")
-    scene.add_joint(
-        PhysicsJoint(
-            "bell.swing",
-            "hinge",
-            belfry,
-            bell,
-            origin=(0.0, belfry_y + belfry_h - 0.45, 0.0),
-            axis=(1.0, 0.0, 0.0),
-            lower=-0.7,
-            upper=0.7,
+    if not _should_drop("bell", "bell", p, missing, dmg_rng):
+        bell = scene.add_part(
+            "bell", parent=belfry, mass=320.0, origin=(0.0, belfry_y + belfry_h - 0.45, 0.0), role="bell"
         )
-    )
-    scene.mesh(bell, "metal").add_lathe(
-        [(0.0, 0.0), (0.55, 0.0), (0.45, 0.25), (0.34, 0.65), (0.28, 0.92), (0.0, 0.98)],
-        center=(0.0, belfry_y + belfry_h - 1.5, 0.0),
-        segments=14,
-    )
+        scene.add_joint(
+            PhysicsJoint(
+                "bell.swing",
+                "hinge",
+                belfry,
+                bell,
+                origin=(0.0, belfry_y + belfry_h - 0.45, 0.0),
+                axis=(1.0, 0.0, 0.0),
+                lower=-0.7,
+                upper=0.7,
+            )
+        )
+        scene.mesh(bell, "metal").add_lathe(
+            [(0.0, 0.0), (0.55, 0.0), (0.45, 0.25), (0.34, 0.65), (0.28, 0.92), (0.0, 0.98)],
+            center=(0.0, belfry_y + belfry_h - 1.5, 0.0),
+            segments=14,
+        )
 
-    spire = scene.add_part(
-        "spire",
-        parent=belfry,
-        mass=1200.0,
-        origin=(0.0, belfry_y + belfry_h, 0.0),
-        role="spire",
-        breakable=True,
-        break_force=2800.0,
-    )
-    scene.add_joint(
-        PhysicsJoint("spire.joint", "fixed", belfry, spire, origin=(0.0, belfry_y + belfry_h, 0.0), break_force=2800.0)
-    )
-    spire_h = 4.4
-    scene.mesh(spire, "roof").add_roof(
-        w, d, belfry_y + belfry_h, spire_h, style="pyramid", overhang_x=0.45, overhang_z=0.45
-    )
-    scene.mesh(spire, "metal").add_cylinder(
-        (0.0, belfry_y + belfry_h + spire_h + 0.55, 0.0), 0.05, 0.02, 1.1, segments=8
-    )
-    scene.mesh(spire, "metal").add_sphere((0.0, belfry_y + belfry_h + spire_h + 0.25, 0.0), 0.18, segments=10, rings=8)
+    if not _should_drop("spire", "spire", p, missing, dmg_rng):
+        spire = scene.add_part(
+            "spire",
+            parent=belfry,
+            mass=1200.0,
+            origin=(0.0, belfry_y + belfry_h, 0.0),
+            role="spire",
+            breakable=True,
+            break_force=2800.0,
+        )
+        scene.add_joint(
+            PhysicsJoint(
+                "spire.joint", "fixed", belfry, spire, origin=(0.0, belfry_y + belfry_h, 0.0), break_force=2800.0
+            )
+        )
+        spire_h = 4.4
+        scene.mesh(spire, "roof").add_roof(
+            w, d, belfry_y + belfry_h, spire_h, style="pyramid", overhang_x=0.45, overhang_z=0.45
+        )
+        scene.mesh(spire, "metal").add_cylinder(
+            (0.0, belfry_y + belfry_h + spire_h + 0.55, 0.0), 0.05, 0.02, 1.1, segments=8
+        )
+        scene.mesh(spire, "metal").add_sphere(
+            (0.0, belfry_y + belfry_h + spire_h + 0.25, 0.0), 0.18, segments=10, rings=8
+        )
     return door_base, clock_anchor
 
 
-def _add_landmark_windmill(scene: SceneBuilder, p: BuildingParams, root: str) -> Vec3:
+def _add_landmark_windmill(
+    scene: SceneBuilder, p: BuildingParams, root: str, missing: set[str], dmg_rng: SeededRNG
+) -> Vec3:
     r_bot = p.massing.width_m * 0.54
     r_top = r_bot * 0.58
     tower_h = max(8.5, p.massing.floors * 2.6)
@@ -717,6 +756,8 @@ def _add_landmark_windmill(scene: SceneBuilder, p: BuildingParams, root: str) ->
     scene.mesh(root, "foundation").add_cylinder(
         (0.0, fh * 0.5, 0.0), r_bot + 0.45, r_bot + 0.25, fh, segments=8, smooth=False
     )
+    if _should_drop("tower_body", "wall", p, missing, dmg_rng):
+        return (0.0, fh, r_bot)
     body = scene.add_part("tower_body", parent=root, mass=12000.0, origin=(0.0, fh + tower_h * 0.5, 0.0), role="wall")
     scene.add_joint(PhysicsJoint("tower_body.joint", "fixed", root, body, origin=(0.0, fh, 0.0)))
     scene.mesh(body, "wall").add_cylinder(
@@ -763,12 +804,16 @@ def _add_landmark_windmill(scene: SceneBuilder, p: BuildingParams, root: str) ->
         )
 
     cap_y = fh + tower_h
+    if _should_drop("windmill_cap", "roof", p, missing, dmg_rng):
+        return door_base
     cap = scene.add_part("windmill_cap", parent=body, mass=1400.0, origin=(0.0, cap_y, 0.0), role="roof")
     scene.add_joint(
         PhysicsJoint("windmill_cap.spin", "spin", body, cap, origin=(0.0, cap_y, 0.0), axis=(0.0, 1.0, 0.0))
     )
     scene.mesh(cap, "roof").add_dome((0.0, cap_y - 0.1, 0.0), r_top + 0.35, r_top * 1.15, segments=12, rings=6)
 
+    if _should_drop("windmill_sails", "windmill_sails", p, missing, dmg_rng):
+        return door_base
     hub = (0.0, cap_y + r_top * 0.45, r_top + 0.38)
     sails = scene.add_part(
         "windmill_sails", parent=cap, mass=420.0, origin=hub, role="windmill_sails", breakable=True, break_force=1800.0
@@ -804,12 +849,16 @@ def _add_landmark_windmill(scene: SceneBuilder, p: BuildingParams, root: str) ->
     return door_base
 
 
-def _add_landmark_lighthouse(scene: SceneBuilder, p: BuildingParams, root: str) -> Vec3:
+def _add_landmark_lighthouse(
+    scene: SceneBuilder, p: BuildingParams, root: str, missing: set[str], dmg_rng: SeededRNG
+) -> Vec3:
     r_bot = p.massing.width_m * 0.52
     r_top = r_bot * 0.62
     total_h = max(13.0, p.massing.floors * 3.0)
     fh = p.massing.foundation_height_m
     scene.mesh(root, "foundation").add_cylinder((0.0, fh * 0.5, 0.0), r_bot + 0.6, r_bot + 0.4, fh, segments=16)
+    if _should_drop("lighthouse_shaft", "wall", p, missing, dmg_rng):
+        return (0.0, fh, r_bot)
     shaft = scene.add_part(
         "lighthouse_shaft", parent=root, mass=24000.0, origin=(0.0, fh + total_h * 0.5, 0.0), role="wall"
     )
@@ -843,6 +892,8 @@ def _add_landmark_lighthouse(scene: SceneBuilder, p: BuildingParams, root: str) 
     )
 
     top_y = fh + total_h
+    if _should_drop("gallery", "balcony", p, missing, dmg_rng):
+        return door_base
     gallery = scene.add_part("gallery", parent=shaft, mass=1800.0, origin=(0.0, top_y, 0.0), role="balcony")
     scene.add_joint(PhysicsJoint("gallery.joint", "fixed", shaft, gallery, origin=(0.0, top_y, 0.0)))
     scene.mesh(gallery, "trim").add_cylinder((0.0, top_y + 0.16, 0.0), r_top + 0.55, r_top + 0.55, 0.34, segments=18)
@@ -876,12 +927,16 @@ def _add_landmark_lighthouse(scene: SceneBuilder, p: BuildingParams, root: str) 
     return door_base
 
 
-def _add_landmark_castle(scene: SceneBuilder, p: BuildingParams, root: str) -> Vec3:
+def _add_landmark_castle(
+    scene: SceneBuilder, p: BuildingParams, root: str, missing: set[str], dmg_rng: SeededRNG
+) -> Vec3:
     w, d = p.massing.width_m, p.massing.depth_m
     hw, hd = w * 0.5, d * 0.5
     fh = p.massing.foundation_height_m
     keep_h = 8.8
     scene.mesh(root, "foundation").add_beveled_box((0.0, fh * 0.5, 0.0), (w + 1.2, fh, d + 1.2), 0.08)
+    if _should_drop("keep", "wall", p, missing, dmg_rng):
+        return (0.0, fh, hd)
     keep = scene.add_part("keep", parent=root, mass=42000.0, origin=(0.0, fh + keep_h * 0.5, 0.0), role="wall")
     scene.add_joint(PhysicsJoint("keep.joint", "fixed", root, keep, origin=(0.0, fh, 0.0)))
     scene.mesh(keep, "wall").add_box((0.0, fh + keep_h * 0.5, 0.0), (w, keep_h, d))
@@ -901,6 +956,8 @@ def _add_landmark_castle(scene: SceneBuilder, p: BuildingParams, root: str) -> V
     th = keep_h + 2.8
     for idx, (sx, sz) in enumerate(((-hw, hd), (hw, hd), (hw, -hd), (-hw, -hd))):
         t_node = f"turret_{idx + 1}"
+        if _should_drop(t_node, "turret", p, missing, dmg_rng):
+            continue
         scene.add_part(t_node, parent=keep, mass=9500.0, origin=(sx, fh + th * 0.5, sz), role="turret")
         scene.add_joint(PhysicsJoint(f"{t_node}.joint", "fixed", keep, t_node, origin=(sx, fh + keep_h * 0.5, sz)))
         scene.mesh(t_node, "wall").add_cylinder((sx, fh + th * 0.5, sz), tr, tr * 0.94, th, segments=14)
@@ -945,7 +1002,9 @@ def _add_landmark_castle(scene: SceneBuilder, p: BuildingParams, root: str) -> V
     return door_base
 
 
-def _add_landmark_bandstand(scene: SceneBuilder, p: BuildingParams, root: str) -> Vec3:
+def _add_landmark_bandstand(
+    scene: SceneBuilder, p: BuildingParams, root: str, missing: set[str], dmg_rng: SeededRNG
+) -> Vec3:
     r = p.massing.width_m * 0.5
     ph = 0.85
     ch = 3.2
@@ -977,24 +1036,29 @@ def _add_landmark_bandstand(scene: SceneBuilder, p: BuildingParams, root: str) -
                 post_mat="trim",
                 detail=p.complexity,
             )
-    roof = scene.add_part(
-        "bandstand_roof",
-        parent=root,
-        mass=680.0,
-        origin=(0.0, ph + ch, 0.0),
-        role="roof",
-        breakable=True,
-        break_force=ROOF_BREAK,
-    )
-    scene.add_joint(
-        PhysicsJoint("bandstand_roof.joint", "fixed", root, roof, origin=(0.0, ph + ch, 0.0), break_force=ROOF_BREAK)
-    )
-    scene.mesh(roof, "roof").add_cone((0.0, ph + ch + 1.15, 0.0), r + 0.45, 2.3, segments=8, smooth=False)
-    scene.mesh(roof, "metal").add_cylinder((0.0, ph + ch + 2.55, 0.0), 0.06, 0.02, 0.85, segments=6)
+    if not _should_drop("bandstand_roof", "roof", p, missing, dmg_rng):
+        roof = scene.add_part(
+            "bandstand_roof",
+            parent=root,
+            mass=680.0,
+            origin=(0.0, ph + ch, 0.0),
+            role="roof",
+            breakable=True,
+            break_force=ROOF_BREAK,
+        )
+        scene.add_joint(
+            PhysicsJoint(
+                "bandstand_roof.joint", "fixed", root, roof, origin=(0.0, ph + ch, 0.0), break_force=ROOF_BREAK
+            )
+        )
+        scene.mesh(roof, "roof").add_cone((0.0, ph + ch + 1.15, 0.0), r + 0.45, 2.3, segments=8, smooth=False)
+        scene.mesh(roof, "metal").add_cylinder((0.0, ph + ch + 2.55, 0.0), 0.06, 0.02, 0.85, segments=6)
     return (0.0, ph, r)
 
 
-def _add_landmark_market_stall(scene: SceneBuilder, p: BuildingParams, root: str) -> Vec3:
+def _add_landmark_market_stall(
+    scene: SceneBuilder, p: BuildingParams, root: str, missing: set[str], dmg_rng: SeededRNG
+) -> Vec3:
     w, d = p.massing.width_m, p.massing.depth_m
     hw, hd = w * 0.5, d * 0.5
     h = 2.65
@@ -1002,49 +1066,53 @@ def _add_landmark_market_stall(scene: SceneBuilder, p: BuildingParams, root: str
         for sz in (-hd + 0.14, hd - 0.14):
             post_h = h if sz < 0 else h - 0.42
             scene.mesh(root, "frame").add_box((sx, post_h * 0.5, sz), (0.14, post_h, 0.14))
-    kit.add_counter(
-        scene,
-        parent=root,
-        name="stall_counter",
-        base_center=(0.0, 0.0, hd * 0.25),
-        width=w - 0.2,
-        depth=d * 0.52,
-        height=0.95,
-        front_mats=("door",),
-        top_mat="trim",
-    )
-    kit.add_crate(
-        scene,
-        parent=root,
-        name="stall_crate_1",
-        base_center=(-hw * 0.52, 0.96, hd * 0.25),
-        size=(0.55, 0.36, 0.48),
-        wood_mat="frame",
-        trim_mat="door",
-    )
-    kit.add_crate(
-        scene,
-        parent=root,
-        name="stall_crate_2",
-        base_center=(hw * 0.48, 0.96, hd * 0.25),
-        size=(0.55, 0.36, 0.48),
-        wood_mat="frame",
-        trim_mat="door",
-    )
-    kit.add_awning(
-        scene,
-        parent=root,
-        name="stall_canopy",
-        origin=(0.0, h + 0.05, -hd),
-        width=w + 0.38,
-        depth=d + 0.65,
-        drop=0.58,
-        facing="pz",
-        mat_a="awning_a",
-        mat_b="awning_b",
-        stripes=p.facade.awning_stripes,
-        detail=p.complexity,
-    )
+    if not _should_drop("stall_counter", "counter", p, missing, dmg_rng):
+        kit.add_counter(
+            scene,
+            parent=root,
+            name="stall_counter",
+            base_center=(0.0, 0.0, hd * 0.25),
+            width=w - 0.2,
+            depth=d * 0.52,
+            height=0.95,
+            front_mats=("door",),
+            top_mat="trim",
+        )
+        if not _should_drop("stall_crate_1", "prop", p, missing, dmg_rng):
+            kit.add_crate(
+                scene,
+                parent=root,
+                name="stall_crate_1",
+                base_center=(-hw * 0.52, 0.96, hd * 0.25),
+                size=(0.55, 0.36, 0.48),
+                wood_mat="frame",
+                trim_mat="door",
+            )
+        if not _should_drop("stall_crate_2", "prop", p, missing, dmg_rng):
+            kit.add_crate(
+                scene,
+                parent=root,
+                name="stall_crate_2",
+                base_center=(hw * 0.48, 0.96, hd * 0.25),
+                size=(0.55, 0.36, 0.48),
+                wood_mat="frame",
+                trim_mat="door",
+            )
+    if not _should_drop("stall_canopy", "awning", p, missing, dmg_rng):
+        kit.add_awning(
+            scene,
+            parent=root,
+            name="stall_canopy",
+            origin=(0.0, h + 0.05, -hd),
+            width=w + 0.38,
+            depth=d + 0.65,
+            drop=0.58,
+            facing="pz",
+            mat_a="awning_a",
+            mat_b="awning_b",
+            stripes=p.facade.awning_stripes,
+            detail=p.complexity,
+        )
     return (0.0, 0.0, hd)
 
 
@@ -1101,6 +1169,8 @@ def _add_landmark_church(
     # Square tower rising above front bay + slender copper/slate spire.
     tw = min(4.2, w * 0.46)
     tower_h = 11.5
+    if _should_drop("church_tower", "tower", p, missing, dmg_rng):
+        return (0.0, fh, hd), None
     tower = scene.add_part(
         "church_tower", parent=root, mass=22000.0, origin=(0.0, fh + tower_h * 0.5, hd - tw * 0.48), role="tower"
     )
@@ -1140,24 +1210,30 @@ def _add_landmark_church(
         hour=p.detail.clock_hour,
         minute=p.detail.clock_minute,
     )
-    spire = scene.add_part(
-        "church_spire",
-        parent=tower,
-        mass=1800.0,
-        origin=(0.0, fh + tower_h, hd - tw * 0.48),
-        role="spire",
-        breakable=True,
-        break_force=3200.0,
-    )
-    scene.add_joint(
-        PhysicsJoint(
-            "church_spire.joint", "fixed", tower, spire, origin=(0.0, fh + tower_h, hd - tw * 0.48), break_force=3200.0
+    if not _should_drop("church_spire", "spire", p, missing, dmg_rng):
+        spire = scene.add_part(
+            "church_spire",
+            parent=tower,
+            mass=1800.0,
+            origin=(0.0, fh + tower_h, hd - tw * 0.48),
+            role="spire",
+            breakable=True,
+            break_force=3200.0,
         )
-    )
-    scene.mesh(spire, "roof").add_cone(
-        (0.0, fh + tower_h + 4.4, hd - tw * 0.48), tw * 0.56, 8.8, segments=8, smooth=False
-    )
-    scene.mesh(spire, "metal").add_cylinder((0.0, fh + tower_h + 9.2, hd - tw * 0.48), 0.06, 0.02, 1.4, segments=6)
+        scene.add_joint(
+            PhysicsJoint(
+                "church_spire.joint",
+                "fixed",
+                tower,
+                spire,
+                origin=(0.0, fh + tower_h, hd - tw * 0.48),
+                break_force=3200.0,
+            )
+        )
+        scene.mesh(spire, "roof").add_cone(
+            (0.0, fh + tower_h + 4.4, hd - tw * 0.48), tw * 0.56, 8.8, segments=8, smooth=False
+        )
+        scene.mesh(spire, "metal").add_cylinder((0.0, fh + tower_h + 9.2, hd - tw * 0.48), 0.06, 0.02, 1.4, segments=6)
     return door_anchor or (0.0, fh, hd), clock_c
 
 
@@ -1186,20 +1262,22 @@ def generate_building(
     clock_anchor: Vec3 | None = None
 
     if btype == "clock_tower":
-        door_anchor, clock_anchor = _add_landmark_clock_tower(scene, params, root)
+        door_anchor, clock_anchor = _add_landmark_clock_tower(scene, params, root, missing, dmg_rng)
     elif btype == "windmill":
-        door_anchor = _add_landmark_windmill(scene, params, root)
+        door_anchor = _add_landmark_windmill(scene, params, root, missing, dmg_rng)
     elif btype == "lighthouse":
-        door_anchor = _add_landmark_lighthouse(scene, params, root)
+        door_anchor = _add_landmark_lighthouse(scene, params, root, missing, dmg_rng)
     elif btype == "castle":
-        door_anchor = _add_landmark_castle(scene, params, root)
+        door_anchor = _add_landmark_castle(scene, params, root, missing, dmg_rng)
     elif btype == "bandstand":
-        door_anchor = _add_landmark_bandstand(scene, params, root)
+        door_anchor = _add_landmark_bandstand(scene, params, root, missing, dmg_rng)
     elif btype == "market_stall":
-        door_anchor = _add_landmark_market_stall(scene, params, root)
+        door_anchor = _add_landmark_market_stall(scene, params, root, missing, dmg_rng)
     elif btype == "church":
         door_anchor, clock_anchor = _add_landmark_church(scene, params, src, root, missing, dmg_rng, lit_rng)
     else:
+        if params.massing.footprint in ("octagon", "cylinder"):
+            raise ValueError(f"Footprint {params.massing.footprint!r} is not supported for building type {btype!r}.")
         if fh > 0.02:
             scene.mesh(root, "foundation").add_beveled_box(
                 (0.0, fh * 0.5, 0.0), (w + 0.36, fh, d + 0.36), 0.04 if detail >= 3 else 0.0
@@ -1233,11 +1311,11 @@ def generate_building(
                 door_anchor = got_door
             y_cur += floor_h
 
-        # Optional L-shape rear/side wing on larger houses/cottages/schools/inns.
-        if params.massing.footprint == "l_shape" and detail >= 2:
+        # Optional L-shape or T-shape rear wing on larger houses/cottages/schools/inns.
+        if params.massing.footprint in ("l_shape", "t_shape") and detail >= 2:
             ww = round(w * params.massing.wing_ratio, 2)
             wd = round(d * 0.52, 2)
-            wx = hw - ww * 0.5
+            wx = 0.0 if params.massing.footprint == "t_shape" else hw - ww * 0.5
             wz = -hd - wd * 0.45
             wing = scene.add_part(
                 "wing",
@@ -1302,7 +1380,12 @@ def generate_building(
                     )
 
         if detail >= 2 and params.detail.chimney_count > 0:
-            xs = [hw * 0.52] if params.detail.chimney_count == 1 else [-hw * 0.58, hw * 0.58]
+            n_chim = params.detail.chimney_count
+            xs = (
+                [hw * 0.52]
+                if n_chim == 1
+                else [-hw * 0.58 + (2.0 * hw * 0.58) * (i / (n_chim - 1)) for i in range(n_chim)]
+            )
             for idx, cx in enumerate(xs):
                 if roof_parts:
                     cz = -hd * 0.22

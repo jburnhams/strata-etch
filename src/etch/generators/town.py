@@ -98,7 +98,13 @@ def generate_town(params: TownParams, *, world: TaxonomyWorldSource | None = Non
     placements: list[BuildingPlacement] = []
     zones: list[GroundZone] = []
 
-    if params.preset == "turn_the_day":
+    is_turn_the_day_square = params.preset == "turn_the_day" and params.layout == "square"
+    if is_turn_the_day_square:
+        if params.building_count > len(_TURN_THE_DAY_SLOTS):
+            raise ValueError(
+                f"Preset 'turn_the_day' with layout 'square' supports at most {len(_TURN_THE_DAY_SLOTS)} buildings, "
+                f"got {params.building_count}."
+            )
         size_x, size_z = 74.0, 58.0
         zones = [
             GroundZone(name="north_bank", kind="grass", x=0.0, z=-4.5, width_m=size_x, depth_m=49.5, y=-0.08),
@@ -110,29 +116,8 @@ def generate_town(params: TownParams, *, world: TaxonomyWorldSource | None = Non
             GroundZone(name="river", kind="water", x=0.0, z=24.0, width_m=size_x, depth_m=7.5, y=-0.05),
             GroundZone(name="bridge", kind="bridge", x=0.0, z=24.0, width_m=6.0, depth_m=8.4, y=0.22),
         ]
-        slots = (
-            _TURN_THE_DAY_SLOTS[: params.building_count]
-            if params.building_count < len(_TURN_THE_DAY_SLOTS)
-            else _TURN_THE_DAY_SLOTS
-        )
+        slots = _TURN_THE_DAY_SLOTS[: params.building_count]
     else:
-        size_x, size_z = 64.0, 48.0
-        has_river = params.include_river or params.layout == "riverside"
-        if has_river:
-            zones = [
-                GroundZone(name="north_bank", kind="grass", x=0.0, z=-4.5, width_m=size_x, depth_m=39.0, y=-0.08),
-                GroundZone(name="south_bank", kind="grass", x=0.0, z=23.0, width_m=size_x, depth_m=2.0, y=-0.08),
-                GroundZone(name="main_road", kind="road", x=0.0, z=0.0, width_m=size_x - 4.0, depth_m=5.0, y=0.03),
-                GroundZone(name="river", kind="water", x=0.0, z=18.5, width_m=size_x, depth_m=7.0, y=-0.05),
-                GroundZone(name="bridge", kind="bridge", x=0.0, z=18.5, width_m=5.5, depth_m=7.6, y=0.22),
-            ]
-        else:
-            zones = [
-                GroundZone(name="ground", kind="grass", x=0.0, z=0.0, width_m=size_x, depth_m=size_z, y=-0.08),
-                GroundZone(name="main_road", kind="road", x=0.0, z=0.0, width_m=size_x - 4.0, depth_m=5.0, y=0.03),
-            ]
-        if params.layout == "square":
-            zones.append(GroundZone(name="square", kind="cobble", x=0.0, z=0.0, width_m=18.0, depth_m=16.0, y=0.02))
         pool: tuple[BuildingType, ...] = (
             "bakery",
             "cottage",
@@ -150,15 +135,36 @@ def generate_town(params: TownParams, *, world: TaxonomyWorldSource | None = Non
         )
         generated_slots: list[tuple[str, str, BuildingType, float, float, float]] = []
         n = params.building_count
-        for i in range(n):
-            side = -1.0 if i % 2 == 0 else 1.0
-            col = i // 2
-            x = -((n // 4) * 11.0) + col * 11.2
-            z = side * (9.5 if params.layout != "square" else 11.5)
-            yaw = 0.0 if side < 0 else 180.0
-            bt: BuildingType = "clock_tower" if i == 0 and params.layout == "square" else rng.choice(pool)
-            generated_slots.append((f"bldg_{i + 1}", bt.replace("_", " ").title(), bt, round(x, 2), round(z, 2), yaw))
+        if params.layout == "crossroads":
+            for i in range(n):
+                arm = i % 4
+                step = i // 4
+                bt = rng.choice(pool)
+                if arm == 0:
+                    x, z, yaw = 16.5 + step * 11.5, -9.5, 0.0
+                elif arm == 1:
+                    x, z, yaw = -(16.5 + step * 11.5), 9.5, 180.0
+                elif arm == 2:
+                    x, z, yaw = -9.5, -(20.5 + step * 11.5), 90.0
+                else:
+                    x, z, yaw = 9.5, 20.5 + step * 11.5, -90.0
+                generated_slots.append(
+                    (f"bldg_{i + 1}", bt.replace("_", " ").title(), bt, round(x, 2), round(z, 2), yaw)
+                )
+        else:
+            cols = (n + 1) // 2
+            for i in range(n):
+                side = -1.0 if i % 2 == 0 else 1.0
+                col = i // 2
+                x = (col - (cols - 1) * 0.5) * 11.2
+                z = side * (9.5 if params.layout != "square" else 11.5)
+                yaw = 0.0 if side < 0 else 180.0
+                bt = "clock_tower" if i == 0 and params.layout == "square" else rng.choice(pool)
+                generated_slots.append(
+                    (f"bldg_{i + 1}", bt.replace("_", " ").title(), bt, round(x, 2), round(z, 2), yaw)
+                )
         slots = tuple(generated_slots)
+        size_x, size_z = 64.0, 48.0
 
     scene = SceneBuilder()
     scene.define_material(MaterialSpec("grass", "#6b8e4e", roughness=0.95))
@@ -172,11 +178,6 @@ def generate_town(params: TownParams, *, world: TaxonomyWorldSource | None = Non
     scene.define_material(MaterialSpec("trunk", "#5c3d24", roughness=0.9))
     scene.define_material(MaterialSpec("foliage", "#46703c", roughness=0.92))
     scene.define_material(MaterialSpec("bench_wood", "#7a4e2e", roughness=0.78))
-
-    ground_node = scene.add_node("ground_zones")
-    for zone in zones:
-        mb: MeshBuilder = scene.mesh(ground_node, zone.kind)
-        mb.add_box((zone.x, zone.y - 0.1, zone.z), (zone.width_m, 0.2, zone.depth_m))
 
     for idx, (pid, label, btype, x, z, yaw_deg) in enumerate(slots):
         b_seed = params.seed * 1009 + idx * 97 + 13
@@ -228,6 +229,60 @@ def generate_town(params: TownParams, *, world: TaxonomyWorldSource | None = Non
         )
         b_node = scene.add_node(f"building_{pid}")
         _append_glb_transformed(scene, b_node, built.glb, x, z, yaw_deg, pid)
+
+    if not is_turn_the_day_square:
+        max_abs_x = max(abs(p.x) + (p.depth_m if abs(p.yaw_deg) == 90.0 else p.width_m) * 0.5 + 8.0 for p in placements)
+        max_abs_z = max(abs(p.z) + (p.width_m if abs(p.yaw_deg) == 90.0 else p.depth_m) * 0.5 + 8.0 for p in placements)
+        size_x = round(max(64.0, 2.0 * max_abs_x), 1)
+        size_z = round(max(48.0, 2.0 * max_abs_z), 1)
+        has_river = params.include_river or params.layout == "riverside"
+        if has_river:
+            z_south_bldg = max(p.z + (p.width_m if abs(p.yaw_deg) == 90.0 else p.depth_m) * 0.5 for p in placements)
+            z_river = round(max(18.5, z_south_bldg + 6.0), 1)
+            north_min = -size_z * 0.5
+            north_max = z_river - 3.5
+            south_min = z_river + 3.5
+            south_max = max(z_river + 8.5, size_z * 0.5)
+            size_z = round(max(size_z, 2.0 * max(abs(north_min), abs(south_max))), 1)
+            zones = [
+                GroundZone(
+                    name="north_bank",
+                    kind="grass",
+                    x=0.0,
+                    z=round((north_min + north_max) * 0.5, 2),
+                    width_m=size_x,
+                    depth_m=round(north_max - north_min, 2),
+                    y=-0.08,
+                ),
+                GroundZone(
+                    name="south_bank",
+                    kind="grass",
+                    x=0.0,
+                    z=round((south_min + south_max) * 0.5, 2),
+                    width_m=size_x,
+                    depth_m=round(south_max - south_min, 2),
+                    y=-0.08,
+                ),
+                GroundZone(name="main_road", kind="road", x=0.0, z=0.0, width_m=size_x - 4.0, depth_m=5.0, y=0.03),
+                GroundZone(name="river", kind="water", x=0.0, z=z_river, width_m=size_x, depth_m=7.0, y=-0.05),
+                GroundZone(name="bridge", kind="bridge", x=0.0, z=z_river, width_m=5.5, depth_m=7.6, y=0.22),
+            ]
+        else:
+            zones = [
+                GroundZone(name="ground", kind="grass", x=0.0, z=0.0, width_m=size_x, depth_m=size_z, y=-0.08),
+                GroundZone(name="main_road", kind="road", x=0.0, z=0.0, width_m=size_x - 4.0, depth_m=5.0, y=0.03),
+            ]
+        if params.layout == "crossroads":
+            zones.append(
+                GroundZone(name="cross_road", kind="road", x=0.0, z=0.0, width_m=5.0, depth_m=size_z - 4.0, y=0.031)
+            )
+        if params.layout == "square":
+            zones.append(GroundZone(name="square", kind="cobble", x=0.0, z=0.0, width_m=18.0, depth_m=16.0, y=0.02))
+
+    ground_node = scene.add_node("ground_zones")
+    for zone in zones:
+        mb: MeshBuilder = scene.mesh(ground_node, zone.kind)
+        mb.add_box((zone.x, zone.y - 0.1, zone.z), (zone.width_m, 0.2, zone.depth_m))
 
     if params.include_lamps:
         lamp_node = scene.add_node("street_lamps")

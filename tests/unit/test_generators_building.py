@@ -118,6 +118,65 @@ def test_dependencies_and_damage_modify_buildings_cleanly() -> None:
     assert slate_ov.materials.roof_colour != base.materials.roof_colour
 
 
+def test_coderabbit_building_regressions() -> None:
+    from etch.generators.building_params import roof_style_for
+
+    # #1: Unsupported pitched roof styles raise instead of silently becoming gable; dome/conical generate distinct shapes.
+    with pytest.raises(ValueError, match="Unsupported pitched roof style"):
+        roof_style_for("dome")
+    with pytest.raises(ValueError, match="Unsupported pitched roof style"):
+        roof_style_for("conical")
+    house = sample_building_params("house", seed=7, complexity=4)
+    house_dome = generate_building(modify_building_params(house, {"roof": {"style": "dome"}}))
+    house_conical = generate_building(modify_building_params(house, {"roof": {"style": "conical"}}))
+    house_gable = generate_building(modify_building_params(house, {"roof": {"style": "gable"}}))
+    assert house_dome.triangles != house_gable.triangles
+    assert house_conical.triangles != house_gable.triangles
+
+    # #2: Door width respects horizontal offset_ratio; extreme offset on narrow wall raises.
+    offset_house = modify_building_params(
+        house, {"massing": {"width_m": 7.2}, "entrance": {"width_m": 3.4, "offset_ratio": 0.38}}
+    )
+    door_center_x = 7.2 * offset_house.entrance.offset_ratio
+    assert abs(door_center_x) + offset_house.entrance.width_m * 0.5 <= 7.2 * 0.5 - 0.24
+    with pytest.raises(ValueError, match="insufficient clearance"):
+        modify_building_params(house, {"massing": {"width_m": 2.4}, "entrance": {"offset_ratio": 0.38}})
+
+    # #3: Explicitly missing flat roof is dropped.
+    flat_intact = generate_building(modify_building_params(house, {"roof": {"style": "flat"}}))
+    flat_damaged = generate_building(
+        modify_building_params(
+            house,
+            {"roof": {"style": "flat"}, "damage": {"missing_parts": ["roof_main"]}},
+        )
+    )
+    assert not any(p.name == "roof_main" for p in flat_damaged.physics_parts)
+    assert flat_damaged.triangles < flat_intact.triangles
+
+    # #4: Landmark explicit part removal drops sails, bell, and church spire.
+    mill = sample_building_params("windmill", seed=2323, complexity=4)
+    mill_no_sails = generate_building(modify_building_params(mill, {"damage": {"missing_parts": ["windmill_sails"]}}))
+    assert not any(p.name == "windmill_sails" for p in mill_no_sails.physics_parts)
+    ct = sample_building_params("clock_tower", seed=101, complexity=4)
+    ct_no_bell = generate_building(modify_building_params(ct, {"damage": {"missing_parts": ["bell"]}}))
+    assert not any(p.name == "bell" for p in ct_no_bell.physics_parts)
+    ch = sample_building_params("church", seed=2121, complexity=4)
+    ch_no_spire = generate_building(modify_building_params(ch, {"damage": {"missing_parts": ["church_spire"]}}))
+    assert not any(p.name == "church_spire" for p in ch_no_spire.physics_parts)
+
+    # #5: t_shape generates centered wing; octagon/cylinder rejected on conventional buildings.
+    t_house = generate_building(modify_building_params(house, {"massing": {"footprint": "t_shape"}}))
+    assert any(p.name == "wing" for p in t_house.physics_parts)
+    for bad_fp in ("octagon", "cylinder"):
+        with pytest.raises(ValueError, match="not supported"):
+            modify_building_params(house, {"massing": {"footprint": bad_fp}})
+
+    # #6: chimney_count=3 produces 3 chimney stacks and 3 smoke anchors.
+    three_chim = generate_building(modify_building_params(house, {"detail": {"chimney_count": 3}}))
+    assert len(three_chim.anchors.smoke) == 3
+    assert len([p for p in three_chim.physics_parts if p.role == "chimney"]) == 3
+
+
 def test_overrides_and_seeded_determinism() -> None:
     a = sample_building_params("bakery", seed=77, complexity="ornate")
     b = sample_building_params("bakery", seed=77, complexity=4)

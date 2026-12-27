@@ -6,7 +6,7 @@ import math
 from collections.abc import Mapping
 from typing import Any, Literal, cast
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from strata_python.contracts import ApiModel
 from strata_python.model3d.builder import RoofStyle
 from strata_python.model3d.kit import jitter_hex, shift_lightness
@@ -235,6 +235,17 @@ class BuildingParams(ApiModel):
     materials: MaterialParams = Field(default_factory=MaterialParams)
     damage: DamageParams = Field(default_factory=DamageParams)
 
+    @model_validator(mode="after")
+    def _validate_footprint_and_door(self) -> BuildingParams:
+        if self.building_type not in ("lighthouse", "windmill", "bandstand") and self.massing.footprint in (
+            "octagon",
+            "cylinder",
+        ):
+            raise ValueError(
+                f"Footprint {self.massing.footprint!r} is not supported for building type {self.building_type!r}."
+            )
+        return self
+
 
 # Type archetypes: (width_range, depth_range, floor_range, roof_choices, shopfront, regions)
 _ARCHETYPES: dict[
@@ -307,7 +318,7 @@ _REGION_ROOFS: dict[StyleRegion, tuple[str, ...]] = {
 def _roof_style_for_pitch(style: RoofChoice) -> RoofStyle:
     if style in ("gable", "hip", "gambrel", "mansard", "shed", "pyramid"):
         return style
-    return "gable"
+    raise ValueError(f"Unsupported pitched roof style: {style!r}.")
 
 
 def _clamp_bays(width_m: float, win_w: float, desired: int, min_pier: float = 0.68) -> int:
@@ -437,9 +448,13 @@ def _apply_dependencies(
         d.chimney_count = 0
         d.balcony = False
 
-    # Keep door comfortably inside front wall.
-    max_door_w = max(0.85, m.width_m * 0.48)
-    e.width_m = min(e.width_m, max_door_w)
+    # Keep door comfortably inside front wall, accounting for its horizontal offset.
+    edge_clearance = m.width_m * (0.5 - abs(e.offset_ratio))
+    max_by_offset = 2.0 * (edge_clearance - 0.25)
+    if max_by_offset < 0.75:
+        raise ValueError(f"Door offset_ratio={e.offset_ratio} leaves insufficient clearance on width_m={m.width_m}.")
+    max_door_w = min(max(0.85, m.width_m * 0.48), max_by_offset)
+    e.width_m = round(min(e.width_m, max_door_w), 3)
     if e.arch_height_m >= e.height_m * 0.5:
         e.arch_height_m = round(e.height_m * 0.3, 2)
 

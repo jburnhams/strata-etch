@@ -36,3 +36,46 @@ def test_other_town_layouts_and_presets_work() -> None:
         # Ensure JSON serialization round-trips cleanly.
         dumped = town.layout.model_dump_json()
         assert '"placements"' in dumped
+
+
+def test_coderabbit_town_regressions() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    # #7: Explicit building_count=0 is rejected instead of falling back to preset default.
+    with pytest.raises(ValidationError):
+        sample_town_params(seed=0, preset="turn_the_day", building_count=0)
+    with pytest.raises(ValidationError):
+        sample_town_params(seed=0, preset="harbour_row", building_count=0)
+    with pytest.raises(ValidationError):
+        sample_town_params(seed=0, preset="village_green", building_count=0)
+
+    # #8: Explicit layout override on default turn_the_day preset produces that layout (not fixed square slots).
+    hs_override = generate_town(
+        sample_town_params(seed=3, preset="turn_the_day", layout="high_street", building_count=6, complexity=2)
+    )
+    assert hs_override.layout.layout == "high_street"
+    assert not any(z.name == "square" for z in hs_override.layout.zones)
+
+    # #9: turn_the_day + square rejects counts > 14.
+    with pytest.raises(ValidationError, match="at most 14"):
+        sample_town_params(seed=0, preset="turn_the_day", layout="square", building_count=20)
+
+    # #10: Large high_street town expands ground and TownLayout.size_m to enclose all buildings.
+    big = generate_town(
+        sample_town_params(seed=5, preset="village_green", layout="high_street", building_count=20, complexity=2)
+    )
+    assert len(big.layout.placements) == 20
+    half_x, half_z = big.layout.size_m[0] * 0.5, big.layout.size_m[1] * 0.5
+    for p in big.layout.placements:
+        assert abs(p.x) + p.width_m * 0.5 <= half_x
+        assert abs(p.z) + p.depth_m * 0.5 <= half_z
+
+    # #11: Crossroads layout creates distinct placements and a crossing road zone.
+    hs = generate_town(sample_town_params(seed=17, preset=None, layout="high_street", building_count=8, complexity=2))
+    xr = generate_town(sample_town_params(seed=17, preset=None, layout="crossroads", building_count=8, complexity=2))
+    assert any(z.name == "cross_road" for z in xr.layout.zones)
+    assert not any(z.name == "cross_road" for z in hs.layout.zones)
+    assert [(p.x, p.z, p.yaw_deg) for p in xr.layout.placements] != [
+        (p.x, p.z, p.yaw_deg) for p in hs.layout.placements
+    ]
