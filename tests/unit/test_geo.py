@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from strata_python.svg import validate_and_measure_svg
 from strata_python.svg.render import render_svg_to_png
 
-from etch import assets, cli, db, geo, mapdraw
+from etch import assets, cli, db, geo, mapdraw, named
 
 
 @pytest.mark.parametrize(
@@ -234,3 +234,13 @@ def test_map_command(db_env: object, tmp_path, capsys: pytest.CaptureFixture[str
     for bad in (["map", "a", "cat"], ["map", "--area", "Narnia"]):
         with pytest.raises(SystemExit):
             cli.main(bad)
+
+
+def test_a_sea_can_be_coloured_in_and_named_as_one_word() -> None:
+    plain = named.draw("map:uk highlight=irish sea", "educational")
+    assert named.draw("map:uk+highlight=irish+sea", "educational").svg == plain.svg
+    assert 'id="sea_irish_sea"' in plain.svg
+    assert 'id="sea_north_sea"' not in plain.svg
+    assert "sea_irish_sea" not in {r.id for r in plain.regions}  # coloured, not something to tap
+    ocean = named.draw("map:world by=continents tap_seas=indian ocean highlight=indian ocean", "educational")
+    assert [r.id for r in ocean.regions] == ["sea_indian_ocean"]

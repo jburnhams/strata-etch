@@ -7,6 +7,7 @@ so the same name always gives the same drawing. An approved picture stored under
     map:world by=continents view=globe
     diagram:clock hours=3 minutes=15
     diagram:ruler length=10 unit=cm
+    map:uk+highlight=irish+sea
 """
 
 import hashlib
@@ -96,7 +97,8 @@ def is_named(name: str) -> bool:
 @lru_cache(maxsize=256)
 def draw(name: str, look: str = "") -> Asset:
     """The asset of that name. ValueError says what is wrong with it."""
-    clean = " ".join(name.split()).lower()
+    # "+" stands for a space where a name must be one word (a list of pictures split on spaces).
+    clean = " ".join(name.replace("+", " ").split()).lower()
     prefix, _, said = clean.partition(":")
     if prefix == "map":
         chosen = look if look in mapdraw.STYLES else "educational"

@@ -462,16 +462,22 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
     tapped = {geo.fold(n) for n in req.tap_seas}
     if unknown := tapped - {geo.fold(sea["name"]) for sea in d["seas"]}:
         raise ValueError(f"There is no sea called {', '.join(sorted(unknown))}.")
-    if req.click_seas or tapped:  # under the land, so the coast wins and a click on water finds its sea
+    # A sea that is highlighted is coloured even where nothing is tapped ("which sea is this?").
+    lit_seas = {geo.fold(name) for name in highlight} & {geo.fold(sea["name"]) for sea in d["seas"]}
+    clickable = req.click_seas or bool(tapped)
+    if clickable or lit_seas:  # under the land, so the coast wins and a click on water finds its sea
         for sea in d["seas"]:
-            if tapped and geo.fold(sea["name"]) not in tapped:
+            folded = geo.fold(sea["name"])
+            if folded not in lit_seas and (not clickable or (tapped and folded not in tapped)):
                 continue
             shape = _shape(sea["rings"], proj, width, height, style)
             if not shape:
                 continue
             rid = f"sea_{slug(sea['name'])}"
-            parts.append(f'<path id="{rid}" d="{_path(shape)}" fill="{style.sea}" stroke="none"/>')
-            regions.append(_region(rid, sea["name"], shape, width, height))
+            fill = style.highlight if folded in lit_seas else style.sea
+            parts.append(f'<path id="{rid}" d="{_path(shape)}" fill="{fill}" stroke="none"/>')
+            if clickable and (not tapped or folded in tapped):
+                regions.append(_region(rid, sea["name"], shape, width, height))
     background = _shape(others, proj, width, height, style)
     if background:
         parts.append(

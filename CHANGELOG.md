@@ -2,6 +2,11 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27: a map can colour in a sea or ocean
+
+- `highlight=` colours seas as well as countries.
+- A named map may join its words with `+` (`map:uk+highlight=irish+sea`), for places that need one word.
+
 ## 2026-12-26 (looks, scenes and renders)
 
 Asked: a looks page with collections, a few scenes to try them on, and a Render button on the model page that makes a high quality, high resolution server render in the selected look.
