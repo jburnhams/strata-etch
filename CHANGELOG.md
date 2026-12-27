@@ -14,6 +14,10 @@ Asked: a looks page with collections, a few scenes to try them on, and a Render 
 - The potion shop scene's camera is nearer (2.4).
 - **new** `tests/unit/test_solid_looks.py`, `web/tests/integration/LooksScreen.test.tsx`; `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
 
+## 2026-12-27: map regions lose their repeated corner points
+
+- `mapdraw._region`: points pinned to the frame are kept once per run (the Atlantic round Britain had 266 on one corner).
+
 ## 2026-12-26 (choosing materials on a model)
 
 Asked: make it easy to choose between materials and colours, let a model with no parts take a material all over, and keep a model's own painting as one of the choices.
