@@ -10,6 +10,14 @@ Asked: the page itself running on WebGPU from the look data, and movements in ev
 - The scene files keep each thing's moves (`prepare(moves=True)`), so the viewer offers them in any look, with the model's sounds. The Render button still draws the model at rest.
 - strata-python 1.7.3 (61 looks, with `flat` and `realistic`).
 
+## 2026-12-27 (a long texture bake lost its database)
+
+Asked: `etch materials bake` stopped partway through 1,053 textures when Postgres dropped a connection left idle in a transaction, and its failures were only listed at the end.
+
+- `src/etch/materials.py`: the transaction ends before each bake (so for a request's on-demand bake too); `bake_ahead` reports each refusal as it happens.
+- `src/etch/cli.py`: prints each refusal at once.
+- `tests/unit/test_textures.py`: no transaction open during a bake.
+
 ## 2026-12-27: app-refresh can see that Etch is idle
 
 - `GET /api/jobs` and its siblings (strata-python's queue routes) over the render queue. Since the looks workers keep idle job processes, app-refresh had no answer from `/api/jobs?state=running` and always counted Etch as busy.
