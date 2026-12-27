@@ -6,13 +6,15 @@
 import havokUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url'
 import { useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import {
   Button,
   ButtonLink,
   DataView,
   EmptyState,
+  Field,
   format,
+  NativeSelect,
   PageHeader,
   PropertyList,
   ReviewActions,
@@ -24,6 +26,9 @@ import {
 } from 'strata-react'
 import {
   type Action,
+  type Choices,
+  chosenQuery,
+  colourParam,
   fullName,
   exportUrl,
   glbUrl,
@@ -31,6 +36,7 @@ import {
   type Level,
   levels,
   type Look,
+  materialParam,
   soundUrl,
   looks,
   type ModelDetail,
@@ -103,6 +109,13 @@ function ModelView({ m }: { m: ModelDetail }) {
     queryKey: keys.candidates(m.id),
     queryFn: () => api.get('/api/models/{model_id}/candidates', { path: { model_id: m.id } }),
   })
+  const choices = useLoad({
+    queryKey: keys.choices(m.id),
+    queryFn: () => api.get('/api/models/{model_id}/choices', { path: { model_id: m.id } }),
+  })
+  const offered = choices.status === 'ready' ? choices.data : undefined
+  const [params] = useSearchParams()
+  const chosenFile = chosenQuery(params, offered)
   const others = candidates.status === 'ready' ? candidates.data.filter(c => c.id !== m.id).length : 0
   const [view] = useSearchParam<'look' | 'physics'>('view', { default: 'look', parse: raw => views.some(v => v.value === raw) })
   const playing = m.physics && view === 'physics'
@@ -138,13 +151,14 @@ function ModelView({ m }: { m: ModelDetail }) {
                 )}
                 {/* A realistic picture takes a while to draw the first time, so the standard one stands in for it. */}
                 <ModelViewer
-                  src={glbUrl(m.id, level)}
+                  src={glbUrl(m.id, level, chosenFile)}
                   // A sound with no movement to go with is only listed: the viewer never plays it by itself.
                   sounds={m.sounds.filter(s => s.clip).map(s => ({ clip: s.clip, at: s.at, src: soundUrl(s.id) }))}
                   still={stillUrl(m.id, look === 'realistic' ? 'standard' : look)}
                   look={look}
                   label={fullName(m)}
                 />
+                {offered && <Choose choices={offered} chosen={chosenFile} />}
                 <ButtonLink
                   href={stillUrl(m.id, look)}
                   download={`${fullName(m)}, ${look}.png`}
@@ -167,10 +181,10 @@ function ModelView({ m }: { m: ModelDetail }) {
               Ask this server for it by name, or by any other name it goes by.
               {m.levels.length > 0 && ' It sends the medium level; add detail=full for all of it.'}
             </p>
-            <code className="overflow-x-auto rounded-control bg-muted p-3 type-body-sm">GET {namedPath(m)}</code>
+            <code className="overflow-x-auto rounded-control bg-muted p-3 type-body-sm">GET {namedPath(m, chosenFile)}</code>
             {m.levels.length > 0 && <ToggleGroup label="Detail to take" param="take" options={levels} className="justify-self-start" />}
             <div className="flex flex-wrap gap-3">
-              <ButtonLink href={glbUrl(m.id, taken)} download={`${fullName(m)}.glb`} variant="outline">
+              <ButtonLink href={glbUrl(m.id, taken, chosenFile)} download={`${fullName(m)}.glb`} variant="outline">
                 Download the GLB
               </ButtonLink>
               {others > 0 && (
@@ -219,6 +233,50 @@ function ModelView({ m }: { m: ModelDetail }) {
           <Decisions m={m} />
         </div>
       </div>
+    </div>
+  )
+}
+
+/** What the model is shown in: each part (or the whole of a model with none) in a material, and in a colour unless the
+ * material's surface brings its own. As made is its own painting. */
+function Choose({ choices, chosen }: { choices: Choices; chosen: Record<string, string> }) {
+  const [params] = useSearchParams()
+  const words = (part: string, what: string) => (part ? `${part.replaceAll('_', ' ')} ${what.toLowerCase()}` : what)
+  return (
+    <div className="grid gap-3">
+      {choices.parts.map(part => {
+        const picked = choices.materials.find(m => m.name === params.get(materialParam(part.id)))
+        const surface = picked?.textured && choices.bakes
+        return (
+          <div key={part.id} className="flex flex-wrap items-end gap-3">
+            {choices.materials.length > 0 && (
+              <Field label={words(part.id, 'Material')}>
+                <NativeSelect param={materialParam(part.id)} paramDefault="">
+                  <option value="">As made</option>
+                  {choices.materials.map(m => (
+                    <option key={m.id} value={m.name}>
+                      {m.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+            )}
+            {part.colours.length > 0 && !surface && (
+              <Field label={words(part.id, 'Colour')}>
+                <NativeSelect param={colourParam(part.id)} paramDefault="">
+                  <option value="">{picked ? 'The material’s own' : 'As made'}</option>
+                  {part.colours.map(c => (
+                    <option key={c.name} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+            )}
+          </div>
+        )
+      })}
+      {chosen.texture && <p className="type-caption text-muted-foreground">A surface takes a few seconds the first time.</p>}
     </div>
   )
 }

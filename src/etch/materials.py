@@ -14,13 +14,14 @@ from strata_python import colours, materials
 from strata_python.clients.taxonomy import Material
 from strata_python.contracts import ApiModel
 
-from etch import textures
+from etch import settings, textures
 from etch.colours import NAMES, parts_of
 from etch.models import MaterialLook, Model
 from etch.words import VOCABULARY
 
 SEED = Path(__file__).with_name("seeds") / "materials.json"
 PART_PREFIX = "material."
+WHOLE = ""  # the choice that stands for everything in a model with no parts declared
 Status = Literal["candidate", "approved", "rejected"]
 
 
@@ -118,6 +119,38 @@ def swatch(db: Session, look_id: int) -> str:
     )
 
 
+class PartChoice(ApiModel):
+    """A part that can be chosen for, and the colours to offer for it."""
+
+    id: str  # for `material.<id>` and `colour.<id>`; empty for the whole model, asked for as `material`
+    colours: list[colours.Colour]
+
+
+class Choices(ApiModel):
+    """What a person can pick for a model; as made is always one of the choices."""
+
+    parts: list[PartChoice]
+    materials: list[Offer]
+    bakes: bool  # textured materials can be drawn with their surface (`texture=`)
+
+
+def _offered(part: colours.Part) -> list[colours.Colour]:
+    """The part's set colours, or else every named colour it may be."""
+    if part.colours:
+        return part.colours
+    named: dict[str, str] = {}
+    for name, value in NAMES.items():
+        if part.allows(value):
+            named.setdefault(value, name)  # grey and gray are one colour
+    return [colours.Colour(name=name, value=value) for value, name in named.items()]
+
+
+def choices(db: Session, m: Model) -> Choices:
+    parts = sorted(parts_of(m), key=lambda p: not p.main)
+    found = [PartChoice(id=p.id, colours=_offered(p)) for p in parts] or [PartChoice(id=WHOLE, colours=[])]
+    return Choices(parts=found, materials=listed(db), bakes=bool(settings.infinigen_python()))
+
+
 def asked(params: Mapping[str, str]) -> dict[str | None, str]:
     """`?material=leather&material.legs=oak` as part id (None for the main one) to what was asked."""
     found: dict[str | None, str] = {None: params["material"]} if params.get("material") else {}
@@ -150,29 +183,34 @@ def paint_model(
     main = next((p for p in parts if p.main), parts[0] if len(parts) == 1 else None)
     offers = listed(db)
     looks: dict[str, materials.Look] = {}
+    whole: materials.Look | None = None
     recipes: dict[str, str] = {}
     said: dict[str, str] = {}
     for part, word in wanted.items():
         to = main if part is None else next((p for p in parts if p.id == part), None)
-        if to is None:
+        everything = part is None and not parts  # nothing declared, as for a model painted from one atlas
+        if to is None and not everything:
             have = ", ".join(p.id for p in parts) or "none declared"
             raise ValueError(f"This model has no {'main' if part is None else part} part. Its parts: {have}.")
         o = _named(word, offers)
-        name = said[to.id] = o.name
+        key = to.id if to else "all"
+        name = said[key] = o.name
         recipe = db.get_one(MaterialLook, o.id).recipe if texture is not None else None
         if recipe:
-            if to.id in chosen:
+            if key in chosen:
                 raise ValueError("A textured material has its own colour: ask for a colour or a texture, not both.")
             # A name no file already has, which is how the baker finds what to replace.
-            name = f"etch-bake-{to.id}"
+            name = f"etch-bake-{key}"
             recipes[name] = recipe
-        looks[to.id] = materials.Look(
-            name=name, colour=chosen.get(to.id, o.colour), metallic=o.metallic, roughness=o.roughness
-        )
+        look = materials.Look(name=name, colour=chosen.get(key, o.colour), metallic=o.metallic, roughness=o.roughness)
+        if to:
+            looks[to.id] = look
+        else:
+            whole = look
     if texture is not None and not recipes:
         raise ValueError("None of those materials has a texture; ask without `texture`.")
     body = colours.recolour_glb(glb, parts, {k: v for k, v in chosen.items() if k not in looks})
-    body = materials.with_materials(body, parts, looks)
+    body = materials.with_material(body, whole) if whole else materials.with_materials(body, parts, looks)
     if texture is not None:
         with open(textures.bake(body, recipes, texture), "rb") as f:
             body = f.read()
