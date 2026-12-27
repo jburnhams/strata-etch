@@ -132,7 +132,27 @@ def test_a_candidate_look_waits_on_the_review_page_and_is_decided_there(
 
 def test_the_seed_looks_are_all_drawable() -> None:
     rows = json.loads(materials.SEED.read_text(encoding="utf-8"))
-    assert len({Look.model_validate(r).name for r in rows}) == 34
+    assert len({Look.model_validate(r).name for r in rows}) == 42
+    assert all(r.get("recipe") for r in rows)
+
+
+def test_choices_bakes_is_true_with_approved_procedural_look_without_infinigen(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("ETCH_INFINIGEN_PYTHON", raising=False)
+    file = _known(taxonomy, tmp_path)
+    rows = json.loads(file.read_text(encoding="utf-8"))
+    rows[0]["recipe"] = "procedural:wood_planks"
+    rows[1]["recipe"] = "base_materials.metal:metal_plain_preset"
+    file.write_text(json.dumps(rows), encoding="utf-8")
+    with db.session() as s:
+        for look_id in materials.load(s, file):
+            materials.set_status(s, look_id, "approved")
+    _flat_cars(client)
+    body = client.get("/api/models/3/choices").json()
+    assert body["bakes"] is True
+    by_name = {m["name"]: m["textured"] for m in body["materials"]}
+    assert by_name == {"oak": True, "steel": False}
 
 
 def test_a_material_taxonomy_calls_something_material_is_loaded_and_asked_for_by_its_plain_name() -> None:

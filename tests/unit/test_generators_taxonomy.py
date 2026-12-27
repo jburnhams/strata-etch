@@ -6,10 +6,10 @@ from strata_python.clients.taxonomy_memory import MemoryTaxonomy
 from etch.generators.taxonomy import TaxonomyWorldSource
 
 
-def test_offline_defaults_load_all_34_materials_and_building_profiles() -> None:
+def test_offline_defaults_load_all_42_materials_and_building_profiles() -> None:
     src = TaxonomyWorldSource()
     mats = src.materials()
-    assert len(mats) == 34
+    assert len(mats) == 42
     for expected in (
         "slate",
         "limestone",
@@ -22,6 +22,14 @@ def test_offline_defaults_load_all_34_materials_and_building_profiles() -> None:
         "zinc",
         "cedar",
         "timber",
+        "asphalt",
+        "gravel",
+        "flagstone",
+        "cast iron",
+        "bronze",
+        "enamel",
+        "bark",
+        "soil",
     ):
         assert expected in mats
         assert mats[expected].recipe is not None
@@ -69,4 +77,4 @@ def test_live_taxonomy_overlay_and_offline_fallback() -> None:
     down.down = True
     fallback = TaxonomyWorldSource(down)
     assert fallback.building_profile("bakery").height_m == 8.5
-    assert len(fallback.materials()) == 34
+    assert len(fallback.materials()) == 42
