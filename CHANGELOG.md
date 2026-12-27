@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27: the whole Looks page is drawn in the browser, and models move in every look
+
+Asked: the page itself running on WebGPU from the look data, and movements in every look.
+
+- Every picture on `/looks` is drawn by the browser (strata-react's `LookPictures`), turning with the large one. Server stills are asked for only where the browser has no WebGPU (`screens/gpu.ts`). A look that fails to draw says "No picture" rather than asking the server.
+- The scene files keep each thing's moves (`prepare(moves=True)`), so the viewer offers them in any look, with the model's sounds. The Render button still draws the model at rest.
+- strata-python 1.7.3 (61 looks, with `flat` and `realistic`).
+
 ## 2026-12-27 (a long texture bake lost its database)
 
 Asked: `etch materials bake` stopped partway through 1,053 textures when Postgres dropped a connection left idle in a transaction, and its failures were only listed at the end.

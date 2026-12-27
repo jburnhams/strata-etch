@@ -41,6 +41,38 @@ describe('Looks', () => {
   })
 })
 
+describe('A browser with WebGPU', () => {
+  it('asks the server for no still, and says so where a picture cannot be drawn live', async () => {
+    // An adapter and no device: the page chooses to draw live, and drawing fails. jsdom cannot draw, so frames
+    // are checked on a real card, not here.
+    Object.defineProperty(navigator, 'gpu', { configurable: true, value: { requestAdapter: () => Promise.resolve({}) } })
+    const stills: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      if (request.url.includes('still.png')) stills.push(request.url)
+    })
+    try {
+      openApp('/looks')
+      expect(await screen.findByRole('link', { name: 'Pencil' })).toBeInTheDocument()
+      expect((await screen.findAllByText('No picture', {}, { timeout: 5000 })).length).toBeGreaterThan(0)
+      expect(stills).toEqual([])
+      expect(pictures().filter(src => src?.includes('still.png'))).toEqual([])
+    } finally {
+      Reflect.deleteProperty(navigator, 'gpu')
+      server.events.removeAllListeners()
+    }
+  })
+
+  it('takes the server’s pictures when asking for the adapter fails', async () => {
+    Object.defineProperty(navigator, 'gpu', { configurable: true, value: { requestAdapter: () => Promise.reject(new Error('lost')) } })
+    try {
+      openApp('/looks')
+      await waitFor(() => expect(pictures()).toContain('/api/v1/scenes/shop/still.png?look=lamplit&size=1024'), { timeout: 5000 })
+    } finally {
+      Reflect.deleteProperty(navigator, 'gpu')
+    }
+  })
+})
+
 describe('Model in a drawn look', () => {
   it('draws it, renders it on request and offers the render', async () => {
     const { user } = openApp('/models/3')

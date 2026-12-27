@@ -1,5 +1,6 @@
 // A model in one of the server's looks, live, and the bigger render of it a person asks for and keeps.
 import { useState } from 'react'
+import type { LookViewerProps } from 'strata-react/looks'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button, ButtonLink, Field, NativeSelect, useLoad } from 'strata-react'
 import { api } from '../api'
@@ -13,9 +14,11 @@ type Props = {
   look: string
   file: string
   title: string
+  /** The model's sounds, each tied to a movement of it. */
+  sounds: LookViewerProps['sounds']
 }
 
-export function DrawnLook({ id, name, look, file, title }: Props) {
+export function DrawnLook({ id, name, look, file, title, sounds }: Props) {
   // The size picked, and the size last asked for: picking another leaves the render already there in view.
   const [size, setSize] = useState<number>(2048)
   const [shown, setShown] = useState<number>(2048)
@@ -49,6 +52,7 @@ export function DrawnLook({ id, name, look, file, title }: Props) {
         scene={modelSceneUrl(id, 'json')}
         data={modelSceneUrl(id, 'bin')}
         still={lookStillUrl(id, look)}
+        sounds={sounds}
       />
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Size">
