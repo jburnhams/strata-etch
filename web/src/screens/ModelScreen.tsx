@@ -35,18 +35,16 @@ import {
   keys,
   type Level,
   levels,
-  type Look,
   materialParam,
   soundUrl,
-  looks,
   type ModelDetail,
   namedPath,
   statusWords,
   stillUrl,
 } from '../models'
 import { api } from '../api'
-import { looksLoad } from '../looks'
 import { DrawnLook } from './DrawnLook'
+import { LookChoice, useLookChoice } from './LookChoice'
 import { ModelLook } from './ModelLook'
 
 const ScenePlayer = lazy(() => import('strata-react/interactive').then(m => ({ default: m.ScenePlayer })))
@@ -98,15 +96,8 @@ function ModelSkeleton() {
 }
 
 function ModelView({ m }: { m: ModelDetail }) {
-  // One of the four the viewer draws itself, or one of the server's looks, which it draws.
-  const [chosen_look, setLook] = useSearchParam<string>('look', { default: 'standard', parse: raw => /^[a-z0-9-]+$/.test(raw) })
-  const served = useLoad(looksLoad)
-  const collections = served.status === 'ready' ? served.data.collections : []
-  // With it, where the one file of them all is.
-  const drawn = (served.status === 'ready' ? [served.data] : [])
-    .flatMap(d => d.collections.flatMap(c => c.looks.map(l => ({ ...l, files: d.files }))))
-    .find(l => l.still === chosen_look)
-  const look: Look = looks.find(l => l.value === chosen_look)?.value ?? 'standard'
+  const choice = useLookChoice(m.id)
+  const { drawn, plain: look } = choice
   const isLevel = (raw: string) => levels.some(l => l.value === raw)
   // What is taken away: a screen is shown the medium copy, so only a download chooses.
   const [wanted] = useSearchParam<Level>('take', { default: 'full', parse: isLevel })
@@ -146,21 +137,7 @@ function ModelView({ m }: { m: ModelDetail }) {
               />
             ) : (
               <>
-                <ToggleGroup label="Look" param="look" options={looks} className="justify-self-start" />
-                <Field label="Or draw it as">
-                  <NativeSelect value={drawn?.still ?? ''} onChange={e => setLook(e.target.value || 'standard')}>
-                    <option value="">None of these</option>
-                    {collections.map(c => (
-                      <optgroup key={c.name} label={c.name}>
-                        {c.looks.map(l => (
-                          <option key={l.still} value={l.still}>
-                            {l.title}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </NativeSelect>
-                </Field>
+                <LookChoice choice={choice} />
                 {drawn ? (
                   <DrawnLook
                     id={m.id}
@@ -174,15 +151,7 @@ function ModelView({ m }: { m: ModelDetail }) {
                   />
                 ) : (
                   <>
-                    {/* A realistic picture takes a while to draw the first time, so the standard one stands in for it. */}
-                    <ModelLook
-                      id={m.id}
-                      look={look}
-                      choices={chosenFile}
-                      sounds={tied}
-                      still={stillUrl(m.id, look === 'realistic' ? 'standard' : look)}
-                      label={fullName(m)}
-                    />
+                    <ModelLook id={m.id} {...choice.viewer} choices={chosenFile} sounds={tied} label={fullName(m)} />
                     {offered && <Choose choices={offered} chosen={chosenFile} />}
                     <ButtonLink
                       href={stillUrl(m.id, look)}

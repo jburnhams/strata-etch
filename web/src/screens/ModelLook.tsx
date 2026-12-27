@@ -5,14 +5,13 @@ import { lazy, Suspense } from 'react'
 import { DataView, Skeleton, useLoad } from 'strata-react'
 import { api } from '../api'
 import { looksLoad, viewedLoad, viewedUrls } from '../looks'
-import type { Look } from '../models'
 
 // Its own chunk, with the viewer it needs.
 const LiveLook = lazy(() => import('./LiveLook').then(m => ({ default: m.LiveLook })))
 
 type Props = Pick<LookViewerProps, 'label' | 'view' | 'onViewChange' | 'sounds'> & {
   id: number
-  look: Look
+  look: string
   /** The server's picture, for a browser with no WebGPU. */
   still: string
   /** The materials and colours to draw it in (`chosenQuery`). */

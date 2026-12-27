@@ -213,6 +213,10 @@ describe('Review of sounds and models', () => {
     server.use(http.post('*/api/review/:kind/:id', () => new HttpResponse(null, { status: 503 })))
     const { user } = renderApp('/review?kind=models')
     await screen.findByRole('heading', { name: 'cow: moo' })
+    // The same choice of look as the model's own page.
+    await user.click(screen.getByRole('radio', { name: 'Toon' }))
+    expect(screen.getByRole('radio', { name: 'Toon' })).toBeChecked()
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Or draw it as' }), screen.getAllByRole('option')[1]!)
     await user.click(screen.getByRole('button', { name: 'Approve' }))
     await screen.findByText('All decided')
     const leaving = new Event('beforeunload', { cancelable: true })
