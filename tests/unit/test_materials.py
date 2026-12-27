@@ -143,12 +143,16 @@ def test_choices_bakes_is_true_with_approved_procedural_look_without_infinigen(
     file = _known(taxonomy, tmp_path)
     rows = json.loads(file.read_text(encoding="utf-8"))
     rows[0]["recipe"] = "procedural:wood_planks"
+    rows[1]["recipe"] = "base_materials.metal:metal_plain_preset"
     file.write_text(json.dumps(rows), encoding="utf-8")
     with db.session() as s:
         for look_id in materials.load(s, file):
             materials.set_status(s, look_id, "approved")
     _flat_cars(client)
-    assert client.get("/api/models/3/choices").json()["bakes"] is True
+    body = client.get("/api/models/3/choices").json()
+    assert body["bakes"] is True
+    by_name = {m["name"]: m["textured"] for m in body["materials"]}
+    assert by_name == {"oak": True, "steel": False}
 
 
 def test_a_material_taxonomy_calls_something_material_is_loaded_and_asked_for_by_its_plain_name() -> None:

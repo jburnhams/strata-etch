@@ -130,6 +130,9 @@ def build_curated_street_pack(
     manifest_entries: list[dict[str, Any]] = []
 
     for preset in CURATED_STREET_PROPS:
+        is_selected = not wanted or preset.file in wanted or preset.name in wanted
+        if not write_pack and not is_selected:
+            continue
         params = sample_street_prop_params(
             preset.prop_type,
             seed=preset.seed,
@@ -151,7 +154,7 @@ def build_curated_street_pack(
         if preset.variant:
             entry["variant"] = preset.variant
         manifest_entries.append(entry)
-        if wanted and preset.file not in wanted and preset.name not in wanted:
+        if not is_selected:
             continue
         if out_dir is not None:
             (out_dir / f"{preset.file}.glb").write_bytes(generated.glb)

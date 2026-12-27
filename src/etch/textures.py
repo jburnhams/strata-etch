@@ -32,7 +32,7 @@ TIMEOUT = 1800  # a large bake of several parts on a CPU
 VERSION = 2  # raise when the baker's output changes, so that what is kept is baked again
 # The worker imports the module it names, so only a shader preset or built-in procedural generator may be named.
 RECIPE = re.compile(r"(base_materials|composites)\.[a-z0-9_]+:[a-z0-9_]+_preset")
-PROCEDURAL_RECIPE = re.compile(r"procedural:([a-z0-9_]+)(?:\?([a-z0-9_=&.,#%-]*))?")
+PROCEDURAL_RECIPE = re.compile(r"procedural:([a-z0-9_]+)(?:\?([A-Za-z0-9_=&.,#%-]*))?")
 _FLOAT_PARAMS = frozenset({"roughness", "metallic", "scale", "wear", "normal_strength"})
 _HEX_PARAMS = frozenset({"colour", "secondary_colour"})
 

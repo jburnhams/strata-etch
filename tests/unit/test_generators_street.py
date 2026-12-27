@@ -73,3 +73,31 @@ def test_street_prop_profiles_and_curated_pack(tmp_path) -> None:
     assert 'variant = "town"' in text
     assert 'name = "bench"' in text
     assert len(CURATED_STREET_PROPS) == 37
+
+
+def test_dimension_overrides_and_curated_filter(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tall_pb = generate_street_prop(sample_street_prop_params("postbox", seed=1, overrides={"height_m": 3.0}))
+    assert tall_pb.height_m == pytest.approx(3.0, abs=0.05)
+
+    long_hc = generate_street_prop(sample_street_prop_params("handcart", seed=1, overrides={"length_m": 3.2}))
+    assert max(long_hc.width_m, long_hc.depth_m) == pytest.approx(3.2, abs=0.05)
+
+    big_bs = generate_street_prop(
+        sample_street_prop_params("bus_shelter", seed=1, overrides={"length_m": 5.0, "height_m": 3.6})
+    )
+    assert big_bs.width_m == pytest.approx(5.0, abs=0.05)
+    assert big_bs.height_m == pytest.approx(3.6, abs=0.05)
+
+    import etch.generators.curated_street as cs
+
+    calls: list[str] = []
+    real_gen = cs.generate_street_prop
+
+    def spy(params, **kwargs):
+        calls.append(params.prop_type)
+        return real_gen(params, **kwargs)
+
+    monkeypatch.setattr(cs, "generate_street_prop", spy)
+    built = build_curated_street_pack(tmp_path / "filtered", write_pack=False, only=("postbox-town",))
+    assert [p.file for p, _ in built] == ["postbox-town"]
+    assert calls == ["postbox"]

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+import numpy as np
 from strata_python.colours import Part
 from strata_python.model3d import kit
 from strata_python.model3d.builder import MaterialSpec, PartMeta, SceneBuilder
@@ -577,6 +578,29 @@ def generate_street_prop(
     # Allow explicit removal of any named child part (doors, glass, sign arms, bell, wheels, etc.).
     for gone in sorted(missing):
         scene.remove_part(gone)
+
+    # Apply requested dimension overrides to kit helpers that do not accept size arguments directly.
+    raw_lo, raw_hi = scene.bounds()
+    cur_w = max(1e-4, raw_hi[0] - raw_lo[0])
+    cur_h = max(1e-4, raw_hi[1] - raw_lo[1])
+    cur_d = max(1e-4, raw_hi[2] - raw_lo[2])
+    sx = sy = sz = 1.0
+    if ptype in ("postbox", "noticeboard", "a_frame_sign", "phone_box", "litter_bin", "village_pump"):
+        s = params.height_m / cur_h
+        sx = sy = sz = s
+    elif ptype == "handcart":
+        s = params.length_m / max(cur_w, cur_d)
+        sx = sy = sz = s
+    elif ptype == "bus_shelter":
+        sx = params.length_m / cur_w
+        sy = params.height_m / cur_h
+        sz = params.width_m / cur_d
+    if abs(sx - 1.0) > 1e-3 or abs(sy - 1.0) > 1e-3 or abs(sz - 1.0) > 1e-3:
+        scene.transform_part_subtree(root, np.diag([sx, sy, sz, 1.0]))
+        vol = sx * sy * sz
+        for meta in scene.part_manifest():
+            if meta.mass_kg > 0.0:
+                scene.set_part_mass(meta.name, round(meta.mass_kg * vol, 3))
 
     scene.ground_and_center()
     low, high = scene.bounds()
