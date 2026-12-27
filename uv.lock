@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13"
 
 [options]
@@ -318,7 +318,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "strata-python", extras = ["db", "svg", "model3d", "looks"], specifier = ">=1.8.0,<2" },
+    { name = "strata-python", extras = ["db", "svg", "model3d", "looks"], specifier = ">=1.8.1,<2" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
 
@@ -326,7 +326,7 @@ requires-dist = [
 dev = [
     { name = "diff-cover", specifier = ">=9" },
     { name = "hypothesis", specifier = ">=6.179.0" },
-    { name = "strata-python", extras = ["dev"], specifier = ">=1.8.0" },
+    { name = "strata-python", extras = ["dev"], specifier = ">=1.8.1" },
 ]
 
 [[package]]
@@ -1256,7 +1256,7 @@ wheels = [
 
 [[package]]
 name = "strata-python"
-version = "1.8.0"
+version = "1.8.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fastapi" },
@@ -1265,9 +1265,9 @@ dependencies = [
     { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/36/d8/c83400c521d30ffb096a8c7397bfad3e352953a8d25f8f4c9ce717994387/strata_python-1.8.0.tar.gz", hash = "sha256:93133c1acdfcb8b86f21e01c48b48f820f15a0eced763d87ae21878d4d783850", size = 2066033, upload-time = "2026-12-27T15:09:14.135Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9a/22/9a48123708e3c095cae72c0c5b818247f572517bc053de4bb174cb63affa/strata_python-1.8.1.tar.gz", hash = "sha256:8cee7244d2e165c84139e8d328510b8aa35ae136b8a9d8c4428e8ea5cd9f437f", size = 2066821, upload-time = "2026-12-27T16:35:14.681Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ed/47/7798ef20ce9fc14281e336093b58d3215f6057f08ca487b0e1c3b903a5f5/strata_python-1.8.0-py3-none-any.whl", hash = "sha256:1e68ef55f6075c2501b9e61f302b38d825393410634169178d73a0c44547d9fa", size = 1603985, upload-time = "2026-12-27T15:09:12.148Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/b9/cff7268cb06d8443d880147164aebe36c7dabe5fa5e11406f6441808b061/strata_python-1.8.1-py3-none-any.whl", hash = "sha256:a3362f56be6a8947d8ca0a0d7c5ff7c527f42ba8d5641dce60e198fb1a88387f", size = 1604284, upload-time = "2026-12-27T16:35:12.339Z" },
 ]
 
 [package.optional-dependencies]

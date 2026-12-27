@@ -4,7 +4,7 @@ import type { LookViewerProps } from 'strata-react/looks'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button, ButtonLink, DataView, Field, NativeSelect, Skeleton, useLoad } from 'strata-react'
 import { api } from '../api'
-import { lookKeys, lookStillUrl, type Render, renderSizes, renderUrl, viewedUrls } from '../looks'
+import { lookKeys, lookStillUrl, type Render, renderSizes, renderUrl, viewedLoad, viewedUrls } from '../looks'
 import { LiveLook } from './LiveLook'
 
 type Props = {
@@ -18,17 +18,16 @@ type Props = {
   files: string
   /** The model's sounds, each tied to a movement of it. */
   sounds: LookViewerProps['sounds']
+  /** The materials and colours to draw it in live (`chosenQuery`). A render is as the model was made. */
+  choices: Record<string, string>
 }
 
-export function DrawnLook({ id, name, look, file, title, files, sounds }: Props) {
+export function DrawnLook({ id, name, look, file, title, files, sounds, choices }: Props) {
   // The size picked, and the size last asked for: picking another leaves the render already there in view.
   const [size, setSize] = useState<number>(2048)
   const [shown, setShown] = useState<number>(2048)
   const client = useQueryClient()
-  const viewed = useLoad({
-    queryKey: lookKeys.viewed(id),
-    queryFn: () => api.get('/api/v1/models/{model_id}/viewed', { path: { model_id: id } }),
-  })
+  const viewed = useLoad(viewedLoad(id, choices))
   const key = lookKeys.render(id, look, shown)
   const asked = { path: { model_id: id }, query: { look, size: shown } }
   const state = useLoad({

@@ -24,6 +24,7 @@ import {
   useUndoable,
 } from 'strata-react'
 import { api, keys, type Reason, reasonWord, reasons, type ReviewItem } from '../api'
+import { LookChoice, useLookChoice } from './LookChoice'
 import { ModelLook } from './ModelLook'
 
 const PAGE = 24
@@ -173,7 +174,17 @@ function Shown({ item }: { item: ReviewItem }) {
   if (item.preview === 'audio')
     return <MediaPlayer kind="audio" controls="strata" shortcuts={false} src={api.url(item.src)} label={item.title} />
   // A model's item is numbered as its model is.
-  if (item.preview === 'model')
-    return <ModelLook id={item.id} look="standard" still={api.url(item.src.replace(/model\.glb$/, 'still.png'))} label={item.title} />
+  if (item.preview === 'model') return <ShownModel item={item} />
   return <img src={api.url(item.src)} alt={item.title} className={frame} />
+}
+
+/** The model to turn round, in any look, as its own page shows it. */
+function ShownModel({ item }: { item: ReviewItem }) {
+  const choice = useLookChoice(item.id)
+  return (
+    <div className="grid gap-3">
+      <LookChoice choice={choice} />
+      <ModelLook id={item.id} {...choice.viewer} label={item.title} />
+    </div>
+  )
 }

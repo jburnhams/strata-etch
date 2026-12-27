@@ -15,8 +15,9 @@ import hashlib
 import json
 import os
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass
+from functools import partial
 from typing import Any, Literal
 
 from sqlalchemy import select
@@ -25,6 +26,7 @@ from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 from strata_python.files import write_bytes_atomic
 from strata_python.model3d.looks import light
+from strata_python.model3d.looks import scene as scenes_3d
 from strata_python.tasks.queue import Job, Queue, Worker
 
 from etch import settings
@@ -115,16 +117,36 @@ def current(target: Target, detail: Detail) -> str | None:
 
 def make(a: looks.Ask, detail: Detail) -> str:
     """Make the files for `a` at `detail` unless they are there. Their name."""
-    name = key(a, detail)
+    return _write(key(a, detail), detail, lambda: looks.still_scene(a) if detail == "light" else looks.for_browser(a))
+
+
+def _write(name: str, detail: Detail, whole: Callable[[], scenes_3d.Scene]) -> str:
     with looks.PREPARING:
         if not _whole(name):
-            whole = looks.still_scene(a) if detail == "light" else looks.for_browser(a)
-            made = light.detailed(whole, detail)
+            made = light.detailed(whole(), detail)
             for file, data in (("scene.bin", made.data), ("scene.json", made.json().encode())):
                 # The gzipped copy first: once the plain file is there the pair counts as whole.
                 write_bytes_atomic(path(name, file) + ".gz", gzip.compress(data, 6, mtime=0))
                 write_bytes_atomic(path(name, file), data)
     return name
+
+
+def painted(glb: bytes) -> Viewed:
+    """Where to read a repainted file from. There are too many choices to make ahead, so it is made as it is asked
+    for, named by what it is made from; `tidy` drops it a day after it was made."""
+    of = {"glb": hashlib.sha256(glb).hexdigest(), "library": looks.LIBRARY, "made": MADE, "light": light.VERSION}
+    urls: dict[Detail, tuple[str, str]] = {}
+    for detail in DETAILS:
+        name = hashlib.sha256(json.dumps(of | {"level": detail}, sort_keys=True).encode()).hexdigest()[:32]
+        _write(name, detail, partial(looks.painted_scene, glb, detail != "light"))
+        urls[detail] = (f"/api/v1/looks/ahead/{name}/scene.json", f"/api/v1/looks/ahead/{name}/scene.bin")
+    return _viewed(urls)
+
+
+def _viewed(urls: dict[Detail, tuple[str, str]]) -> Viewed:
+    scene, data = urls["medium"]
+    light_scene, light_data = urls["light"]
+    return Viewed(scene=scene, data=data, light_scene=light_scene, light_data=light_data)
 
 
 def build(target: Target, detail: Detail) -> str:
@@ -164,9 +186,7 @@ def viewed(engine: Engine, target: Target, by_name: str) -> Viewed:
         else:
             query = "?detail=light" if detail == "light" else ""
             urls[detail] = (f"{by_name}/scene.json{query}", f"{by_name}/scene.bin{query}")
-    scene, data = urls["medium"]
-    light_scene, light_data = urls["light"]
-    return Viewed(scene=scene, data=data, light_scene=light_scene, light_data=light_data)
+    return _viewed(urls)
 
 
 def scenes(db: Session) -> Scenes:

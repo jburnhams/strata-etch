@@ -9072,7 +9072,11 @@ export interface operations {
     };
     get_model_viewed_api_v1_models__model_id__viewed_get: {
         parameters: {
-            query?: never;
+            query?: {
+                colour?: string | null;
+                material?: string | null;
+                texture?: number | null;
+            };
             header?: never;
             path: {
                 model_id: number;

@@ -337,6 +337,15 @@ def for_browser(a: Ask) -> scenes_3d.Scene:
         return make(a)
 
 
+def painted_scene(glb: bytes, moves: bool) -> scenes_3d.Scene:
+    """A model's repainted file, which no hash in the library names, seen and moving as `for_browser` has a model."""
+    thing, camera = scenes_3d.Thing(glb), scenes_3d.Camera(still.YAW, still.PITCH)
+    try:
+        return scenes_3d.prepare([thing], camera=camera, moves=moves)
+    except ValueError:
+        return scenes_3d.prepare([thing], camera=camera)
+
+
 PREPARING = threading.Lock()  # a browser asks for both files at once (`solid/ahead.py`): one of the two makes them
 
 

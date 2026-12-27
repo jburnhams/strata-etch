@@ -265,8 +265,21 @@ def add_looks(app: FastAPI) -> None:
         return _prepared(request, name, file)
 
     @app.get("/api/v1/models/{model_id}/viewed", response_model=ahead.Viewed)
-    def get_model_viewed(model_id: int, s: DbSession, request: Request) -> Response:
-        target = ahead.of_model(library.sha_of(s, model_id))
+    def get_model_viewed(
+        model_id: int,
+        s: DbSession,
+        request: Request,
+        colour: str | None = None,
+        material: str | None = None,
+        texture: int | None = None,
+    ) -> Response:
+        sha = library.sha_of(s, model_id)
+        asked, wanted = _asked(request, colour), _made_of(request, material)
+        if asked.asked() or wanted or texture is not None:
+            with open(library.web_glb_path(sha, None), "rb") as f:
+                body, _ = materials.paint_model(s, s.get_one(Model, model_id), f.read(), asked, wanted, texture)
+            return _asked_again(request, ahead.painted(body))
+        target = ahead.of_model(sha)
         return _asked_again(request, ahead.viewed(cast("Engine", s.get_bind()), target, f"/api/v1/models/{model_id}"))
 
     @app.get("/api/v1/models/{model_id}/scene.json", response_class=FileResponse)
