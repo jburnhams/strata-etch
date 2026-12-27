@@ -2,6 +2,11 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27: a map can colour in a sea or ocean
+
+- `highlight=` colours seas as well as countries.
+- A named map may join its words with `+` (`map:uk+highlight=irish+sea`), for places that need one word.
+
 ## 2026-12-27 (canonical colours from strata-taxonomy, live sizing default and shows-check)
 
 - `pyproject.toml`, `uv.lock`: upgraded `strata-python` to `>=1.7.0,<2`.
