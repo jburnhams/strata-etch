@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27: compare and review draw models with WebGPU
+
+Asked: standardise on WebGPU. These two screens drew with the WebGL model viewer.
+
+- **new** `web/src/screens/ModelLook.tsx`: a model in one of the server's looks, from its prepared scene files (light first, then medium).
+- `web/src/screens/CompareScreen.tsx`, `ReviewQueue.tsx`: use it in place of `ModelViewer`. They no longer load the whole GLB. The flat look is no longer turned side-on in the live view.
+- `web/src/screens/LiveLook.tsx`: waits for the browser to say whether it has WebGPU, so focus is not lost when the viewer is swapped.
+- Still on the old viewer: the model page, whose repainted models the server has no scene files for yet.
+
 ## 2026-12-27: scenes prepared on the server, ahead and cached
 
 Asked: everything to originate from data, expanded into quick endpoints per consumer, preprocessed on the server and remade in the background when it changes.

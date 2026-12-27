@@ -2,7 +2,7 @@
 // zooming together so the same part of each is looked at, with what tells them apart and the decisions under each.
 // The model in the address is only the way in: its thing decides what is shown.
 import { useQueryClient } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { useParams } from 'react-router'
 import {
   DataView,
@@ -18,11 +18,10 @@ import {
   useSearchParam,
 } from 'strata-react'
 import { api } from '../api'
-import { type Action, type Candidate, fullName, glbUrl, keys, type Look, looks, statusWords, stillUrl } from '../models'
+import { type Action, type Candidate, fullName, keys, type Look, looks, statusWords, stillUrl } from '../models'
 import { sizeWords } from './ModelScreen'
-import type { ModelViewerProps } from 'strata-react/model'
-
-const ModelViewer = lazy(() => import('strata-react/model').then(m => ({ default: m.ModelViewer })))
+import type { LookViewerProps } from 'strata-react/looks'
+import { ModelLook } from './ModelLook'
 
 /** How many are drawn live: a browser allows only so many 3D views at once. The rest are pictures. */
 export const LIVE = 8
@@ -57,7 +56,7 @@ function Compared({ found }: { found: Candidate[] }) {
   const [look] = useSearchParam<Look>('look', { default: 'standard', parse: raw => looks.some(l => l.value === raw) })
   // Undefined until one is moved, so each opens on the viewer's own view; a new look opens on its own again (flat is
   // seen square on).
-  const [held, setHeld] = useState<{ look: Look; view: ModelViewerProps['view'] }>()
+  const [held, setHeld] = useState<{ look: Look; view: LookViewerProps['view'] }>()
   const view = held?.look === look ? held.view : undefined
   return (
     <div className="grid gap-8">
@@ -76,16 +75,14 @@ function Compared({ found }: { found: Candidate[] }) {
               {c.answers && ', given for this name'}
             </p>
             {i < LIVE ? (
-              <Suspense fallback={<Skeleton className="aspect-square w-full" />}>
-                <ModelViewer
-                  src={glbUrl(c.id)}
-                  still={stillUrl(c.id, look === 'realistic' ? 'standard' : look)}
-                  look={look}
-                  label={`${fullName(c)}, ${c.pack_title}`}
-                  view={view}
-                  onViewChange={v => setHeld({ look, view: v })}
-                />
-              </Suspense>
+              <ModelLook
+                id={c.id}
+                look={look}
+                still={stillUrl(c.id, look === 'realistic' ? 'standard' : look)}
+                label={`${fullName(c)}, ${c.pack_title}`}
+                view={view}
+                onViewChange={v => setHeld({ look, view: v })}
+              />
             ) : (
               <img src={stillUrl(c.id, look)} alt="" loading="lazy" className="aspect-square w-full object-contain" />
             )}
