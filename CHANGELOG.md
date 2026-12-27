@@ -18,7 +18,7 @@ Asked: build procedural building and town generators in `strata-etch` using shar
 - **new** `src/etch/solid/packs/buildings.toml`: curated showcase pack manifest (12 free plain names + 14 `variant = "town"`).
 - `tests/unit/test_materials.py`, `tests/unit/test_solid_importer.py`, **new** `tests/unit/test_generators_{taxonomy,building,town,cli}.py`.
 - `README.md`, `docs/overview.md`, `AGENTS.md`: documented `etch generate ...` and the 34 architectural materials.
-- Note: `pyproject.toml` carries a temporary `[tool.uv.sources]` git pin to `jburnhams/strata-python#415` until the shared `strata_python.model3d.{builder,kit,params}` changes are released on PyPI.
+- `pyproject.toml`, `uv.lock`: upgraded `strata-python` to `>=1.7.6,<2` (removing the temporary git pin once `strata-python#415` shipped in `v1.7.6`).
 
 ## 2026-12-27: the whole Looks page is drawn in the browser, and models move in every look
 
