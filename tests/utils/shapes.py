@@ -8,6 +8,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
+from strata_python.model3d import gltf
 
 from etch.solid.importer import Entry, Manifest
 
@@ -118,3 +119,31 @@ def a_wav(frames: int = 100) -> bytes:
         w.setframerate(22050)
         w.writeframes(b"\1\0" * frames)
     return out.getvalue()
+
+
+def a_walker() -> bytes:
+    """A GLB box that slides along for two seconds, in an action called Walk."""
+    files = box("box")
+    doc: dict[str, Any] = json.loads(files["box.gltf"])
+    times = np.array([0, 2], dtype="<f4").tobytes()
+    moves = np.array([[0, 0, 0], [1, 0, 0]], dtype="<f4").tobytes()
+    start = len(files["box.bin"])
+    files["box.bin"] += times + moves
+    doc["buffers"][0]["byteLength"] = len(files["box.bin"])
+    doc["bufferViews"] += [
+        {"buffer": 0, "byteOffset": start, "byteLength": len(times)},
+        {"buffer": 0, "byteOffset": start + len(times), "byteLength": len(moves)},
+    ]
+    doc["accessors"] += [
+        {"bufferView": 3, "componentType": 5126, "count": 2, "type": "SCALAR", "min": [0], "max": [2]},
+        {"bufferView": 4, "componentType": 5126, "count": 2, "type": "VEC3"},
+    ]
+    doc["animations"] = [
+        {
+            "name": "Walk",
+            "samplers": [{"input": 3, "output": 4}],
+            "channels": [{"sampler": 0, "target": {"node": 0, "path": "translation"}}],
+        }
+    ]
+    files["box.gltf"] = json.dumps(doc).encode()
+    return gltf.pack(files["box.gltf"], files.__getitem__)

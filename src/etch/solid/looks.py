@@ -7,7 +7,9 @@ with room left for every one of them, so they line up. Files are named by everyt
 version and
 strata-python's included (a release can change the pictures), in the stills folder, which is a cache."""
 
+import functools
 import gc
+import gzip
 import hashlib
 import io
 import json
@@ -44,7 +46,7 @@ IDLE_S = 20.0  # a renderer unused this long is dropped, and its graphics memory
 CLASH = "drawn-"  # before a look's name where Etch already has a still of that name (`thumbs.Look`)
 SCENE_MARKS = 0.6  # brush marks in a scene, whose things are smaller in the picture than one model alone
 _OWN = ("standard", "realistic", "toon", "flat")
-_LIBRARY = metadata.version("strata-python")
+LIBRARY = metadata.version("strata-python")
 
 
 def still_name(name: str) -> str:
@@ -85,6 +87,17 @@ class Collection(ApiModel):
 
 class Looks(ApiModel):
     collections: list[Collection]
+    files: str  # every look's files in one, under a name made from what is in it: a browser keeps it for good
+
+
+@functools.cache
+def bundle_name() -> str:
+    return hashlib.sha256(library_looks.bundle().encode()).hexdigest()[:32]
+
+
+@functools.cache
+def bundle_gzipped() -> bytes:
+    return gzip.compress(library_looks.bundle().encode(), 9, mtime=0)
 
 
 def listing() -> Looks:
@@ -106,7 +119,10 @@ def listing() -> Looks:
                 else None,
             )
         )
-    return Looks(collections=[Collection(name=k, looks=v) for k, v in found.items()])
+    return Looks(
+        collections=[Collection(name=k, looks=v) for k, v in found.items()],
+        files=f"/api/v1/looks/bundle/{bundle_name()}.json",
+    )
 
 
 # ---- the scenes to try looks on: data beside this file, their models looked up by number
@@ -126,7 +142,8 @@ def _scene_data() -> list[dict[str, Any]]:
     return cast("list[dict[str, Any]]", json.loads((resources.files(__package__) / "scenes.json").read_text("utf-8")))
 
 
-def _scene(name: str) -> dict[str, Any]:
+def scene_layout(name: str) -> dict[str, Any]:
+    """The scene called `name` as `scenes.json` has it. KeyError for none."""
     for one in _scene_data():
         if one["name"] == name:
             return one
@@ -175,9 +192,9 @@ class Ask:
 
     @property
     def key(self) -> str:
-        said: dict[str, Any] = {**asdict(self), "version": library_looks.load(self.look).version, "library": _LIBRARY}
+        said: dict[str, Any] = {**asdict(self), "version": library_looks.load(self.look).version, "library": LIBRARY}
         if self.scene:
-            said["layout"] = _scene(self.scene)
+            said["layout"] = scene_layout(self.scene)
         return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()[:32]
 
 
@@ -242,7 +259,7 @@ def scene_ask(db: Session, scene: str, look: str, size: int | None = None) -> As
     size = SIZE if size is None else size
     if not library.MIN_SIZE <= size <= max(RENDER_SIZES[:2]):
         raise ValueError(f"A scene is drawn from {library.MIN_SIZE} to {RENDER_SIZES[1]} pixels; not {size}.")
-    have, _ = _held(db, _scene(scene))
+    have, _ = _held(db, scene_layout(scene))
     things = tuple((t["name"], t["sha256"]) for t in have)
     return Ask(name, size, ground=True, scene=scene, things=things)
 
@@ -271,7 +288,7 @@ def _frame_scenes(a: Ask) -> list[scenes_3d.Scene]:
 
 
 def _named_scene(a: Ask, moves: bool = False) -> scenes_3d.Scene:
-    one = _scene(a.scene)
+    one = scene_layout(a.scene)
     held = dict(a.things)
     things = [
         scenes_3d.Thing(
@@ -305,7 +322,12 @@ def _folder() -> str:
     return os.path.join(settings.stills(), "looks")
 
 
-def _for_browser(a: Ask) -> scenes_3d.Scene:
+def still_scene(a: Ask) -> scenes_3d.Scene:
+    """The scene with nothing moving: the light copy, to show first or small."""
+    return _named_scene(a) if a.scene else _model_scene(a)
+
+
+def for_browser(a: Ask) -> scenes_3d.Scene:
     """The scene with its things' moves, for a browser to play in any look. Without them where they hold more bones
     than can move together."""
     make = _named_scene if a.scene else _model_scene
@@ -315,22 +337,7 @@ def _for_browser(a: Ask) -> scenes_3d.Scene:
         return make(a)
 
 
-_PREPARING = threading.Lock()  # a browser asks for both files at once: one of the two asks makes them
-
-
-def scene_files(a: Ask) -> tuple[str, str]:
-    """The paths of `scene.json` and `scene.bin` for what `a` shows (its look does not matter), made if missing."""
-    shape = asdict(a) | {"look": "", "size": 0, "ground": False, "library": _LIBRARY, "moves": True}
-    if a.scene:
-        shape["layout"] = _scene(a.scene)
-    key = hashlib.sha256(json.dumps(shape, sort_keys=True).encode()).hexdigest()[:32]
-    facts, data = os.path.join(_folder(), f"{key}-scene.json"), os.path.join(_folder(), f"{key}-scene.bin")
-    with _PREPARING:
-        if not (os.path.isfile(facts) and os.path.isfile(data)):
-            made = _for_browser(a)
-            write_bytes_atomic(data, made.data)
-            write_bytes_atomic(facts, made.json().encode())
-    return facts, data
+PREPARING = threading.Lock()  # a browser asks for both files at once (`solid/ahead.py`): one of the two makes them
 
 
 # ---- the queue and the drawing

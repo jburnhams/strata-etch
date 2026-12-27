@@ -16,6 +16,7 @@ const look = (name: string, title: string, collection: string, more: Partial<Sch
 })
 
 export const lookList: Schema<'Looks'> = {
+  files: '/api/v1/looks/bundle/0.json',
   collections: [
     { name: 'Ours', looks: [look('lamplit', 'Lamplit', 'Ours', { numbers: { grain: 0.5, lamp: [1, 0.72, 0.42] } })] },
     {
@@ -37,6 +38,13 @@ const at = (path: string) => `*${path}`
 const renders = new Map<string, Schema<'Render'>>()
 export const resetLookMock = () => renders.clear()
 
+const viewed = (base: string): Schema<'Viewed'> => ({
+  scene: `${base}/scene.json`,
+  data: `${base}/scene.bin`,
+  light_scene: `${base}/scene.json?detail=light`,
+  light_data: `${base}/scene.bin?detail=light`,
+})
+
 const renderKey = (url: string) => {
   const u = new URL(url)
   return { key: u.pathname + u.search, size: Number(u.searchParams.get('size')) }
@@ -47,11 +55,12 @@ export const lookHandlers = [
   http.get(at('/api/v1/scenes'), () =>
     HttpResponse.json({
       scenes: [
-        { name: 'shop', title: 'The potion shop', missing: [] },
-        { name: 'yard', title: 'The yard', missing: ['bicycle'] },
+        { name: 'shop', title: 'The potion shop', missing: [], viewed: viewed('/api/v1/scenes/shop') },
+        { name: 'yard', title: 'The yard', missing: ['bicycle'], viewed: viewed('/api/v1/scenes/yard') },
       ],
-    } satisfies Schema<'SceneList'>),
+    } satisfies Schema<'Scenes'>),
   ),
+  http.get(at('/api/v1/models/:id/viewed'), ({ params }) => HttpResponse.json(viewed(`/api/v1/models/${String(params.id)}`))),
   http.get(at('/api/v1/scenes/:name/still.png'), png),
   http.get(at('/api/models/:id/render'), ({ request }) => {
     const { key, size } = renderKey(request.url)

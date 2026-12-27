@@ -5,10 +5,13 @@ import { api } from './api'
 export type Look = Schema<'LookInfo'>
 export type Collection = Schema<'Collection'>
 export type Render = Schema<'Render'>
+/** Where a viewer reads one scene or model from: medium detail, and a light copy that stands still. */
+export type Viewed = Schema<'Viewed'>
 
 export const lookKeys = {
   looks: ['looks'],
   scenes: ['looks', 'scenes'],
+  viewed: (id: number) => ['looks', 'viewed', id],
   drawn: (src: string) => ['looks', 'drawn', src],
   render: (id: number, look: string, size: number) => ['looks', 'render', id, look, size],
 } as const
@@ -21,7 +24,16 @@ export const renderUrl = (id: number, look: string, size: number) => api.url(`/a
 
 export const renderSizes = [1024, 2048, 4096] as const
 
-/** Where `LookViewer` reads from: the looks' own files, and the arrays of what is drawn. */
-export const lookFilesUrl = () => api.url('/api/v1/looks/files/')
-export const modelSceneUrl = (id: number, part: 'json' | 'bin') => api.url(`/api/v1/models/${id}/scene.${part}`)
-export const namedSceneUrl = (scene: string, part: 'json' | 'bin') => api.url(`/api/v1/scenes/${scene}/scene.${part}`)
+/** The server's own addresses, which name what is in a file once it is prepared, so the browser keeps it for good. */
+export const viewedUrls = (v: Viewed) => ({
+  scene: api.url(v.scene),
+  data: api.url(v.data),
+  light: { scene: api.url(v.light_scene), data: api.url(v.light_data) },
+})
+/** A scene the server did not list, asked for by name. */
+export const byName = (scene: string): Viewed => ({
+  scene: `/api/v1/scenes/${scene}/scene.json`,
+  data: `/api/v1/scenes/${scene}/scene.bin`,
+  light_scene: `/api/v1/scenes/${scene}/scene.json?detail=light`,
+  light_data: `/api/v1/scenes/${scene}/scene.bin?detail=light`,
+})

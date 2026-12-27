@@ -102,7 +102,10 @@ function ModelView({ m }: { m: ModelDetail }) {
   const [chosen_look, setLook] = useSearchParam<string>('look', { default: 'standard', parse: raw => /^[a-z0-9-]+$/.test(raw) })
   const served = useLoad({ queryKey: lookKeys.looks, queryFn: () => api.get('/api/v1/looks') })
   const collections = served.status === 'ready' ? served.data.collections : []
-  const drawn = collections.flatMap(c => c.looks).find(l => l.still === chosen_look)
+  // With it, where the one file of them all is.
+  const drawn = (served.status === 'ready' ? [served.data] : [])
+    .flatMap(d => d.collections.flatMap(c => c.looks.map(l => ({ ...l, files: d.files }))))
+    .find(l => l.still === chosen_look)
   const look: Look = looks.find(l => l.value === chosen_look)?.value ?? 'standard'
   const isLevel = (raw: string) => levels.some(l => l.value === raw)
   // Two choices: the screen needs far less than a tool that takes the model away.
@@ -163,7 +166,15 @@ function ModelView({ m }: { m: ModelDetail }) {
                   </NativeSelect>
                 </Field>
                 {drawn ? (
-                  <DrawnLook id={m.id} name={fullName(m)} look={drawn.still} file={drawn.name} title={drawn.title} sounds={tied} />
+                  <DrawnLook
+                    id={m.id}
+                    name={fullName(m)}
+                    look={drawn.still}
+                    file={drawn.name}
+                    title={drawn.title}
+                    files={drawn.files}
+                    sounds={tied}
+                  />
                 ) : (
                   <>
                     {m.levels.length > 0 && (

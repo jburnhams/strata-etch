@@ -1594,6 +1594,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/looks/ahead/{name}/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Prepared */
+        get: operations["get_prepared_api_v1_looks_ahead__name___file__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/looks/bundle/{name}.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Look Bundle */
+        get: operations["get_look_bundle_api_v1_looks_bundle__name__json_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/looks/files/{file}": {
         parameters: {
             query?: never;
@@ -1757,6 +1791,23 @@ export interface paths {
         };
         /** Get Scene Json */
         get: operations["get_scene_json_api_v1_models__model_id__scene_json_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{model_id}/viewed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model Viewed */
+        get: operations["get_model_viewed_api_v1_models__model_id__viewed_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2872,6 +2923,8 @@ export interface components {
         Looks: {
             /** Collections */
             collections: components["schemas"]["Collection"][];
+            /** Files */
+            files: string;
         };
         /**
          * Manifest
@@ -4486,19 +4539,20 @@ export interface components {
              */
             y: number;
         };
-        /** SceneInfo */
-        SceneInfo: {
+        /** SceneViewed */
+        SceneViewed: {
             /** Missing */
             missing: string[];
             /** Name */
             name: string;
             /** Title */
             title: string;
+            viewed: components["schemas"]["Viewed"];
         };
-        /** SceneList */
-        SceneList: {
+        /** Scenes */
+        Scenes: {
             /** Scenes */
-            scenes: components["schemas"]["SceneInfo"][];
+            scenes: components["schemas"]["SceneViewed"][];
         };
         /**
          * ServiceStatus
@@ -5015,6 +5069,21 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * Viewed
+         * @description Where a viewer reads one scene or model from: medium detail, and a light copy standing still. Paths under the
+         *     server's root.
+         */
+        Viewed: {
+            /** Data */
+            data: string;
+            /** Light Data */
+            light_data: string;
+            /** Light Scene */
+            light_scene: string;
+            /** Scene */
+            scene: string;
         };
         /**
          * Wanted
@@ -8581,6 +8650,65 @@ export interface operations {
             };
         };
     };
+    get_prepared_api_v1_looks_ahead__name___file__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_look_bundle_api_v1_looks_bundle__name__json_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_look_file_api_v1_looks_files__file__get: {
         parameters: {
             query?: never;
@@ -8881,6 +9009,7 @@ export interface operations {
             query?: {
                 action?: string;
                 at?: number;
+                detail?: "light" | "medium";
             };
             header?: never;
             path: {
@@ -8913,6 +9042,7 @@ export interface operations {
             query?: {
                 action?: string;
                 at?: number;
+                detail?: "light" | "medium";
             };
             header?: never;
             path: {
@@ -8928,6 +9058,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_model_viewed_api_v1_models__model_id__viewed_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Viewed"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -9461,14 +9622,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SceneList"];
+                    "application/json": components["schemas"]["Scenes"];
                 };
             };
         };
     };
     get_named_scene_bin_api_v1_scenes__name__scene_bin_get: {
         parameters: {
-            query?: never;
+            query?: {
+                detail?: "light" | "medium";
+            };
             header?: never;
             path: {
                 name: string;
@@ -9497,7 +9660,9 @@ export interface operations {
     };
     get_named_scene_json_api_v1_scenes__name__scene_json_get: {
         parameters: {
-            query?: never;
+            query?: {
+                detail?: "light" | "medium";
+            };
             header?: never;
             path: {
                 name: string;

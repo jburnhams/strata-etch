@@ -1722,10 +1722,15 @@
       },
       "title": "Collections",
       "type": "array"
+     },
+     "files": {
+      "title": "Files",
+      "type": "string"
      }
     },
     "required": [
-     "collections"
+     "collections",
+     "files"
     ],
     "title": "Looks",
     "type": "object"
@@ -5605,7 +5610,7 @@
     "title": "Scene",
     "type": "object"
    },
-   "SceneInfo": {
+   "SceneViewed": {
     "properties": {
      "missing": {
       "items": {
@@ -5621,21 +5626,25 @@
      "title": {
       "title": "Title",
       "type": "string"
+     },
+     "viewed": {
+      "$ref": "#/components/schemas/Viewed"
      }
     },
     "required": [
      "name",
      "title",
-     "missing"
+     "missing",
+     "viewed"
     ],
-    "title": "SceneInfo",
+    "title": "SceneViewed",
     "type": "object"
    },
-   "SceneList": {
+   "Scenes": {
     "properties": {
      "scenes": {
       "items": {
-       "$ref": "#/components/schemas/SceneInfo"
+       "$ref": "#/components/schemas/SceneViewed"
       },
       "title": "Scenes",
       "type": "array"
@@ -5644,7 +5653,7 @@
     "required": [
      "scenes"
     ],
-    "title": "SceneList",
+    "title": "Scenes",
     "type": "object"
    },
    "ServiceStatus": {
@@ -6955,6 +6964,35 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "Viewed": {
+    "description": "Where a viewer reads one scene or model from: medium detail, and a light copy standing still. Paths under the\nserver's root.",
+    "properties": {
+     "data": {
+      "title": "Data",
+      "type": "string"
+     },
+     "light_data": {
+      "title": "Light Data",
+      "type": "string"
+     },
+     "light_scene": {
+      "title": "Light Scene",
+      "type": "string"
+     },
+     "scene": {
+      "title": "Scene",
+      "type": "string"
+     }
+    },
+    "required": [
+     "scene",
+     "data",
+     "light_scene",
+     "light_data"
+    ],
+    "title": "Viewed",
     "type": "object"
    },
    "Wanted": {
@@ -13555,6 +13593,79 @@
     "summary": "Get Looks"
    }
   },
+  "/api/v1/looks/ahead/{name}/{file}": {
+   "get": {
+    "operationId": "get_prepared_api_v1_looks_ahead__name___file__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "file",
+      "required": true,
+      "schema": {
+       "title": "File",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Prepared"
+   }
+  },
+  "/api/v1/looks/bundle/{name}.json": {
+   "get": {
+    "operationId": "get_look_bundle_api_v1_looks_bundle__name__json_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Look Bundle"
+   }
+  },
   "/api/v1/looks/files/{file}": {
    "get": {
     "operationId": "get_look_file_api_v1_looks_files__file__get",
@@ -14178,6 +14289,20 @@
        "title": "At",
        "type": "number"
       }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "medium",
+       "enum": [
+        "light",
+        "medium"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -14230,6 +14355,20 @@
        "title": "At",
        "type": "number"
       }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "medium",
+       "enum": [
+        "light",
+        "medium"
+       ],
+       "title": "Detail",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -14248,6 +14387,45 @@
      }
     },
     "summary": "Get Scene Json"
+   }
+  },
+  "/api/v1/models/{model_id}/viewed": {
+   "get": {
+    "operationId": "get_model_viewed_api_v1_models__model_id__viewed_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Viewed"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Model Viewed"
    }
   },
   "/api/v1/models/{name}/export": {
@@ -15624,7 +15802,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/SceneList"
+         "$ref": "#/components/schemas/Scenes"
         }
        }
       },
@@ -15644,6 +15822,20 @@
       "required": true,
       "schema": {
        "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "medium",
+       "enum": [
+        "light",
+        "medium"
+       ],
+       "title": "Detail",
        "type": "string"
       }
      }
@@ -15676,6 +15868,20 @@
       "required": true,
       "schema": {
        "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "medium",
+       "enum": [
+        "light",
+        "medium"
+       ],
+       "title": "Detail",
        "type": "string"
       }
      }

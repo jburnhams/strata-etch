@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { DataView, EmptyState, PageHeader, Skeleton, TextLink, ToggleGroup, useLoad, useSearchParam } from 'strata-react'
 import { type LookViewerProps, LookPicture, LookPictures } from 'strata-react/looks'
 import { api } from '../api'
-import { type Collection, type Look, lookFilesUrl, lookKeys, namedSceneUrl, sceneStillUrl } from '../looks'
+import { byName, type Collection, type Look, lookKeys, sceneStillUrl, type Viewed, viewedUrls } from '../looks'
 import { DrawnPicture } from './DrawnPicture'
 import { LiveLook } from './LiveLook'
 import { useGpu } from './gpu'
@@ -37,13 +37,29 @@ export function LooksScreen() {
         skeleton={<Skeleton className="aspect-square w-full max-w-xl" />}
         empty={<EmptyState title="No looks">The server has no looks to show.</EmptyState>}
       >
-        {data => <Gallery key={scene} collections={data.collections} scene={scene} />}
+        {data => (
+          <DataView state={scenes} isEmpty={() => false} empty={null} skeleton={<Skeleton className="aspect-square w-full max-w-xl" />}>
+            {listed => (
+              <Gallery
+                key={scene}
+                collections={data.collections}
+                files={api.url(data.files)}
+                scene={scene}
+                viewed={listed.scenes.find(s => s.name === scene)?.viewed ?? byName(scene)}
+              />
+            )}
+          </DataView>
+        )}
       </DataView>
     </div>
   )
 }
 
-function Gallery({ collections, scene }: { collections: Collection[]; scene: string }) {
+type GalleryProps = { collections: Collection[]; files: string; scene: string; viewed: Viewed }
+
+function Gallery({ collections, files, scene, viewed }: GalleryProps) {
+  // The small pictures take the light copy: at their size it looks the same and arrives far sooner.
+  const at = viewedUrls(viewed)
   const all = collections.flatMap(c => c.looks)
   const [asked] = useSearchParam<string>('look', { default: 'lamplit', parse: raw => all.some(l => l.still === raw) })
   const chosen = all.find(l => l.still === asked) ?? all[0]!
@@ -51,14 +67,16 @@ function Gallery({ collections, scene }: { collections: Collection[]; scene: str
   // Where the large one is seen from, so the small ones turn with it.
   const [view, setView] = useState<LookViewerProps['view']>()
   return (
-    <LookPictures looks={lookFilesUrl()} scene={namedSceneUrl(scene, 'json')} data={namedSceneUrl(scene, 'bin')} view={view}>
+    <LookPictures looks={files} scene={at.light.scene} data={at.light.data} view={view}>
       <div className="grid gap-8">
         <div className="grid items-start gap-8 md:grid-cols-2">
           <LiveLook
             label={chosen.title}
             look={chosen.name}
-            scene={namedSceneUrl(scene, 'json')}
-            data={namedSceneUrl(scene, 'bin')}
+            looks={files}
+            scene={at.scene}
+            data={at.data}
+            quick={at.light}
             still={sceneStillUrl(scene, chosen.still, 1024)}
             view={view}
             onViewChange={setView}

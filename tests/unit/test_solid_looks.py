@@ -1,47 +1,16 @@
 import base64
 import io
-import json
 from typing import Any
 
-import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
-from shapes import box
+from shapes import a_walker
 from strata_python.db.web import database
-from strata_python.model3d import gltf
 from strata_python.model3d.looks import draw
 
 from etch.server import app as server_app
 from etch.solid import looks
-
-
-def a_walker() -> bytes:
-    """A GLB box that slides along for two seconds, in an action called Walk."""
-    files = box("box")
-    doc: dict[str, Any] = json.loads(files["box.gltf"])
-    times = np.array([0, 2], dtype="<f4").tobytes()
-    moves = np.array([[0, 0, 0], [1, 0, 0]], dtype="<f4").tobytes()
-    start = len(files["box.bin"])
-    files["box.bin"] += times + moves
-    doc["buffers"][0]["byteLength"] = len(files["box.bin"])
-    doc["bufferViews"] += [
-        {"buffer": 0, "byteOffset": start, "byteLength": len(times)},
-        {"buffer": 0, "byteOffset": start + len(times), "byteLength": len(moves)},
-    ]
-    doc["accessors"] += [
-        {"bufferView": 3, "componentType": 5126, "count": 2, "type": "SCALAR", "min": [0], "max": [2]},
-        {"bufferView": 4, "componentType": 5126, "count": 2, "type": "VEC3"},
-    ]
-    doc["animations"] = [
-        {
-            "name": "Walk",
-            "samplers": [{"input": 3, "output": 4}],
-            "channels": [{"sampler": 0, "target": {"node": 0, "path": "translation"}}],
-        }
-    ]
-    files["box.gltf"] = json.dumps(doc).encode()
-    return gltf.pack(files["box.gltf"], files.__getitem__)
 
 
 @pytest.fixture
@@ -269,3 +238,15 @@ def test_the_jobs_route_says_what_is_being_drawn(client: TestClient, walker: int
     assert jobs.claim([looks.STILL]) is not None
     assert jobs.claim([looks.RENDER]) is not None
     assert sorted(job["kind"] for job in running()) == [looks.RENDER, looks.STILL]
+
+
+def test_every_looks_files_come_in_one_under_a_name_the_browser_can_keep(client: TestClient):
+    first = client.get("/api/v1/looks")
+    assert client.get("/api/v1/looks", headers={"If-None-Match": first.headers["etag"]}).status_code == 304
+    url = first.json()["files"]
+    packed = client.get(url, headers={"Accept-Encoding": "gzip"})
+    assert packed.headers["cache-control"] == "private, max-age=31536000, immutable"
+    assert packed.headers["content-encoding"] == "gzip"
+    assert "lamplit.wgsl" in packed.json()
+    assert client.get(url, headers={"Accept-Encoding": "identity"}).content == packed.content
+    assert client.get("/api/v1/looks/bundle/old.json").status_code == 404

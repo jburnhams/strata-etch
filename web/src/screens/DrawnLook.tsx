@@ -2,9 +2,9 @@
 import { useState } from 'react'
 import type { LookViewerProps } from 'strata-react/looks'
 import { useQueryClient } from '@tanstack/react-query'
-import { Button, ButtonLink, Field, NativeSelect, useLoad } from 'strata-react'
+import { Button, ButtonLink, DataView, Field, NativeSelect, Skeleton, useLoad } from 'strata-react'
 import { api } from '../api'
-import { lookKeys, lookStillUrl, modelSceneUrl, type Render, renderSizes, renderUrl } from '../looks'
+import { lookKeys, lookStillUrl, type Render, renderSizes, renderUrl, viewedUrls } from '../looks'
 import { LiveLook } from './LiveLook'
 
 type Props = {
@@ -14,15 +14,21 @@ type Props = {
   look: string
   file: string
   title: string
+  /** Where the one file of every look is. */
+  files: string
   /** The model's sounds, each tied to a movement of it. */
   sounds: LookViewerProps['sounds']
 }
 
-export function DrawnLook({ id, name, look, file, title, sounds }: Props) {
+export function DrawnLook({ id, name, look, file, title, files, sounds }: Props) {
   // The size picked, and the size last asked for: picking another leaves the render already there in view.
   const [size, setSize] = useState<number>(2048)
   const [shown, setShown] = useState<number>(2048)
   const client = useQueryClient()
+  const viewed = useLoad({
+    queryKey: lookKeys.viewed(id),
+    queryFn: () => api.get('/api/v1/models/{model_id}/viewed', { path: { model_id: id } }),
+  })
   const key = lookKeys.render(id, look, shown)
   const asked = { path: { model_id: id }, query: { look, size: shown } }
   const state = useLoad({
@@ -46,14 +52,20 @@ export function DrawnLook({ id, name, look, file, title, sounds }: Props) {
   const busy = render?.state === 'queued' || render?.state === 'working'
   return (
     <div className="grid gap-3">
-      <LiveLook
-        label={`${name}, ${title}`}
-        look={file}
-        scene={modelSceneUrl(id, 'json')}
-        data={modelSceneUrl(id, 'bin')}
-        still={lookStillUrl(id, look)}
-        sounds={sounds}
-      />
+      <DataView state={viewed} isEmpty={() => false} empty={null} skeleton={<Skeleton className="aspect-square w-full" />}>
+        {found => (
+          <LiveLook
+            label={`${name}, ${title}`}
+            look={file}
+            looks={api.url(files)}
+            scene={viewedUrls(found).scene}
+            data={viewedUrls(found).data}
+            quick={viewedUrls(found).light}
+            still={lookStillUrl(id, look)}
+            sounds={sounds}
+          />
+        )}
+      </DataView>
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Size">
           <NativeSelect value={String(size)} onChange={e => setSize(Number(e.target.value))}>

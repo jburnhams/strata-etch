@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27: scenes prepared on the server, ahead and cached
+
+Asked: everything to originate from data, expanded into quick endpoints per consumer, preprocessed on the server and remade in the background when it changes.
+
+- `solid/ahead.py`: a `light` and a `medium` scene for each try-out scene and shown model, hash-named from its inputs, made on a new low-priority queue (`prepare_jobs`, migration `089d704781b9`) at start and every five minutes; old files are served until the new are there.
+- Hashed URLs with immutable private caching and gzip made once; the looks are one bundle; `/api/v1/scenes`, `/api/v1/looks` and `/api/v1/models/{id}/viewed` answer 304 when unchanged.
+- The browser shows the light scene first; the small pictures use it alone.
+- What Etch builds or bakes itself is slimmed before it is stored (stored models are not rewritten).
+- The try-out scenes use the smaller ten customers.
+- strata-python 1.7.8, strata-react 3.20.6. Its scene player moved to `@babylonjs/lite` (now a dependency, replacing `@babylonjs/core` and `loaders`), and needs WebGPU.
+
 ## 2026-12-27 (procedural building and townscape generators, multi-part physics, architectural materials)
 
 **Multi-part physics-enabled procedural building and townscape generators (`src/etch/generators/`) with 11 architectural materials and verified Infinigen 2 shader recipes.**
