@@ -132,7 +132,7 @@ def test_a_candidate_look_waits_on_the_review_page_and_is_decided_there(
 
 def test_the_seed_looks_are_all_drawable() -> None:
     rows = json.loads(materials.SEED.read_text(encoding="utf-8"))
-    assert len({Look.model_validate(r).name for r in rows}) == 23
+    assert len({Look.model_validate(r).name for r in rows}) == 34
 
 
 def test_a_material_taxonomy_calls_something_material_is_loaded_and_asked_for_by_its_plain_name() -> None:

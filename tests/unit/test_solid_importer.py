@@ -14,6 +14,7 @@ def test_the_packs_in_the_repository_are_whole():
     packs = importer.packs()
     assert set(packs) == {
         "animals",
+        "buildings",
         "kaykit-city",
         "kaykit-furniture",
         "kaykit-restaurant",

@@ -29,7 +29,8 @@
     etch prefer ID / etch tag ID [TAG ...]                                     choose the preferred picture; tell pictures apart
     etch taxonomy missing [--level N] [--group G]                              what a picture library should show and this one does not
     etch sound ...                                                             sounds library (sound_cli.py)
-    etch models ...                                                            3D models (solid/cli.py)"""
+    etch models ...                                                            3D models (solid/cli.py)
+    etch generate ...                                                          procedural buildings & towns (generators/cli.py)"""
 
 import argparse
 import json
@@ -82,6 +83,7 @@ from etch import (
     verdicts,
 )
 from etch import requests as asks
+from etch.generators.cli import add_commands as add_generate_commands
 from etch.models import Asset, Model, Picture
 from etch.solid import library as solid
 from etch.solid.cli import add_commands as add_model_commands
@@ -1200,6 +1202,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     add_sound_commands(sub)
     add_model_commands(sub)
+    add_generate_commands(sub)
     shared.add_set(sub, settings.SETTINGS)
     shared.add_serve(sub, run_server, default_port=8376)
     shared.add_openapi(sub, create_app)
