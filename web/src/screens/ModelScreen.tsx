@@ -161,7 +161,7 @@ function ModelView({ m }: { m: ModelDetail }) {
                   </NativeSelect>
                 </Field>
                 {drawn ? (
-                  <DrawnLook id={m.id} name={fullName(m)} look={drawn.still} title={drawn.title} />
+                  <DrawnLook id={m.id} name={fullName(m)} look={drawn.still} file={drawn.name} title={drawn.title} />
                 ) : (
                   <>
                     {m.levels.length > 0 && (

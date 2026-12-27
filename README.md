@@ -101,6 +101,7 @@ A model can be drawn in any of the looks of `strata_python.model3d.looks` (lampl
 
 - **Stills and moves.** `still.png?look=<name>&size=&yaw=&pitch=&action=&at=&ground=` (16 to 1024 pixels, cut out unless `ground=true`), and `frames`, `sheet.png` and `frames/{n}.png` for a move, under `/api/models/{id}/` and `/api/v1/models/{name}/`. Etch's own `standard` and `toon` stills keep those names, so the library's are `drawn-standard` and `drawn-toon`.
 - **Renders.** `POST /api/models/{id}/render?look=&size=1024|2048|4096`, then `GET` the same for its state and `render.png` for the file. A size the card has no room for fails with a sentence and a smaller size to try.
+- **Live.** The large picture on the Looks page and a drawn look on a model page turn round in the browser (strata-react's `LookViewer`, WebGPU); where there is no WebGPU the server's picture stays.
 - **For a browser.** `/api/v1/looks/files/{file}` and `/api/v1/models/{id}/scene.json` + `scene.bin`; `/api/v1/scenes` for the four try-out scenes (`solid/scenes.json`, their models looked up by number, so a library without one leaves it out and says so).
 
 Nothing is drawn inside a request: an undrawn picture answers 202. One worker draws stills and another renders, so a big render does not hold up the small ones; the renderer is dropped after 20 idle seconds so it holds no graphics memory. A graphics driver is needed (on Linux without a card, `mesa-vulkan-drivers` draws in software). Without one, the job fails and says so.

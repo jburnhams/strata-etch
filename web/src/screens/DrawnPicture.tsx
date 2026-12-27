@@ -19,12 +19,17 @@ function Waiting() {
   )
 }
 
-export function DrawnPicture({ src, alt }: { src: string; alt: string }) {
-  const load = useLoad({
+/** Whether the server has drawn `src` yet, asked until it has. */
+export function useDrawn(src: string) {
+  return useLoad({
     queryKey: lookKeys.drawn(src),
     queryFn: () => isDrawn(src),
     refetchInterval: query => (query.state.data === false ? 1500 : false),
   })
+}
+
+export function DrawnPicture({ src, alt }: { src: string; alt: string }) {
+  const load = useDrawn(src)
   return (
     <DataView
       state={load}

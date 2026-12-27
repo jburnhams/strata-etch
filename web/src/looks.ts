@@ -20,3 +20,8 @@ export const sceneStillUrl = (scene: string, look: string, size: number) =>
 export const renderUrl = (id: number, look: string, size: number) => api.url(`/api/models/${id}/render.png?look=${look}&size=${size}`)
 
 export const renderSizes = [1024, 2048, 4096] as const
+
+/** Where `LookViewer` reads from: the looks' own files, and the arrays of what is drawn. */
+export const lookFilesUrl = () => api.url('/api/v1/looks/files/')
+export const modelSceneUrl = (id: number, part: 'json' | 'bin') => api.url(`/api/v1/models/${id}/scene.${part}`)
+export const namedSceneUrl = (scene: string, part: 'json' | 'bin') => api.url(`/api/v1/scenes/${scene}/scene.${part}`)

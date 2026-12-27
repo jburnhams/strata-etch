@@ -1,12 +1,21 @@
-// A model in one of the server's looks, and the bigger render of it a person asks for and keeps.
+// A model in one of the server's looks, live, and the bigger render of it a person asks for and keeps.
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button, ButtonLink, Field, NativeSelect, useLoad } from 'strata-react'
 import { api } from '../api'
-import { lookKeys, lookStillUrl, type Render, renderSizes, renderUrl } from '../looks'
-import { DrawnPicture } from './DrawnPicture'
+import { lookKeys, lookStillUrl, modelSceneUrl, type Render, renderSizes, renderUrl } from '../looks'
+import { LiveLook } from './LiveLook'
 
-export function DrawnLook({ id, name, look, title }: { id: number; name: string; look: string; title: string }) {
+type Props = {
+  id: number
+  name: string
+  /** What `?look=` calls it, and the library's own name, which its files go by. */
+  look: string
+  file: string
+  title: string
+}
+
+export function DrawnLook({ id, name, look, file, title }: Props) {
   const [size, setSize] = useState<number>(2048)
   const client = useQueryClient()
   const key = lookKeys.render(id, look, size)
@@ -31,7 +40,13 @@ export function DrawnLook({ id, name, look, title }: { id: number; name: string;
   const busy = render?.state === 'queued' || render?.state === 'working'
   return (
     <div className="grid gap-3">
-      <DrawnPicture key={look} src={lookStillUrl(id, look)} alt={`${name}, ${title}`} />
+      <LiveLook
+        label={`${name}, ${title}`}
+        look={file}
+        scene={modelSceneUrl(id, 'json')}
+        data={modelSceneUrl(id, 'bin')}
+        still={lookStillUrl(id, look)}
+      />
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Size">
           <NativeSelect value={String(size)} onChange={e => setSize(Number(e.target.value))}>

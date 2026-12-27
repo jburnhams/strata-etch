@@ -1,11 +1,11 @@
 // The one question: "What would our models look like drawn this way?" A scene to try the looks on, one look large with
 // what it is and whose work, and every look as a small picture of the same scene, in its collections.
-// The pictures are the server's. A live view in the browser (strata-react's LookViewer) takes the large one's place,
-// with the look's settings as sliders, once it is released.
+// The large one is live, to turn round (strata-react's LookViewer); the small ones are the server's pictures.
 import { DataView, EmptyState, PageHeader, Skeleton, TextLink, ToggleGroup, useLoad, useSearchParam } from 'strata-react'
 import { api } from '../api'
-import { type Collection, type Look, lookKeys, sceneStillUrl } from '../looks'
+import { type Collection, type Look, lookKeys, namedSceneUrl, sceneStillUrl } from '../looks'
 import { DrawnPicture } from './DrawnPicture'
+import { LiveLook } from './LiveLook'
 
 export function LooksScreen() {
   const looks = useLoad({ queryKey: lookKeys.looks, queryFn: () => api.get('/api/v1/looks') })
@@ -44,9 +44,15 @@ function Gallery({ collections, scene }: { collections: Collection[]; scene: str
   const [asked] = useSearchParam<string>('look', { default: 'lamplit', parse: raw => all.some(l => l.still === raw) })
   const chosen = all.find(l => l.still === asked) ?? all[0]!
   return (
-    <>
+    <div className="grid gap-8">
       <div className="grid items-start gap-8 md:grid-cols-2">
-        <DrawnPicture key={`${scene} ${chosen.still}`} src={sceneStillUrl(scene, chosen.still, 1024)} alt={chosen.title} />
+        <LiveLook
+          label={chosen.title}
+          look={chosen.name}
+          scene={namedSceneUrl(scene, 'json')}
+          data={namedSceneUrl(scene, 'bin')}
+          still={sceneStillUrl(scene, chosen.still, 1024)}
+        />
         <About look={chosen} />
       </div>
       {collections.map(c => (
@@ -64,7 +70,7 @@ function Gallery({ collections, scene }: { collections: Collection[]; scene: str
           </ul>
         </section>
       ))}
-    </>
+    </div>
   )
 }
 

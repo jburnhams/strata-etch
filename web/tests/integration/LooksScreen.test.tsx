@@ -22,16 +22,22 @@ describe('Looks', () => {
 
   it('waits for a picture that is being drawn, and says why when it cannot be', async () => {
     let asked = 0
+    let small = 0
     server.use(
       http.get('*/api/v1/scenes/:name/still.png', ({ request }) => {
-        if (request.url.includes('size=256')) return HttpResponse.json({ detail: 'This could not be drawn: no card.' }, { status: 400 })
+        if (request.url.includes('size=256'))
+          return ++small > 4
+            ? HttpResponse.json({ detail: 'This could not be drawn: no card.' }, { status: 400 })
+            : HttpResponse.json({ state: 'queued', job: 2 }, { status: 202 })
         return ++asked > 1 ? new HttpResponse('png') : HttpResponse.json({ state: 'queued', job: 1 }, { status: 202 })
       }),
     )
     openApp('/looks')
-    expect(await screen.findByText('Drawing…')).toBeInTheDocument()
-    expect(await screen.findByRole('img', { name: 'Lamplit' }, { timeout: 5000 })).toBeInTheDocument()
-    expect((await screen.findAllByText(/no card/)).length).toBeGreaterThan(0)
+    // jsdom has no WebGPU: the large one says so, and keeps the server's picture once that is drawn.
+    expect(await screen.findByText('This browser cannot draw Lamplit live.')).toBeInTheDocument()
+    await waitFor(() => expect(pictures()).toContain('/api/v1/scenes/shop/still.png?look=lamplit&size=1024'), { timeout: 5000 })
+    expect((await screen.findAllByText('Drawing…')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(/no card/, {}, { timeout: 5000 })).length).toBeGreaterThan(0)
   })
 })
 
@@ -42,10 +48,8 @@ describe('Model in a drawn look', () => {
       await screen.findByRole('combobox', { name: 'Or draw it as' }),
       await screen.findByRole('option', { name: 'Pencil' }),
     )
-    expect(await screen.findByRole('img', { name: 'cushion, Pencil' })).toHaveAttribute(
-      'src',
-      '/api/models/3/still.png?look=pencil&ground=true',
-    )
+    expect(await screen.findByText('This browser cannot draw cushion, Pencil live.')).toBeInTheDocument()
+    await waitFor(() => expect(pictures()).toContain('/api/models/3/still.png?look=pencil&ground=true'))
     await user.selectOptions(screen.getByRole('combobox', { name: 'Size' }), '4096')
     await user.click(screen.getByRole('button', { name: 'Render' }))
     const link = await screen.findByRole('link', { name: 'Download the render' }, { timeout: 5000 })

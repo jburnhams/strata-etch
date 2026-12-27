@@ -220,11 +220,11 @@ def add_looks(app: FastAPI) -> None:
 
     @app.get("/api/v1/models/{model_id}/scene.json", response_class=FileResponse)
     def get_scene_json(model_id: int, s: DbSession, action: str = "", at: float = 0.0) -> FileResponse:
-        return _scene_file(_moment(s, model_id, action, at), 0, FOREVER)
+        return _scene_file(_moment(s, model_id, action, at), 0, BY_NAME)
 
     @app.get("/api/v1/models/{model_id}/scene.bin", response_class=FileResponse)
     def get_scene_bin(model_id: int, s: DbSession, action: str = "", at: float = 0.0) -> FileResponse:
-        return _scene_file(_moment(s, model_id, action, at), 1, FOREVER)
+        return _scene_file(_moment(s, model_id, action, at), 1, BY_NAME)
 
     @app.get("/api/v1/scenes")
     def get_scenes(s: DbSession) -> looks.SceneList:
