@@ -1,6 +1,7 @@
 """Shared procedural standing animal rigs (10 Potion Shop animals + 4 Silly Theatre additions).
 
-Every animal shares the same 29-bone skeleton and 20 moves (`makers/moves.py`).
+Every animal shares the same 30-bone skeleton (`makers/rig.py`, including `carry.L`, `carry.R`, and `carry.two` sockets)
+and 26 moves (`makers/moves.py`).
 - `headgear=False` (default): bare-headed standing character (`variant="standing"`, or plain for `toad`).
 - `headgear=True`: Potion Shop headgear variant (`variant="shopper"`), matching the original customer cast.
 """
@@ -10,6 +11,7 @@ from __future__ import annotations
 import numpy as np
 
 from moves import Manner, moves
+from rig import frame as _rig_frame
 from sculpt import Part, both, build, chain, curve, disc, egg, grown, limb, surface, v
 
 EYES = {"white": "F6EFDC", "pupil": "17110D", "mouth": "4A1518", "tongue": "C4615A"}
@@ -19,63 +21,9 @@ EXTRA_ANIMALS = ("duck", "cat", "elephant", "rabbit")
 ALL_ANIMALS = (*HEADGEAR_ANIMALS, *EXTRA_ANIMALS)
 
 
-def frame(
-    hip=0.60,
-    hip_w=0.10,
-    chest=1.0,
-    shoulder_w=0.20,
-    neck=1.12,
-    head=1.24,
-    arm=0.40,
-    knee_out=0.0,
-    tail=(0, 0.16, 0.0),
-    ear=(0.16, 0.02, 0.18),
-    eye=(0.075, -0.13, 0.15),
-    jaw=(0, -0.06, 0.02),
-    drop=0.72,
-    skull=1.0,
-):
-    """The 29-bone skeleton every standing animal shares."""
-    ear, eye, jaw = (tuple(skull * n for n in q) for q in (ear, eye, jaw))
-    hang, out = arm * drop, arm * (1 - drop * drop) ** 0.5
-    b = {
-        "root": (None, v(0, 0, 0), v(0, 0, 0.1)),
-        "hips": ("root", v(0, 0, hip + 0.04), v(0, 0, hip + (chest - hip) * 0.4)),
-        "spine": ("hips", v(0, 0, hip + (chest - hip) * 0.4), v(0, 0, hip + (chest - hip) * 0.72)),
-        "chest": ("spine", v(0, 0, hip + (chest - hip) * 0.72), v(0, 0, neck)),
-        "neck": ("chest", v(0, 0, neck), v(0, 0, head)),
-        "head": ("neck", v(0, 0, head), v(0, 0, head + 0.2)),
-        "jaw": ("head", v(0, 0, head) + v(*jaw), v(0, -0.14, head) + v(*jaw)),
-        "tail1": ("hips", v(0, 0.10, hip + 0.06), v(0, 0.10, hip + 0.06) + v(*tail) * 0.5),
-        "tail2": ("tail1", v(0, 0.10, hip + 0.06) + v(*tail) * 0.5, v(0, 0.10, hip + 0.06) + v(*tail)),
-    }
-    for side, x in (("L", 1), ("R", -1)):
-        flip = v(x, 1, 1)
-        sh = v(shoulder_w, 0, chest) * flip
-        el = sh + v(out * 0.5, 0.01, -hang * 0.5) * flip
-        wr = sh + v(out, 0, -hang) * flip
-        kn = v(hip_w + knee_out, -0.012, hip * 0.52) * flip
-        an = v(hip_w, 0.015, 0.075) * flip
-        b |= {
-            f"upperarm.{side}": ("chest", sh, el),
-            f"forearm.{side}": (f"upperarm.{side}", el, wr),
-            f"hand.{side}": (f"forearm.{side}", wr, wr + v(0.05, 0, -0.07) * flip),
-            f"thigh.{side}": ("hips", v(hip_w, 0, hip) * flip, kn),
-            f"shin.{side}": (f"thigh.{side}", kn, an),
-            f"foot.{side}": (f"shin.{side}", an, an + v(0, -0.12, -0.04)),
-            f"ear.{side}": (
-                "head",
-                v(0, 0, head) + v(*ear) * flip,
-                v(0, 0, head) + v(ear[0] + 0.1, ear[1], ear[2]) * flip,
-            ),
-            f"lid.{side}": ("head", v(0, 0, head) + v(*eye) * flip, v(0, -0.06, head) + v(*eye) * flip),
-            f"brow.{side}": (
-                "head",
-                v(0, -0.012, head + 0.036 * skull) + v(*eye) * flip,
-                v(0.05, -0.012, head + 0.036 * skull) + v(*eye) * flip,
-            ),
-        }
-    return b
+def frame(**kwargs):
+    """The 30-bone skeleton every standing animal shares, wrapped as numpy arrays for sculpting."""
+    return {name: (parent, v(*head), v(*tail)) for name, (parent, head, tail) in _rig_frame(**kwargs).items()}
 
 
 def at(bones, name, end=False):
@@ -449,6 +397,7 @@ def frog(headgear: bool = False):
         eye=(0.098, -0.095, 0.180),
         jaw=(0, 0.02, 0.03),
         drop=0.76,
+        carry_depth=0.20,
     )
     h = at(b, "head")
     body = torso(b, (0.115, 0.105, 0.12), (0.115, 0.09, 0.11))
@@ -494,6 +443,7 @@ def toad(headgear: bool = False):
         eye=(0.128, -0.150, 0.200),
         jaw=(0, 0.02, 0.02),
         drop=0.7,
+        carry_depth=0.32,
     )
     h = at(b, "head")
     body = torso(b, (0.235, 0.20, 0.17), (0.215, 0.17, 0.15), -0.02)
@@ -557,6 +507,7 @@ def owl(headgear: bool = False):
         eye=(0.082, -0.165, 0.115),
         jaw=(0, -0.17, 0.055),
         drop=0.9,
+        carry_depth=0.29,
     )
     h = at(b, "head")
     body = torso(b, (0.20, 0.175, 0.19), (0.205, 0.17, 0.19), -0.01)
@@ -612,6 +563,7 @@ def penguin(headgear: bool = False):
         eye=(0.062, -0.142, 0.122),
         jaw=(0, -0.11, 0.065),
         drop=0.93,
+        carry_depth=0.30,
     )
     h = at(b, "head")
     body = [*torso(b, (0.195, 0.18, 0.21), (0.16, 0.145, 0.19), -0.01), limb("neck", at(b, "neck") - v(0, 0, 0.1), h + v(0, 0, 0.05), 0.12, 0.11)]
@@ -653,6 +605,7 @@ def hedgehog(headgear: bool = False):
         eye=(0.058, -0.112, 0.125),
         jaw=(0, -0.09, 0.04),
         drop=0.72,
+        carry_depth=0.23,
     )
     h = at(b, "head")
     body = torso(b, (0.145, 0.125, 0.13), (0.125, 0.105, 0.12))
@@ -705,6 +658,7 @@ def bear(headgear: bool = False):
         eye=(0.062, -0.158, 0.155),
         jaw=(0, -0.12, 0.035),
         drop=0.8,
+        carry_depth=0.35,
     )
     h = at(b, "head")
     body = torso(b, (0.275, 0.24, 0.24), (0.27, 0.205, 0.22), -0.02)
@@ -756,6 +710,7 @@ def cow(headgear: bool = False):
         eye=(0.088, -0.115, 0.185),
         jaw=(0, -0.10, 0.02),
         drop=0.78,
+        carry_depth=0.31,
     )
     h = at(b, "head")
     body = [*torso(b, (0.21, 0.185, 0.20), (0.185, 0.15, 0.18), -0.02), limb("neck", at(b, "neck") - v(0, 0, 0.1), h + v(0, 0, 0.06), 0.105, 0.10)]
@@ -815,6 +770,7 @@ def fox(headgear: bool = False):
         eye=(0.062, -0.105, 0.125),
         jaw=(0, -0.10, 0.03),
         drop=0.78,
+        carry_depth=0.21,
     )
     h = at(b, "head")
     body = [*torso(b, (0.105, 0.095, 0.13), (0.11, 0.088, 0.14)), limb("neck", at(b, "neck") - v(0, 0, 0.08), h + v(0, 0, 0.05), 0.056, 0.058)]
@@ -861,6 +817,7 @@ def dragon(headgear: bool = False):
         eye=(0.080, -0.098, 0.178),
         jaw=(0, -0.08, 0.02),
         drop=0.68,
+        carry_depth=0.33,
     )
     h, n = at(b, "head"), at(b, "neck")
     trunk = torso(b, (0.215, 0.20, 0.20), (0.16, 0.135, 0.17), -0.03)
@@ -922,6 +879,7 @@ def duck(headgear: bool = False):
         eye=(0.064, -0.125, 0.135),
         jaw=(0, -0.10, 0.055),
         drop=0.88,
+        carry_depth=0.30,
     )
     h = at(b, "head")
     body = [*torso(b, (0.185, 0.19, 0.18), (0.15, 0.15, 0.16), -0.01), limb("neck", at(b, "neck") - v(0, 0, 0.08), h + v(0, 0, 0.04), 0.085, 0.075)]
@@ -999,6 +957,7 @@ def elephant(headgear: bool = False):
         eye=(0.088, -0.155, 0.155),
         jaw=(0, -0.11, 0.03),
         drop=0.82,
+        carry_depth=0.38,
     )
     h = at(b, "head")
     body = torso(b, (0.29, 0.27, 0.25), (0.28, 0.23, 0.23), -0.02)
@@ -1036,6 +995,7 @@ def rabbit(headgear: bool = False):
         eye=(0.062, -0.112, 0.118),
         jaw=(0, -0.09, 0.03),
         drop=0.75,
+        carry_depth=0.24,
     )
     h = at(b, "head")
     body = torso(b, (0.14, 0.13, 0.15), (0.118, 0.105, 0.135))
