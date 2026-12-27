@@ -36,6 +36,9 @@ A model's file, still and export also take `detail=full`, `medium` or `low`. Eve
 With none asked for, a file is sent medium
 (it is for a web viewer), and a still or an export is made from the full model."""
 
+import hashlib
+import os
+import re
 from collections.abc import Callable
 from typing import Annotated, Any, cast, get_args
 
@@ -55,10 +58,13 @@ from strata_python.model3d.quake2 import Kind
 
 from etch import colours, materials
 from etch.models import Model
-from etch.solid import export, importer, library, looks
+from etch.solid import ahead, export, importer, library, looks
 
 FOREVER = "public, max-age=31536000, immutable"  # a model's id never comes to mean other bytes
 BY_NAME = "public, max-age=300"  # a name's answer can change when a person prefers another model
+# A prepared file's name is made from everything in it. Private: it is behind the same login as the pages.
+KEPT = "private, max-age=31536000, immutable"
+ASKED_AGAIN = "private, no-cache"  # kept, but checked with its ETag each time
 GLB, PNG, ZIP = "model/gltf-binary", "image/png", "application/zip"
 
 
@@ -198,10 +204,36 @@ def _a_still(
     return _png(library.still_path(sha, cast("thumbs.Look", look), size, detail), cache)
 
 
-def _scene_file(a: looks.Ask, which: int, cache: str) -> FileResponse:
-    path = looks.scene_files(a)[which]
+def _scene_file(a: looks.Ask, which: int, cache: str, detail: ahead.Detail = "medium") -> FileResponse:
+    """The file for `a`, made now if it is not there. A scene or model at rest is the one prepared ahead."""
+    if a.scene or a == looks.ask(a.sha256, "lamplit"):
+        name = ahead.build(ahead.Target(f"scene-{a.scene}" if a.scene else f"model-{a.sha256}", a), detail)
+    else:
+        name = ahead.make(a, detail)
     kind = "application/json" if which == 0 else "application/octet-stream"
-    return FileResponse(path, media_type=kind, headers={"Cache-Control": cache})
+    return FileResponse(ahead.path(name, ahead.FILES[which]), media_type=kind, headers={"Cache-Control": cache})
+
+
+def _prepared(request: Request, name: str, file: str) -> FileResponse:
+    """A prepared file, gzipped for whoever takes that; the copy was made with the file."""
+    if not re.fullmatch("[0-9a-f]{32}", name) or file not in ahead.FILES or not os.path.isfile(ahead.path(name, file)):
+        raise KeyError("There is no such prepared file.")
+    path = ahead.path(name, file)
+    headers = {"Cache-Control": KEPT, "Vary": "Accept-Encoding"}
+    if "gzip" in request.headers.get("accept-encoding", "") and os.path.isfile(path + ".gz"):
+        path, headers["Content-Encoding"] = path + ".gz", "gzip"
+    kind = "application/json" if file.endswith(".json") else "application/octet-stream"
+    return FileResponse(path, media_type=kind, headers=headers)
+
+
+def _asked_again(request: Request, said: BaseModel) -> Response:
+    """`said` with an ETag: a browser that has this answer already is told so and sent nothing."""
+    body = said.model_dump_json().encode()
+    tag = f'"{hashlib.sha256(body).hexdigest()[:32]}"'
+    headers = {"Cache-Control": ASKED_AGAIN, "ETag": tag}
+    if request.headers.get("if-none-match") == tag:
+        return Response(status_code=304, headers=headers)
+    return Response(body, media_type="application/json", headers=headers)
 
 
 def _moment(s: Session, model_id: int, action: str, at: float) -> looks.Ask:
@@ -209,26 +241,49 @@ def _moment(s: Session, model_id: int, action: str, at: float) -> looks.Ask:
 
 
 def add_looks(app: FastAPI) -> None:
-    @app.get("/api/v1/looks")
-    def get_looks() -> looks.Looks:
-        return looks.listing()
+    @app.get("/api/v1/looks", response_model=looks.Looks)
+    def get_looks(request: Request) -> Response:
+        return _asked_again(request, looks.listing())
+
+    @app.get("/api/v1/looks/bundle/{name}.json", response_class=Response)
+    def get_look_bundle(name: str, request: Request) -> Response:
+        if name != looks.bundle_name():
+            raise KeyError("The looks have changed; ask for them again.")
+        headers = {"Cache-Control": KEPT, "Vary": "Accept-Encoding"}
+        body = library_looks.bundle().encode()
+        if "gzip" in request.headers.get("accept-encoding", ""):
+            body, headers["Content-Encoding"] = looks.bundle_gzipped(), "gzip"
+        return Response(body, media_type="application/json", headers=headers)
 
     @app.get("/api/v1/looks/files/{file}", response_class=Response)
     def get_look_file(file: str) -> Response:
         kind = "application/json" if file.endswith(".json") else "text/plain"
         return Response(library_looks.text(file), media_type=kind, headers={"Cache-Control": BY_NAME})
 
+    @app.get("/api/v1/looks/ahead/{name}/{file}", response_class=FileResponse)
+    def get_prepared(name: str, file: str, request: Request) -> FileResponse:
+        return _prepared(request, name, file)
+
+    @app.get("/api/v1/models/{model_id}/viewed", response_model=ahead.Viewed)
+    def get_model_viewed(model_id: int, s: DbSession, request: Request) -> Response:
+        target = ahead.of_model(library.sha_of(s, model_id))
+        return _asked_again(request, ahead.viewed(cast("Engine", s.get_bind()), target, f"/api/v1/models/{model_id}"))
+
     @app.get("/api/v1/models/{model_id}/scene.json", response_class=FileResponse)
-    def get_scene_json(model_id: int, s: DbSession, action: str = "", at: float = 0.0) -> FileResponse:
-        return _scene_file(_moment(s, model_id, action, at), 0, BY_NAME)
+    def get_scene_json(
+        model_id: int, s: DbSession, action: str = "", at: float = 0.0, detail: ahead.Detail = "medium"
+    ) -> FileResponse:
+        return _scene_file(_moment(s, model_id, action, at), 0, BY_NAME, detail)
 
     @app.get("/api/v1/models/{model_id}/scene.bin", response_class=FileResponse)
-    def get_scene_bin(model_id: int, s: DbSession, action: str = "", at: float = 0.0) -> FileResponse:
-        return _scene_file(_moment(s, model_id, action, at), 1, BY_NAME)
+    def get_scene_bin(
+        model_id: int, s: DbSession, action: str = "", at: float = 0.0, detail: ahead.Detail = "medium"
+    ) -> FileResponse:
+        return _scene_file(_moment(s, model_id, action, at), 1, BY_NAME, detail)
 
-    @app.get("/api/v1/scenes")
-    def get_scenes(s: DbSession) -> looks.SceneList:
-        return looks.scene_list(s)
+    @app.get("/api/v1/scenes", response_model=ahead.Scenes)
+    def get_scenes(s: DbSession, request: Request) -> Response:
+        return _asked_again(request, ahead.scenes(s))
 
     @app.get("/api/v1/scenes/{name}/still.png", response_class=Response, responses={**_binary(PNG), **waiting})
     def get_scene_still(name: str, s: DbSession, look: str = "lamplit", size: int | None = None) -> Response:
@@ -237,12 +292,12 @@ def add_looks(app: FastAPI) -> None:
         return _or_wait(s, a, lambda: _png(looks.frame_path(a), BY_NAME))
 
     @app.get("/api/v1/scenes/{name}/scene.json", response_class=FileResponse)
-    def get_named_scene_json(name: str, s: DbSession) -> FileResponse:
-        return _scene_file(looks.scene_ask(s, name, "lamplit"), 0, BY_NAME)
+    def get_named_scene_json(name: str, s: DbSession, detail: ahead.Detail = "medium") -> FileResponse:
+        return _scene_file(looks.scene_ask(s, name, "lamplit"), 0, BY_NAME, detail)
 
     @app.get("/api/v1/scenes/{name}/scene.bin", response_class=FileResponse)
-    def get_named_scene_bin(name: str, s: DbSession) -> FileResponse:
-        return _scene_file(looks.scene_ask(s, name, "lamplit"), 1, BY_NAME)
+    def get_named_scene_bin(name: str, s: DbSession, detail: ahead.Detail = "medium") -> FileResponse:
+        return _scene_file(looks.scene_ask(s, name, "lamplit"), 1, BY_NAME, detail)
 
     def asked(
         s: Session,

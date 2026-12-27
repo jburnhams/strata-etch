@@ -107,7 +107,7 @@ from etch import (
 from etch import requests as asks
 from etch.flags_api import add_flags
 from etch.maps_api import add_maps
-from etch.solid import looks
+from etch.solid import ahead, looks
 from etch.solid.api import add_models
 from etch.solid.legacy import add_legacy
 from etch.solid.library import facets as model_facets
@@ -650,15 +650,20 @@ def run_deliveries(app: FastAPI) -> FastAPI:
 
 
 def run_renders(app: FastAPI) -> FastAPI:
-    """Draw the looks that are asked for while `app` serves (`solid/looks.py`): stills and renders each have a worker."""
+    """Draw the looks that are asked for while `app` serves (`solid/looks.py`): stills and renders each have a worker, and
+    so does preparing what viewers read (`solid/ahead.py`)."""
     inner = app.router.lifespan_context
 
     @asynccontextmanager
     async def lifespan(a: Any) -> AsyncGenerator[Any]:
         async with inner(a) as state:
-            running = [w.start() for w in looks.workers(database(app).engine())]
+            engine = database(app).engine()
+            running = [w.start() for w in [*looks.workers(engine), ahead.worker(engine)]]
+            # What viewers read is made ahead: at start, then whatever was added or changed since.
+            sweeper = Ticker(ahead.SWEEP_S, lambda: ahead.sweep(engine), name="prepare", immediately=True)
             try:
-                yield state
+                with sweeper:
+                    yield state
             finally:
                 for w in running:
                     w.stop()

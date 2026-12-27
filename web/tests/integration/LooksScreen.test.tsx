@@ -54,6 +54,7 @@ describe('A browser with WebGPU', () => {
       openApp('/looks')
       expect(await screen.findByRole('link', { name: 'Pencil' })).toBeInTheDocument()
       expect((await screen.findAllByText('No picture', {}, { timeout: 5000 })).length).toBeGreaterThan(0)
+      console.log('STILLS', stills)
       expect(stills).toEqual([])
       expect(pictures().filter(src => src?.includes('still.png'))).toEqual([])
     } finally {
@@ -121,7 +122,7 @@ describe('What the server refuses', () => {
 })
 
 it('shows the first look when the list has no lamplit one', async () => {
-  server.use(http.get('*/api/v1/looks', () => HttpResponse.json({ collections: lookList.collections.slice(1) })))
+  server.use(http.get('*/api/v1/looks', () => HttpResponse.json({ ...lookList, collections: lookList.collections.slice(1) })))
   openApp('/looks')
   expect(await screen.findByRole('heading', { level: 2, name: 'Pencil' })).toBeInTheDocument()
 })

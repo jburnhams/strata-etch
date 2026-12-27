@@ -12,6 +12,7 @@ Seventeen tables:
 - `animations` and `animation_decisions`: one asset moving in a scene, baked once, and what a person made of it.
 - `requests`: picture requests by name (and optionally look and structured `spec`).
 - `decisions`: append-only review history for assets, with status, note, operator and time. Never invented for old imports.
+- `prepare_jobs`: scenes and models waiting to be prepared for a viewer (`solid/ahead.py`).
 - `render_jobs`: lamplit pictures waiting to be drawn (`solid/lamplit.py`; strata-python's job queue).
 - `drawing_jobs`: a drawing asked of strata-agent for one spec in one look, and what came back (`drawing.py`).
 
@@ -500,3 +501,5 @@ class MaterialLook(Base):
 
 # Pictures waiting to be drawn outside a request (`solid/looks.py`); the queue's own table.
 RENDER_JOBS = jobs_table(Base.metadata, "render_jobs")
+# Scenes and models waiting to be prepared for a viewer (`solid/ahead.py`); apart, so it never holds a restart back.
+PREPARE_JOBS = jobs_table(Base.metadata, "prepare_jobs")

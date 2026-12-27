@@ -18,6 +18,7 @@ A service file that names a launch command can go stale when the repo is restruc
 - Change the unit in the same change as any rename of the package, the command or the port.
 - After a restart, a port that answers is not proof the right app is running: compare `/api/health`'s `commit` with the checkout's (`git rev-parse HEAD`).
 - Records live outside the checkout (step 3), so redeploying never touches them; a new revision in `src/etch/migrations/` is applied on the first request after the restart. Additive migrations do not change stored SVG bytes. A by-name manifest may select a later approval; old template exports retain captured bytes rather than resolving a live name again. The additive `decisions` migration adds review audit rows only: no picture master, spec version or region body is rewritten.
+- `089d704781b9` adds the `prepare_jobs` table. After the restart the server prepares every scene and shown model in the background (`<app home>/stills/looks/ahead`), one at a time at low priority; until a file is there it is made when asked. These jobs are not in `/api/jobs`, so they do not make app-refresh think Etch is busy.
 
 ## Moving from strata-threedee
 

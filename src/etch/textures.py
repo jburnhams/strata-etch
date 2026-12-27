@@ -13,6 +13,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from strata_python.files import write_bytes_atomic
+from strata_python.model3d import slim
 from strata_python.oslib import file_lock
 
 from etch import settings
@@ -70,4 +71,4 @@ def _run(python: str, glb: bytes, said: list[str], size: int, path: str) -> None
         if ran.returncode or not os.path.isfile(out):
             last = (ran.stderr.strip() or ran.stdout.strip() or "no message").splitlines()[-1]
             raise ValueError(f"The texture was not baked: {last}")
-        write_bytes_atomic(path, Path(out).read_bytes())
+        write_bytes_atomic(path, slim.slim(Path(out).read_bytes()))

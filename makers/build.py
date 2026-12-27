@@ -119,6 +119,13 @@ def manifest_entries() -> tuple[list[dict], list[dict]]:
     return animals_entries, theatre_entries
 
 
+def _slim(path: Path) -> None:
+    """The last step of a maker: drop what does not show (still bones keyed every frame, figures nobody can see)."""
+    from strata_python.model3d.slim import slim
+
+    path.write_bytes(slim(path.read_bytes()))
+
+
 def _validate_glb_parts(glb_path: Path, part_dicts: list[dict]) -> None:
     try:
         from etch.solid.importer import validate_glb_parts
@@ -149,6 +156,7 @@ def main() -> None:
         is_shopper = entry.get("variant") == "shopper"
         target = out / f"{stem}.glb"
         tris = build_animal(entry["name"], target, headgear=is_shopper)
+        _slim(target)
         _validate_glb_parts(target, entry["parts"])
         print(f"MADE {stem}.glb ({tris} tris, {target.stat().st_size // 1024} KB)")
 
@@ -158,6 +166,7 @@ def main() -> None:
             continue
         target = out / f"{stem}.glb"
         tris = THEATRE_BUILDERS[stem](target)
+        _slim(target)
         _validate_glb_parts(target, entry["parts"])
         print(f"MADE {stem}.glb ({tris} tris, {target.stat().st_size // 1024} KB)")
 
