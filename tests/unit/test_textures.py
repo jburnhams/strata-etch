@@ -98,6 +98,52 @@ def test_only_a_shader_preset_is_a_recipe() -> None:
     with pytest.raises(ValueError, match="not a shader preset"):
         textures.check_recipe("os:system")
     assert all(textures.check_recipe(r["recipe"]) for r in json.loads(materials.SEED.read_text()) if "recipe" in r)
+    assert textures.is_procedural_recipe("procedural:brick?colour=%23a4503a&scale=1.5&wear=0.3&seed=2")
+    assert not textures.is_procedural_recipe(LEATHER)
+    name, kwargs = textures.parse_procedural_recipe("procedural:brick?colour=%23a4503a&scale=1.5&wear=0.3&seed=2")
+    assert name == "brick"
+    assert kwargs == {"colour": "#a4503a", "scale": 1.5, "wear": 0.3, "seed": 2}
+    for bad in (
+        "os:system",
+        "procedural:not_real",
+        "procedural:brick?badparam=1",
+        "procedural:brick?colour=nothex",
+        "procedural:brick?wear=abc",
+        "procedural:brick?scale=nan",
+        "procedural:brick?scale=inf",
+        "procedural:brick?seed=1.5",
+        "procedural:brick?bad=",
+    ):
+        with pytest.raises(ValueError, match="not a shader preset"):
+            textures.parse_procedural_recipe(bad)
+
+
+def test_procedural_recipe_bakes_without_infinigen_and_mixes_with_infinigen(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("ETCH_INFINIGEN_PYTHON", raising=False)
+    baked_path = textures.bake(_box(), {"top": "procedural:brick?colour=%23a4503a&seed=4"}, 128)
+    doc, _ = read_glb(Path(baked_path).read_bytes())
+    top = doc["materials"][0]
+    pbr = top["pbrMetallicRoughness"]
+    assert "baseColorTexture" in pbr
+    assert "metallicRoughnessTexture" in pbr
+    assert "normalTexture" in top
+    # Cached hit returns identical file.
+    assert textures.bake(_box(), {"top": "procedural:brick?colour=%23a4503a&seed=4"}, 128) == baked_path
+
+    # Mixed procedural + Infinigen still requires ETCH_INFINIGEN_PYTHON when unset.
+    with pytest.raises(ValueError, match="ETCH_INFINIGEN_PYTHON"):
+        textures.bake(_box(), {"top": "procedural:brick", "side": LEATHER}, 128)
+
+    # With a stand-in Infinigen Python, both procedural and Infinigen recipes apply.
+    script = tmp_path / "stand_in_mix.py"
+    script.write_text(STAND_IN)
+    monkeypatch.setattr(textures, "WORKER", script)
+    monkeypatch.setenv("ETCH_INFINIGEN_PYTHON", sys.executable)
+    mixed_path = textures.bake(_box(), {"top": "procedural:brick", "side": LEATHER}, 128)
+    assert Path(mixed_path).is_file()
+    assert Path(f"{script}.log").read_text().splitlines() == [f"128 side={LEATHER}"]
 
 
 def test_small_sizes_are_baked_ahead(

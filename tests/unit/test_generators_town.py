@@ -38,6 +38,49 @@ def test_other_town_layouts_and_presets_work() -> None:
         assert '"placements"' in dumped
 
 
+def test_turn_the_day_town_document_and_street_furniture() -> None:
+    from strata_python.model3d.town import TownDocument
+
+    with_furn = generate_town(sample_town_params(seed=0, preset="turn_the_day", complexity=3))
+    bare_p = sample_town_params(seed=0, preset="turn_the_day", complexity=3).model_copy(
+        update={"include_street_furniture": False}
+    )
+    without_furn = generate_town(bare_p)
+    assert with_furn.triangles > without_furn.triangles
+    assert len(with_furn.layout.props) > 25
+
+    doc = with_furn.document
+    assert doc.place("duck_pond").jobs == ("The ducks are fed",)
+    assert doc.place("football_pitch").jobs == ("Football",)
+    assert doc.place("owl_tree").jobs == ("The owl goes to bed", "The owl gets up")
+    assert doc.place("landing").jobs == ("The ferry sails",)
+    assert doc.network.find_path("sq_center", "park_pond")
+    assert doc.network.find_path("sq_center", "landing")
+    assert doc.network.find_path("sq_center", "station_door")
+    # JSON round-trip and rendering back from a hand-authored TownDocument.
+    reloaded = TownDocument.from_json(doc.to_json())
+    assert reloaded == doc
+    mini_doc = reloaded.model_copy(
+        update={
+            "buildings": reloaded.buildings[:2],
+            "props": [p for p in reloaded.props if p.prop_type in ("street_lamp", "postbox")][:2]
+            + [
+                p.model_copy(update={"id": "owl_tree_prop", "prop_type": "tree", "size_m": (3.0, 5.0, 3.0)})
+                for p in reloaded.props[:1]
+            ],
+            "places": {},
+        }
+    )
+    rebuilt = generate_town(document=mini_doc)
+    assert rebuilt.triangles > 500
+    assert len(rebuilt.layout.placements) == 2
+
+    # Procedural riverside town emits bridge + jetty street furniture.
+    riv = generate_town(sample_town_params(seed=9, preset="harbour_row", building_count=4, complexity=2))
+    assert any(p.prop_type == "stone_bridge" for p in riv.layout.props)
+    assert any(p.prop_type == "river_jetty" for p in riv.layout.props)
+
+
 def test_coderabbit_town_regressions() -> None:
     import pytest
     from pydantic import ValidationError

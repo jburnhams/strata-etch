@@ -106,15 +106,19 @@ A model can be drawn in any of the looks of `strata_python.model3d.looks` (lampl
 
 Nothing is drawn inside a request: an undrawn picture answers 202. One worker draws stills and another renders, so a big render does not hold up the small ones; the renderer is dropped after 20 idle seconds so it holds no graphics memory. A graphics driver is needed (on Linux without a card, `mesa-vulkan-drivers` draws in software). Without one, the job fails and says so.
 
-Procedural multi-part buildings and townscapes live in `src/etch/generators/` (built on `strata_python.model3d.{builder,kit,params}` and `strata-taxonomy` world facts, with no `strata-agent` dependency). Every building emits discrete `KHR_physics_rigid_bodies` parts and joints so doors, shutters, signs, clock hands, windmill sails and breakable roofs/walls/chimneys can move or be damaged individually:
+Procedural multi-part buildings, street furniture, signs, kerbstones, procedural PBR materials, and townscapes live in `src/etch/generators/` (built on `strata_python.model3d.{builder,kit,params,textures,town}` and `strata-taxonomy` world facts, with no `strata-agent` dependency). Every building and prop emits discrete `KHR_physics_rigid_bodies` parts and joints so doors, shutters, signs, clock hands, windmill sails, landing bells and breakable parts can move or be damaged individually:
 
 ```bash
-uv run etch generate building bakery --seed 42 --complexity 4 --animate -o bakery.glb
-uv run etch generate town --preset turn_the_day --layout-out town.json -o town.glb
-uv run etch generate pack --write-pack --out /path/to/buildings-out   # writes buildings.toml (never commits GLBs)
+uv run etch generate building bakery --seed 42 --complexity 4 --texture-size 256 --animate -o bakery.glb
+uv run etch generate prop postbox --seed 7 --texture-size 256 -o postbox.glb
+uv run etch generate material brick --size 256 --maps-dir ./maps -o brick.glb
+uv run etch generate town --preset turn_the_day --layout-out town.json --doc-out town.doc.json -o town.glb
+uv run etch generate town --from town.doc.json -o preview.glb
+uv run etch generate pack --write-pack --out /path/to/buildings-out        # writes buildings.toml (never commits GLBs)
+uv run etch generate street-pack --write-pack --out /path/to/street-out  # writes streetscape.toml (never commits GLBs)
 ```
 
-`src/etch/seeds/materials.json` defines 34 materials (including `slate`, `limestone`, `sandstone`, `concrete`, `cobblestone`, `terracotta`, `plaster`, `thatch`, `zinc`, `cedar` and `timber`) with verified Infinigen 2 shader recipes.
+`src/etch/seeds/materials.json` defines 42 materials (including 11 architectural and 8 streetscape materials such as `asphalt`, `gravel`, `flagstone`, `cast iron`, `bronze`, `enamel`, `bark` and `soil`), all 42 backed by verified Infinigen 2 or pure-Python `procedural:*` PBR texture recipes.
 
 ## Sounds
 

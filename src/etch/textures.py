@@ -1,19 +1,26 @@
 """Materials with a surface, baked onto a model's own shape, so no tile repeats across it.
 
-A look's `recipe` names an Infinigen shader preset. The first request for a model in it bakes colour, roughness and
-relief into images and keeps the GLB; the same request is then a file. Small sizes take seconds on a CPU and can be made
-ahead (`etch materials bake`); large ones take minutes and are made when asked for."""
+A look's `recipe` names either an Infinigen shader preset (`base_materials.*:*_preset` / `composites.*:*_preset`) or a
+pure-Python procedural PBR generator (`procedural:<name>[?colour=...&scale=...&wear=...&seed=...]`) implemented in
+`strata_python.model3d.textures`. Procedural recipes bake in-process with zero Blender dependency; Infinigen recipes
+run in the owner's `ETCH_INFINIGEN_PYTHON`. The first request for a model in a look bakes colour, roughness, metal and
+relief into images and keeps the GLB; the same request is then a file."""
 
 import hashlib
+import math
 import os
 import re
 import subprocess
 import tempfile
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qsl
 
+from strata_python.colours import hex_value
 from strata_python.files import write_bytes_atomic
 from strata_python.model3d import slim
+from strata_python.model3d.textures import PROCEDURAL_MATERIALS, PBRMaps, apply_pbr_textures, generate_pbr
 from strata_python.oslib import file_lock
 
 from etch import settings
@@ -22,34 +29,109 @@ WORKER = Path(__file__).with_name("bake_worker.py")
 AHEAD = (128, 256, 512)
 SIZES = (*AHEAD, 1024, 2048)
 TIMEOUT = 1800  # a large bake of several parts on a CPU
-VERSION = 1  # raise when the worker's output changes, so that what is kept is baked again
-# The worker imports the module it names, so only a shader preset may be named.
+VERSION = 2  # raise when the baker's output changes, so that what is kept is baked again
+# The worker imports the module it names, so only a shader preset or built-in procedural generator may be named.
 RECIPE = re.compile(r"(base_materials|composites)\.[a-z0-9_]+:[a-z0-9_]+_preset")
+PROCEDURAL_RECIPE = re.compile(r"procedural:([a-z0-9_]+)(?:\?([a-z0-9_=&.,#%-]*))?")
+_FLOAT_PARAMS = frozenset({"roughness", "metallic", "scale", "wear", "normal_strength"})
+_HEX_PARAMS = frozenset({"colour", "secondary_colour"})
+
+
+def is_procedural_recipe(recipe: str) -> bool:
+    """Return True when `recipe` names a pure-Python `procedural:*` PBR generator."""
+    return PROCEDURAL_RECIPE.fullmatch(recipe) is not None
+
+
+def parse_procedural_recipe(recipe: str) -> tuple[str, dict[str, Any]]:
+    """Validate and parse `procedural:<name>[?k=v&...]` into `(generator_name, kwargs)`."""
+    match = PROCEDURAL_RECIPE.fullmatch(recipe)
+    if match is None:
+        raise ValueError(f"{recipe!r} is not a shader preset or procedural material recipe.")
+    name, raw_query = match.group(1), match.group(2)
+    if name not in PROCEDURAL_MATERIALS:
+        known = ", ".join(sorted(PROCEDURAL_MATERIALS))
+        raise ValueError(f"{recipe!r} is not a shader preset or known procedural generator. Known: {known}.")
+    kwargs: dict[str, Any] = {}
+    if raw_query:
+        try:
+            pairs = parse_qsl(raw_query, keep_blank_values=True, strict_parsing=True)
+        except ValueError as bad:
+            raise ValueError(f"{recipe!r} is not a shader preset: invalid query string ({bad}).") from bad
+        for key, value in pairs:
+            if not value:
+                raise ValueError(f"{recipe!r} is not a shader preset: blank value for {key!r}.")
+            if key in _HEX_PARAMS:
+                try:
+                    kwargs[key] = hex_value(value)
+                except ValueError as bad:
+                    raise ValueError(f"{recipe!r} is not a shader preset: invalid {key}={value!r}.") from bad
+            elif key in _FLOAT_PARAMS:
+                try:
+                    val = float(value)
+                except ValueError as bad:
+                    raise ValueError(f"{recipe!r} is not a shader preset: invalid {key}={value!r}.") from bad
+                if not math.isfinite(val):
+                    raise ValueError(f"{recipe!r} is not a shader preset: non-finite {key}={value!r}.")
+                kwargs[key] = val
+            elif key == "seed":
+                try:
+                    kwargs[key] = int(value)
+                except ValueError as bad:
+                    raise ValueError(f"{recipe!r} is not a shader preset: invalid seed={value!r}.") from bad
+            else:
+                raise ValueError(f"{recipe!r} is not a shader preset: unknown parameter {key!r}.")
+    return name, kwargs
 
 
 def check_recipe(recipe: str) -> str:
-    if not RECIPE.fullmatch(recipe):
-        raise ValueError(f"{recipe!r} is not a shader preset, such as base_materials.leather:leather_animal_preset.")
-    return recipe
+    if RECIPE.fullmatch(recipe):
+        return recipe
+    if PROCEDURAL_RECIPE.fullmatch(recipe):
+        parse_procedural_recipe(recipe)
+        return recipe
+    raise ValueError(
+        f"{recipe!r} is not a shader preset, such as base_materials.leather:leather_animal_preset or procedural:brick."
+    )
 
 
 def bake(glb: bytes, recipes: Mapping[str, str], size: int) -> str:
     """The path of `glb` with each material named in `recipes` replaced by images of its recipe, `size` pixels square."""
     if size not in SIZES:
         raise ValueError(f"A texture is {', '.join(map(str, SIZES))} pixels; not {size}.")
-    said = [f"{name}={check_recipe(recipe)}" for name, recipe in sorted(recipes.items())]
+    validated = {name: check_recipe(recipe) for name, recipe in sorted(recipes.items())}
+    said = [f"{name}={recipe}" for name, recipe in validated.items()]
     digest = hashlib.sha256(glb + "\n".join(said).encode()).hexdigest()
     path = os.path.join(settings.stills(), f"{digest}-baked{VERSION}-{size}.glb")
     if os.path.isfile(path):
         return path
-    python = settings.infinigen_python()
-    if not python:
+
+    proc_items: list[tuple[str, str]] = []
+    inf_said: list[str] = []
+    for name, recipe in validated.items():
+        if is_procedural_recipe(recipe):
+            proc_items.append((name, recipe))
+        else:
+            inf_said.append(f"{name}={recipe}")
+
+    python = settings.infinigen_python() if inf_said else None
+    if inf_said and not python:
         raise ValueError("Textured materials need Infinigen: set ETCH_INFINIGEN_PYTHON to a Python that has it.")
+
     os.makedirs(settings.stills(), exist_ok=True)
     # One bake of a thing at a time: a second request waits and then finds the file.
     with open(f"{path}.lock", "a+b") as lock, file_lock(lock):
         if not os.path.isfile(path):
-            _run(python, glb, said, size, path)
+            current = glb
+            if proc_items:
+                maps: dict[str, PBRMaps] = {}
+                for name, recipe in proc_items:
+                    gen_name, kwargs = parse_procedural_recipe(recipe)
+                    maps[name] = generate_pbr(gen_name, size, **kwargs)
+                current = apply_pbr_textures(current, maps)
+            if inf_said and python:
+                _run(python, current, inf_said, size, path)
+            else:
+                write_bytes_atomic(path, slim.slim(current))
     return path
 
 

@@ -148,7 +148,11 @@ def _offered(part: colours.Part) -> list[colours.Colour]:
 def choices(db: Session, m: Model) -> Choices:
     parts = sorted(parts_of(m), key=lambda p: not p.main)
     found = [PartChoice(id=p.id, colours=_offered(p)) for p in parts] or [PartChoice(id=WHOLE, colours=[])]
-    return Choices(parts=found, materials=listed(db), bakes=bool(settings.infinigen_python()))
+    approved_recipes = db.scalars(select(MaterialLook.recipe).where(MaterialLook.status == "approved"))
+    bakes = bool(settings.infinigen_python()) or any(
+        r is not None and textures.is_procedural_recipe(r) for r in approved_recipes
+    )
+    return Choices(parts=found, materials=listed(db), bakes=bakes)
 
 
 def asked(params: Mapping[str, str]) -> dict[str | None, str]:

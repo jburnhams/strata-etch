@@ -1281,6 +1281,7 @@ def generate_building(
     *,
     world: TaxonomyWorldSource | None = None,
     include_move_clip: bool = False,
+    texture_size: int | None = None,
 ) -> GeneratedBuilding:
     """Generate a complete multi-part, physics-enabled procedural 3D building GLB + manifest."""
     src = world or TaxonomyWorldSource()
@@ -1735,6 +1736,58 @@ def generate_building(
             "joint_count": len(scene.joints),
         },
     )
+    if texture_size is not None:
+        from etch.generators.street import bake_scene_procedural_textures
+
+        mp = params.materials
+        s = params.seed
+        bake_map: dict[str, tuple[str, str, float | None, float | None, int]] = {
+            "wall": (mp.wall, mp.wall_colour, src.material(mp.wall).roughness, src.material(mp.wall).metallic, s + 1),
+            "upper_wall": (
+                mp.upper_wall,
+                mp.upper_wall_colour,
+                src.material(mp.upper_wall).roughness,
+                src.material(mp.upper_wall).metallic,
+                s + 2,
+            ),
+            "roof": (mp.roof, mp.roof_colour, src.material(mp.roof).roughness, src.material(mp.roof).metallic, s + 3),
+            "foundation": (
+                mp.foundation,
+                mp.foundation_colour,
+                src.material(mp.foundation).roughness,
+                src.material(mp.foundation).metallic,
+                s + 4,
+            ),
+            "trim": (mp.trim, mp.trim_colour, src.material(mp.trim).roughness, src.material(mp.trim).metallic, s + 5),
+            "door": (mp.door, mp.door_colour, src.material(mp.door).roughness, src.material(mp.door).metallic, s + 6),
+            "frame": (
+                mp.frame,
+                mp.frame_colour,
+                src.material(mp.frame).roughness,
+                src.material(mp.frame).metallic,
+                s + 7,
+            ),
+            "shutter": (
+                mp.shutter,
+                mp.shutter_colour,
+                src.material(mp.shutter).roughness,
+                src.material(mp.shutter).metallic,
+                s + 8,
+            ),
+            "awning_a": (mp.awning, mp.awning_a_colour, 0.92, 0.0, s + 9),
+            "awning_b": (mp.awning, mp.awning_b_colour, 0.92, 0.0, s + 10),
+            "metal": (
+                mp.metal,
+                mp.accent_colour,
+                src.material(mp.metal).roughness,
+                src.material(mp.metal).metallic,
+                s + 11,
+            ),
+            "pot": ("terracotta", "#b8583c", 0.82, 0.0, s + 12),
+            "foliage": ("foliage", "#48743c", 0.9, 0.0, s + 13),
+            "sail_cloth": ("cotton", "#f2ebd8", 0.92, 0.0, s + 14),
+        }
+        glb = bake_scene_procedural_textures(glb, bake_map, texture_size)
     return GeneratedBuilding(
         glb=glb,
         params=params,

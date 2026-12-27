@@ -230,6 +230,14 @@ def test_overrides_and_seeded_determinism() -> None:
         sample_building_params("house", complexity=9)
 
 
+def test_building_procedural_texture_baking() -> None:
+    params = sample_building_params("bakery", seed=202, complexity=3)
+    built = generate_building(params, texture_size=64)
+    doc, _ = read_glb(built.glb)
+    assert any("baseColorTexture" in m.get("pbrMetallicRoughness", {}) for m in doc.get("materials", []))
+    assert any("normalTexture" in m for m in doc.get("materials", []))
+
+
 def test_curated_building_glb_bounds_match_reported_height() -> None:
     for preset in CURATED_BUILDINGS:
         params = sample_building_params(
