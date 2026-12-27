@@ -42,8 +42,9 @@ describe('Looks', () => {
 })
 
 describe('A browser with WebGPU', () => {
-  it('draws the pictures itself and asks the server for no still', async () => {
-    // An adapter and no device: enough for the page to choose, not enough to draw, which jsdom cannot.
+  it('asks the server for no still, and says so where a picture cannot be drawn live', async () => {
+    // An adapter and no device: the page chooses to draw live, and drawing fails. jsdom cannot draw, so frames
+    // are checked on a real card, not here.
     Object.defineProperty(navigator, 'gpu', { configurable: true, value: { requestAdapter: () => Promise.resolve({}) } })
     const stills: string[] = []
     server.events.on('request:start', ({ request }) => {
@@ -52,7 +53,7 @@ describe('A browser with WebGPU', () => {
     try {
       openApp('/looks')
       expect(await screen.findByRole('link', { name: 'Pencil' })).toBeInTheDocument()
-      await waitFor(() => expect(document.querySelectorAll('canvas').length).toBeGreaterThan(1))
+      expect((await screen.findAllByText('No picture', {}, { timeout: 5000 })).length).toBeGreaterThan(0)
       expect(stills).toEqual([])
       expect(pictures().filter(src => src?.includes('still.png'))).toEqual([])
     } finally {
