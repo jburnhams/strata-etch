@@ -16,10 +16,12 @@ type Props = {
 }
 
 export function DrawnLook({ id, name, look, file, title }: Props) {
+  // The size picked, and the size last asked for: picking another leaves the render already there in view.
   const [size, setSize] = useState<number>(2048)
+  const [shown, setShown] = useState<number>(2048)
   const client = useQueryClient()
-  const key = lookKeys.render(id, look, size)
-  const asked = { path: { model_id: id }, query: { look, size } }
+  const key = lookKeys.render(id, look, shown)
+  const asked = { path: { model_id: id }, query: { look, size: shown } }
   const state = useLoad({
     queryKey: key,
     queryFn: () => api.get('/api/models/{model_id}/render', asked),
@@ -29,6 +31,7 @@ export function DrawnLook({ id, name, look, file, title }: Props) {
   const ask = async (wanted: number) => {
     setRefused('')
     setSize(wanted)
+    setShown(wanted)
     try {
       const said = await api.post('/api/models/{model_id}/render', { path: asked.path, query: { look, size: wanted } })
       client.setQueryData(lookKeys.render(id, look, wanted), said)
@@ -57,7 +60,7 @@ export function DrawnLook({ id, name, look, file, title }: Props) {
             ))}
           </NativeSelect>
         </Field>
-        <Button variant="outline" onClick={() => void ask(size)} disabled={busy}>
+        <Button variant="outline" onClick={() => void ask(size)} disabled={busy && size === shown}>
           Render
         </Button>
       </div>
@@ -75,10 +78,10 @@ export function DrawnLook({ id, name, look, file, title }: Props) {
       )}
       {render?.state === 'done' && (
         <>
-          <img src={renderUrl(id, look, size)} alt={`${name}, ${title}, ${size} pixels`} className="w-full rounded-control" />
+          <img src={renderUrl(id, look, shown)} alt={`${name}, ${title}, ${shown} pixels`} className="w-full rounded-control" />
           <ButtonLink
-            href={renderUrl(id, look, size)}
-            download={`${name}, ${title}, ${size}.png`}
+            href={renderUrl(id, look, shown)}
+            download={`${name}, ${title}, ${shown}.png`}
             variant="outline"
             className="justify-self-start"
           >

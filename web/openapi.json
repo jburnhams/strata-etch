@@ -15233,7 +15233,7 @@
       "name": "look",
       "required": false,
       "schema": {
-       "default": "standard",
+       "default": "lamplit",
        "title": "Look",
        "type": "string"
       }

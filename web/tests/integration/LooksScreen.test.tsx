@@ -54,6 +54,12 @@ describe('Model in a drawn look', () => {
     await user.click(screen.getByRole('button', { name: 'Render' }))
     const link = await screen.findByRole('link', { name: 'Download the render' }, { timeout: 5000 })
     expect(link).toHaveAttribute('href', '/api/models/3/render.png?look=pencil&size=4096')
+    // Picking another size leaves the finished render there until it is asked for.
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Size' }), '1024')
+    expect(screen.getByRole('link', { name: 'Download the render' })).toHaveAttribute(
+      'href',
+      '/api/models/3/render.png?look=pencil&size=4096',
+    )
     await user.selectOptions(screen.getByRole('combobox', { name: 'Or draw it as' }), '')
     expect(await screen.findByRole('link', { name: 'Download this picture' })).toBeInTheDocument()
   })
@@ -88,7 +94,7 @@ it('shows the first look when the list has no lamplit one', async () => {
   expect(await screen.findByRole('heading', { level: 2, name: 'Pencil' })).toBeInTheDocument()
 })
 
-it('says when a render is being drawn, and when the server gives no reason for a refusal', async () => {
+it('says when a render is being drawn, and does not take another ask of that size meanwhile', async () => {
   server.use(http.get('*/api/models/:id/render', () => HttpResponse.json({ state: 'working', size: 2048, reason: '', smaller: null })))
   openApp('/models/3?look=lamplit')
   expect(await screen.findByText('Drawing…', { selector: '[role=status]' }, { timeout: 4000 })).toBeInTheDocument()

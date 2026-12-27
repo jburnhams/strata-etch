@@ -231,7 +231,7 @@ def add_looks(app: FastAPI) -> None:
         return looks.scene_list(s)
 
     @app.get("/api/v1/scenes/{name}/still.png", response_class=Response, responses={**_binary(PNG), **waiting})
-    def get_scene_still(name: str, s: DbSession, look: str = "standard", size: int | None = None) -> Response:
+    def get_scene_still(name: str, s: DbSession, look: str = "lamplit", size: int | None = None) -> Response:
         a = looks.scene_ask(s, name, look, size)
         # The scene can change (a model comes or goes), so its picture is asked after again.
         return _or_wait(s, a, lambda: _png(looks.frame_path(a), BY_NAME))

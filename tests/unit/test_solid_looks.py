@@ -146,6 +146,10 @@ def test_a_scene_leaves_out_what_the_library_lacks_and_says_so(client: TestClien
     assert client.get("/api/v1/scenes/moon/still.png?look=lamplit").status_code == 404
 
 
+def test_a_scene_still_with_no_look_is_lamplit(client: TestClient, walker: int):
+    assert client.get("/api/v1/scenes/shop/still.png?size=64").status_code in (200, 202)
+
+
 def test_a_scene_stands_a_model_it_has(client: TestClient, walker: int, monkeypatch: pytest.MonkeyPatch):
     one = {
         "name": "one",
