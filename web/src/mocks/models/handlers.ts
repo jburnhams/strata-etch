@@ -7,7 +7,7 @@
 // state: `server.use(listError)` in a test, `msw.use(listError)` in a story's beforeEach,
 // `states: { error: [listError] }` in the visual config.
 import { delay, HttpResponse, http } from 'msw'
-import type { Action, Candidate, Contested, ModelDetail, ModelPage } from '../../models'
+import type { Action, Candidate, Choices, Contested, ModelDetail, ModelPage } from '../../models'
 import { files } from './files'
 import { facetsOf, type Held, library, longLibrary } from './fixtures'
 
@@ -22,6 +22,27 @@ export function resetModelMock() {
 // Matched as paths, so they answer whatever origin and base the app runs under.
 const at = (path: string) => `*${path}`
 
+const look = (id: number, name: string, textured: boolean) => ({
+  id,
+  concept_id: 900 + id,
+  name,
+  family: name,
+  colour: '#8b5a2b',
+  metallic: 0,
+  roughness: 0.6,
+  status: 'approved',
+  textured,
+})
+/** A model with a seat and legs: a surface, a plain material, and the seat's own colours. */
+export const choices: Choices = {
+  parts: [
+    { id: 'seat', colours: [{ name: 'red', value: '#d32f2f' }] },
+    { id: 'legs', colours: [] },
+  ],
+  materials: [look(1, 'leather', true), look(2, 'steel', false)],
+  bakes: true,
+}
+
 /** The endpoints, as the server's paths (src/etch/solid/api.py; the same keys as api.generated.ts). */
 export const paths = {
   models: '/api/models',
@@ -31,6 +52,7 @@ export const paths = {
   still: '/api/models/:id/still.png',
   decision: '/api/models/:id/decision',
   candidates: '/api/models/:id/candidates',
+  choices: '/api/models/:id/choices',
   compare: '/api/compare',
 } as const
 
@@ -110,6 +132,7 @@ export const modelHandlers = [
     const m = find(params.id)
     return m ? HttpResponse.json(candidatesOf(m, modelMock.models)) : missing(params.id)
   }),
+  http.get(at(paths.choices), ({ params }) => (find(params.id) ? HttpResponse.json(choices) : missing(params.id))),
   http.get(at(paths.model), ({ params }) => {
     const m = find(params.id)
     return m ? HttpResponse.json(answer(m)) : missing(params.id)

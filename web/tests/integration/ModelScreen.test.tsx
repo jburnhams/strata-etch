@@ -1,6 +1,7 @@
+import { HttpResponse, http } from 'msw'
 import { expectOneFilledButton } from 'strata-react/testing'
 import { describe, expect, it, vi } from 'vite-plus/test'
-import { decisionFails, modelError } from '../../src/mocks/models/handlers'
+import { choices, decisionFails, modelError } from '../../src/mocks/models/handlers'
 import { openApp, screen, waitFor, within } from '../utils/render'
 import { server } from '../utils/server'
 import { modelMock as mock } from '../../src/mocks/models/handlers'
@@ -47,6 +48,40 @@ describe('Model', () => {
     await waitFor(() => expect(screen.queryByRole('radio', { name: 'Flat' })).not.toBeInTheDocument(), { timeout: 20_000 })
     expect(screen.queryByRole('link', { name: 'Download this picture' })).not.toBeInTheDocument()
     expect(await screen.findByText('Loading cushion…')).toBeInTheDocument()
+  })
+
+  it('asks for the file in the material and colour picked', async () => {
+    const { user } = openApp('/models/3')
+    const file = () => screen.getByRole('link', { name: 'Download the GLB' })
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'seat colour' }), 'red')
+    expect(file()).toHaveAttribute('href', '/api/models/3/model.glb?detail=full&colour.seat=%23d32f2f')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'legs material' }), 'steel')
+    expect(screen.getByText(/GET .*material\.legs=steel/)).toBeInTheDocument()
+    // Leather has a surface of its own, so the seat's colour is neither offered nor asked for.
+    await user.selectOptions(screen.getByRole('combobox', { name: 'seat material' }), 'leather')
+    expect(screen.queryByRole('combobox', { name: 'seat colour' })).toBeNull()
+    expect(file()).toHaveAttribute('href', '/api/models/3/model.glb?detail=full&material.seat=leather&texture=512&material.legs=steel')
+    expect(screen.getByText('A surface takes a few seconds the first time.')).toBeInTheDocument()
+  })
+
+  it('picks for the whole of a model with no parts, without a surface the server cannot bake', async () => {
+    const whole = { ...choices, parts: [{ id: '', colours: [{ name: 'red', value: '#d32f2f' }] }], bakes: false }
+    server.use(http.get('*/api/models/:id/choices', () => HttpResponse.json(whole)))
+    const { user } = openApp('/models/3')
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Material' }), 'leather')
+    expect(screen.getByRole('option', { name: 'The material’s own' })).toBeInTheDocument()
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Colour' }), 'red')
+    expect(screen.getByRole('link', { name: 'Download the GLB' })).toHaveAttribute(
+      'href',
+      '/api/models/3/model.glb?detail=full&material=leather&colour=%23d32f2f',
+    )
+  })
+
+  it('offers no material where none is approved', async () => {
+    server.use(http.get('*/api/models/:id/choices', () => HttpResponse.json({ ...choices, materials: [] })))
+    openApp('/models/3')
+    expect(await screen.findByRole('combobox', { name: 'seat colour' })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: /material/ })).toBeNull()
   })
 
   it('draws it in the look chosen, and offers that picture', async () => {

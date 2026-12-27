@@ -270,6 +270,36 @@
     "title": "CheckOut",
     "type": "object"
    },
+   "Choices": {
+    "description": "What a person can pick for a model; as made is always one of the choices.",
+    "properties": {
+     "bakes": {
+      "title": "Bakes",
+      "type": "boolean"
+     },
+     "materials": {
+      "items": {
+       "$ref": "#/components/schemas/Offer"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/PartChoice"
+      },
+      "title": "Parts",
+      "type": "array"
+     }
+    },
+    "required": [
+     "parts",
+     "materials",
+     "bakes"
+    ],
+    "title": "Choices",
+    "type": "object"
+   },
    "Collection": {
     "properties": {
      "looks": {
@@ -3565,6 +3595,28 @@
      "total"
     ],
     "title": "Page[SoundSummary]",
+    "type": "object"
+   },
+   "PartChoice": {
+    "description": "A part that can be chosen for, and the colours to offer for it.",
+    "properties": {
+     "colours": {
+      "items": {
+       "$ref": "#/components/schemas/Colour"
+      },
+      "title": "Colours",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "colours"
+    ],
+    "title": "PartChoice",
     "type": "object"
    },
    "PhysicsBody-Input": {
@@ -8113,6 +8165,45 @@
      }
     },
     "summary": "Get Candidates"
+   }
+  },
+  "/api/models/{model_id}/choices": {
+   "get": {
+    "operationId": "get_model_choices_api_models__model_id__choices_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Choices"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Model Choices"
    }
   },
   "/api/models/{model_id}/decision": {

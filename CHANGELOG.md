@@ -13,6 +13,18 @@ Asked: a looks page with collections, a few scenes to try them on, and a Render 
 - A look's settings are sent by the API but not shown yet: they arrive as sliders with the live view.
 - **new** `tests/unit/test_solid_looks.py`, `web/tests/integration/LooksScreen.test.tsx`; `README.md`, `web/openapi.json`, `web/src/api.generated.ts`.
 
+## 2026-12-26 (choosing materials on a model)
+
+Asked: make it easy to choose between materials and colours, let a model with no parts take a material all over, and keep a model's own painting as one of the choices.
+
+- `src/etch/materials.py`: `choices` (parts, the colours each may be, approved materials, whether surfaces can be baked); a model with no parts is painted all over with `strata_python.materials.with_material`.
+- `src/etch/solid/api.py`: `GET /api/models/{id}/choices`.
+- `web/src/screens/ModelScreen.tsx`, `web/src/models.ts`: a material and colour picker per part, held in the address; the viewer, download and app path follow it.
+- `web/src/mocks/models/handlers.ts`, `tests/unit/test_materials.py`, `web/tests/integration/ModelScreen.test.tsx`, README.md, `web/openapi.json`, `web/src/api.generated.ts`.
+- Parts made of texture patches can now take a material (strata-python 1.6.7), correcting the README.
+- `pyproject.toml`, `uv.lock`: strata-python 1.6.7 or later.
+- `web/tests/visual/baselines/`: rewritten on the CI runner; the model screens gained the pickers.
+
 ## 2026-12-26 (shared rigged standing animals and Silly Theatre 3D models)
 
 Asked: move the Potion Shop standing animal generator into `strata-etch` with optional headgear, expanded moves, multi-part colourable materials, 4 more animals, and 3D theatre models (opening curtain, MST3K silhouette audience, tomato, flat-material chair).

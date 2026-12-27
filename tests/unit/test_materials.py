@@ -63,6 +63,33 @@ def test_a_look_is_offered_once_approved_and_a_model_part_drawn_in_it(
     assert client.get("/api/models/3/model.glb?material.legs=oak").status_code == 400
 
 
+def test_a_model_with_no_parts_takes_a_material_all_over_and_says_what_can_be_picked(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("ETCH_INFINIGEN_PYTHON", raising=False)
+    file = _known(taxonomy, tmp_path)
+    with db.session() as s:
+        for look_id in materials.load(s, file):
+            materials.set_status(s, look_id, "approved")
+    _flat_cars(client)
+
+    bare = client.get("/api/models/3/choices").json()
+    assert bare["parts"] == [{"id": "", "colours": []}]
+    assert [m["name"] for m in bare["materials"]] == ["steel", "oak"]
+    assert bare["bakes"] is False
+
+    got = client.get("/api/models/3/model.glb?material=steel")
+    assert got.headers["X-Etch-Colours"] == "material.all=steel"
+    document, _ = read_glb(got.content)
+    drawn = {p["material"] for mesh in document["meshes"] for p in mesh["primitives"]}
+    assert [document["materials"][i]["name"] for i in drawn] == ["steel"]
+
+    assert client.put("/api/models/3/parts", json=BODY).status_code == 200
+    (part,) = client.get("/api/models/3/choices").json()["parts"]
+    assert part["id"] == "body"
+    assert "red" in [c["name"] for c in part["colours"]]
+
+
 def test_a_look_for_no_known_material_is_refused(client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path) -> None:
     file = _known(taxonomy, tmp_path)
     taxonomy.made_of = (OAK,)

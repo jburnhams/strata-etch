@@ -311,6 +311,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/models/{model_id}/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model Choices */
+        get: operations["get_model_choices_api_models__model_id__choices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/models/{model_id}/decision": {
         parameters: {
             query?: never;
@@ -2204,6 +2221,18 @@ export interface components {
             /** Verdict */
             verdict: string;
         };
+        /**
+         * Choices
+         * @description What a person can pick for a model; as made is always one of the choices.
+         */
+        Choices: {
+            /** Bakes */
+            bakes: boolean;
+            /** Materials */
+            materials: components["schemas"]["Offer"][];
+            /** Parts */
+            parts: components["schemas"]["PartChoice"][];
+        };
         /** Collection */
         Collection: {
             /** Looks */
@@ -3523,6 +3552,16 @@ export interface components {
             next: string | null;
             /** Total */
             total: number | null;
+        };
+        /**
+         * PartChoice
+         * @description A part that can be chosen for, and the colours to offer for it.
+         */
+        PartChoice: {
+            /** Colours */
+            colours: components["schemas"]["Colour"][];
+            /** Id */
+            id: string;
         };
         /** PhysicsBody */
         "PhysicsBody-Input": {
@@ -5641,6 +5680,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Candidate"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_model_choices_api_models__model_id__choices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Choices"];
                 };
             };
             /** @description Validation Error */
