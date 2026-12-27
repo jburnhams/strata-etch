@@ -13,6 +13,24 @@ Asked: everything to originate from data, expanded into quick endpoints per cons
 - The try-out scenes use the smaller ten customers.
 - strata-python 1.7.8, strata-react 3.20.6. Its scene player moved to `@babylonjs/lite` (now a dependency, replacing `@babylonjs/core` and `loaders`), and needs WebGPU.
 
+## 2026-12-27 (procedural building and townscape generators, multi-part physics, architectural materials)
+
+**Multi-part physics-enabled procedural building and townscape generators (`src/etch/generators/`) with 11 architectural materials and verified Infinigen 2 shader recipes.**
+Asked: build procedural building and town generators in `strata-etch` using shared `strata-python` 3D builder/kit helpers and `strata-taxonomy` world facts (without `strata-agent`), lots of discrete physics parts for damage/modification, verified Infinigen 2 material recipes, and a curated `buildings` showcase pack (`review = true`).
+
+- **new** `src/etch/generators/{__init__,taxonomy,building_params,building,town_params,town,curated,cli}.py`:
+  - `taxonomy.py`: `TaxonomyWorldSource`, `BuildingWorldProfile`, `MaterialVisual` with deterministic offline defaults overlaid by live `strata-taxonomy` world facts.
+  - `building_params.py`: 34 `BuildingType`s, 9 `StyleRegion`s, correlated Pydantic `ApiModel` schemas, `DamageParams`, `sample_building_params`, and `modify_building_params`.
+  - `building.py`: discrete multi-part rigid-body buildings (`KHR_physics_rigid_bodies` joints, `breakForce`, role metadata, optional `move` clip), 7 landmarks (`clock_tower`, `windmill`, `lighthouse`, `castle`, `bandstand`, `market_stall`, `church`), modular walls/floors/wings/roofs/dormers/chimneys/porches/balconies/awnings/signs/lanterns/props, and procedural/explicit damage.
+  - `town_params.py`, `town.py`: non-overlapping town layouts (`square`, `high_street`, `crossroads`, `riverside`, `turn_the_day` preset with 14 slots) returning JSON `TownLayout` plus assembled preview GLB.
+  - `curated.py`, `cli.py`: 26 curated showcase presets (`buildings` pack manifest, `review = true`, `real_size = true`, `own_physics = true`, no GLBs in git) and `etch generate building|town|pack`.
+- `src/etch/cli.py`: registered `etch generate ...` commands.
+- `src/etch/seeds/materials.json`: expanded from 23 to 34 materials, adding 11 architectural materials (`slate`, `limestone`, `sandstone`, `concrete`, `cobblestone`, `terracotta`, `plaster`, `thatch`, `zinc`, `cedar`, `timber`) and verified Infinigen 2 shader recipes (plus recipes for `granite`, `steel`, `iron`, `plywood`, `plastic`, `rubber`).
+- **new** `src/etch/solid/packs/buildings.toml`: curated showcase pack manifest (12 free plain names + 14 `variant = "town"`).
+- `tests/unit/test_materials.py`, `tests/unit/test_solid_importer.py`, **new** `tests/unit/test_generators_{taxonomy,building,town,cli}.py`.
+- `README.md`, `docs/overview.md`, `AGENTS.md`: documented `etch generate ...` and the 34 architectural materials.
+- `pyproject.toml`, `uv.lock`: upgraded `strata-python` to `>=1.7.6,<2` (removing the temporary git pin once `strata-python#415` shipped in `v1.7.6`).
+
 ## 2026-12-27: the whole Looks page is drawn in the browser, and models move in every look
 
 Asked: the page itself running on WebGPU from the look data, and movements in every look.
