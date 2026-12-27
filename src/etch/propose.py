@@ -20,7 +20,7 @@ from strata_python import colours
 from strata_python.clients.taxonomy import Colouring
 from strata_python.svg.render import render_svg_to_png
 
-from etch.colours import NAMES, parts_of, set_parts
+from etch.colours import names, parts_of, set_parts
 from etch.models import Concept, Look, Picture
 
 _SIZE = 96
@@ -106,7 +106,8 @@ def body(svg: str) -> tuple[list[str], str]:
 
 
 def part_for(svg: str, thing: Colouring) -> tuple[colours.Part | None, str]:
-    usual = [colours.Colour(name=c, value=NAMES[c]) for c in thing.usual if c in NAMES]
+    palette = names()
+    usual = [colours.Colour(name=c, value=palette[c]) for c in thing.usual if c in palette]
     if not thing.any_colour and not usual:
         return None, "keeps the colour it is drawn in"
     shades, why = body(svg)
@@ -184,7 +185,8 @@ def sheet(proposals: Sequence[Proposal]) -> str:
     for p in proposals:
         if p.part is None:
             continue
-        tries = [c.value for c in p.part.colours] or [NAMES[n] for n in ("red", "green", "blue")]
+        palette = names()
+        tries = [c.value for c in p.part.colours] or [palette[n] for n in ("red", "green", "blue")]
         shown = [p.svg, *(colours.recolour_svg(p.svg, [p.part], {"body": c}) for c in tries)]
         rows.append(f"<p><b>{p.asset_id}</b> {html.escape(p.name)}<br>{''.join(map(_img, shown))}</p>")
     return f"<!doctype html><meta charset=utf-8><title>Proposed parts</title><body>{''.join(rows)}"

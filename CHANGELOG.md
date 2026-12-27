@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27 (canonical colours from strata-taxonomy, live sizing default and shows-check)
+
+- `pyproject.toml`, `uv.lock`: upgraded `strata-python` to `>=1.7.0,<2`.
+- `src/etch/colours.py`, `src/etch/materials.py`, `src/etch/propose.py`: removed temporary hardcoded `NAMES` and read canonical colours and aliases directly from `strata-taxonomy` `GET /api/v1/colours` via `colours.names()` (cached weakly per client), skipping the lookup for explicit `#` hex requests.
+- `src/etch/solid/importer.py`: switched `packs()` default to `from_taxonomy=True` so imports read live `strata-taxonomy` world facts first.
+- `src/etch/colours.py`, `src/etch/cli.py`: added `colours.check_shows()` and `etch shows-check [--strict] [--json]` to validate recorded picture `shows` colours against `strata-taxonomy` and valid scene states.
+- `tests/conftest.py`, **new** `tests/unit/test_etch_client_contract.py`: cleared colour name cache per test and locked `EtchClient` routes/`PictureMeta` against OpenAPI.
+
 ## 2026-12-27: map regions lose their repeated corner points
 
 - `mapdraw._region`: points pinned to the frame are kept once per run (the Atlantic round Britain had 266 on one corner).
