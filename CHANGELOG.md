@@ -2,6 +2,10 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27: map regions lose their repeated corner points
+
+- `mapdraw._region`: points pinned to the frame are kept once per run (the Atlantic round Britain had 266 on one corner).
+
 ## 2026-12-26 (choosing materials on a model)
 
 Asked: make it easy to choose between materials and colours, let a model with no parts take a material all over, and keep a model's own painting as one of the choices.
