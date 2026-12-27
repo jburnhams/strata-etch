@@ -8,7 +8,7 @@ Asked: a looks page with collections, a few scenes to try them on, and a Render 
 
 - **new** `src/etch/solid/looks.py`, `solid/scenes.json`, `migrations/…_render_jobs.py`: looks from `strata_python.model3d.looks` drawn by wgpu in two queued workers (stills, renders). `models.py`, `server/app.py`, `solid/api.py`: the looks, scene, frames, sheet and render routes. No Blender is needed for any of them.
 - **new** web `screens/LooksScreen.tsx`, `DrawnLook.tsx`, `DrawnPicture.tsx`, `looks.ts`, `mocks/looks.ts`, `stories/looks.stories.tsx`; `ModelScreen.tsx` offers every look and a Render button; `routes.tsx`, `Layout.tsx`.
-- `pyproject.toml`: the `looks` extra of strata-python, from release 1.6.8. `ci.yml`: a software Vulkan driver.
+- `pyproject.toml`: the `looks` extra of strata-python, from release 1.7.1. `ci.yml`: a software Vulkan driver.
 - Takes over the routes of the Blender-painted lamplit draft (never merged).
 - Live view: the large picture on the Looks page and a drawn look on a model page are strata-react's `LookViewer` (WebGPU), with the server's still behind it (`screens/LiveLook.tsx`). It does not play a model's movements. A look's settings are not adjustable yet.
 - The potion shop scene's camera is nearer (2.4).
