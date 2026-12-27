@@ -106,6 +106,16 @@ A model can be drawn in any of the looks of `strata_python.model3d.looks` (lampl
 
 Nothing is drawn inside a request: an undrawn picture answers 202. One worker draws stills and another renders, so a big render does not hold up the small ones; the renderer is dropped after 20 idle seconds so it holds no graphics memory. A graphics driver is needed (on Linux without a card, `mesa-vulkan-drivers` draws in software). Without one, the job fails and says so.
 
+Procedural multi-part buildings and townscapes live in `src/etch/generators/` (built on `strata_python.model3d.{builder,kit,params}` and `strata-taxonomy` world facts, with no `strata-agent` dependency). Every building emits discrete `KHR_physics_rigid_bodies` parts and joints so doors, shutters, signs, clock hands, windmill sails and breakable roofs/walls/chimneys can move or be damaged individually:
+
+```bash
+uv run etch generate building bakery --seed 42 --complexity 4 --animate -o bakery.glb
+uv run etch generate town --preset turn_the_day --layout-out town.json -o town.glb
+uv run etch generate pack --write-pack --out /path/to/buildings-out   # writes buildings.toml (never commits GLBs)
+```
+
+`src/etch/seeds/materials.json` defines 34 materials (including `slate`, `limestone`, `sandstone`, `concrete`, `cobblestone`, `terracotta`, `plaster`, `thatch`, `zinc`, `cedar` and `timber`) with verified Infinigen 2 shader recipes.
+
 ## Sounds
 
 Sounds live in their own library (`sounds`, `sound_decisions`, `sound_requests`), separate from visual `assets` (pictures and 3D models). Each WAV sound belongs to a `strata-taxonomy` concept, a taxonomy-governed `action` (from `GET /api/v1/lists/sound-actions`, e.g. `moo`, `bounce`, `pop`, `merge`, `walk`, `death`), and optional `asset_id`, animation `clip`, timing offset `at`, and variant/style `tags`. Multiple approved takes can coexist; `prefer` chooses the default within the same `(concept, action, asset, clip)`.

@@ -1,0 +1,159 @@
+from __future__ import annotations
+
+import pytest
+from strata_python import colours, materials
+from strata_python.colours import read_glb
+from strata_python.materials import Look
+from strata_python.model3d import gltf
+
+from etch.generators.building import generate_building
+from etch.generators.building_params import (
+    BUILDING_TYPES,
+    DamageParams,
+    modify_building_params,
+    sample_building_params,
+)
+from etch.generators.curated import CURATED_BUILDINGS
+
+
+def test_every_building_type_generates_a_valid_physics_glb() -> None:
+    for idx, btype in enumerate(BUILDING_TYPES):
+        params = sample_building_params(btype, seed=idx + 1, complexity=3)
+        built = generate_building(params)
+        assert built.triangles > 0
+        assert built.width_m > 0.0
+        assert built.height_m > 0.0
+        assert built.depth_m > 0.0
+        assert len(built.physics_parts) >= 1
+        assert built.anchors.stand_spot[1] == 0.0
+
+        doc, _ = read_glb(built.glb)
+        assert "KHR_physics_rigid_bodies" in doc.get("extensionsUsed", [])
+        colours.check_parts(built.parts)
+        recoloured = colours.recolour_glb(built.glb, built.parts, {"walls": "#2255aa"})
+        rdoc, _ = read_glb(recoloured)
+        assert rdoc["materials"]
+
+        slate = Look(name="slate", colour="#334455", metallic=0.0, roughness=0.8)
+        if any(p.id == "roof" for p in built.parts):
+            with_mat = materials.with_materials(built.glb, built.parts, {"roof": slate})
+            mdoc, _ = read_glb(with_mat)
+            assert any(m.get("name") == "slate" for m in mdoc["materials"])
+
+
+def test_complexity_tiers_increase_detail_and_move_clip_exists() -> None:
+    tris = []
+    parts = []
+    for tier in (1, 2, 3, 4, 5):
+        params = sample_building_params("bakery", seed=42, complexity=tier)
+        built = generate_building(params, include_move_clip=(tier == 5))
+        tris.append(built.triangles)
+        parts.append(len(built.physics_parts))
+        if tier == 5:
+            doc, _ = read_glb(built.glb)
+            assert any(a.get("name") == "move" for a in doc.get("animations", []))
+    assert tris[0] < tris[-1]
+    assert parts[0] <= parts[-1]
+
+
+def test_landmarks_expose_joints_and_anchors() -> None:
+    clock = generate_building(sample_building_params("clock_tower", seed=101, complexity=5), include_move_clip=True)
+    assert clock.anchors.clock is not None
+    assert clock.joint_count >= 10
+    cdoc, _ = read_glb(clock.glb)
+    assert any(a.get("name") == "move" for a in cdoc.get("animations", []))
+    assert any("bell" in p.name for p in clock.physics_parts)
+
+    mill = generate_building(sample_building_params("windmill", seed=2323, complexity=5), include_move_clip=True)
+    assert any("windmill_sails" in p.name for p in mill.physics_parts)
+    assert mill.joint_count >= 3
+
+    church = generate_building(sample_building_params("church", seed=2121, complexity=5))
+    assert church.anchors.clock is not None
+
+    lh = generate_building(sample_building_params("lighthouse", seed=2424, complexity=5))
+    assert lh.height_m > 12.0
+
+    castle = generate_building(sample_building_params("castle", seed=2525, complexity=5))
+    assert any("turret" in p.name for p in castle.physics_parts)
+
+    bandstand = generate_building(sample_building_params("bandstand", seed=1010, complexity=4))
+    assert bandstand.triangles > 100
+
+    stall = generate_building(sample_building_params("market_stall", seed=909, complexity=4))
+    assert stall.triangles > 100
+
+
+def test_dependencies_and_damage_modify_buildings_cleanly() -> None:
+    base = sample_building_params("cottage", seed=1313, complexity=5)
+    thatch = modify_building_params(base, {"materials": {"roof": "thatch"}, "roof": {"pitch_deg": 20.0}})
+    assert thatch.roof.pitch_deg >= 46.0
+
+    flat = modify_building_params(base, {"roof": {"style": "flat", "dormer_count": 3}})
+    assert flat.roof.pitch_deg == 0.0
+    assert flat.roof.dormer_count == 0
+    assert flat.roof.parapet is True
+
+    concrete = modify_building_params(base, {"materials": {"wall": "concrete"}, "detail": {"timber_frame": True}})
+    assert concrete.detail.timber_frame is False
+
+    tiny_door = modify_building_params(base, {"entrance": {"height_m": 2.0}, "massing": {"ground_floor_height_m": 2.3}})
+    assert tiny_door.massing.ground_floor_height_m >= tiny_door.entrance.height_m + 0.35
+
+    intact = generate_building(base)
+    damaged_params = modify_building_params(
+        base,
+        {"damage": DamageParams(level=0.75, missing_parts=("roof_main", "awning"), seed=9).model_dump(mode="python")},
+    )
+    damaged = generate_building(damaged_params)
+    assert damaged.triangles < intact.triangles
+    # Dropped roof must not leave floating dormers attached to an empty roof_main node.
+    assert not any("dormer" in p.name for p in damaged.physics_parts)
+
+    # Also verify non-zero damage without explicitly missing roof_main keeps valid GLB.
+    mid = generate_building(modify_building_params(base, {"damage": {"level": 0.45, "seed": 3}}))
+    assert mid.triangles > 0
+
+    slate_ov = modify_building_params(base, {"materials": {"roof": "slate"}})
+    assert slate_ov.materials.roof_colour != base.materials.roof_colour
+
+
+def test_overrides_and_seeded_determinism() -> None:
+    a = sample_building_params("bakery", seed=77, complexity="ornate")
+    b = sample_building_params("bakery", seed=77, complexity=4)
+    assert a == b
+    assert generate_building(a).glb == generate_building(b).glb
+
+    l_shape = sample_building_params(
+        "house",
+        seed=5,
+        complexity=4,
+        overrides={"massing": {"footprint": "l_shape"}, "roof": {"style": "gambrel", "axis": "z"}},
+    )
+    built = generate_building(l_shape)
+    assert any(p.name == "wing" for p in built.physics_parts)
+
+    shed_roof = sample_building_params(
+        "shed",
+        seed=2,
+        complexity=3,
+        overrides={"roof": {"style": "shed", "axis": "x"}},
+    )
+    assert generate_building(shed_roof).triangles > 0
+
+    with pytest.raises(ValueError, match="Complexity"):
+        sample_building_params("house", complexity=9)
+
+
+def test_curated_building_glb_bounds_match_reported_height() -> None:
+    for preset in CURATED_BUILDINGS:
+        params = sample_building_params(
+            preset.building_type,
+            seed=preset.seed,
+            complexity=preset.complexity,
+            style_region=preset.style_region,
+            overrides=preset.overrides,
+        )
+        built = generate_building(params)
+        parsed = gltf.Glb(built.glb)
+        assert parsed.bounds[1][1] == pytest.approx(built.height_m, abs=0.05)
