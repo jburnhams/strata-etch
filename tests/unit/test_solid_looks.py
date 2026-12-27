@@ -233,3 +233,17 @@ def test_each_kind_has_a_worker_while_the_app_serves(db_env: str, monkeypatch: p
     with TestClient(server_app.run_renders(server_app.create_app())):
         pass
     assert ran == ["start", "start", "stop", "stop"]
+
+
+def test_the_jobs_route_says_what_is_being_drawn(client: TestClient, walker: int):
+    def running() -> list[dict[str, Any]]:
+        return client.get("/api/jobs?state=running").json()["items"]
+
+    assert running() == []
+    client.get(f"/api/models/{walker}/still.png?look=lamplit&size=64")  # waits its turn: not running yet
+    assert running() == []
+    client.post(f"/api/models/{walker}/render?look=lamplit&size=1024")
+    jobs = looks.queue(database(client.app).engine())  # type: ignore[arg-type]
+    assert jobs.claim([looks.STILL]) is not None
+    assert jobs.claim([looks.RENDER]) is not None
+    assert sorted(job["kind"] for job in running()) == [looks.RENDER, looks.STILL]
