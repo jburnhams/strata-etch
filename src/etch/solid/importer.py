@@ -92,7 +92,7 @@ class ImportResult(ApiModel):
     skipped: list[str]
 
 
-def packs(*, from_taxonomy: bool = False) -> dict[str, Manifest]:
+def packs(*, from_taxonomy: bool = True) -> dict[str, Manifest]:
     """The packs the library knows, by slug."""
     folder = resources.files("etch.solid") / "packs"
     found = {p.name.removesuffix(".toml"): p for p in folder.iterdir() if p.name.endswith(".toml")}

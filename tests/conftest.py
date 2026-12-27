@@ -114,6 +114,8 @@ class TestTaxonomy(MemoryTaxonomy):
                     return self._answer({"version": book.version, "concepts": [asdict(c) for c in book.concepts]})
                 if path == "/api/v1/materials":
                     return self._answer([asdict(m) for m in memory.materials()])
+                if path == "/api/v1/colours":
+                    return self._answer([asdict(c) for c in memory.colours()])
                 if path == "/api/v1/places":
                     return self._answer([asdict(p) for p in memory.places()])
                 if path.startswith("/api/v1/lists/"):
@@ -180,17 +182,20 @@ class TestTaxonomy(MemoryTaxonomy):
 @pytest.fixture(autouse=True)
 def taxonomy(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestTaxonomy]:
     """An empty strata-taxonomy for each test, in this process and over HTTP for a command run as a subprocess."""
+    from etch import colours
     from etch.words import VOCABULARY, reset_sound_actions_cache
 
     memory = TestTaxonomy()
     before = VOCABULARY.client
     VOCABULARY.use(memory)
     reset_sound_actions_cache()
+    colours.clear_names_cache()
     with memory.serve() as url:
         monkeypatch.setenv("STRATA_TAXONOMY_URL", url)
         yield memory
     VOCABULARY.use(before)
     reset_sound_actions_cache()
+    colours.clear_names_cache()
 
 
 @pytest.fixture

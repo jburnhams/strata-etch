@@ -1182,6 +1182,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     tn.add_argument("--json", action="store_true")
     tn.set_defaults(fn=cmd_taxonomy_missing)
 
+    def cmd_shows_check(args: argparse.Namespace) -> int:
+        with db.session() as s:
+            issues = colours.check_shows(s)
+        if args.json:
+            print(json.dumps({"issues": issues, "count": len(issues)}, indent=2))
+        elif not issues:
+            print("All recorded picture shows facts match strata-taxonomy colours and scene states.")
+        else:
+            for item in issues:
+                print(f"picture {item['picture_id']} ({item['concept']}): {item['issue']}")
+        return 1 if args.strict and issues else 0
+
+    sc = sub.add_parser("shows-check", help="validate picture shows colours against strata-taxonomy and scene states")
+    sc.add_argument("--strict", action="store_true", help="exit 1 if any issue is found")
+    sc.add_argument("--json", action="store_true")
+    sc.set_defaults(fn=cmd_shows_check)
+
     add_sound_commands(sub)
     add_model_commands(sub)
     shared.add_set(sub, settings.SETTINGS)
