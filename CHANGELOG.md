@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28: materials show their surface, and have a page
+
+Asked: materials showed no detail on the review page, and there was no materials page. The preview was a ball drawn from colour, metalness and roughness only.
+
+- `src/etch/materials.py`: `ball` (a sphere with the look's surface baked on) and `ball_picture` (a still of it) replace the flat `swatch`.
+- `src/etch/solid/api.py`: `GET /api/materials?status=`, `/api/materials/{id}/ball.glb` and `ball.png`; `swatch.svg` is gone.
+- `src/etch/review.py`: a material is reviewed as a `surface`, turned round in the browser.
+- **new** `web/src/screens/MaterialsScreen.tsx`, `MaterialBall.tsx`; `ReviewQueue.tsx`, the routes, nav and mocks. The first view of an Infinigen surface bakes it, so it takes a while.
+- `src/etch/solid/ahead.py`: every ball not yet drawn is queued at start and every five minutes, so the pages show pictures made ahead. The page filters by status, family and words.
+- `tests/unit/test_materials.py`, **new** `web/tests/integration/MaterialsScreen.test.tsx`.
+
 ## 2026-12-28 (ground, sea and sky models; birds)
 
 **Fuller houses.** Asked: improve the house models, keeping their design.

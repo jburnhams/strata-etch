@@ -3,8 +3,11 @@
 Which materials there are, and their names and families, are strata-taxonomy's; a look holds only its concept's id and
 the factors a part is drawn with (`strata_python.materials`). One is offered once a person has approved it."""
 
+import hashlib
 import json
+import os
 from collections.abc import Callable, Mapping
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Literal
 
@@ -13,6 +16,10 @@ from sqlalchemy.orm import Session
 from strata_python import colours, materials
 from strata_python.clients.taxonomy import Material
 from strata_python.contracts import ApiModel
+from strata_python.files import write_bytes_atomic
+from strata_python.model3d import still
+from strata_python.model3d.builder import MaterialSpec, SceneBuilder
+from strata_python.model3d.gltf import Glb
 
 from etch import settings, textures
 from etch.colours import names, names_for, parts_of
@@ -101,22 +108,86 @@ def set_status(db: Session, look_id: int, status: Status) -> None:
     db.commit()
 
 
-def swatch(db: Session, look_id: int) -> str:
-    """A ball of the material, for a person to judge it by: a tighter, brighter highlight the smoother it is."""
+BALL = "etch-bake-ball"  # the ball's one material, named so the baker finds it
+BALL_SIZE = 512  # pixels of surface on a ball turned round in the browser
+PICTURE_BALL_SIZE = 256  # and behind a still of it, drawn smaller than that
+
+
+def _ball() -> bytes:
+    """A plain ball a metre across, so grain is seen at about the size it would be on a piece of furniture."""
+    scene = SceneBuilder()
+    scene.define_material(MaterialSpec(BALL, "#ffffff", roughness=0.5))
+    scene.mesh(scene.add_node(BALL), BALL).add_sphere(
+        (0.0, 0.5, 0.0), 0.5, segments=32, rings=24, smooth=True, uv_scale=1.0
+    )
+    scene.ground_and_center()
+    return scene.to_glb(physics_static=False)
+
+
+@dataclass(frozen=True)
+class Surfaced:
+    """What a ball of one look is made from: plain values, so a job in another process can be handed them."""
+
+    colour: str
+    metallic: float
+    roughness: float
+    recipe: str | None
+
+
+def surfaced(look: MaterialLook) -> Surfaced:
+    return Surfaced(look.colour, look.metallic, look.roughness, look.recipe)
+
+
+def _ball_glb(of: Surfaced, size: int) -> bytes:
+    if of.recipe is None:
+        plain = materials.Look(name=BALL, colour=of.colour, metallic=of.metallic, roughness=of.roughness)
+        return materials.with_material(_ball(), plain)
+    with open(textures.bake(_ball(), {BALL: of.recipe}, size), "rb") as f:
+        return f.read()
+
+
+def picture_path(of: Surfaced) -> str:
+    """Where the still of this ball is kept, named by everything it is drawn from."""
+    drawn_from = [asdict(of), PICTURE_BALL_SIZE, textures.VERSION, still.VERSION]
+    digest = hashlib.sha256(json.dumps(drawn_from, sort_keys=True).encode()).hexdigest()
+    return os.path.join(settings.stills(), "balls", f"{digest}.png")
+
+
+def draw_ball(of: Surfaced) -> str:
+    """Bake and draw what a person is shown of a look (the still for a list, the surface for turning round), unless
+    it is kept already. The still's path."""
+    if of.recipe is not None:
+        textures.bake(_ball(), {BALL: of.recipe}, BALL_SIZE)
+    path = picture_path(of)
+    if not os.path.isfile(path):
+        write_bytes_atomic(path, still.draw(Glb(_ball_glb(of, PICTURE_BALL_SIZE))))
+    return path
+
+
+def can_draw(of: Surfaced) -> bool:
+    return of.recipe is None or _can_bake(of.recipe)
+
+
+def _held(db: Session, look_id: int) -> Surfaced:
     look = db.get(MaterialLook, look_id)
     if look is None:
         raise KeyError(f"There is no material look {look_id}.")
-    shine, size = 1 - look.roughness * 0.8, 0.15 + look.roughness * 0.6
-    edge = 0.75 if look.metallic else 0.35
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>'
-        f'<radialGradient id="s" cx="0.35" cy="0.3" r="{size:.2f}"><stop offset="0" stop-color="#fff" '
-        f'stop-opacity="{shine:.2f}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-        '<radialGradient id="d" cx="0.4" cy="0.35" r="0.7"><stop offset="0.5" stop-color="#000" stop-opacity="0"/>'
-        f'<stop offset="1" stop-color="#000" stop-opacity="{edge}"/></radialGradient></defs>'
-        f'<circle cx="50" cy="50" r="46" fill="{look.colour}"/><circle cx="50" cy="50" r="46" fill="url(#d)"/>'
-        '<circle cx="50" cy="50" r="46" fill="url(#s)"/></svg>'
-    )
+    of = surfaced(look)
+    # A bake takes seconds to minutes, and Postgres drops a connection left idle in a transaction.
+    db.commit()
+    return of
+
+
+def ball(db: Session, look_id: int) -> bytes:
+    """A ball of the material as a model, with its surface baked on, for a person to judge it by. A look with no
+    surface is its plain colour, metalness and roughness."""
+    return _ball_glb(_held(db, look_id), BALL_SIZE)
+
+
+def ball_picture(db: Session, look_id: int) -> bytes:
+    """The still of `ball`: drawn ahead (`solid/ahead.py`), or now if that has not reached it."""
+    with open(draw_ball(_held(db, look_id)), "rb") as f:
+        return f.read()
 
 
 class PartChoice(ApiModel):

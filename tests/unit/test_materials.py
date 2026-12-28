@@ -1,13 +1,18 @@
+import io
 import json
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
+from sqlalchemy import Engine, select
 from strata_python.clients.taxonomy import Material
 from strata_python.colours import read_glb
 from strata_python.materials import Look
 
 from etch import cli, db, materials
+from etch.models import MaterialLook
+from etch.solid import ahead
 from etch.words import VOCABULARY
 from tests.conftest import TestTaxonomy
 from tests.unit.test_colours import BODY, _flat_cars
@@ -133,8 +138,12 @@ def test_a_candidate_look_waits_on_the_review_page_and_is_decided_there(
     assert kinds["materials"] == 2
     items = client.get("/api/review/materials").json()["items"]
     assert [i["title"] for i in items] == ["oak", "steel"]
-    assert client.get(items[0]["src"]).text.startswith("<svg")
-    assert client.get("/api/materials/999/swatch.svg").status_code == 404
+    assert items[0]["preview"] == "surface"
+    assert "etch-bake-ball" in [m["name"] for m in read_glb(client.get(items[0]["src"]).content)[0]["materials"]]
+    picture = client.get(f"/api/materials/{first}/ball.png")
+    assert picture.content.startswith(b"\x89PNG")
+    assert [o["id"] for o in client.get("/api/materials", params={"status": "candidate"}).json()] == [second, first]
+    assert client.get("/api/materials/999/ball.glb").status_code == 404
     client.post(f"/api/review/materials/{first}", json={"action": "approve"}).raise_for_status()
     client.post(f"/api/review/materials/{second}", json={"action": "reject"}).raise_for_status()
     assert [o["name"] for o in client.get("/api/v1/materials").json()] == ["oak"]
@@ -192,3 +201,47 @@ def test_loading_matches_a_seed_name_to_the_taxonomy_name_ending_in_material(
             (902, "steel"),
             (901, "oak material"),
         ]
+
+
+def test_a_ball_shows_the_surface_not_just_the_colour(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("ETCH_INFINIGEN_PYTHON", raising=False)
+    file = _known(taxonomy, tmp_path)
+    rows = json.loads(file.read_text(encoding="utf-8"))
+    rows[0]["recipe"] = "procedural:wood_planks"
+    file.write_text(json.dumps(rows), encoding="utf-8")
+    with db.session() as s:
+        first, _ = materials.load(s, file)
+    ball = read_glb(client.get(f"/api/materials/{first}/ball.glb").content)[0]
+    assert "baseColorTexture" in ball["materials"][0]["pbrMetallicRoughness"]
+    assert "normalTexture" in ball["materials"][0]
+    with Image.open(io.BytesIO(client.get(f"/api/materials/{first}/ball.png").content)) as drawn:
+        # A plain ball under a smooth light has a few thousand colours at most; grain has many more.
+        assert len(set(drawn.convert("RGB").get_flattened_data())) > 5000
+
+
+def test_balls_are_drawn_ahead_in_the_background(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("ETCH_INFINIGEN_PYTHON", raising=False)
+    file = _known(taxonomy, tmp_path)
+    rows = json.loads(file.read_text(encoding="utf-8"))
+    rows[0]["recipe"] = "procedural:wood_planks"
+    rows[1]["recipe"] = "base_materials.metal:metal_plain_preset"  # no Infinigen here, so not queued
+    file.write_text(json.dumps(rows), encoding="utf-8")
+    with db.session() as s:
+        materials.load(s, file)
+        engine = s.get_bind()
+        assert isinstance(engine, Engine)
+        ahead.sweep(engine)
+        ahead.sweep(engine)  # asked once
+        jobs = ahead.queue(engine)
+        assert [t.kind for t in jobs.page(limit=50).items].count(ahead.BALL) == 1
+        assert jobs.step({ahead.BALL: ahead.run_ball}) is not None
+        assert jobs.step({ahead.BALL: ahead.run_ball}) is None
+        first = s.scalars(select(MaterialLook).order_by(MaterialLook.id)).first()
+        assert first is not None
+        assert Path(materials.picture_path(materials.surfaced(first))).read_bytes().startswith(b"\x89PNG")
+        ahead.sweep(engine)  # drawn, so not asked again
+        assert [t.kind for t in jobs.page(limit=50).items].count(ahead.BALL) == 1
