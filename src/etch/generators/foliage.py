@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from strata_python.files import write_text_atomic
+from strata_python.film_looks import linear_to_srgb
 from strata_python.model3d import gltf
 from strata_python.model3d.builder import MaterialSpec, SceneBuilder
 
@@ -302,7 +303,7 @@ def _petal(t: float, c: float) -> tuple[Tone, float]:
 def _spray(
     scene: Canvas,
     node: str,
-    materials: tuple[str, str, str],
+    materials: tuple[tuple[str, ...], str, str],
     seed: int,
     leaves: int,
     long: float,
@@ -310,7 +311,7 @@ def _spray(
 ) -> list[tuple[str, Vec]]:
     """A twig with leaves set up it in turn and one at its end. Each leaf is its own node, pivoting where its stalk
     joins the twig, so it can move by itself: gives back each one's node and the way it points."""
-    leaf, vein, wood = materials
+    groups, vein, wood = materials
     rng = random.Random(seed)  # noqa: S311 - a fixed seed, so a part is the same each time
     tint = random.Random(seed + 1)  # noqa: S311 - its own, so shading does not move the leaves
     lean = (rng.uniform(-0.25, 0.25), 1.0, rng.uniform(-0.25, 0.25))
@@ -323,7 +324,18 @@ def _spray(
         along = _unit((math.cos(a), 0.15 + 0.9 * t + rng.uniform(-0.15, 0.25), math.sin(a)))
         size = long * (0.75 + rng.random() * 0.45)
         own = scene.add_node(f"{node}-leaf{k}", parent=node, translation=_mul(lean, long * 0.55 * t))
-        _blade(scene, own, leaf, (0.0, 0.0, 0.0), along, size, shape, vein=vein, stalk=0.16, shade=_shade(tint))
+        _blade(
+            scene,
+            own,
+            groups[k % len(groups)],
+            (0.0, 0.0, 0.0),
+            along,
+            size,
+            shape,
+            vein=vein,
+            stalk=0.16,
+            shade=_shade(tint),
+        )
         grown.append((own, along))
     return grown
 
@@ -365,13 +377,27 @@ def _paint(scene: Canvas, name: str, colour: str, *, rough: float = 0.75, both: 
     return name
 
 
+# A sprig's leaves are dealt into these in turn, all one colour until a caller paints a group another.
+LEAF_GROUPS = ("leaves", "leaves 2", "leaves 3")
+# Materials a caller may repaint; the rest (twigs, stamens, the robin) keep their own colours.
+TINTABLE = (*LEAF_GROUPS, "light leaves", "petals", "berries")
+
+
+def _lit(colour: str, by: float) -> str:
+    return "#" + "".join(f"{min(255, round(int(colour[i : i + 2], 16) * by)):02x}" for i in (1, 3, 5))
+
+
 def leaves(seed: int, count: int, long: float, shape: Blade, colour: str, vein: str) -> Made:
     scene = Canvas()
-    leaf = _paint(scene, "leaves", colour, rough=0.55, both=True)
+    # A hair apart, so the groups differ a little as drawn (and two parts may not claim the same shade).
+    groups = tuple(
+        _paint(scene, n, _lit(colour, by), rough=0.55, both=True)
+        for n, by in zip(LEAF_GROUPS, (1.0, 0.95, 1.05), strict=True)
+    )
     rib = _paint(scene, "veins", vein, rough=0.6)
     wood = _paint(scene, "twig", "#6a5233", rough=0.9)
     scene.add_node("sprig")
-    grown = _spray(scene, "sprig", (leaf, rib, wood), seed, count, long, shape)
+    grown = _spray(scene, "sprig", (groups, rib, wood), seed, count, long, shape)
     sway = tuple(_flutter(n, along, k, twist=0.3, bob=0.18) for k, (n, along) in enumerate(grown))
     rustle = tuple(_flutter(n, along, k, twist=0.55, bob=0.25, beats=2) for k, (n, along) in enumerate(grown))
     clips = (
@@ -703,12 +729,26 @@ _KINDS: tuple[HedgePart, ...] = (
 HEDGE_PARTS: tuple[HedgePart, ...] = _KINDS
 
 
+def _tintable(glb: bytes) -> list[dict[str, Any]]:
+    """One part for each leaf group, petal or berry material. `shaded`: the vertex colours over them are only shading."""
+    doc = gltf.split_glb(glb)[0]
+    parts: list[dict[str, Any]] = []
+    for material in cast("list[dict[str, Any]]", doc["materials"]):
+        name = cast("str", material["name"])
+        if name not in TINTABLE:
+            continue
+        factor = cast("list[float]", material["pbrMetallicRoughness"]["baseColorFactor"])
+        colour = "#" + "".join(f"{round(linear_to_srgb(c) * 255):02x}" for c in factor[:3])
+        part = {"id": name.replace(" ", "-"), "default": colour, "any_colour": True, "shaded": True}
+        parts.append(part | {"materials": [name]} | ({} if parts else {"main": True}))
+    return parts
+
+
 def generate_hedge_part(part: HedgePart) -> tuple[bytes, list[dict[str, Any]]]:
-    """The part's GLB with its clips. Nothing of it is offered for repainting: its shading is vertex colours, which
-    multiply a material's colour, so the library refuses to tint over them."""
+    """The part's GLB with its clips, and what of it can be repainted."""
     made = part.make()
     glb = add_colours(add_clips(made.scene.to_glb(), made.clips), made.scene, made.ambient)
-    return glb, []
+    return glb, _tintable(glb) if part.category == "plant" else []
 
 
 def _toml(value: Any) -> str:

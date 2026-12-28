@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (colour the hedge's leaves in groups)
+
+**The hedge's leaves, petals and berries can be repainted, leaf groups separately.** Asked: named parts to tint each differently.
+
+- `generators/foliage.py`, `solid/packs/hedge.toml`: each sprig's leaves are dealt into three materials, declared as `shaded` parts.
+- `pyproject.toml`: strata-python 1.9.2 (`Part.shaded`).
+
 ## 2026-12-28 (the robin right side out, and leaves that move and differ)
 
 **The hedge's robin looked inside out, and its foliage only swung as one block.** Asked after looking at them on the review page.
