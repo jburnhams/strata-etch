@@ -4,6 +4,10 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-28 (ground, sea and sky models; birds)
 
+**Plants and trees can be repainted.** Asked: vary their colours in Post Island.
+
+- `src/etch/solid/packs/made.toml`: `parts` for the two trees (leaves), the grasses, sprig, clover and fern (leaves), the flowers (petals) and the mushrooms (caps).
+
 **10 more of our own models: puffins, terns, geese, pelicans and parrots, with repaintable feathers.** For Post Island.
 
 - `src/etch/solid/packs/made.toml`: their entries with `parts`, so `?colour=` repaints them; the gull gained `parts` too (scripts: strata-agent `made/models/birds_1.py`).
