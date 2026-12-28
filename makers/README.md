@@ -22,6 +22,9 @@ Shared procedural 3D builders for `strata-etch` packs (`animals` and `theatre`).
   toadstool basket), still models in `src/etch/solid/packs/treats.toml`, each waiting for a person.
 - `theatre.py`: `theatre-stage.glb` (animated opening curtain clip `open`), `theatre-audience.glb` (7-viewer MST3K
   silhouette row with `idle`, `applause`, `boo` clips), `theatre-tomato.glb`, and `theatre-chair.glb`.
+- `freight*.py`: Freight Shift's depot: `freight_cargo.py` (cargo on exact footprints), `freight_depot.py` (the van, in
+  one-square pieces; its docstring says how they assemble) and `freight_marlow.py` (Marlow and the folding rule).
+  `freight.py` gathers them into `src/etch/solid/packs/freight.toml`; cargo and depot need no Blender.
 - `build.py`: Builds GLBs, validates every entry's `parts` via `recolour_glb`, and generates
   `src/etch/solid/packs/{animals,theatre}.toml` with `--write-packs`.
 
@@ -34,4 +37,5 @@ uv run --python 3.13 --with bpy --with numpy --with scikit-image \
 STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import animals --folder /tmp/etch-3d-build
 STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import theatre --folder /tmp/etch-3d-build
 STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import treats --folder /tmp/etch-3d-build
+STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import freight --folder /tmp/etch-3d-build
 ```

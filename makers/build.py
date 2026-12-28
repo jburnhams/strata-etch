@@ -17,6 +17,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from animals import ALL_ANIMALS, HEADGEAR_ANIMALS, build_animal, parts_of  # noqa: E402
+from freight import build_freight  # noqa: E402
+from freight import entries as freight_entries  # noqa: E402
 from theatre import THEATRE_BUILDERS, theatre_parts  # noqa: E402
 from treats import TREATS, build_treat  # noqa: E402
 
@@ -152,7 +154,9 @@ def _validate_glb_parts(glb_path: Path, part_dicts: list[dict]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build procedural 3D animal and theatre GLBs.")
     parser.add_argument("--out", type=Path, required=True, help="Output folder for generated GLBs.")
-    parser.add_argument("--write-packs", action="store_true", help="Write the animals, theatre and treats manifests.")
+    parser.add_argument(
+        "--write-packs", action="store_true", help="Write the animals, theatre, treats and freight manifests."
+    )
     parser.add_argument("--only", nargs="*", help="Build only specific file stems (e.g. bear-standing theatre-stage).")
     args = parser.parse_args()
 
@@ -163,6 +167,7 @@ def main() -> None:
         _write_manifest(PACKS_DIR / "animals.toml", "Rigged standing animals", animals_entries)
         _write_manifest(PACKS_DIR / "theatre.toml", "Silly Theatre stage & props", theatre_entries)
         _write_manifest(PACKS_DIR / "treats.toml", "Treasure Maze treats", treat_entries(), review=True)
+        _write_manifest(PACKS_DIR / "freight.toml", "Freight Shift depot", freight_entries(), review=True)
 
     only = set(args.only or ())
     for entry in animals_entries:
@@ -193,6 +198,15 @@ def main() -> None:
         target = out / f"{stem}.glb"
         tris = build_treat(stem.removeprefix("treat-"), target)
         _slim(target)
+        print(f"MADE {stem}.glb ({tris} tris, {target.stat().st_size // 1024} KB)")
+
+    for entry in freight_entries():
+        stem = entry["file"]
+        if only and stem not in only:
+            continue
+        target = out / f"{stem}.glb"
+        tris = build_freight(stem, target)
+        _validate_glb_parts(target, entry.get("parts", []))
         print(f"MADE {stem}.glb ({tris} tris, {target.stat().st_size // 1024} KB)")
 
 

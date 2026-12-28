@@ -2,6 +2,18 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (Freight Shift's depot models)
+
+**Models for the first Freight Shift job.** Asked: start on the Freight Shift spec, making new models with the generator
+code and the existing materials.
+
+- **new** `makers/freight_cargo.py`: 16 pieces of cargo, each on a base that is exactly its footprint.
+- **new** `makers/freight_depot.py`: a removal van assembled from one-square pieces for any floor from 2x1 to 4x3, and the depot.
+- **new** `makers/freight_marlow.py`: Marlow the pangolin on the standing animals' bones, and the folding rule.
+- **new** `makers/freight.py`, `src/etch/solid/packs/freight.toml`: the pack, each model waiting for a person.
+- `makers/build.py`, `makers/README.md`: build and import the pack.
+- **new** `tests/unit/test_makers_freight.py`; `tests/unit/test_solid_importer.py`: the new pack.
+
 ## 2026-12-28 (icing look)
 
 **The icing look.** Asked: put Cube Cakes and the icing look live.
