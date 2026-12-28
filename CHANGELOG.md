@@ -13,6 +13,14 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - **new** `src/etch/solid/packs/hedge.toml` (written by the generator; every model waits for a person), `tests/unit/test_generators_foliage.py`.
 - `generators/cli.py`: `etch generate hedge-pack`. `README.md`, `docs/overview.md`, `tests/unit/test_solid_importer.py`: the new pack.
 
+## 2026-12-28 (baked surfaces in patches, and granite)
+
+A textured ball came out as a patchwork of triangles, and the three granites did not bake.
+
+- `src/etch/bake_worker.py`: join corners that sit together before unwrapping (the ball gives each triangle its own, so each became an island of a few pixels); make a material of a preset that returns the shader's parts.
+- `src/etch/textures.py`: `VERSION` 3, so what is kept is baked again.
+- `tests/unit/test_textures.py`: bakes a granite with the real baker.
+
 ## 2026-12-28: materials show their surface, and have a page
 
 Asked: materials showed no detail on the review page, and there was no materials page. The preview was a ball drawn from colour, metalness and roughness only.

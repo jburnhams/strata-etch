@@ -191,6 +191,12 @@ def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.M
     unwraps = {m["pbrMetallicRoughness"]["baseColorTexture"].get("texCoord", 0) for m in both}
     assert len(unwraps) == 2
 
+    # A granite preset is shaped differently from the others, and is baked on the part asked for too.
+    top, side = drawn({"top": "base_materials.granite:granite_sandy_preset"})
+    assert top["name"] == "granite_sandy_preset"
+    assert "baseColorTexture" in top["pbrMetallicRoughness"]
+    assert "baseColorTexture" not in side.get("pbrMetallicRoughness", {})
+
 
 def _box() -> bytes:
     """A square with two materials, one per triangle."""
