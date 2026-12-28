@@ -3494,7 +3494,7 @@ export interface components {
              * Backend
              * @enum {string}
              */
-            backend: "procedural" | "infinigen" | "plain";
+            backend: "procedural" | "scanned" | "infinigen" | "plain";
             /** Colour */
             colour: string;
             /** Concept Id */
@@ -3504,6 +3504,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Credit */
+            credit: string | null;
             /** Family */
             family: string;
             /** Id */

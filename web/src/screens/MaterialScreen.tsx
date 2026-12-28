@@ -100,6 +100,7 @@ function MaterialView({ m }: { m: MaterialDetail }) {
               { term: 'Roughness', value: format.decimal(m.roughness) },
               { term: 'Surface', value: backendWords[m.backend] },
               { term: 'Recipe', value: m.recipe },
+              ...(m.credit ? [{ term: 'Scanned from', value: m.credit }] : []),
               { term: 'Added', value: format.dateTime(m.created_at) },
             ]}
           />

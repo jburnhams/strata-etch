@@ -359,3 +359,24 @@ def test_parts_that_only_tint_leave_the_whole_model_to_be_drawn_in_a_material(
     assert [p["id"] for p in offered] == ["body", ""]
     got = client.get("/api/models/3/model.glb?material=steel")
     assert got.headers["X-Etch-Colours"] == "material.all=steel"
+
+
+def test_a_scanned_surface_is_a_look_of_its_own_beside_the_drawn_one(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path
+) -> None:
+    file = _known(taxonomy, tmp_path)
+    rows = json.loads(file.read_text(encoding="utf-8"))
+    rows[0]["recipe"] = "procedural:wood_grain"
+    file.write_text(json.dumps(rows), encoding="utf-8")
+    scanned = tmp_path / "scanned.json"
+    scanned.write_text(json.dumps([{**rows[0], "recipe": "scanned:oak"}]), encoding="utf-8")
+    with db.session() as s:
+        drawn = materials.load(s, file)[0]
+        materials.set_status(s, drawn, "approved")
+        [added] = materials.load(s, scanned)
+        assert materials.load(s, scanned) == []
+        assert materials.detail(s, drawn).recipe == "procedural:wood_grain"
+        assert materials.detail(s, drawn).status == "approved"
+        found = materials.detail(s, added)
+        assert (found.status, found.backend) == ("candidate", "scanned")
+        assert found.credit == "https://polyhaven.com/a/oak_veneer_01 (CC0-1.0)"

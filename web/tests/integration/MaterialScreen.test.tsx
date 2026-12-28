@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vite-plus/test'
-import { materialDecisionFails } from '../../src/mocks/materials/handlers'
+import { materialDecisionFails, materialMock } from '../../src/mocks/materials/handlers'
 import { openApp, screen, waitFor } from '../utils/render'
 import { server } from '../utils/server'
 
@@ -19,6 +19,13 @@ describe('Material detail screen', () => {
       'href',
       expect.stringContaining('/api/materials/1/swatch.png'),
     )
+  })
+
+  it('says where a scanned surface came from', async () => {
+    const credit = 'https://example.org/a/oak (CC0-1.0)'
+    server.use(http.get('*/api/materials/:id', () => HttpResponse.json({ ...materialMock.items[0], backend: 'scanned', credit })))
+    openApp('/materials/1')
+    expect(await screen.findByText(credit)).toBeInTheDocument()
   })
 
   it('approves, reopens, and rejects a material and surfaces server failures', async () => {

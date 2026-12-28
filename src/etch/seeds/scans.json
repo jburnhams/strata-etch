@@ -1,0 +1,35 @@
+{
+ "oak": {
+  "source": "https://polyhaven.com/a/oak_veneer_01", "licence": "CC0-1.0",
+  "colour": ["https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_diff_1k.jpg", "c14681f72f59f17bff568cae7a837641443b607b899f0c279cd64a5638f877a7"],
+  "normal": ["https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_nor_gl_1k.jpg", "1297acf7b4476d5ccd83cc8b27be96aa6110f7a9c3a40be0bd767bf81b17db01"],
+  "roughness": ["https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_rough_1k.jpg", "ca2af5649b628ef05f196793d68cdca874c12ceb6e9ae566976546d9dd5a2604"]
+ },
+ "pine": {
+  "source": "https://polyhaven.com/a/coated_pine_02", "licence": "CC0-1.0",
+  "colour": ["https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coated_pine_02/coated_pine_02_diff_1k.jpg", "ffce972266e7ab82446be3ceeb753789be8fad2080e0af27daec9983419ddcb3"],
+  "normal": ["https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coated_pine_02/coated_pine_02_nor_gl_1k.jpg", "d308e76534240387dfff61091453cdc16f5cf62edaf7e04f13014cde46aee73e"],
+  "roughness": ["https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coated_pine_02/coated_pine_02_rough_1k.jpg", "0cf0ed856e7fe9added2347a6d442214cfc6677058dae6d85cf29a870c477a06"]
+ },
+ "plywood": {
+  "source": "https://polyhaven.com/a/plywood", "licence": "CC0-1.0", "repeat": 2, "tint": "#caa56c",
+  "colour": ["https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_diff_1k.jpg", "800905650fc6cab2fe7c77c41851f8ea89669f1287ad5ce67c48f435654c0af8"],
+  "normal": ["https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_nor_gl_1k.jpg", "a0d8459eb2586435790225440319586775c9b7dff8441062e077501fd0811e53"],
+  "roughness": ["https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_rough_1k.jpg", "c4600551fa90bf1222de07b5d92e09456501f0449a4f315c203770bfcbd97aaf"]
+ },
+ "birch": {
+  "source": "https://ambientcg.com/a/Wood090A", "licence": "CC0-1.0",
+  "zip": ["https://ambientcg.com/get?file=Wood090A_1K-JPG.zip", "bb01c66af32d6b189aea56d6c4e533555038032c335f784241adca656138e245"],
+  "colour": "Wood090A_1K-JPG_Color.jpg", "normal": "Wood090A_1K-JPG_NormalGL.jpg", "roughness": "Wood090A_1K-JPG_Roughness.jpg"
+ },
+ "wool": {
+  "source": "https://ambientcg.com/a/Fabric019", "licence": "CC0-1.0", "crop": 0.5, "tint": "#d8cfc0",
+  "zip": ["https://ambientcg.com/get?file=Fabric019_1K-JPG.zip", "a6a9310516750214fc4e3e9e05269035d76670223c45d7810f3d89ad67b46562"],
+  "colour": "Fabric019_1K-JPG_Color.jpg", "normal": "Fabric019_1K-JPG_NormalGL.jpg", "roughness": "Fabric019_1K-JPG_Roughness.jpg"
+ },
+ "leather": {
+  "source": "https://ambientcg.com/a/Leather030", "licence": "CC0-1.0", "crop": 0.5, "tint": "#7a4a2b",
+  "zip": ["https://ambientcg.com/get?file=Leather030_1K-JPG.zip", "0cdd772843bcaefb15fcec99b49c8d6436ab2f1535f39bf3a00ae65bc1e2aa06"],
+  "colour": "Leather030_1K-JPG_Color.jpg", "normal": "Leather030_1K-JPG_NormalGL.jpg", "roughness": "Leather030_1K-JPG_Roughness.jpg"
+ }
+}

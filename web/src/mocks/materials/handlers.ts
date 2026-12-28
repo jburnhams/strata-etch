@@ -16,6 +16,7 @@ const INITIAL: MaterialDetail[] = [
     textured: true,
     recipe: 'procedural:brick',
     backend: 'procedural',
+    credit: null,
     created_at: '2026-12-27T10:00:00Z',
   },
   {
@@ -30,6 +31,7 @@ const INITIAL: MaterialDetail[] = [
     textured: true,
     recipe: 'composites.wood_planks:wood_planks_brown_preset',
     backend: 'infinigen',
+    credit: null,
     created_at: '2026-12-26T10:00:00Z',
   },
   {
@@ -44,6 +46,7 @@ const INITIAL: MaterialDetail[] = [
     textured: true,
     recipe: 'procedural:asphalt',
     backend: 'procedural',
+    credit: null,
     created_at: '2026-12-27T12:00:00Z',
   },
   {
@@ -58,6 +61,7 @@ const INITIAL: MaterialDetail[] = [
     textured: false,
     recipe: null,
     backend: 'plain',
+    credit: null,
     created_at: '2026-12-25T10:00:00Z',
   },
 ]
@@ -77,7 +81,7 @@ const PIXEL = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ
   c.charCodeAt(0),
 )
 
-const toOffer = ({ recipe: _r, backend: _b, created_at: _c, ...offer }: MaterialDetail): MaterialOffer => offer
+const toOffer = ({ recipe: _r, backend: _b, created_at: _c, credit: _d, ...offer }: MaterialDetail): MaterialOffer => offer
 
 function facetsOf(list: MaterialDetail[]): MaterialFacets {
   const familiesByStatus: Record<string, Record<string, number>> = { approved: {}, candidate: {}, rejected: {} }
