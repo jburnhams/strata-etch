@@ -4,7 +4,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from strata_python.model3d import gltf
+from strata_python.model3d import detail, gltf
 
 from etch.cli import main
 from etch.generators import foliage
@@ -20,20 +20,15 @@ def built() -> dict[str, bytes]:
     return {part.file: glb for part, glb in foliage.build_hedge_pack()}
 
 
-def _triangles(glb: bytes) -> int:
-    doc = _doc(glb)
-    return sum(doc["accessors"][p["indices"]]["count"] // 3 for mesh in doc["meshes"] for p in mesh["primitives"])
-
-
-def test_every_part_has_clips_and_a_far_form_that_costs_a_fraction(built: dict[str, bytes]) -> None:
-    near = [part for part in foliage.HEDGE_PARTS if not part.file.endswith("-far")]
-    assert len(built) == 2 * len(near)
-    for part in near:
-        close, far = built[part.file], built[f"{part.file}-far"]
-        assert _triangles(far) < _triangles(close) / 2, part.file
-        clips = [a["name"] for a in _doc(close)["animations"]]
+def test_every_part_has_clips_and_the_library_can_make_lighter_copies_of_it(built: dict[str, bytes]) -> None:
+    assert len(built) == len(foliage.HEDGE_PARTS)
+    for name, glb in built.items():
+        assert detail.plain(_doc(glb)), name
+        low = detail.lighten(glb, "low")
+        assert gltf.Glb(low).triangles < gltf.Glb(glb).triangles * 0.7, name
+        clips = [a["name"] for a in _doc(glb)["animations"]]
         assert clips
-        assert clips == [a["name"] for a in _doc(far)["animations"]]
+        assert [a["name"] for a in _doc(low)["animations"]] == clips
     assert [a["name"] for a in _doc(built["robin"])["animations"]] == ["hop", "peck", "flap", "look"]
 
 
@@ -63,5 +58,5 @@ def test_the_written_pack_is_the_committed_one_and_waits_for_a_person(tmp_path: 
 
 def test_the_command_writes_the_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["generate", "hedge-pack", "-o", str(tmp_path)]) == 0
-    assert "16 hedge part(s) generated" in capsys.readouterr().out
+    assert "8 hedge part(s) generated" in capsys.readouterr().out
     assert (tmp_path / "robin.glb").exists()
