@@ -46,7 +46,9 @@ describe('materials helpers', () => {
     expect(describeMaterial({ name: 'steel', status: 'approved', textured: false })).toBe('Apps may ask for “steel” as plain PBR factors.')
     expect(describeMaterial({ name: 'asphalt', status: 'candidate', textured: true })).toContain('No one has decided')
     expect(describeMaterial({ name: 'plain metal', status: 'rejected', textured: false })).toContain('rejected')
-    expect(materialUsagePath({ name: 'brick material', variant: '', textured: true })).toBe('/api/v1/models/<name>/model.glb?material=brick&texture=512')
+    expect(materialUsagePath({ name: 'brick material', variant: '', textured: true })).toBe(
+      '/api/v1/models/<name>/model.glb?material=brick&texture=512',
+    )
     expect(materialUsagePath({ name: 'steel', variant: '', textured: false })).toBe('/api/v1/models/<name>/model.glb?material=steel')
     expect(materialSwatchUrl(7)).toContain('/api/materials/7/swatch.png')
     expect(materialGlbUrl(7)).toContain('/api/materials/7/swatch.glb')
