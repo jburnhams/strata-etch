@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (model health checks)
+
+**Etch looks for faults in models itself.** Asked: "have a model health check to programmatically spot issues?", after a robin that was inside out and foliage that only swung as one block.
+
+- **new** `src/etch/solid/health.py`: faces wound against their normals (fail), clips that only move the whole model (warn), and with `--waste`, spare, flat or hidden triangles from `strata_python.model3d.waste` (warn).
+- `src/etch/solid/{cli,library}.py`: `etch models check [pack ...] [--waste]`; a model's detail carries the quick checks as `health`. Nothing is blocked from approval yet.
+- `web/src/screens/ModelScreen.tsx` lists the faults above the decision; `web/openapi.json`, `api.generated.ts`, mocks.
+- **new** `tests/unit/test_solid_health.py`; CLI and model screen tests.
+
 ## 2026-12-28 (zoom buttons on 3D views)
 
 Asked: "should have zoom controls on viewer".

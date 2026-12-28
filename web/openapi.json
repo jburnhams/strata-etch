@@ -1210,6 +1210,33 @@
     "title": "Facets",
     "type": "object"
    },
+   "Finding": {
+    "properties": {
+     "check": {
+      "title": "Check",
+      "type": "string"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "severity": {
+      "enum": [
+       "fail",
+       "warn"
+      ],
+      "title": "Severity",
+      "type": "string"
+     }
+    },
+    "required": [
+     "check",
+     "severity",
+     "message"
+    ],
+    "title": "Finding",
+    "type": "object"
+   },
    "Flag": {
     "properties": {
      "author": {
@@ -2940,6 +2967,13 @@
       "title": "Depth",
       "type": "number"
      },
+     "health": {
+      "items": {
+       "$ref": "#/components/schemas/Finding"
+      },
+      "title": "Health",
+      "type": "array"
+     },
      "height": {
       "title": "Height",
       "type": "number"
@@ -3077,6 +3111,7 @@
      "decisions",
      "sounds",
      "levels",
+     "health",
      "parts"
     ],
     "title": "ModelDetail",

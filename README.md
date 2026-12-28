@@ -84,6 +84,7 @@ Models are assets like pictures, found by the same names and approved the same w
 uv run etch models adopt --dry-run          # bring strata-threedee's library across (docs/deploying.md)
 uv run etch models packs                    # what can be imported
 uv run etch models import kaykit-furniture  # fetch, size and file a pack
+uv run etch models check                    # faults: inside-out faces, movement as one block (--waste: spare or hidden triangles)
 uv run etch models search chair
 uv run etch models still chair -o chair.png
 uv run etch models export chair --format obj -o out/
