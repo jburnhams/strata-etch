@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (ground, sea and sky models)
+
+**28 more of our own models: grasses, flowers, mushrooms, stones, boats, gulls and butterflies.** For Post Island.
+
+- `src/etch/solid/packs/made.toml`: their entries (scripts: strata-agent `made/models/ground_1.py`).
+
 ## 2026-12-27 (streetscape generators, procedural PBR materials, and 6-layer Turn the Day TownDocument)
 
 **Street furniture, signs, kerbstones, park/rail/river generators (`streetscape` pack), dual-backend pure-Python procedural PBR baking (42/42 materials textured), and the 6-layer `TownDocument` for `turn_the_day` and future town/city builders.**
