@@ -3,23 +3,25 @@
 Which materials there are, and their names and families, are strata-taxonomy's; a look holds only its concept's id and
 the factors a part is drawn with (`strata_python.materials`). One is offered once a person has approved it."""
 
+import datetime
 import hashlib
 import json
 import os
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python import colours, materials
 from strata_python.clients.taxonomy import Material
-from strata_python.contracts import ApiModel
+from strata_python.contracts import ApiModel, Page
 from strata_python.files import write_bytes_atomic
 from strata_python.model3d import still
 from strata_python.model3d.builder import MaterialSpec, SceneBuilder
 from strata_python.model3d.gltf import Glb
+from strata_python.oslib import file_lock
 
 from etch import settings, textures
 from etch.colours import names, names_for, parts_of
@@ -30,6 +32,13 @@ SEED = Path(__file__).with_name("seeds") / "materials.json"
 PART_PREFIX = "material."
 WHOLE = ""  # the choice that stands for everything in a model with no parts declared
 Status = Literal["candidate", "approved", "rejected"]
+Backend = Literal["procedural", "infinigen", "plain"]
+MaterialAction = Literal["approve", "reject", "reopen"]
+SWATCH = "swatch"  # the sample block's one material, named so the baker finds it
+SWATCH_VERSION = 2  # v2 switches from flat-shaded sphere to 1m bevelled block
+SWATCH_TEXTURE_SIZE = 256
+MIN_SWATCH_SIZE = 64
+MAX_SWATCH_SIZE = 1024
 
 
 class Offer(ApiModel):
@@ -44,6 +53,34 @@ class Offer(ApiModel):
     textured: bool  # it can be asked for with `texture=`
 
 
+class MaterialDetail(ApiModel):
+    id: int
+    concept_id: int
+    name: str
+    family: str
+    colour: str
+    metallic: float
+    roughness: float
+    status: Status
+    textured: bool
+    recipe: str | None
+    backend: Backend
+    created_at: datetime.datetime
+
+
+class MaterialFacets(ApiModel):
+    materials: int
+    textured: int
+    waiting: int
+    families: dict[str, int]
+    statuses: dict[str, int]
+
+
+class MaterialDecisionIn(ApiModel):
+    action: MaterialAction
+    note: str = ""
+
+
 def _plain(name: str) -> str:
     """strata-taxonomy says "oak material" where "oak" alone is the tree; asked for a material, "oak" will do."""
     return name.removesuffix(" material")
@@ -53,26 +90,126 @@ def _known() -> dict[int, Material]:
     return {m.concept_id: m for m in VOCABULARY.client.materials()}
 
 
+def _backend_of(recipe: str | None) -> Backend:
+    if not recipe:
+        return "plain"
+    return "procedural" if textures.is_procedural_recipe(recipe) else "infinigen"
+
+
+def _offer_of(r: MaterialLook, material: Material, *, check_bake: bool = False) -> Offer:
+    return Offer(
+        id=r.id,
+        concept_id=r.concept_id,
+        name=material.name,
+        family=material.family,
+        colour=r.colour,
+        metallic=r.metallic,
+        roughness=r.roughness,
+        status=r.status,
+        textured=_can_bake(r.recipe) if check_bake else r.recipe is not None,
+    )
+
+
 def listed(db: Session, status: Status = "approved") -> list[Offer]:
     """The looks with that status, newest first, named as strata-taxonomy names them. One whose concept is no longer a
     material is left out."""
     rows = db.scalars(select(MaterialLook).where(MaterialLook.status == status).order_by(MaterialLook.id.desc())).all()
     known = _known() if rows else {}
-    return [
-        Offer(
-            id=r.id,
-            concept_id=r.concept_id,
-            name=known[r.concept_id].name,
-            family=known[r.concept_id].family,
-            colour=r.colour,
-            metallic=r.metallic,
-            roughness=r.roughness,
-            status=r.status,
-            textured=r.recipe is not None,
-        )
-        for r in rows
-        if r.concept_id in known
-    ]
+    return [_offer_of(r, known[r.concept_id]) for r in rows if r.concept_id in known]
+
+
+def page(
+    db: Session,
+    q: str = "",
+    family: str = "",
+    status: Status = "approved",
+    after: int | None = None,
+    limit: int = 48,
+) -> Page[Offer]:
+    """One cursor-paged slice of material looks matching `status`, optional `family`, and all words in `q`."""
+    query = select(MaterialLook).where(MaterialLook.status == status).order_by(MaterialLook.id)
+    if after is not None:
+        query = query.where(MaterialLook.id > after)
+    rows = db.scalars(query).all()
+    known = _known() if rows else {}
+    words = q.lower().split()
+    fam = family.strip().lower()
+    found: list[Offer] = []
+    for r in rows:
+        mat = known.get(r.concept_id)
+        if mat is None:
+            continue
+        if fam and mat.family.lower() != fam:
+            continue
+        haystack = f"{mat.name} {mat.family} {r.recipe or ''}".lower()
+        if not all(w in haystack for w in words):
+            continue
+        found.append(_offer_of(r, mat, check_bake=True))
+        if len(found) > limit:
+            break
+    items = found[:limit]
+    return Page[Offer](items=items, next=str(items[-1].id) if len(found) > limit else None)
+
+
+def facets(db: Session) -> MaterialFacets:
+    """Library counts across approved, candidate, and rejected material looks known to strata-taxonomy."""
+    rows = db.scalars(select(MaterialLook)).all()
+    known = _known() if rows else {}
+    families: dict[str, int] = {}
+    statuses: dict[str, int] = {"approved": 0, "candidate": 0, "rejected": 0}
+    approved = 0
+    textured = 0
+    waiting = 0
+    for r in rows:
+        mat = known.get(r.concept_id)
+        if mat is None:
+            continue
+        statuses[r.status] = statuses.get(r.status, 0) + 1
+        if r.status == "approved":
+            approved += 1
+            if _can_bake(r.recipe):
+                textured += 1
+            families[mat.family] = families.get(mat.family, 0) + 1
+        elif r.status == "candidate":
+            waiting += 1
+    return MaterialFacets(
+        materials=approved,
+        textured=textured,
+        waiting=waiting,
+        families=dict(sorted(families.items())),
+        statuses=statuses,
+    )
+
+
+def detail(db: Session, look_id: int) -> MaterialDetail:
+    """Full record for one material look. KeyError when missing or unknown to strata-taxonomy."""
+    look = db.get(MaterialLook, look_id)
+    if look is None:
+        raise KeyError(f"There is no material look {look_id}.")
+    mat = _known().get(look.concept_id)
+    if mat is None:
+        raise KeyError(f"Material look {look_id} is no longer in strata-taxonomy.")
+    return MaterialDetail(
+        id=look.id,
+        concept_id=look.concept_id,
+        name=mat.name,
+        family=mat.family,
+        colour=look.colour,
+        metallic=look.metallic,
+        roughness=look.roughness,
+        status=cast("Status", look.status),
+        textured=_can_bake(look.recipe),
+        recipe=look.recipe,
+        backend=_backend_of(look.recipe),
+        created_at=look.created_at,
+    )
+
+
+def decide(db: Session, look_id: int, action: MaterialAction) -> MaterialDetail:
+    """Apply an approve, reject, or reopen decision and return the updated material detail."""
+    status: Status = "approved" if action == "approve" else "rejected" if action == "reject" else "candidate"
+    set_status(db, look_id, status)
+    return detail(db, look_id)
 
 
 def load(db: Session, file: Path = SEED) -> list[int]:
@@ -108,25 +245,9 @@ def set_status(db: Session, look_id: int, status: Status) -> None:
     db.commit()
 
 
-BALL = "etch-bake-ball"  # the ball's one material, named so the baker finds it
-BALL_SIZE = 512  # pixels of surface on a ball turned round in the browser
-PICTURE_BALL_SIZE = 256  # and behind a still of it, drawn smaller than that
-
-
-def _ball() -> bytes:
-    """A plain ball a metre across, so grain is seen at about the size it would be on a piece of furniture."""
-    scene = SceneBuilder()
-    scene.define_material(MaterialSpec(BALL, "#ffffff", roughness=0.5))
-    scene.mesh(scene.add_node(BALL), BALL).add_sphere(
-        (0.0, 0.5, 0.0), 0.5, segments=32, rings=24, smooth=True, uv_scale=1.0
-    )
-    scene.ground_and_center()
-    return scene.to_glb(physics_static=False)
-
-
 @dataclass(frozen=True)
 class Surfaced:
-    """What a ball of one look is made from: plain values, so a job in another process can be handed them."""
+    """What a sample block of one look is made from: plain values, so a job in another process can be handed them."""
 
     colour: str
     metallic: float
@@ -138,30 +259,55 @@ def surfaced(look: MaterialLook) -> Surfaced:
     return Surfaced(look.colour, look.metallic, look.roughness, look.recipe)
 
 
-def _ball_glb(of: Surfaced, size: int) -> bytes:
-    if of.recipe is None:
-        plain = materials.Look(name=BALL, colour=of.colour, metallic=of.metallic, roughness=of.roughness)
-        return materials.with_material(_ball(), plain)
-    with open(textures.bake(_ball(), {BALL: of.recipe}, size), "rb") as f:
-        return f.read()
+def _bare_swatch_glb(of: Surfaced) -> bytes:
+    """A 1-metre bevelled sample block carrying the look's PBR base colour, metalness, and roughness."""
+    sc = SceneBuilder()
+    sc.define_material(MaterialSpec(SWATCH, of.colour, metallic=of.metallic, roughness=of.roughness))
+    node = sc.add_node(SWATCH)
+    sc.mesh(node, SWATCH).add_beveled_box((0.0, 0.5, 0.0), (0.95, 0.95, 0.95), 0.08, uv_scale=1.0)
+    sc.ground_and_center()
+    return sc.to_glb(physics_static=False)
 
 
-def picture_path(of: Surfaced) -> str:
-    """Where the still of this ball is kept, named by everything it is drawn from."""
-    drawn_from = [asdict(of), PICTURE_BALL_SIZE, textures.VERSION, still.VERSION]
-    digest = hashlib.sha256(json.dumps(drawn_from, sort_keys=True).encode()).hexdigest()
-    return os.path.join(settings.stills(), "balls", f"{digest}.png")
+def swatch_glb_of(of: Surfaced, size: int = SWATCH_TEXTURE_SIZE) -> bytes:
+    """Sample block GLB for `of`, baked with its PBR recipe when this machine can bake it."""
+    bare = _bare_swatch_glb(of)
+    if of.recipe and _can_bake(of.recipe):
+        return Path(textures.bake(bare, {SWATCH: of.recipe}, size)).read_bytes()
+    return bare
+
+
+def picture_path(of: Surfaced, size: int = SWATCH_TEXTURE_SIZE) -> str:
+    """Where the still of this sample block is kept, named by everything it is drawn from."""
+    key_data = {
+        "of": asdict(of),
+        "can_bake": _can_bake(of.recipe),
+        "size": size,
+        "tex_size": SWATCH_TEXTURE_SIZE,
+        "swatch_v": SWATCH_VERSION,
+        "tex_v": textures.VERSION,
+        "still_v": still.VERSION,
+    }
+    digest = hashlib.sha256(json.dumps(key_data, sort_keys=True).encode()).hexdigest()[:32]
+    return os.path.join(settings.stills(), "swatches", f"{digest}.png")
+
+
+def draw_swatch(of: Surfaced, size: int = SWATCH_TEXTURE_SIZE) -> str:
+    """Render and cache a PNG thumbnail of `of`'s bevelled sample block, locked across workers."""
+    path = picture_path(of, size=size)
+    if os.path.isfile(path):
+        return path
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(f"{path}.lock", "a+b") as lock, file_lock(lock):
+        if not os.path.isfile(path):
+            glb = swatch_glb_of(of, SWATCH_TEXTURE_SIZE)
+            write_bytes_atomic(path, still.draw(Glb(glb), size=size, look="standard"))
+    return path
 
 
 def draw_ball(of: Surfaced) -> str:
-    """Bake and draw what a person is shown of a look (the still for a list, the surface for turning round), unless
-    it is kept already. The still's path."""
-    if of.recipe is not None:
-        textures.bake(_ball(), {BALL: of.recipe}, BALL_SIZE)
-    path = picture_path(of)
-    if not os.path.isfile(path):
-        write_bytes_atomic(path, still.draw(Glb(_ball_glb(of, PICTURE_BALL_SIZE))))
-    return path
+    """Background worker entry point (kept under the existing `ball` job name for queued jobs)."""
+    return draw_swatch(of)
 
 
 def can_draw(of: Surfaced) -> bool:
@@ -178,16 +324,37 @@ def _held(db: Session, look_id: int) -> Surfaced:
     return of
 
 
-def ball(db: Session, look_id: int) -> bytes:
-    """A ball of the material as a model, with its surface baked on, for a person to judge it by. A look with no
-    surface is its plain colour, metalness and roughness."""
-    return _ball_glb(_held(db, look_id), BALL_SIZE)
+def swatch_glb(db: Session, look_id: int, size: int = SWATCH_TEXTURE_SIZE) -> bytes:
+    """Sample block GLB for `look_id`, baked with its PBR recipe when available."""
+    return swatch_glb_of(_held(db, look_id), size)
 
 
-def ball_picture(db: Session, look_id: int) -> bytes:
-    """The still of `ball`: drawn ahead (`solid/ahead.py`), or now if that has not reached it."""
-    with open(draw_ball(_held(db, look_id)), "rb") as f:
-        return f.read()
+def swatch_png(db: Session, look_id: int, size: int = SWATCH_TEXTURE_SIZE) -> str:
+    """Path to a cached PNG thumbnail rendered from `look_id`'s bevelled sample block GLB."""
+    if not MIN_SWATCH_SIZE <= size <= MAX_SWATCH_SIZE:
+        raise ValueError(f"A swatch is {MIN_SWATCH_SIZE} to {MAX_SWATCH_SIZE} pixels; not {size}.")
+    return draw_swatch(_held(db, look_id), size=size)
+
+
+def prebake_swatches(
+    db: Session,
+    *,
+    prepare: Callable[[bytes], object] | None = None,
+    report: Callable[[str], None] = lambda _: None,
+) -> int:
+    """Pre-render `swatch.png` (and optional WebGPU viewer scenes via `prepare`) for approved and candidate looks."""
+    rows = db.scalars(
+        select(MaterialLook).where(MaterialLook.status.in_(("approved", "candidate"))).order_by(MaterialLook.id)
+    ).all()
+    items = [(r.id, surfaced(r)) for r in rows]
+    # Release any open Postgres transaction before shelling out to bake textures.
+    db.commit()
+    for look_id, of in items:
+        report(f"Prebaking material swatch {look_id}…")
+        draw_swatch(of)
+        if prepare is not None:
+            prepare(swatch_glb_of(of))
+    return len(items)
 
 
 class PartChoice(ApiModel):

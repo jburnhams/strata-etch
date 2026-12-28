@@ -251,7 +251,10 @@ def _sweep_balls(db: Session, jobs: Queue) -> int:
 
 
 def run_ball(job: Job) -> dict[str, Any]:
-    return {"path": materials.draw_ball(materials.Surfaced(**job.options))}
+    of = materials.Surfaced(**job.options)
+    path = materials.draw_ball(of)
+    painted(materials.swatch_glb_of(of))
+    return {"path": path}
 
 
 def tidy(known: set[str]) -> None:

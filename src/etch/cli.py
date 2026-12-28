@@ -85,6 +85,7 @@ from etch import (
 from etch import requests as asks
 from etch.generators.cli import add_commands as add_generate_commands
 from etch.models import Asset, Model, Picture
+from etch.solid import ahead
 from etch.solid import library as solid
 from etch.solid.cli import add_commands as add_model_commands
 from etch.sound_cli import add_commands as add_sound_commands
@@ -421,6 +422,9 @@ def cmd_materials(args: argparse.Namespace) -> int:
                         print(o.id, o.name, o.family, o.colour, o.status, sep="\t")
             elif args.action == "bake":
                 return _bake(s, [int(t) for t in args.target], tuple(args.size or textures.AHEAD))
+            elif args.action == "prebake":
+                count = materials.prebake_swatches(s, prepare=ahead.painted, report=lambda msg: print(msg, flush=True))
+                print(f"{count} material swatches prebaked.")
             else:
                 ids = [o.id for o in materials.listed(s, "candidate")] if args.target == ["all"] else args.target
                 status: materials.Status = "approved" if args.action == "approve" else "rejected"
@@ -998,7 +1002,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     pa.add_argument("file", nargs="?", help="JSON list of parts (strata_python.colours.Part)")
     pa.set_defaults(fn=cmd_parts)
     mt = sub.add_parser("materials", help="the looks a model's part can be asked for in")
-    mt.add_argument("action", choices=("list", "load", "approve", "reject", "bake"))
+    mt.add_argument("action", choices=("list", "load", "approve", "reject", "bake", "prebake"))
     mt.add_argument(
         "--size", type=int, action="append", choices=textures.SIZES, help="bake: repeatable (default: 128 256 512)"
     )
