@@ -12,6 +12,7 @@ Asked: materials showed no detail on the review page, and there was no materials
 - **new** `web/src/screens/MaterialsScreen.tsx`, `MaterialBall.tsx`; `ReviewQueue.tsx`, the routes, nav and mocks. The first view of an Infinigen surface bakes it, so it takes a while.
 - `src/etch/solid/ahead.py`: every ball not yet drawn is queued at start and every five minutes, so the pages show pictures made ahead. The page filters by status, family and words.
 - `tests/unit/test_materials.py`, **new** `web/tests/integration/MaterialsScreen.test.tsx`.
+- `web/tests/visual/baselines/`: rewritten on the CI runner; every app screen moved by the new Materials entry in the nav, plus the new page.
 
 ## 2026-12-28 (ground, sea and sky models; birds)
 
