@@ -7,7 +7,10 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 **The hedge's leaves, petals and berries can be repainted, leaf groups separately.** Asked: named parts to tint each differently.
 
 - `generators/foliage.py`, `solid/packs/hedge.toml`: each sprig's leaves are dealt into three materials, declared as `shaded` parts.
-- `pyproject.toml`: strata-python 1.9.2 (`Part.shaded`).
+- `materials.py`: none of these parts is the main one, so `material=` and the Model page's whole-model choice still paint all of the model; `tests/unit/test_materials.py` holds it.
+- `pyproject.toml`, `uv.lock`: strata-python 1.9.2 (`Part.shaded`).
+- `web/openapi.json`, `web/src/api.generated.ts`: `shaded` on a part.
+- `tests/unit/test_generators_foliage.py`, `tests/unit/test_colours.py`: leaf groups paint separately; parts report `shaded`.
 
 ## 2026-12-28 (the robin right side out, and leaves that move and differ)
 

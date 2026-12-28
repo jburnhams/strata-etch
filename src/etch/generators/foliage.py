@@ -740,7 +740,7 @@ def _tintable(glb: bytes) -> list[dict[str, Any]]:
         factor = cast("list[float]", material["pbrMetallicRoughness"]["baseColorFactor"])
         colour = "#" + "".join(f"{round(linear_to_srgb(c) * 255):02x}" for c in factor[:3])
         part = {"id": name.replace(" ", "-"), "default": colour, "any_colour": True, "shaded": True}
-        parts.append(part | {"materials": [name]} | ({} if parts else {"main": True}))
+        parts.append(part | {"materials": [name]})
     return parts
 
 

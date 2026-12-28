@@ -108,6 +108,7 @@ def test_leaf_groups_can_be_painted_each_their_own_colour() -> None:
     glb, raw = foliage.generate_hedge_part(part)
     parts = [colours.Part.model_validate(p) for p in raw]
     assert [p.id for p in parts] == ["leaves", "leaves-2", "leaves-3"]
+    assert not any(p.main for p in parts)  # so `material=` still means the whole model
     painted = gltf.split_glb(colours.recolour_glb(glb, parts, {"leaves-2": "#c62828"}))[0]
     before, after = ({m["name"]: m["pbrMetallicRoughness"] for m in d["materials"]} for d in (_doc(glb), painted))
     assert {n for n in before if before[n] != after[n]} == {"leaves 2"}
