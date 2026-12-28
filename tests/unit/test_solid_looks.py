@@ -40,6 +40,13 @@ def test_the_looks_are_listed_with_their_files_and_the_clashing_names_marked(cli
     assert client.get("/api/v1/looks/files/nothing.wgsl").status_code == 404
 
 
+def test_the_icing_look_is_listed_and_its_files_served(client: TestClient):
+    said = client.get("/api/v1/looks").json()["collections"]
+    assert "icing" in {x["name"] for c in said for x in c["looks"]}
+    assert client.get("/api/v1/looks/files/icing.wgsl").status_code == 200
+    assert client.get("/api/v1/looks/files/icing.json").json()["name"] == "icing"
+
+
 def test_a_still_is_queued_once_then_really_drawn(client: TestClient, walker: int):
     url = f"/api/models/{walker}/still.png?look=lamplit&size=64&action=Walk&at=1"
     first, second = client.get(url), client.get(url)

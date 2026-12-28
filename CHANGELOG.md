@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (icing look)
+
+**The icing look.** Asked: put Cube Cakes and the icing look live.
+
+- `uv.lock`, `pyproject.toml`: strata-python 1.9.7, which adds the `icing` look.
+- `tests/unit/test_solid_looks.py`: **new** test that the look is listed and its files served.
+
 ## 2026-12-28 (finer drawn looks, four scans retinted)
 
 **Sharper drawn surfaces, and four scans that did not look like their names.** Asked: better procedural textures; thatch,
