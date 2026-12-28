@@ -54,9 +54,6 @@ export const paths = {
   candidates: '/api/models/:id/candidates',
   choices: '/api/models/:id/choices',
   compare: '/api/compare',
-  materials: '/api/materials',
-  ball: '/api/materials/:id/ball.glb',
-  ballStill: '/api/materials/:id/ball.png',
 } as const
 
 const refused = (detail: string, status = 400) => HttpResponse.json({ detail }, { status })
@@ -135,12 +132,6 @@ export const modelHandlers = [
     const m = find(params.id)
     return m ? HttpResponse.json(candidatesOf(m, modelMock.models)) : missing(params.id)
   }),
-  http.get(at(paths.materials), ({ request }) => {
-    const status = new URL(request.url).searchParams.get('status') ?? 'approved'
-    return HttpResponse.json(status === 'approved' ? choices.materials : [])
-  }),
-  http.get(at(paths.ball), () => binary(Object.values(files)[0]!.glb, 'model/gltf-binary')),
-  http.get(at(paths.ballStill), () => binary(Object.values(files)[0]!.still, 'image/png')),
   http.get(at(paths.choices), ({ params }) => (find(params.id) ? HttpResponse.json(choices) : missing(params.id))),
   http.get(at(paths.model), ({ params }) => {
     const m = find(params.id)

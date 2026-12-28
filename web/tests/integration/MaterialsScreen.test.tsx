@@ -1,44 +1,61 @@
-import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vite-plus/test'
-import { openApp, screen, waitFor } from '../utils/render'
+import { materialsEmpty, materialsError, materialsLong } from '../../src/mocks/materials/handlers'
+import { openApp, screen, waitFor, within } from '../utils/render'
 import { server } from '../utils/server'
 
+const list = () => screen.findByRole('list', { name: 'Materials' })
+const tiles = async () => within(await list()).getAllByRole('link')
+
 describe('Materials', () => {
-  it('lists every material and shows the chosen one large', async () => {
+  it('shows approved materials, filters by search/family/status, and opens a detail page', async () => {
+    const { user, router } = openApp('/materials')
+    expect(await screen.findByText('2 approved across 2 families (2 textured); 1 waiting for review.')).toBeInTheDocument()
+    expect(await tiles()).toHaveLength(2)
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'oak')
+    await waitFor(async () => expect(await tiles()).toHaveLength(1))
+    expect(router.state.location.search).toBe('?q=oak')
+
+    await user.click((await tiles())[0]!)
+    expect(router.state.location.pathname).toBe('/materials/2')
+    expect(await screen.findByRole('heading', { level: 1, name: 'oak' })).toBeInTheDocument()
+  })
+
+  it('opens narrowed from URL params including untextured rejected materials', async () => {
+    const first = openApp('/materials?family=stone&status=candidate')
+    expect((await tiles()).map(t => t.getAttribute('href'))).toEqual(['/materials/3'])
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Status' })).toHaveDisplayValue('Waiting for a decision'))
+    first.unmount()
+
+    const second = openApp('/materials?status=rejected')
+    expect(await screen.findByText('plain metal')).toBeInTheDocument()
+    const familySelect = screen.getByRole('combobox', { name: 'Family' })
+    await waitFor(() => expect(within(familySelect).getByRole('option', { name: 'metal' })).toBeInTheDocument())
+    second.unmount()
+
+    openApp('/materials?family=glass')
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Family' })).toHaveDisplayValue('glass'))
+  })
+
+  it('pages through a long materials library', async () => {
+    server.use(...materialsLong)
     const { user } = openApp('/materials')
-    await user.click(await screen.findByRole('button', { name: 'leather' }))
-    expect(screen.getByRole('heading', { level: 2, name: 'leather' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'steel' }))
-    expect(screen.getByText(/A plain colour, with no surface/)).toBeInTheDocument()
+    expect(await tiles()).toHaveLength(48)
+    await user.click(await screen.findByRole('button', { name: 'Show more materials' }))
+    await waitFor(async () => expect(await tiles()).toHaveLength(50))
+    expect(screen.getByText('That is every material that fits.')).toBeInTheDocument()
   })
 
-  it('reviews a material as a ball with its surface on', async () => {
-    server.use(
-      http.get('*/api/review', () => HttpResponse.json([{ kind: 'materials', label: 'Materials', waiting: 1 }])),
-      http.get('*/api/review/materials', () =>
-        HttpResponse.json({
-          items: [{ id: 1, title: 'oak', detail: 'wood', preview: 'surface', src: '/api/materials/1/ball.glb', link: '/materials' }],
-          next: null,
-          total: null,
-        }),
-      ),
-    )
-    openApp('/review?kind=materials')
-    expect(await screen.findByRole('heading', { level: 2, name: 'oak' })).toBeInTheDocument()
-    // jsdom has no WebGL, so the viewer keeps the ball's still.
-    await waitFor(() => expect(document.querySelector('img[src$="/api/materials/1/ball.png"]')).not.toBeNull(), { timeout: 5000 })
+  it('shows empty and error states', async () => {
+    server.use(...materialsEmpty)
+    openApp('/materials')
+    expect(await screen.findByText(/There are no materials yet/)).toBeInTheDocument()
+    expect(await screen.findByText('No materials match')).toBeInTheDocument()
   })
 
-  it('filters by words and by family', async () => {
-    const { user } = openApp('/materials')
-    await user.type(await screen.findByRole('searchbox', { name: 'Search' }), 'stee')
-    expect(screen.queryByRole('button', { name: 'leather' })).not.toBeInTheDocument()
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Family' }), 'leather')
-    expect(screen.getByText('No material matches.')).toBeInTheDocument()
-  })
-
-  it('says when none is waiting', async () => {
-    openApp('/materials?status=candidate')
-    expect(await screen.findByText('Nothing is waiting for a decision.')).toBeInTheDocument()
+  it('shows a server error banner', async () => {
+    server.use(materialsError)
+    openApp('/materials')
+    expect(await screen.findByRole('alert')).toHaveTextContent('The server could not answer (503)')
   })
 })

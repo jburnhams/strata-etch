@@ -15,7 +15,7 @@ from etch.materials import MaterialLook
 from etch.models import Animation, Concept, Model, Pack, PartTags, Picture, Sound
 from etch.solid import library as solid
 
-Preview = Literal["image", "model", "audio", "surface"]
+Preview = Literal["image", "model", "audio", "material"]
 Action = Literal["approve", "reject"]
 
 
@@ -176,10 +176,11 @@ def _materials_queue(db: Session, after: int, limit: int) -> list[ReviewItem]:
         ReviewItem(
             id=o.id,
             title=o.name,
-            detail=f"{o.family}: {o.colour}, metal {o.metallic:g}, roughness {o.roughness:g}.",
-            preview="surface",
-            src=f"/api/materials/{o.id}/ball.glb",
-            link=f"/materials?status=candidate&look={o.id}",
+            detail=f"{o.family}: {o.colour}, metal {o.metallic:g}, roughness {o.roughness:g}"
+            f"{', textured' if o.textured else ''}.",
+            preview="material",
+            src=f"/api/materials/{o.id}/swatch.glb",
+            link=f"/materials/{o.id}",
         )
         for o in waiting[:limit]
     ]

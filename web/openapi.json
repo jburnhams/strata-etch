@@ -2679,6 +2679,165 @@
     "title": "Match",
     "type": "object"
    },
+   "MaterialDecisionIn": {
+    "properties": {
+     "action": {
+      "enum": [
+       "approve",
+       "reject",
+       "reopen"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "title": "MaterialDecisionIn",
+    "type": "object"
+   },
+   "MaterialDetail": {
+    "properties": {
+     "backend": {
+      "enum": [
+       "procedural",
+       "infinigen",
+       "plain"
+      ],
+      "title": "Backend",
+      "type": "string"
+     },
+     "colour": {
+      "title": "Colour",
+      "type": "string"
+     },
+     "concept_id": {
+      "title": "Concept Id",
+      "type": "integer"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "family": {
+      "title": "Family",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "metallic": {
+      "title": "Metallic",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "recipe": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recipe"
+     },
+     "roughness": {
+      "title": "Roughness",
+      "type": "number"
+     },
+     "status": {
+      "enum": [
+       "candidate",
+       "approved",
+       "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "textured": {
+      "title": "Textured",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "concept_id",
+     "name",
+     "family",
+     "colour",
+     "metallic",
+     "roughness",
+     "status",
+     "textured",
+     "recipe",
+     "backend",
+     "created_at"
+    ],
+    "title": "MaterialDetail",
+    "type": "object"
+   },
+   "MaterialFacets": {
+    "properties": {
+     "families": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Families",
+      "type": "object"
+     },
+     "families_by_status": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "type": "integer"
+       },
+       "type": "object"
+      },
+      "title": "Families By Status",
+      "type": "object"
+     },
+     "materials": {
+      "title": "Materials",
+      "type": "integer"
+     },
+     "statuses": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Statuses",
+      "type": "object"
+     },
+     "textured": {
+      "title": "Textured",
+      "type": "integer"
+     },
+     "waiting": {
+      "title": "Waiting",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "materials",
+     "textured",
+     "waiting",
+     "families",
+     "families_by_status",
+     "statuses"
+    ],
+    "title": "MaterialFacets",
+    "type": "object"
+   },
    "ModelDecisionIn": {
     "properties": {
      "action": {
@@ -3402,6 +3561,46 @@
      "total"
     ],
     "title": "Page[ModelSummary]",
+    "type": "object"
+   },
+   "Page_Offer_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Offer"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "required": [
+     "items",
+     "next",
+     "total"
+    ],
+    "title": "Page[Offer]",
     "type": "object"
    },
    "Page_PictureSummary_": {
@@ -5244,7 +5443,7 @@
        "image",
        "model",
        "audio",
-       "surface"
+       "material"
       ],
       "title": "Preview",
       "type": "string"
@@ -8449,8 +8648,28 @@
   },
   "/api/materials": {
    "get": {
-    "operationId": "get_material_looks_api_materials_get",
+    "operationId": "get_material_page_api_materials_get",
     "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "family",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Family",
+       "type": "string"
+      }
+     },
      {
       "in": "query",
       "name": "status",
@@ -8465,6 +8684,34 @@
        "title": "Status",
        "type": "string"
       }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 48,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
      }
     ],
     "responses": {
@@ -8472,11 +8719,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "items": {
-          "$ref": "#/components/schemas/Offer"
-         },
-         "title": "Response Get Material Looks Api Materials Get",
-         "type": "array"
+         "$ref": "#/components/schemas/Page_Offer_"
         }
        }
       },
@@ -8493,12 +8736,118 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Get Material Looks"
+    "summary": "Get Material Page"
    }
   },
-  "/api/materials/{look_id}/ball.glb": {
+  "/api/materials/facets": {
    "get": {
-    "operationId": "get_material_ball_api_materials__look_id__ball_glb_get",
+    "operationId": "get_material_facets_api_materials_facets_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialFacets"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Material Facets"
+   }
+  },
+  "/api/materials/{look_id}": {
+   "get": {
+    "operationId": "get_material_detail_api_materials__look_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "look_id",
+      "required": true,
+      "schema": {
+       "title": "Look Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Material Detail"
+   }
+  },
+  "/api/materials/{look_id}/decision": {
+   "post": {
+    "operationId": "post_material_decision_api_materials__look_id__decision_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "look_id",
+      "required": true,
+      "schema": {
+       "title": "Look Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialDecisionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Material Decision"
+   }
+  },
+  "/api/materials/{look_id}/swatch.glb": {
+   "get": {
+    "operationId": "get_swatch_glb_api_materials__look_id__swatch_glb_get",
     "parameters": [
      {
       "in": "path",
@@ -8533,12 +8882,12 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Get Material Ball"
+    "summary": "Get Swatch Glb"
    }
   },
-  "/api/materials/{look_id}/ball.png": {
+  "/api/materials/{look_id}/swatch.png": {
    "get": {
-    "operationId": "get_material_picture_api_materials__look_id__ball_png_get",
+    "operationId": "get_swatch_png_api_materials__look_id__swatch_png_get",
     "parameters": [
      {
       "in": "path",
@@ -8546,6 +8895,16 @@
       "required": true,
       "schema": {
        "title": "Look Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "default": 256,
+       "title": "Size",
        "type": "integer"
       }
      }
@@ -8573,7 +8932,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Get Material Picture"
+    "summary": "Get Swatch Png"
    }
   },
   "/api/models": {
@@ -14329,6 +14688,45 @@
      }
     },
     "summary": "Get Materials"
+   }
+  },
+  "/api/v1/materials/{look_id}/viewed": {
+   "get": {
+    "operationId": "get_material_viewed_api_v1_materials__look_id__viewed_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "look_id",
+      "required": true,
+      "schema": {
+       "title": "Look Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Viewed"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Material Viewed"
    }
   },
   "/api/v1/models": {

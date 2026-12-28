@@ -225,6 +225,34 @@ describe('Review of sounds and models', () => {
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     await screen.findByRole('heading', { name: 'cow: moo' })
   })
+
+  it('shows a material sample block and links Everything about it to /materials/:id', async () => {
+    server.use(
+      http.get('*/api/review', () => HttpResponse.json([{ kind: 'materials', label: 'Materials', waiting: 1 }])),
+      http.get('*/api/review/:kind', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 3,
+              title: 'asphalt',
+              detail: 'stone: #3b3d40, metal 0, roughness 0.92, textured.',
+              preview: 'material',
+              src: '/api/materials/3/swatch.glb',
+              link: '/materials/3',
+            },
+          ],
+          next: null,
+          total: null,
+        }),
+      ),
+    )
+    const { user, router } = renderApp('/review?kind=materials')
+    await screen.findByRole('heading', { name: 'asphalt' })
+    await user.click(screen.getByRole('radio', { name: 'Toon' }))
+    expect(screen.getByRole('radio', { name: 'Toon' })).toBeChecked()
+    await user.click(screen.getByRole('link', { name: 'Everything about it' }))
+    expect(router.state.location.pathname).toBe('/materials/3')
+  })
 })
 
 describe('A long queue', () => {
