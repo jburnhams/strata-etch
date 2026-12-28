@@ -23,7 +23,8 @@ describe('Model', () => {
 
   it('lists the faults the server found, and says nothing when there are none', async () => {
     const fault = { check: 'inside out', severity: 'fail' as const, message: 'Faces point inwards.' }
-    mock.models = mock.models.map(m => (m.id === 3 ? { ...m, health: [fault] } : m))
+    const minor = { check: 'hidden', severity: 'warn' as const, message: 'Never seen.' }
+    mock.models = mock.models.map(m => (m.id === 3 ? { ...m, health: [fault, minor] } : m))
     const bad = openApp('/models/3')
     expect(await screen.findByRole('region', { name: 'Faults found' })).toHaveTextContent('inside out: Faces point inwards.')
     bad.unmount()

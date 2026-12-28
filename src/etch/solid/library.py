@@ -322,7 +322,7 @@ def _levels(m: Model) -> list[LevelOut]:
 
 
 def _health(m: Model) -> list[health.Finding]:
-    """The quick checks, run as the page is asked for: milliseconds, so nothing is kept. None for a missing file."""
+    """The quick checks, run as the page is asked for: milliseconds, so nothing is kept. Empty for a missing or unreadable file."""
     try:
         return health.check(_bytes(glb_path(m.sha256)))
     except (KeyError, gltf.ModelError):

@@ -33,7 +33,13 @@ def inside_out(doc: dict[str, Any], binary: bytes) -> list[Finding]:
     for mesh in doc.get("meshes", []):
         for p in mesh["primitives"]:
             material = doc.get("materials", [{}])[p["material"]] if "material" in p else {}
-            if material.get("doubleSided") or "indices" not in p or "NORMAL" not in p["attributes"]:
+            # Only a list of triangles (mode 4, the default) reads three corners at a time.
+            if (
+                p.get("mode", 4) != 4
+                or material.get("doubleSided")
+                or "indices" not in p
+                or "NORMAL" not in p["attributes"]
+            ):
                 continue
             points = detail._read(doc, binary, p["attributes"]["POSITION"]).astype(np.float64)
             normals = detail._read(doc, binary, p["attributes"]["NORMAL"]).astype(np.float64)
@@ -62,11 +68,11 @@ def whole_only(doc: dict[str, Any]) -> list[Finding]:
         return found.union(*(meshes(c) for c in nodes[i].get("children", [])))
 
     everything = {i for i, n in enumerate(nodes) if "mesh" in n}
-    rigid = [
-        str(clip.get("name", "clip"))
-        for clip in doc.get("animations", [])
-        if all(meshes(c["target"]["node"]) == everything for c in clip["channels"] if "node" in c["target"])
-    ]
+    rigid: list[str] = []
+    for clip in doc.get("animations", []):
+        moved = [c["target"]["node"] for c in clip["channels"] if "node" in c["target"]]
+        if moved and all(meshes(i) == everything for i in moved):
+            rigid.append(str(clip.get("name", "clip")))
     if not rigid:
         return []
     return [
@@ -96,6 +102,8 @@ def wasted(data: bytes) -> list[Finding]:
     ):
         if count / n > limit:
             out.append(
-                Finding(check=check_name, severity="warn", message=f"{count:,} of {found.triangles:,} triangles {words}.")
+                Finding(
+                    check=check_name, severity="warn", message=f"{count:,} of {found.triangles:,} triangles {words}."
+                )
             )
     return out
