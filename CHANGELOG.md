@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (materials in their own colour; woods that look like wood)
+
+Cedar did not look like cedar: shader presets ignored the look's colour (cedar was weathered grey decking).
+
+- `src/etch/textures.py`: a shader preset takes `?colour=` (repaint, keeping light and dark) and `&scale=` (features that many times larger); `VERSION` 5.
+- `src/etch/bake_worker.py`: applies both; brick walls are drawn on each face, where they were smeared into stripes down the sides.
+- `src/etch/seeds/materials.json`: woods use Infinigen's solid grain presets in their own colours (no planks); other presets are repainted in the look's colour; steel, iron and zinc are repainted too, on their glossy colour; slate is slates, not bricks. Run `etch materials load` to apply.
+- `tests/unit/test_textures.py`: the new recipe options.
+- `README.md`: says what a preset takes.
+
 ## 2026-12-28 (the robin right side out, and leaves that move and differ)
 
 **The hedge's robin looked inside out, and its foliage only swung as one block.** Asked after looking at them on the review page.

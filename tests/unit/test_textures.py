@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image, ImageStat
+from PIL import Image, ImageChops, ImageStat
 from strata_python.colours import read_glb
 from strata_python.model3d.gltf import Glb
 
@@ -101,6 +101,10 @@ def test_only_a_shader_preset_is_a_recipe() -> None:
     with pytest.raises(ValueError, match="not a shader preset"):
         textures.check_recipe("os:system")
     assert all(textures.check_recipe(r["recipe"]) for r in json.loads(materials.SEED.read_text()) if "recipe" in r)
+    assert textures.check_recipe(f"{LEATHER}?colour=%237a4a2b&scale=2")
+    for bad in ("colour=red-ish", "scale=0", "scale=nan", "wear=1", "scale=2&os"):
+        with pytest.raises(ValueError, match="not a shader preset"):
+            textures.check_recipe(f"{LEATHER}?{bad}")
     assert textures.is_procedural_recipe("procedural:brick?colour=%23a4503a&scale=1.5&wear=0.3&seed=2")
     assert textures.is_procedural_recipe("procedural:brick?colour=%23A4503A&scale=1.5")
     assert not textures.is_procedural_recipe(LEATHER)
@@ -200,6 +204,18 @@ def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.M
     assert "baseColorTexture" in top["pbrMetallicRoughness"]
     assert "baseColorTexture" not in side.get("pbrMetallicRoughness", {})
 
+    # A colour repaints the preset, keeping its light and dark; a scale is taken too.
+    blue = Glb(Path(textures.bake(_box(), {"top": f"{LEATHER}?colour=%232040c0&scale=2"}, 128)).read_bytes())
+    painted = blue.doc["materials"][blue.doc["meshes"][0]["primitives"][0]["material"]]
+    source = blue.doc["textures"][painted["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]
+    pixels = Image.open(io.BytesIO(blue.image(source))).convert("RGB")
+    lit = pixels.convert("L").point(lambda v: 255 if v > 10 else 0)  # not the margins nothing was baked onto
+    red, _, blueness = ImageStat.Stat(pixels, lit).mean
+    assert blueness > red * 3
+    # Scaling moves the grain: the same colour unscaled is a different picture.
+    plain = Glb(Path(textures.bake(_box(), {"top": f"{LEATHER}?colour=%232040c0"}, 128)).read_bytes())
+    with Image.open(io.BytesIO(plain.image(source))) as unscaled:
+        assert ImageChops.difference(pixels, unscaled.convert("RGB")).getbbox() is not None
     # A metal of glossy shaders has its colour and its metalness, not a black diffuse one.
     metal = "composites.scratches_overlay:metal_scratched_brushed_preset"
     top, side = drawn({"top": metal})
@@ -209,6 +225,10 @@ def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.M
     surface = next(s for s in model.surfaces if s.texture is not None)
     with Image.open(io.BytesIO(model.image(surface.texture or 0))) as image:
         assert max(ImageStat.Stat(image.convert("L")).extrema[0]) > 60
+
+    # A wall preset is turned to face each side; the baker's nodes for that are Blender's, so it is only asked to bake.
+    top, _ = drawn({"top": "composites.bricks:bricks_masonry_brown_preset"})
+    assert "baseColorTexture" in top["pbrMetallicRoughness"]
 
 
 def _box() -> bytes:

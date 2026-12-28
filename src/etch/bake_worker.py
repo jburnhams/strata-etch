@@ -1,6 +1,6 @@
 """Bakes Infinigen materials onto a model's parts. Not imported by the app: run by `textures.bake` with the Python in
 ETCH_INFINIGEN_PYTHON (3.11 with `infinigen` installed, which this project's 3.13 cannot take), as
-`bake_worker.py IN.glb OUT.glb SIZE MATERIAL=module:preset ...`."""
+`bake_worker.py IN.glb OUT.glb SIZE MATERIAL=module:preset[?colour=%23rrggbb&scale=N] ...`."""
 
 # Blender and Infinigen ship no types this Python can read: it is checked by running it (tests/unit/test_textures.py).
 # pyright: basic, reportMissingImports=false, reportMissingModuleSource=false, reportAttributeAccessIssue=false
@@ -8,8 +8,10 @@ import importlib
 import os
 import sys
 import time
+from urllib.parse import parse_qsl
 
 import bpy  # ty: ignore[import-not-found]
+import numpy as np
 import procfunc as pf  # ty: ignore[import-not-found]
 
 src, out, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
@@ -21,6 +23,22 @@ bpy.ops.import_scene.gltf(filepath=src)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 scene.cycles.samples = 4
+
+
+def repaint(image, colour: str) -> None:
+    """`image` in `colour`, keeping where the preset was light and dark. Pixels nothing was baked onto stay."""
+    pixels = np.empty(len(image.pixels), dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    rgba = pixels.reshape(-1, 4)
+    light = rgba[:, :3] @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    baked = light > 0
+    if not baked.any():
+        return
+    value = colour.lstrip("#")
+    target = np.array([int(value[i : i + 2], 16) / 255 for i in (0, 2, 4)], dtype=np.float32)
+    rgba[baked, :3] = np.clip(target * (light[baked] / light[baked].mean())[:, None], 0, 1)
+    image.pixels.foreach_set(pixels)
+    image.update()
 
 
 def shaders(tree) -> set[str]:
@@ -36,9 +54,57 @@ def brightness(image) -> float:
     return sum(image.pixels[:]) - len(image.pixels) / 4  # less the alpha, which is one throughout
 
 
+def wrap_on_faces(tree) -> None:
+    """A preset that draws in the flat (a wall's bricks) reads a point's x and y, so it smears down the other sides of
+    a thing. Turn each side's place so that it is drawn as a wall facing that way: along it, then up."""
+    for coord in [n for n in tree.nodes if n.type == "TEX_COORD"]:
+        used = [link.to_socket for link in coord.outputs["Object"].links]
+        if not used:
+            continue
+
+        def math(kind, a, b):
+            node = tree.nodes.new("ShaderNodeMath")
+            node.operation = kind
+            tree.links.new(a, node.inputs[0])
+            tree.links.new(b, node.inputs[1])
+            return node.outputs[0]
+
+        def split(socket):
+            node = tree.nodes.new("ShaderNodeSeparateXYZ")
+            tree.links.new(socket, node.inputs[0])
+            return node.outputs
+
+        def turned(*axes):
+            node = tree.nodes.new("ShaderNodeCombineXYZ")
+            for i, axis in enumerate(axes):
+                tree.links.new(axis, node.inputs[i])
+            return node.outputs[0]
+
+        def choose(which, there, here):
+            node = tree.nodes.new("ShaderNodeMix")
+            node.data_type = "VECTOR"
+            tree.links.new(which, node.inputs[0])
+            tree.links.new(here, node.inputs[4])
+            tree.links.new(there, node.inputs[5])
+            return node.outputs[1]
+
+        facing = tree.nodes.new("ShaderNodeVectorMath")
+        facing.operation = "ABSOLUTE"
+        tree.links.new(coord.outputs["Normal"], facing.inputs[0])
+        nx, ny, nz = split(facing.outputs[0])
+        x, y, z = split(coord.outputs["Object"])
+        east = math("MULTIPLY", math("GREATER_THAN", nx, ny), math("GREATER_THAN", nx, nz))
+        north = math("MULTIPLY", math("GREATER_THAN", ny, nx), math("GREATER_THAN", ny, nz))
+        place = choose(north, turned(x, z, y), choose(east, turned(y, z, x), turned(x, y, z)))
+        for socket in used:
+            tree.links.new(place, socket)
+
+
 def paint(target: str, recipe: str, unwrap: str) -> None:
     """One part: its own unwrap and its own three images."""
-    module, preset = recipe.split(":")
+    named, _, query = recipe.partition("?")
+    options = dict(parse_qsl(query))
+    module, preset = named.split(":")
     build = getattr(importlib.import_module(f"infinigen2.shaders.{module}"), preset)
     painted = [o for o in scene.objects if o.type == "MESH" and any(m and m.name == target for m in o.data.materials)]
     if not painted:
@@ -47,12 +113,17 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
     # One material, built from the point's place in the object, shared by every mesh that is drawn in it.
     holder = bpy.data.objects.new("holder", bpy.data.meshes.new("holder"))
     scene.collection.objects.link(holder)
-    surface = build(vector=pf.nodes.shader.coord().object)
+    place = pf.nodes.shader.coord().object
+    if "scale" in options:
+        place = place * (1 / float(options["scale"]))
+    surface = build(vector=place)
     if not isinstance(surface, pf.Material):  # the granite presets give the shader's parts, not a material
         surface = pf.Material(surface=surface.surface, displacement=surface.displacement)
     pf.ops.object.set_material(pf.MeshObject(holder), surface)
     made = holder.material_slots[0].material
     bpy.data.objects.remove(holder)
+    if module == "composites.bricks":
+        wrap_on_faces(made.node_tree)
 
     images = {k: bpy.data.images.new(k, size, size) for k in ("DIFFUSE", "ROUGHNESS", "NORMAL")}
     for k in ("ROUGHNESS", "NORMAL"):
@@ -91,9 +162,11 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
         targets[m] = node
         if m != made:
             node.image = spare
-    for kind, options in (("DIFFUSE", {"pass_filter": {"COLOR"}}), ("ROUGHNESS", {}), ("NORMAL", {})):
+    for kind, baking in (("DIFFUSE", {"pass_filter": {"COLOR"}}), ("ROUGHNESS", {}), ("NORMAL", {})):
         targets[made].image = images[kind]
-        bpy.ops.object.bake(type=kind, **options)
+        bpy.ops.object.bake(type=kind, **baking)
+        if kind == "DIFFUSE" and "colour" in options:
+            repaint(images[kind], options["colour"])
         images[kind].pack()
     # A metal made of glossy shaders has no diffuse colour to bake, and would come out black: its colour is the
     # glossy one. (Not asked of a principled shader, whose glossy colour is the white of its highlight.)
@@ -102,6 +175,8 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
         images["GLOSSY"] = bpy.data.images.new("GLOSSY", size, size)
         targets[made].image = images["GLOSSY"]
         bpy.ops.object.bake(type="GLOSSY", pass_filter={"COLOR"})
+        if "colour" in options:
+            repaint(images["GLOSSY"], options["colour"])
         images["GLOSSY"].pack()
         if brightness(images["GLOSSY"]) > brightness(images["DIFFUSE"]):
             images["DIFFUSE"], metal = images["GLOSSY"], True
