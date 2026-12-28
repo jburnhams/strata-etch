@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (the robin right side out, and leaves that move and differ)
+
+**The hedge's robin looked inside out, and its foliage only swung as one block.** Asked after looking at them on the review page.
+
+- `generators/foliage.py`: the lofted body, head and wings are wound anticlockwise from outside; each sprig leaf, berry leaf and every third tuft of the clump is its own node on its stalk, and `sway`, `rustle`, `bob` move them out of step. Each leaf also has its own seeded shade.
+- `tests/unit/test_generators_foliage.py`: tests for both.
+
 ## 2026-12-28 (Hazel the squirrel and her treats)
 
 **The Treasure Maze's explorer and treasure.** Asked: a better model for the hero, and treasure to match, as big detailed squirrel delights.

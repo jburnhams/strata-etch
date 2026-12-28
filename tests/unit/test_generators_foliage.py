@@ -63,3 +63,40 @@ def test_the_command_writes_the_files(tmp_path: Path, capsys: pytest.CaptureFixt
     assert main(["generate", "hedge-pack", "-o", str(tmp_path)]) == 0
     assert "8 hedge part(s) generated" in capsys.readouterr().out
     assert (tmp_path / "robin.glb").exists()
+
+
+def test_foliage_moves_leaf_by_leaf_and_not_only_as_one_block(built: dict[str, bytes]) -> None:
+    for name, clip_name in (("hedge-leaves", "rustle"), ("hedge-leaves-willow", "sway"), ("hedge-clump", "rustle"),
+                            ("hedge-berries", "bob"), ("hedge-blossom", "sway")):  # fmt: skip
+        doc = _doc(built[name])
+        clip = next(a for a in doc["animations"] if a["name"] == clip_name)
+        assert len({channel["target"]["node"] for channel in clip["channels"]}) >= 4, (name, clip_name)
+        low = _doc(detail.lighten(built[name], "low"))
+        assert len(next(a for a in low["animations"] if a["name"] == clip_name)["channels"]) == len(clip["channels"])
+
+
+def test_the_robins_faces_point_the_way_their_normals_do(built: dict[str, bytes]) -> None:
+    """A face wound backwards is culled, and the body looks inside out on the review page."""
+    model = gltf.Glb(built["robin"])
+    backwards = faces = 0
+    for mesh in model.doc["meshes"]:
+        for part in mesh["primitives"]:
+            at, out = (model.numbers(part["attributes"][k]) for k in ("POSITION", "NORMAL"))
+            for a, b, c in model.numbers(part["indices"]).astype(int)[:, 0].reshape(-1, 3):
+                u, v = at[b] - at[a], at[c] - at[a]
+                face = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+                backwards += sum(face[k] * (out[a][k] + out[b][k] + out[c][k]) for k in range(3)) < -1e-9
+                faces += 1
+    assert backwards < faces * 0.002  # a few slivers at a crease lean past their smoothed normal
+
+
+def test_each_leaf_has_its_own_shade(built: dict[str, bytes]) -> None:
+    model = gltf.Glb(built["hedge-leaves"])
+    means: set[float] = set()
+    for node in model.doc["nodes"]:
+        if "-leaf" not in node.get("name", ""):
+            continue
+        for part in model.doc["meshes"][node["mesh"]]["primitives"]:
+            if model.doc["materials"][part["material"]]["name"] == "leaves":
+                means.add(round(float(model.numbers(part["attributes"]["COLOR_0"]).mean()), 2))
+    assert len(means) >= 5
