@@ -67,7 +67,7 @@ export function describeMaterial(m: Pick<MaterialDetail, 'name' | 'status' | 'te
 }
 
 /** Example model endpoint query showing how apps request this material on a model. */
-export function materialUsagePath(m: Pick<MaterialDetail, 'name' | 'textured'>): string {
-  const plain = encodeURIComponent(m.name.replace(/ material$/, ''))
+export function materialUsagePath(m: Pick<MaterialDetail, 'name' | 'variant' | 'textured'>): string {
+  const plain = encodeURIComponent(m.variant || m.name.replace(/ material$/, ''))
   return m.textured ? `/api/v1/models/<name>/model.glb?material=${plain}&texture=512` : `/api/v1/models/<name>/model.glb?material=${plain}`
 }

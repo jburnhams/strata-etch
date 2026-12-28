@@ -63,7 +63,11 @@ function MaterialView({ m }: { m: MaterialDetail }) {
   const look = choice.drawn?.name ?? choice.plain
   return (
     <div className="grid gap-8">
-      <PageHeader title={m.name} scope={`${materialStatusWords[m.status]} · ${m.family}`} finding={{ text: describeMaterial(m) }} />
+      <PageHeader
+        title={m.variant || m.name}
+        scope={`${materialStatusWords[m.status]} · ${m.family}`}
+        finding={{ text: describeMaterial(m) }}
+      />
       <div className="grid items-start gap-8 md:grid-cols-2">
         <div className="grid min-w-0 gap-3">
           <LookChoice choice={choice} />

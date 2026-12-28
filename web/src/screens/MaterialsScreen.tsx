@@ -74,7 +74,7 @@ export function MaterialsScreen() {
         tile={m => ({
           to: `/materials/${m.id}`,
           image: materialSwatchUrl(m.id),
-          name: m.name,
+          name: m.variant || m.name,
           detail: m.textured ? `${m.family} · textured` : m.family,
         })}
         tileSize="lg"

@@ -175,7 +175,7 @@ def _materials_queue(db: Session, after: int, limit: int) -> list[ReviewItem]:
     return [
         ReviewItem(
             id=o.id,
-            title=o.name,
+            title=o.variant or o.name,
             detail=f"{o.family}: {o.colour}, metal {o.metallic:g}, roughness {o.roughness:g}"
             f"{', textured' if o.textured else ''}.",
             preview="material",

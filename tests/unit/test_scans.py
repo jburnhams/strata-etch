@@ -101,3 +101,7 @@ def test_every_scan_the_seeds_name_is_listed_with_where_it_came_from() -> None:
     named = {r["recipe"].removeprefix("scanned:") for r in rows if r["recipe"].startswith("scanned:")}
     assert named == set(scans.manifest())
     assert all(scans.credit(n).endswith("(CC0-1.0)") for n in named)
+
+
+def test_every_listed_scan_is_a_recipe() -> None:
+    assert all(textures.is_scanned_recipe(f"scanned:{name}") for name in scans.manifest())

@@ -276,6 +276,7 @@ def test_a_material_taxonomy_calls_something_material_is_loaded_and_asked_for_by
         id=1,
         concept_id=901,
         name="oak material",
+        variant="",
         family="wood",
         colour="#b58a55",
         metallic=0,
@@ -380,3 +381,25 @@ def test_a_scanned_surface_is_a_look_of_its_own_beside_the_drawn_one(
         found = materials.detail(s, added)
         assert (found.status, found.backend) == ("candidate", "scanned")
         assert found.credit == "https://polyhaven.com/a/oak_veneer_01 (CC0-1.0)"
+
+
+def test_a_variant_is_asked_for_by_its_own_name_and_never_becomes_the_material(
+    taxonomy: TestTaxonomy, tmp_path: Path
+) -> None:
+    file = _known(taxonomy, tmp_path)
+    rows = json.loads(file.read_text(encoding="utf-8"))
+    looks = tmp_path / "variants.json"
+    looks.write_text(
+        json.dumps([{**rows[0], "recipe": f"scanned:{k}"} for k in ("oak", "white-oak")]), encoding="utf-8"
+    )
+    with db.session() as s:
+        for look in materials.load(s, looks):
+            materials.set_status(s, look, "approved")
+        offers = materials.listed(s)
+        assert [o.variant for o in offers] == ["white oak", ""]
+        assert materials._named("White Oak", offers).variant == "white oak"
+        assert materials._named("oak", offers).variant == ""  # though the variant is newer
+        assert materials._named("wood", offers).variant == ""
+        assert [o.variant for o in materials.page(s, q="white").items] == ["white oak"]
+        with pytest.raises(ValueError, match="oak, white oak"):
+            materials._named("cheese", offers)

@@ -4,6 +4,17 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-28 (scanned textures)
 
+**About 50 more scanned looks, each askable by name.** Asked: better texture packs, and more for variety; then paler pine
+and birch.
+
+- `src/etch/seeds/scans.json`, `src/etch/seeds/materials.json`: CC0 scans from Poly Haven and ambientCG, added as
+  candidates. Pale pine and pale birch are new looks; the first pine and birch scans stay, as "honey pine" and "brown
+  birch".
+- `src/etch/materials.py`, `src/etch/scans.py`, `src/etch/review.py`: a scan may have a `variant` name ("red leather").
+  `material=red leather` asks for it; `material=leather` still means the usual look. Loading tells two scans with the same
+  factors apart.
+- `web/src/`: the variant is the look's title.
+
 **Plywood, wool, leather, pine, oak and birch can be a scan of the real thing.** Asked: CC0 scanned textures beside the procedural looks, waiting for review, with source and licence.
 
 - **new** `src/etch/scans.py`, `src/etch/seeds/scans.json`: a `scanned:<name>` recipe; each scan's page, licence and checksums. Fetched on first use and kept in the cache, so none is in git.

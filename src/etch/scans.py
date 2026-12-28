@@ -38,6 +38,13 @@ def credit(name: str) -> str:
     return f"{entry['source']} ({entry['licence']})"
 
 
+def variant(recipe: str | None) -> str:
+    """What this look is called besides its material ("red brick" is a brick), empty for the material's own."""
+    if not recipe or not recipe.startswith("scanned:"):
+        return ""
+    return str(manifest().get(recipe.removeprefix("scanned:"), {}).get("variant", ""))
+
+
 def client() -> Http:
     return Http(USER_AGENT, https_only=True)
 
