@@ -7613,6 +7613,11 @@
       "title": "Ranges",
       "type": "array"
      },
+     "shaded": {
+      "default": false,
+      "title": "Shaded",
+      "type": "boolean"
+     },
      "shades": {
       "items": {
        "type": "string"
@@ -7700,6 +7705,11 @@
       "title": "Ranges",
       "type": "array"
      },
+     "shaded": {
+      "default": false,
+      "title": "Shaded",
+      "type": "boolean"
+     },
      "shades": {
       "items": {
        "type": "string"
@@ -7748,7 +7758,8 @@
      "shades",
      "shapes",
      "materials",
-     "swatches"
+     "swatches",
+     "shaded"
     ],
     "title": "Part",
     "type": "object"

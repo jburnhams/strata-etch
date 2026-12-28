@@ -5438,6 +5438,11 @@ export interface components {
             materials?: string[];
             /** Ranges */
             ranges?: components["schemas"]["Range-Input"][];
+            /**
+             * Shaded
+             * @default false
+             */
+            shaded: boolean;
             /** Shades */
             shades?: string[];
             /** Shapes */
@@ -5478,6 +5483,11 @@ export interface components {
             materials: string[];
             /** Ranges */
             ranges: components["schemas"]["Range-Output"][];
+            /**
+             * Shaded
+             * @default false
+             */
+            shaded: boolean;
             /** Shades */
             shades: string[];
             /** Shapes */

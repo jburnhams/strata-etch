@@ -4,6 +4,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from strata_python import colours
 from strata_python.model3d import detail, gltf
 
 from etch.cli import main
@@ -56,7 +57,7 @@ def test_the_written_pack_is_the_committed_one_and_waits_for_a_person(tmp_path: 
     for e in pack.models:
         glb = (tmp_path / "glb" / f"{e.file}.glb").read_bytes()
         assert glb
-        assert not e.parts
+        assert bool(e.parts) == (e.category == "plant"), e.file
 
 
 def test_the_command_writes_the_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -97,6 +98,17 @@ def test_each_leaf_has_its_own_shade(built: dict[str, bytes]) -> None:
         if "-leaf" not in node.get("name", ""):
             continue
         for part in model.doc["meshes"][node["mesh"]]["primitives"]:
-            if model.doc["materials"][part["material"]]["name"] == "leaves":
+            if model.doc["materials"][part["material"]]["name"].startswith("leaves"):
                 means.add(round(float(model.numbers(part["attributes"]["COLOR_0"]).mean()), 2))
     assert len(means) >= 5
+
+
+def test_leaf_groups_can_be_painted_each_their_own_colour() -> None:
+    part = next(p for p in foliage.HEDGE_PARTS if p.file == "hedge-leaves")
+    glb, raw = foliage.generate_hedge_part(part)
+    parts = [colours.Part.model_validate(p) for p in raw]
+    assert [p.id for p in parts] == ["leaves", "leaves-2", "leaves-3"]
+    assert not any(p.main for p in parts)  # so `material=` still means the whole model
+    painted = gltf.split_glb(colours.recolour_glb(glb, parts, {"leaves-2": "#c62828"}))[0]
+    before, after = ({m["name"]: m["pbrMetallicRoughness"] for m in d["materials"]} for d in (_doc(glb), painted))
+    assert {n for n in before if before[n] != after[n]} == {"leaves 2"}
