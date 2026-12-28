@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (living hedge parts)
+
+**Each part of a living hedge as its own animated model.** Asked: make each part of the hedge an asset in Etch for reuse with animations, with real shape and less detail far away.
+
+- **new** `src/etch/generators/foliage.py`: four leaf sprigs, a dog rose, a berry cluster, a hedge clump and a robin, each with a `far` form and its own looping clips.
+- **new** `src/etch/solid/packs/hedge.toml` (written by the generator; every model waits for a person), `tests/unit/test_generators_foliage.py`.
+- `generators/cli.py`: `etch generate hedge-pack`. `README.md`, `docs/overview.md`, `tests/unit/test_solid_importer.py`: the new pack.
+
 ## 2026-12-28 (ground, sea and sky models; birds)
 
 **Fuller houses.** Asked: improve the house models, keeping their design.

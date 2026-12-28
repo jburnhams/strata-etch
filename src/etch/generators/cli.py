@@ -14,6 +14,7 @@ from etch.generators.building import generate_building
 from etch.generators.building_params import BUILDING_TYPES, STYLE_REGIONS, sample_building_params
 from etch.generators.curated import build_curated_pack
 from etch.generators.curated_street import build_curated_street_pack
+from etch.generators.foliage import build_hedge_pack
 from etch.generators.street import generate_street_prop
 from etch.generators.street_params import STREET_PROP_TYPES, sample_street_prop_params
 from etch.generators.taxonomy import TaxonomyWorldSource
@@ -184,6 +185,14 @@ def _cmd_street_pack(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_hedge_pack(args: argparse.Namespace) -> int:
+    built = build_hedge_pack(Path(args.out) if args.out else None, write_pack=args.write_pack)
+    for part, glb in built:
+        print(f"{part.file}: {len(glb)} bytes")
+    print(f"{len(built)} hedge part(s) generated")
+    return 0
+
+
 def add_commands(commands: Any) -> None:
     gen = commands.add_parser("generate", help="procedural 3D buildings, streetscape props, materials and townscapes")
     sub = gen.add_subparsers(dest="gen_cmd", required=True)
@@ -214,6 +223,11 @@ def add_commands(commands: Any) -> None:
     pr.add_argument("--json", action="store_true")
     pr.add_argument("-o", "--out", required=True)
     pr.set_defaults(fn=_cmd_prop)
+
+    hp = sub.add_parser("hedge-pack", help="generate the animated parts of a living hedge")
+    hp.add_argument("-o", "--out", default="", help="folder to write the GLBs to")
+    hp.add_argument("--write-pack", action="store_true", help="rewrite packs/hedge.toml")
+    hp.set_defaults(fn=_cmd_hedge_pack)
 
     m = sub.add_parser("material", help="generate a seamless pure-Python procedural PBR material swatch or maps")
     m.add_argument("name", nargs="?", default="")

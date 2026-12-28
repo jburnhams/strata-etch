@@ -116,6 +116,7 @@ uv run etch generate town --preset turn_the_day --layout-out town.json --doc-out
 uv run etch generate town --from town.doc.json -o preview.glb
 uv run etch generate pack --write-pack --out /path/to/buildings-out        # writes buildings.toml (never commits GLBs)
 uv run etch generate street-pack --write-pack --out /path/to/street-out  # writes streetscape.toml (never commits GLBs)
+uv run etch generate hedge-pack --out /path/to/hedge-out   # animated leaves, flower, berries, clump and robin; then `etch models import hedge --folder /path/to/hedge-out`
 ```
 
 `src/etch/seeds/materials.json` defines 42 materials (including 11 architectural and 8 streetscape materials such as `asphalt`, `gravel`, `flagstone`, `cast iron`, `bronze`, `enamel`, `bark` and `soil`), all 42 backed by verified Infinigen 2 or pure-Python `procedural:*` PBR texture recipes.

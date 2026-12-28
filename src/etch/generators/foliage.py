@@ -1,0 +1,592 @@
+"""The parts a living hedge is made of, each its own model with its own clips, forming the `hedge` pack.
+
+A game draws thousands of the leaf sprigs as instances of one mesh, so they are a few dozen triangles each and face
++y from a pivot at their stalk; the clips are for a viewer, a picture or the few a game brings close. Butterflies and
+hedgehogs are not here: the library has them already."""
+
+from __future__ import annotations
+
+import json
+import math
+import random
+import struct
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any, cast
+
+from strata_python.files import write_text_atomic
+from strata_python.model3d import gltf
+from strata_python.model3d.builder import MaterialSpec, SceneBuilder
+
+Vec = tuple[float, float, float]
+# One value a keyframe: a turn in radians about an axis, a move in metres, or a size.
+Pose = Callable[[float], Vec | tuple[float, float, float, float]]
+
+HEDGE_PACK_MANIFEST = Path(__file__).resolve().parent.parent / "solid" / "packs" / "hedge.toml"
+STEPS = 24
+
+
+@dataclass(frozen=True)
+class Track:
+    node: str
+    path: str  # "rotation", "translation" or "scale"
+    pose: Pose  # of the time through the clip, 0..1; the first and last agree, so it loops
+
+
+@dataclass(frozen=True)
+class Clip:
+    name: str
+    seconds: float
+    tracks: tuple[Track, ...]
+
+
+def turn(axis: Vec, angle: float) -> tuple[float, float, float, float]:
+    s = math.sin(angle / 2)
+    return (axis[0] * s, axis[1] * s, axis[2] * s, math.cos(angle / 2))
+
+
+def swing(node: str, axis: Vec, size: float, *, beats: int = 1, lag: float = 0.0) -> Track:
+    return Track(node, "rotation", lambda t: turn(axis, size * math.sin(2 * math.pi * (beats * t + lag))))
+
+
+def add_clips(glb: bytes, clips: Sequence[Clip]) -> bytes:
+    """Named keyframe clips appended to a GLB; the scene builder itself only makes a `move` clip from physics joints."""
+    doc, rest = gltf.split_glb(glb)
+    binary = bytearray(rest[: doc["buffers"][0]["byteLength"]])
+    nodes = {n["name"]: i for i, n in enumerate(doc["nodes"])}
+    views = cast("list[dict[str, Any]]", doc["bufferViews"])
+    accessors = cast("list[dict[str, Any]]", doc["accessors"])
+
+    def keep(rows: Sequence[Sequence[float]], kind: str, *, bounds: bool = False) -> int:
+        flat = [v for row in rows for v in row]
+        views.append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(flat) * 4})
+        binary.extend(struct.pack(f"<{len(flat)}f", *flat))
+        accessor: dict[str, Any] = {
+            "bufferView": len(views) - 1,
+            "componentType": 5126,
+            "count": len(rows),
+            "type": kind,
+        }
+        if bounds:
+            accessor |= {"min": [min(flat)], "max": [max(flat)]}
+        accessors.append(accessor)
+        return len(accessors) - 1
+
+    animations: list[dict[str, Any]] = []
+    for clip in clips:
+        times = keep([(clip.seconds * i / STEPS,) for i in range(STEPS + 1)], "SCALAR", bounds=True)
+        samplers: list[dict[str, Any]] = []
+        channels: list[dict[str, Any]] = []
+        for track in clip.tracks:
+            values = [track.pose(i / STEPS) for i in range(STEPS + 1)]
+            output = keep(values, "VEC4" if track.path == "rotation" else "VEC3")
+            samplers.append({"input": times, "output": output, "interpolation": "LINEAR"})
+            channels.append({"sampler": len(samplers) - 1, "target": {"node": nodes[track.node], "path": track.path}})
+        animations.append({"name": clip.name, "channels": channels, "samplers": samplers})
+    doc["animations"] = animations
+    doc["buffers"][0]["byteLength"] = len(binary)
+    return gltf.join_glb(doc, bytes(binary))
+
+
+def _add(a: Vec, b: Vec) -> Vec:
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+def _mul(a: Vec, s: float) -> Vec:
+    return (a[0] * s, a[1] * s, a[2] * s)
+
+
+def _sub(a: Vec, b: Vec) -> Vec:
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _cross(a: Vec, b: Vec) -> Vec:
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _unit(a: Vec) -> Vec:
+    return _mul(a, 1 / (math.hypot(*a) or 1.0))
+
+
+def _sheet(scene: SceneBuilder, node: str, material: str, rows: Sequence[Sequence[Vec]], *, wrap: bool = False) -> None:
+    """A surface through rows of points, shaded smooth: the normal at a point is that of all the faces that meet there.
+    `wrap` joins the last point of each row to its first, for a closed body."""
+    width = len(rows[0])
+    cells = [(i, j) for i in range(len(rows) - 1) for j in range(width if wrap else width - 1)]
+    faces = [
+        face
+        for i, j in cells
+        for face in (
+            ((i, j), (i + 1, j), (i + 1, (j + 1) % width)),
+            ((i, j), (i + 1, (j + 1) % width), (i, (j + 1) % width)),
+        )
+    ]
+    sums: dict[tuple[int, int], Vec] = {}
+    for face in faces:
+        a, b, c = (rows[i][j] for i, j in face)
+        n = _cross(_sub(b, a), _sub(c, a))  # its length is twice the area, so larger faces count for more
+        for at in face:
+            sums[at] = _add(sums.get(at, (0.0, 0.0, 0.0)), n)
+    mesh = scene.mesh(node, material)
+    for face in faces:
+        a, b, c = (rows[i][j] for i, j in face)
+        if math.hypot(*_cross(_sub(b, a), _sub(c, a))) < 1e-12:
+            continue  # the pinched end of a blade
+        na, nb, nc = (_unit(sums[at]) for at in face)
+        mesh.add_triangle(a, b, c, normals=(na, nb, nc))
+
+
+@dataclass(frozen=True)
+class Blade:
+    """The shape of a leaf or a petal, as shares of its length."""
+
+    wide: float  # half its width
+    belly: float = 0.8  # below 1 is widest near the stalk, above 1 near the tip
+    point: float = 1.0  # below 1 rounds the tip, above 1 draws it out
+    teeth: int = 0  # how many serrations a side
+    fold: float = 0.1  # how far the edges rise from the midrib
+    droop: float = 0.18  # how far the tip hangs; negative cups it upward
+    notch: float = 0.0  # a dent in the tip, as a petal has
+
+
+def _blade(
+    scene: SceneBuilder,
+    node: str,
+    material: str,
+    base: Vec,
+    along: Vec,
+    long: float,
+    shape: Blade,
+    *,
+    near: bool,
+    vein: str = "",
+    stalk: float = 0.0,
+    wave: float = 0.0,
+) -> None:
+    side = _unit(_cross(along, (0.0, 1.0, 0.0)) if abs(along[1]) < 0.99 else (1.0, 0.0, 0.0))
+    up = _unit(_cross(side, along))
+    start = _add(base, _mul(along, long * stalk))
+    length = long * (1 - stalk)
+    count = max(shape.teeth * 2, 7) if near else 3
+    across = (-1.0, -0.55, 0.0, 0.55, 1.0) if near and vein else (-1.0, 0.0, 1.0)
+
+    def spine(t: float) -> Vec:
+        return _add(_add(start, _mul(along, length * t)), _mul(up, -length * shape.droop * t * t))
+
+    rows: list[list[Vec]] = []
+    for k in range(count + 1):
+        t = k / count
+        half = length * shape.wide * max(0.0, math.sin(math.pi * min(1.0, t**shape.belly))) ** (1 / shape.point)
+        if near and shape.teeth and 0 < k < count:
+            half *= 1.09 if k % 2 else 0.9
+        row: list[Vec] = []
+        for c in across:
+            lift = abs(c) * half / max(shape.wide, 1e-6) * shape.fold + wave * length * math.sin(9 * t) * c * c
+            dent = -length * shape.notch * (1 - abs(c)) * t**6
+            row.append(_add(_add(spine(t), _mul(side, c * half)), _add(_mul(up, lift), _mul(along, dent))))
+        rows.append(row)
+    _sheet(scene, node, material, rows)
+    if not near:
+        return
+    mesh = scene.mesh(node, vein or material)
+    if stalk:
+        mesh.add_tube([base, start], long * 0.012, segments=4)
+    if vein and vein != material:
+        rib = [_add(spine(t), _mul(up, length * 0.012)) for t in (0.0, 0.3, 0.6, 0.88)]
+        mesh.add_tube(rib, long * 0.008, segments=3)
+        for t in (0.25, 0.45, 0.65):  # side veins running out and up to the edge
+            for c in (-1, 1):
+                end = _add(spine(t + 0.14), _mul(side, c * length * shape.wide * 0.55))
+                mesh.add_tube(
+                    [rib[0] if t == 0 else _add(spine(t), _mul(up, length * 0.012)), end], long * 0.004, segments=3
+                )
+
+
+def _spray(
+    scene: SceneBuilder,
+    node: str,
+    materials: tuple[str, str, str],
+    seed: int,
+    leaves: int,
+    long: float,
+    shape: Blade,
+    near: bool,
+) -> None:
+    """A twig with leaves set up it in turn and one at its end."""
+    leaf, vein, wood = materials
+    rng = random.Random(seed)  # noqa: S311 - a fixed seed, so a part is the same each time
+    lean = (rng.uniform(-0.25, 0.25), 1.0, rng.uniform(-0.25, 0.25))
+    twig = [_mul(lean, long * 0.55 * t) for t in (0.0, 0.35, 0.7, 1.0)]
+    scene.mesh(node, wood).add_tube(twig if near else [twig[0], twig[-1]], long * 0.022, segments=5 if near else 3)
+    for k in range(leaves):
+        t = k / max(1, leaves - 1)
+        a = k * 2.39996 + rng.uniform(-0.3, 0.3)
+        along = _unit((math.cos(a), 0.15 + 0.9 * t + rng.uniform(-0.15, 0.25), math.sin(a)))
+        size = long * (0.75 + rng.random() * 0.45)
+        _blade(scene, node, leaf, _mul(lean, long * 0.55 * t), along, size, shape, near=near, vein=vein, stalk=0.16)
+
+
+@dataclass(frozen=True)
+class Made:
+    scene: SceneBuilder
+    clips: tuple[Clip, ...]
+    parts: tuple[tuple[str, str, Sequence[str], bool], ...]  # id, default material, materials, main
+
+
+def _paint(scene: SceneBuilder, name: str, colour: str, *, rough: float = 0.75, both: bool = False) -> str:
+    scene.define_material(MaterialSpec(name, colour, roughness=rough, double_sided=both))
+    return name
+
+
+def leaves(near: bool, seed: int, count: int, long: float, shape: Blade, colour: str, vein: str) -> Made:
+    scene = SceneBuilder()
+    leaf = _paint(scene, "leaves", colour, rough=0.55, both=True)
+    rib = _paint(scene, "veins", vein, rough=0.6)
+    wood = _paint(scene, "twig", "#6a5233", rough=0.9)
+    scene.add_node("sprig")
+    _spray(scene, "sprig", (leaf, rib, wood), seed, count, long, shape, near)
+    clips = (
+        Clip("sway", 3.0, (swing("sprig", (0, 0, 1), 0.12),)),
+        Clip("rustle", 0.8, (swing("sprig", (1, 0, 0), 0.1, beats=3),)),
+    )
+    return Made(scene, clips, (("leaves", leaf, (leaf,), True),))
+
+
+def blossom(near: bool) -> Made:
+    """A dog rose: five cupped, notched petals about a head of stamens, over five sepals."""
+    scene = SceneBuilder()
+    petal = _paint(scene, "petals", "#f8eef0", rough=0.5, both=True)
+    blush = _paint(scene, "blush", "#efb9c6", rough=0.5, both=True)
+    heart = _paint(scene, "heart", "#d9a21b")
+    pollen = _paint(scene, "pollen", "#ffd84a")
+    green = _paint(scene, "sepals", "#4e8c34", both=True)
+    scene.add_node("flower")
+    mesh = scene.mesh("flower", heart)
+    mesh.add_sphere((0.0, 0.004, 0.0), 0.0065, segments=10 if near else 6, rings=5 if near else 3, scale=(1, 0.7, 1))
+    rng = random.Random(7)  # noqa: S311 - a fixed seed, so a part is the same each time
+    for k in range(26 if near else 0):
+        a, r = k * 2.39996, 0.0035 + 0.006 * rng.random()
+        tip = (math.cos(a) * r, 0.011 + rng.random() * 0.006, math.sin(a) * r)
+        scene.mesh("flower", heart).add_tube([(tip[0] * 0.4, 0.004, tip[2] * 0.4), tip], 0.00025, segments=3)
+        scene.mesh("flower", pollen).add_sphere(tip, 0.001, segments=5, rings=3)
+    scene.mesh("flower", green).add_tube([(0.0, -0.022, 0.0), (0.0, 0.0, 0.0)], 0.0016, segments=5)
+    spread: list[Track] = []
+    for k in range(5):
+        a = k / 5 * math.tau
+        node = scene.add_node(f"petal{k}", parent="flower")
+        out = _unit((math.cos(a), 0.3, math.sin(a)))
+        round_end = Blade(wide=0.46, belly=1.5, point=0.55, fold=0.2, droop=-0.18, notch=0.12)
+        _blade(
+            scene,
+            node,
+            petal,
+            (0.0, 0.0, 0.0),
+            out,
+            0.034,
+            round_end,
+            near=near,
+            vein=petal if near else "",
+            wave=0.025,
+        )
+        if near:  # the deeper colour at the throat
+            _blade(scene, node, blush, (0.0, 0.0006, 0.0), out, 0.016, Blade(wide=0.4, fold=0.2, droop=-0.2), near=True)
+            between = a + math.tau / 10
+            back = _unit((math.cos(between), -0.05, math.sin(between)))
+            _blade(scene, "flower", green, (0.0, -0.001, 0.0), back, 0.024, Blade(wide=0.16, point=1.6), near=True)
+        hinge = (math.sin(a), 0.0, -math.cos(a))  # turning about it lifts this petal
+        spread.append(Track(node, "rotation", lambda t, h=hinge: turn(h, -1.1 * (0.5 + 0.5 * math.cos(math.tau * t)))))
+    clips = (Clip("open", 4.0, tuple(spread)), Clip("sway", 3.0, (swing("flower", (0, 0, 1), 0.15),)))
+    return Made(scene, clips, (("petals", petal, (petal,), True),))
+
+
+def berries(near: bool) -> Made:
+    scene = SceneBuilder()
+    skin = _paint(scene, "berries", "#b3142f", rough=0.18)
+    leaf = _paint(scene, "leaves", "#3b7d33", rough=0.5, both=True)
+    rib = _paint(scene, "veins", "#7fae55")
+    wood = _paint(scene, "stalk", "#6a5233")
+    eye = _paint(scene, "eye", "#2a1a14")
+    scene.add_node("cluster")
+    rng = random.Random(13)  # noqa: S311 - a fixed seed, so a part is the same each time
+    for k in range(9 if near else 5):
+        a = k * 2.39996
+        r = 0.006 + 0.016 * math.sqrt(k / 9)
+        at = (math.cos(a) * r, 0.026 - 0.9 * r + rng.uniform(-0.003, 0.003), math.sin(a) * r)
+        size = 0.0075 + rng.random() * 0.0022
+        scene.mesh("cluster", skin).add_sphere(at, size, segments=12 if near else 6, rings=8 if near else 3)
+        if near:
+            scene.mesh("cluster", wood).add_tube(
+                [(0.0, 0.044, 0.0), (at[0] * 0.6, at[1] + 0.012, at[2] * 0.6), at], 0.0007, segments=3
+            )
+            out = _unit((at[0], -0.01, at[2]))
+            scene.mesh("cluster", eye).add_sphere(_add(at, _mul(out, size * 0.95)), size * 0.16, segments=5, rings=3)
+    shape = Blade(wide=0.3, point=1.3, teeth=7)
+    for along in ((0.9, 0.3, 0.1), (-0.7, 0.35, -0.6), (-0.2, 0.2, 0.95)):
+        _blade(scene, "cluster", leaf, (0.0, 0.044, 0.0), _unit(along), 0.055, shape, near=near, vein=rib, stalk=0.15)
+    clips = (Clip("bob", 2.0, (swing("cluster", (1, 0, 0), 0.18),)),)
+    return Made(scene, clips, (("berries", skin, (skin,), True), ("leaves", leaf, (leaf,), False)))
+
+
+def _loft(
+    scene: SceneBuilder,
+    node: str,
+    stations: Sequence[tuple[float, float, float, float]],
+    sides: int,
+    paint: Callable[[float, float], str],
+) -> None:
+    """A smooth body through oval sections `(z, height of centre, half width, half height)`; `paint(z, up)` says which
+    material a face takes, `up` running from -1 underneath to 1 on top."""
+
+    def ring(s: tuple[float, float, float, float]) -> list[tuple[Vec, Vec]]:
+        z, y, w, h = s
+        out: list[tuple[Vec, Vec]] = []
+        for k in range(sides):
+            a = k / sides * math.tau
+            p = (math.sin(a) * w, y + math.cos(a) * h, z)
+            out.append((p, _unit((math.sin(a) / max(w, 1e-5), math.cos(a) / max(h, 1e-5), 0.0))))
+        return out
+
+    rings = [ring(s) for s in stations]
+    for i in range(len(rings) - 1):
+        dz = stations[i + 1][0] - stations[i][0]
+        slope = ((stations[i + 1][2] + stations[i + 1][3]) - (stations[i][2] + stations[i][3])) / 2 / max(dz, 1e-5)
+        for k in range(sides):
+            j = (k + 1) % sides
+            quad = (rings[i][k], rings[i + 1][k], rings[i + 1][j], rings[i][j])
+            a = (k + 0.5) / sides * math.tau
+            mesh = scene.mesh(node, paint((stations[i][0] + stations[i + 1][0]) / 2, math.cos(a)))
+            for tri in ((0, 2, 1), (0, 3, 2)):
+                p = [quad[t][0] for t in tri]
+                if math.hypot(*_cross(_sub(p[1], p[0]), _sub(p[2], p[0]))) < 1e-12:
+                    continue
+                n = [_unit((quad[t][1][0], quad[t][1][1], -slope)) for t in tri]
+                mesh.add_triangle(p[0], p[1], p[2], normals=(n[0], n[1], n[2]))
+
+
+def robin(near: bool) -> Made:
+    """About 14 cm from beak to tail, facing +z, standing on its feet at the origin."""
+    scene = SceneBuilder()
+    back = _paint(scene, "back", "#7a5a3c", rough=0.85)
+    flight = _paint(scene, "flight feathers", "#5b422d", rough=0.8, both=True)
+    edge = _paint(scene, "feather edges", "#a4825c", rough=0.8, both=True)
+    breast = _paint(scene, "breast", "#dd5f27", rough=0.85)
+    fringe = _paint(scene, "fringe", "#9aa3a6", rough=0.85)
+    belly = _paint(scene, "belly", "#eee6d8", rough=0.9)
+    dark = _paint(scene, "dark", "#241e1a", rough=0.45)
+    shine = _paint(scene, "shine", "#ffffff", rough=0.2)
+    leg = _paint(scene, "legs", "#7b5844", rough=0.7)
+    sides = 24 if near else 8
+    feather = Blade(wide=0.17, belly=0.9, point=0.45, fold=0.06, droop=0.03)
+
+    def coat(z: float, up: float, front: float) -> str:
+        if z > front and up < 0.45:
+            return breast if up > -0.75 or z > front + 0.02 else belly
+        if up < -0.45:
+            return belly
+        return fringe if z > front - 0.008 and up < 0.62 else back
+
+    scene.add_node("robin")
+    body = scene.add_node("body", parent="robin", translation=(0.0, 0.052, 0.0))
+    shape = (
+        (-0.048, 0.008, 0.001, 0.001), (-0.040, 0.006, 0.013, 0.014), (-0.026, 0.002, 0.027, 0.028),
+        (-0.008, -0.001, 0.035, 0.037), (0.010, 0.001, 0.035, 0.038), (0.026, 0.008, 0.029, 0.032),
+        (0.038, 0.018, 0.018, 0.02), (0.043, 0.024, 0.001, 0.001),
+    )  # fmt: skip
+    _loft(scene, body, shape if near else shape[::2] + shape[-1:], sides, lambda z, up: coat(z, up, 0.006))
+    for k in range(-2, 3) if near else range(-1, 2):  # the tail, a fan
+        along = _unit((0.06 * k, 0.24 - abs(k) * 0.02, -1.0))
+        _blade(
+            scene,
+            body,
+            flight if k % 2 else back,
+            (0.003 * k, 0.008 - abs(k) * 0.0008, -0.036),
+            along,
+            0.056,
+            feather,
+            near=near,
+        )
+    head = scene.add_node("head", parent=body, translation=(0.0, 0.031, 0.026))
+    skull = (
+        (-0.022, 0.0, 0.001, 0.001), (-0.016, 0.004, 0.015, 0.016), (-0.004, 0.008, 0.022, 0.022),
+        (0.008, 0.008, 0.021, 0.021), (0.018, 0.005, 0.014, 0.014), (0.024, 0.003, 0.001, 0.001),
+    )  # fmt: skip
+    _loft(scene, head, skull, sides, lambda z, up: back if up > 0.55 or z < -0.012 else coat(z, up, -0.002))
+    for y, long, deep in ((0.0045, 0.018, 0.0045), (0.0005, 0.013, 0.003)):  # the beak, upper over lower
+        tip = (0.0, y - 0.0015, 0.022 + long)
+        rows = [
+            [(math.sin(a) * deep * (1 - t), y + math.cos(a) * deep * 0.7 * (1 - t) - 0.0015 * t * t, 0.022 + long * t)
+             for a in (k / 6 * math.tau for k in range(6))]
+            for t in (0.0, 0.5)
+        ]  # fmt: skip
+        _sheet(scene, head, dark, [*rows, [tip] * 6], wrap=True)
+    for side in (-1, 1):
+        eye = (0.0178 * side, 0.012, 0.009)
+        scene.mesh(head, dark).add_sphere(eye, 0.0047, segments=10 if near else 5, rings=6 if near else 3)
+        if near:
+            scene.mesh(head, shine).add_sphere(_add(eye, (0.0038 * side, 0.0018, 0.0018)), 0.0011, segments=6, rings=4)
+        wing = scene.add_node(f"wing{side + 1}", parent=body, translation=(0.031 * side, 0.012, 0.008))
+        cover = (
+            (-0.044, -0.008, 0.0005, 0.001), (-0.032, -0.008, 0.003, 0.010), (-0.018, -0.006, 0.0055, 0.017),
+            (-0.002, -0.001, 0.006, 0.017), (0.012, 0.001, 0.0005, 0.001),
+        )  # fmt: skip
+        _loft(scene, wing, cover, sides // 2, lambda z, up: edge if -0.02 < z < -0.008 and up < 0.3 else back)
+        for k in range(4 if near else 1):  # the long flight feathers, lying over one another past the cover
+            base = (0.0006 * k * side, -0.004 - 0.003 * k, -0.02 - 0.002 * k)
+            along = _unit((0.06 * side, -0.02 - 0.07 * k, -1.0))
+            _blade(scene, wing, flight, base, along, 0.042 - 0.004 * k, feather, near=near)
+        hip = (0.012 * side, 0.024, 0.004)
+        foot = (0.014 * side, 0.002, 0.008)
+        legs = scene.mesh("robin", leg)
+        legs.add_tube([hip, (0.013 * side, 0.012, -0.001), foot], 0.0018, segments=6 if near else 3)
+        for dx, dz in ((0.0, 0.015), (0.009, 0.011), (-0.008, 0.011), (0.0, -0.01)):
+            legs.add_tube([foot, (foot[0] + dx * side, 0.001, foot[2] + dz)], 0.001, segments=4 if near else 3)
+    flap = tuple(
+        Track(
+            f"wing{side + 1}", "rotation", lambda t, s=side: turn((0, 0, 1), s * 1.2 * abs(math.sin(3 * math.pi * t)))
+        )
+        for side in (-1, 1)
+    )
+    hop = Track("robin", "translation", lambda t: (0.0, 0.035 * abs(math.sin(math.tau * t)), 0.0))
+    peck = Track("body", "rotation", lambda t: turn((1, 0, 0), 0.7 * max(0.0, math.sin(2 * math.tau * t))))
+    # A clip moves a whole translation, so the hop is from the robin's own origin and the body keeps its height.
+    clips = (
+        Clip("hop", 0.9, (hop,)),
+        Clip("peck", 1.6, (peck,)),
+        Clip("flap", 0.7, flap),
+        Clip("look", 3.0, (swing("head", (0, 1, 0), 0.6),)),
+    )
+    return Made(scene, clips, (("back", back, (back,), True), ("breast", breast, (breast,), False)))
+
+
+def clump(near: bool) -> Made:
+    """A tuft of hedge about 40 cm across, in five bunches that stir on their own."""
+    scene = SceneBuilder()
+    shades = [
+        _paint(scene, n, c, rough=0.55, both=True) for n, c in (("leaves", "#4f8f2f"), ("light leaves", "#8fbf3f"))
+    ]
+    wood = _paint(scene, "twig", "#5a4329", rough=0.9)
+    core = _paint(scene, "shade", "#27481f", rough=0.95)
+    scene.add_node("clump")
+    scene.mesh("clump", core).add_sphere((0.0, 0.14, 0.0), 0.11, segments=12, rings=8, scale=(1.1, 0.95, 1.0))
+    rng = random.Random(41)  # noqa: S311 - a fixed seed, so a part is the same each time
+    bunches = [scene.add_node(f"bunch{k}", parent="clump", translation=(0.0, 0.14, 0.0)) for k in range(5)]
+    count = 90 if near else 40
+    shape = Blade(wide=0.3, point=1.3, teeth=3 if near else 0)
+    for k in range(count):
+        up = 1 - 1.7 * (k + 0.5) / count  # even over the ball, bare underneath
+        ring, a = math.sqrt(1 - up * up), k * 2.39996
+        out = (math.cos(a) * ring, up, math.sin(a) * ring)
+        base = (out[0] * 0.12, out[1] * 0.1, out[2] * 0.11)
+        node = bunches[k % 5]
+        if near:
+            scene.mesh(node, wood).add_tube([_mul(base, 0.6), _mul(base, 1.15)], 0.0022, segments=3)
+        for _ in range(3 if near else 2):
+            along = _unit(_add(out, (rng.uniform(-0.9, 0.9), rng.uniform(-0.4, 0.9), rng.uniform(-0.9, 0.9))))
+            size = 0.06 * rng.uniform(0.7, 1.35) * (1.0 if near else 1.5)
+            _blade(scene, node, shades[(k // 3) % 2], base, along, size, shape, near=near)
+    sway = tuple(swing(n, (0, 0, 1), 0.04, lag=k / 5) for k, n in enumerate(bunches))
+    rustle = tuple(swing(n, (1, 0, 0), 0.07, beats=3, lag=k * 0.37) for k, n in enumerate(bunches))
+    return Made(scene, (Clip("sway", 3.5, sway), Clip("rustle", 0.9, rustle)), (("leaves", shades[0], shades, True),))
+
+
+@dataclass(frozen=True)
+class HedgePart:
+    name: str
+    file: str
+    make: Callable[[bool], Made]  # true for close up
+    category: str = "plant"
+    variant: str = ""
+
+
+def _leaves(*args: Any) -> Callable[[bool], Made]:
+    return lambda near: leaves(near, *args)
+
+
+_KINDS: tuple[HedgePart, ...] = (
+    HedgePart("hedge leaves", "hedge-leaves", _leaves(3, 9, 0.075, Blade(0.3, teeth=6), "#4f8f2f", "#8cc05a")),
+    HedgePart(
+        "hedge leaves", "hedge-leaves-broad",
+        _leaves(11, 5, 0.13, Blade(0.38, belly=0.75, point=1.2, teeth=9), "#2f6b2c", "#78a85a"), variant="broad",
+    ),
+    HedgePart(
+        "hedge leaves", "hedge-leaves-willow",
+        _leaves(23, 9, 0.11, Blade(0.11, point=1.6, droop=0.35), "#8fbf3f", "#cfe38a"), variant="willow",
+    ),
+    HedgePart(
+        "hedge leaves", "hedge-leaves-copper",
+        _leaves(31, 7, 0.085, Blade(0.34, belly=0.9, teeth=5, fold=0.14), "#9a4a2a", "#d99a55"), variant="copper",
+    ),
+    HedgePart("hedge blossom", "hedge-blossom", blossom),
+    HedgePart("hedge berries", "hedge-berries", berries),
+    HedgePart("hedge clump", "hedge-clump", clump),
+    HedgePart("robin", "robin", robin, category="animal"),
+)  # fmt: skip
+# Each thing close up, and a plainer one of it for far away, asked for by the variant.
+HEDGE_PARTS: tuple[HedgePart, ...] = tuple(
+    part
+    for near in _KINDS
+    for part in (
+        near,
+        replace(near, file=f"{near.file}-far", variant=f"{near.variant} far".strip()),
+    )
+)
+
+
+def generate_hedge_part(part: HedgePart) -> tuple[bytes, list[dict[str, Any]]]:
+    """The part's GLB with its clips, and what of it can be repainted."""
+    made = part.make(not part.file.endswith("-far"))
+    found = made.scene.recolour_parts(made.parts)
+    glb = add_clips(made.scene.to_glb(), made.clips)
+    return glb, [p.model_dump(mode="json", exclude_defaults=True) for p in found]
+
+
+def _toml(value: Any) -> str:
+    if isinstance(value, list):
+        return "[" + ", ".join(_toml(v) for v in cast("list[Any]", value)) + "]"
+    if isinstance(value, dict):
+        return "{ " + ", ".join(f"{k} = {_toml(v)}" for k, v in cast("dict[str, Any]", value).items()) + " }"
+    return json.dumps(value)  # strings and booleans are written alike in JSON and TOML
+
+
+def build_hedge_pack(
+    out_dir: Path | None = None, *, write_pack: bool = False, manifest_path: Path = HEDGE_PACK_MANIFEST
+) -> list[tuple[HedgePart, bytes]]:
+    """Builds every part, optionally writing the GLBs to `out_dir` and rewriting `hedge.toml`."""
+    if out_dir is not None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    built: list[tuple[HedgePart, bytes]] = []
+    entries: list[dict[str, Any]] = []
+    for part in HEDGE_PARTS:
+        glb, parts = generate_hedge_part(part)
+        built.append((part, glb))
+        entry: dict[str, Any] = {
+            "name": part.name,
+            "file": part.file,
+            "category": part.category,
+            "tags": "procedural hedge animated",
+            "parts": parts,
+        }
+        entries.append(entry | ({"variant": part.variant} if part.variant else {}))
+        if out_dir is not None:
+            (out_dir / f"{part.file}.glb").write_bytes(glb)
+    if write_pack:
+        lines = [
+            "# Generated by `etch generate hedge-pack --write-pack`: build the GLBs to a folder and import with",
+            "# `etch models import hedge --folder <dir>`. Nothing is served until a person approves it.",
+            'title = "Living hedge parts"',
+            'author = "strata-etch generators"',
+            'licence = "CC0-1.0"',
+            'home = "https://github.com/jburnhams/strata-etch/tree/main/src/etch/generators"',
+            'ext = ".glb"',
+            "real_size = true",
+            "own_physics = true",
+            "review = true",
+            "",
+            "models = [",
+            *(f"    {_toml(e)}," for e in entries),
+            "]",
+            "",
+        ]
+        write_text_atomic(manifest_path, "\n".join(lines))
+    return built
