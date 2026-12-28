@@ -311,15 +311,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/materials/{look_id}/swatch.svg": {
+    "/api/materials": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Swatch */
-        get: operations["get_swatch_api_materials__look_id__swatch_svg_get"];
+        /** Get Material Looks */
+        get: operations["get_material_looks_api_materials_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/materials/{look_id}/ball.glb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Material Ball */
+        get: operations["get_material_ball_api_materials__look_id__ball_glb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/materials/{look_id}/ball.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Material Picture */
+        get: operations["get_material_picture_api_materials__look_id__ball_png_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4320,7 +4354,7 @@ export interface components {
              * Preview
              * @enum {string}
              */
-            preview: "image" | "model" | "audio";
+            preview: "image" | "model" | "audio" | "surface";
             /** Src */
             src: string;
             /** Title */
@@ -5915,7 +5949,38 @@ export interface operations {
             };
         };
     };
-    get_swatch_api_materials__look_id__swatch_svg_get: {
+    get_material_looks_api_materials_get: {
+        parameters: {
+            query?: {
+                status?: "candidate" | "approved" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Offer"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_material_ball_api_materials__look_id__ball_glb_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5932,7 +5997,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/svg+xml": string;
+                    "model/gltf-binary": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_material_picture_api_materials__look_id__ball_png_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                look_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
                 };
             };
             /** @description Validation Error */

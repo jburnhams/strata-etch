@@ -29,8 +29,8 @@ from strata_python.model3d.looks import light
 from strata_python.model3d.looks import scene as scenes_3d
 from strata_python.tasks.queue import Job, Queue, Worker
 
-from etch import settings
-from etch.models import PREPARE_JOBS, Model
+from etch import materials, settings, textures
+from etch.models import PREPARE_JOBS, MaterialLook, Model
 from etch.solid import looks
 
 # The levels a browser is given, by strata-python's names (`looks.light.DETAILS` says what each keeps). `full`, the
@@ -39,6 +39,7 @@ Detail = Literal["light", "medium"]
 DETAILS: tuple[Detail, ...] = ("light", "medium")  # light first: it is what a page shows first
 FILES = ("scene.json", "scene.bin")
 KIND = "prepare"
+BALL = "ball"  # a material's ball, drawn ahead for the materials and review pages
 MADE = 1  # raise it when what Etch puts in these files changes; strata-python's version is in the name already
 SHOWN = ("approved", "candidate")  # models made ahead; any other is made when it is first looked at
 SWEEP_S = 300.0  # how soon an added or changed model is noticed
@@ -225,10 +226,32 @@ def sweep(engine: Engine) -> int:
                 if current(target, detail) != wanted:
                     _ask_for(jobs, target, detail, wanted)
                     stale += 1
+        stale += _sweep_balls(db, jobs)
         known = {f"scene-{s.name}" for s in looks.scene_list(db).scenes}
         known |= {f"model-{sha}" for sha in db.scalars(select(Model.sha256).distinct()).all()}
     tidy(known)
     return stale
+
+
+def _sweep_balls(db: Session, jobs: Queue) -> int:
+    """Queue the balls not drawn yet, for every look a person may be shown. A surface this machine cannot bake is left."""
+    asked = 0
+    for look in db.scalars(select(MaterialLook).where(MaterialLook.status != "rejected")):
+        of = materials.surfaced(look)
+        path = materials.picture_path(of)
+        if os.path.isfile(path) or not materials.can_draw(of):
+            continue
+        domain = os.path.basename(path)
+        last = next(iter(jobs.page(domain=domain, limit=1).items), None)
+        if last is None or last.state not in ("queued", "running", "failed"):
+            # A large Infinigen surface on a CPU takes minutes.
+            jobs.enqueue(BALL, asdict(of), domain=domain, dedupe=True, timeout_s=2 * textures.TIMEOUT)
+        asked += 1
+    return asked
+
+
+def run_ball(job: Job) -> dict[str, Any]:
+    return {"path": materials.draw_ball(materials.Surfaced(**job.options))}
 
 
 def tidy(known: set[str]) -> None:
@@ -256,4 +279,4 @@ def run_job(job: Job) -> dict[str, Any]:
 
 
 def worker(engine: Engine) -> Worker:
-    return Worker(queue(engine), {KIND: run_job}, concurrency=1, poll_s=2.0, lower_priority=True)
+    return Worker(queue(engine), {KIND: run_job, BALL: run_ball}, concurrency=1, poll_s=2.0, lower_priority=True)
