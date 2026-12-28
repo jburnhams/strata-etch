@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (materials you can tell apart)
+
+**Sample blocks read as their material.** Asked: cedar did not look like cedar; carry on until the blocks can be recognised.
+
+- `src/etch/seeds/materials.json`: woods use `procedural:wood_grain` in their own two colours (timber `wood_planks`); brick, cobblestone, terracotta (as tiles), leather, cotton and wool use the procedural generators, whose Infinigen presets streaked down the sides of a block; steel and zinc `brushed_metal`.
+- `pyproject.toml`, `uv.lock`: strata-python 1.9.3, whose stills show a reflection on metal.
+- Still short: plywood and wool, and one wood from another beyond colour; a scanned CC0 texture is the way there.
+
 ## 2026-12-28 (model health checks)
 
 **Etch looks for faults in models itself.** Asked: "have a model health check to programmatically spot issues?", after a robin that was inside out and foliage that only swung as one block.
