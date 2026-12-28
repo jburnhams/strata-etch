@@ -390,9 +390,17 @@ def add_models(app: FastAPI) -> None:
     def get_materials(s: DbSession) -> list[materials.Offer]:
         return materials.listed(s)
 
-    @app.get("/api/materials/{look_id}/swatch.svg", response_class=Response, responses=_binary("image/svg+xml"))
-    def get_swatch(look_id: int, s: DbSession) -> Response:
-        return Response(materials.swatch(s, look_id), media_type="image/svg+xml")
+    @app.get("/api/materials")
+    def get_material_looks(s: DbSession, status: materials.Status = "approved") -> list[materials.Offer]:
+        return materials.listed(s, status)
+
+    @app.get("/api/materials/{look_id}/ball.glb", response_class=Response, responses=_binary("model/gltf-binary"))
+    def get_material_ball(look_id: int, s: DbSession) -> Response:
+        return Response(materials.ball(s, look_id), media_type="model/gltf-binary")
+
+    @app.get("/api/materials/{look_id}/ball.png", response_class=Response, responses=_binary("image/png"))
+    def get_material_picture(look_id: int, s: DbSession) -> Response:
+        return Response(materials.ball_picture(s, look_id), media_type="image/png")
 
     @app.get("/api/models/facets")
     def get_model_facets(s: DbSession) -> library.ModelFacets:

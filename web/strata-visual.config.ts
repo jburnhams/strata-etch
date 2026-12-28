@@ -42,6 +42,7 @@ export default defineVisualConfig({
       { name: 'picture-waiting', path: '/pictures/5' },
       { name: 'picture-parts', path: '/pictures/1/parts' },
       { name: 'review', path: '/review' },
+      { name: 'materials', path: '/materials' },
       { name: 'models', path: '/models' },
       {
         name: 'model',

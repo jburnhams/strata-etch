@@ -5241,7 +5241,8 @@
       "enum": [
        "image",
        "model",
-       "audio"
+       "audio",
+       "surface"
       ],
       "title": "Preview",
       "type": "string"
@@ -8444,9 +8445,58 @@
     ]
    }
   },
-  "/api/materials/{look_id}/swatch.svg": {
+  "/api/materials": {
    "get": {
-    "operationId": "get_swatch_api_materials__look_id__swatch_svg_get",
+    "operationId": "get_material_looks_api_materials_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": "approved",
+       "enum": [
+        "candidate",
+        "approved",
+        "rejected"
+       ],
+       "title": "Status",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Offer"
+         },
+         "title": "Response Get Material Looks Api Materials Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Material Looks"
+   }
+  },
+  "/api/materials/{look_id}/ball.glb": {
+   "get": {
+    "operationId": "get_material_ball_api_materials__look_id__ball_glb_get",
     "parameters": [
      {
       "in": "path",
@@ -8461,7 +8511,7 @@
     "responses": {
      "200": {
       "content": {
-       "image/svg+xml": {
+       "model/gltf-binary": {
         "schema": {
          "format": "binary",
          "type": "string"
@@ -8481,7 +8531,47 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Get Swatch"
+    "summary": "Get Material Ball"
+   }
+  },
+  "/api/materials/{look_id}/ball.png": {
+   "get": {
+    "operationId": "get_material_picture_api_materials__look_id__ball_png_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "look_id",
+      "required": true,
+      "schema": {
+       "title": "Look Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Material Picture"
    }
   },
   "/api/models": {

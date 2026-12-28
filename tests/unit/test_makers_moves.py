@@ -1,4 +1,4 @@
-"""Unit tests for the pure-Python skeletal animation library (`makers/moves.py`)."""
+"""Unit tests for the pure-Python skeletal rig and animation library (`makers/rig.py`, `makers/moves.py`)."""
 
 import importlib.util
 import math
@@ -7,13 +7,22 @@ from pathlib import Path
 
 import pytest
 
-MOVES_PATH = Path(__file__).resolve().parents[2] / "makers" / "moves.py"
-_SPEC = importlib.util.spec_from_file_location("makers_moves", MOVES_PATH)
-assert _SPEC
-assert _SPEC.loader
-moves_mod = importlib.util.module_from_spec(_SPEC)
-sys.modules["makers_moves"] = moves_mod
-_SPEC.loader.exec_module(moves_mod)
+MAKERS_DIR = Path(__file__).resolve().parents[2] / "makers"
+
+
+def _load(name: str):
+    path = MAKERS_DIR / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"makers_{name}", path)
+    assert spec
+    assert spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[f"makers_{name}"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+moves_mod = _load("moves")
+rig_mod = _load("rig")
 
 EXPECTED_MOVES = {
     "idle",
@@ -36,7 +45,27 @@ EXPECTED_MOVES = {
     "shrug",
     "drop",
     "wear",
+    "carry_walk",
+    "carry_idle",
+    "hold_walk",
+    "impatient",
+    "peer",
+    "serve",
 }
+
+
+def test_frame_has_30_bones_with_carry_sockets() -> None:
+    bones = rig_mod.frame(carry_depth=0.31)
+    assert len(bones) == 30
+    assert set(rig_mod.CARRY_BONES).issubset(bones)
+    assert bones["carry.L"][0] == "hand.L"
+    assert bones["carry.R"][0] == "hand.R"
+    assert bones["carry.two"][0] == "chest"
+    assert bones["carry.two"][1][1] == pytest.approx(-0.31)
+    for name, (parent, head, tail) in bones.items():
+        if parent is not None:
+            assert parent in bones, name
+        assert all(math.isfinite(val) for val in (*head, *tail)), name
 
 
 @pytest.mark.parametrize(
@@ -48,7 +77,7 @@ EXPECTED_MOVES = {
         {"girth": 35},
     ],
 )
-def test_all_twenty_moves_produce_finite_motion(manner_kwargs: dict[str, object]):
+def test_all_twenty_six_moves_produce_finite_motion(manner_kwargs: dict[str, object]):
     manner = moves_mod.Manner(**manner_kwargs)
     clips = moves_mod.moves(manner)
     assert set(clips) == EXPECTED_MOVES

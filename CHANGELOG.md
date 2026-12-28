@@ -10,6 +10,18 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - **new** `src/etch/solid/packs/hedge.toml` (written by the generator; every model waits for a person), `tests/unit/test_generators_foliage.py`.
 - `generators/cli.py`: `etch generate hedge-pack`. `README.md`, `docs/overview.md`, `tests/unit/test_solid_importer.py`: the new pack.
 
+## 2026-12-28: materials show their surface, and have a page
+
+Asked: materials showed no detail on the review page, and there was no materials page. The preview was a ball drawn from colour, metalness and roughness only.
+
+- `src/etch/materials.py`: `ball` (a sphere with the look's surface baked on) and `ball_picture` (a still of it) replace the flat `swatch`.
+- `src/etch/solid/api.py`: `GET /api/materials?status=`, `/api/materials/{id}/ball.glb` and `ball.png`; `swatch.svg` is gone.
+- `src/etch/review.py`: a material is reviewed as a `surface`, turned round in the browser.
+- **new** `web/src/screens/MaterialsScreen.tsx`, `MaterialBall.tsx`; `ReviewQueue.tsx`, the routes, nav and mocks. The first view of an Infinigen surface bakes it, so it takes a while.
+- `src/etch/solid/ahead.py`: every ball not yet drawn is queued at start and every five minutes, so the pages show pictures made ahead. The page filters by status, family and words.
+- `tests/unit/test_materials.py`, **new** `web/tests/integration/MaterialsScreen.test.tsx`.
+- `web/tests/visual/baselines/`: rewritten on the CI runner; every app screen moved by the new Materials entry in the nav, plus the new page.
+
 ## 2026-12-28 (ground, sea and sky models; birds)
 
 **Fuller houses.** Asked: improve the house models, keeping their design.
@@ -33,6 +45,16 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 - `src/etch/solid/packs/made.toml`: their entries (scripts: strata-agent `made/models/ground_1.py`).
 - `src/etch/solid/sizes.txt`: their sizes, as modelled.
+
+## 2026-12-27 (standing animal carry sockets and 6 carry/shop animations)
+
+**Upgraded all 14 standing and 10 shopper animal rigs from 27 to 30 bones (`carry.L`, `carry.R`, `carry.two`) and from 20 to 26 animations (`carry_walk`, `carry_idle`, `hold_walk`, `impatient`, `peer`, `serve`).** Asked: "upgrade the animal models with added animations and ways for them to carry items".
+
+- **new** `makers/rig.py`: pure-Python stdlib `frame(...)` builder and `CARRY_BONES` (`carry.L` on `hand.L`, `carry.R` on `hand.R`, `carry.two` on `chest` cleared forward by species-specific `carry_depth`).
+- `makers/animals.py`: wraps `rig.frame(...)` as numpy arrays and tunes `carry_depth` across species (`0.20` for frog up to `0.38` for elephant).
+- `makers/moves.py`: added `carry_walk`, `carry_idle`, `hold_walk`, `impatient`, `peer`, and `serve` (all respecting `hop`, `wings`, and `girth`).
+- `tests/unit/test_makers_moves.py`: verifies the 30-bone skeleton and all 26 animations across `Manner` variants.
+- `makers/README.md`: updated bone/move counts.
 
 ## 2026-12-27 (streetscape generators, procedural PBR materials, and 6-layer Turn the Day TownDocument)
 
