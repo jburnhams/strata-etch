@@ -403,3 +403,17 @@ def test_a_variant_is_asked_for_by_its_own_name_and_never_becomes_the_material(
         assert [o.variant for o in materials.page(s, q="white").items] == ["white oak"]
         with pytest.raises(ValueError, match="oak, white oak"):
             materials._named("cheese", offers)
+
+
+def test_a_retinted_scan_keeps_its_look_and_its_decision(taxonomy: TestTaxonomy, tmp_path: Path) -> None:
+    row = {"name": "oak", "colour": "#111111", "metallic": 0, "roughness": 0.6, "recipe": "scanned:thatch"}
+    file = _known(taxonomy, tmp_path)
+    file.write_text(json.dumps([row]))
+    with db.session() as s:
+        (look_id,) = materials.load(s, file)
+        materials.set_status(s, look_id, "approved")
+        file.write_text(json.dumps([row | {"colour": "#b69658"}]))
+        assert materials.load(s, file) == []
+        look = s.get(MaterialLook, look_id)
+        assert look is not None
+        assert (look.colour, look.status) == ("#b69658", "approved")

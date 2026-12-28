@@ -248,10 +248,11 @@ def load(db: Session, file: Path = SEED) -> list[int]:
         raise ValueError(f"strata-taxonomy has no material called {', '.join(unknown)}.")
 
     # A scan is a look of its own beside one with the same factors, never a new surface for it: a person compares them.
-    # Two scans can share a colour, so each is told apart by its recipe.
+    # It is known by its recipe, not its colour, so a scan that is retinted keeps its row (and the decision on it).
     def key(concept: int, colour: str, metallic: float, roughness: float, recipe: str | None) -> tuple[object, ...]:
-        scan = recipe if recipe and textures.is_scanned_recipe(recipe) else None
-        return concept, colour, metallic, roughness, scan
+        if recipe and textures.is_scanned_recipe(recipe):
+            return concept, recipe
+        return concept, colour, metallic, roughness
 
     held = {key(r.concept_id, r.colour, r.metallic, r.roughness, r.recipe): r for r in db.scalars(select(MaterialLook))}
     added: list[MaterialLook] = []
@@ -263,6 +264,7 @@ def load(db: Session, file: Path = SEED) -> list[int]:
         already = held.get(key(*of, recipe))
         if already:
             already.recipe = recipe or already.recipe  # a surface found later for a look already held
+            already.colour, already.metallic, already.roughness = of[1], of[2], of[3]
         else:
             added.append(MaterialLook(concept_id=of[0], colour=of[1], metallic=of[2], roughness=of[3], recipe=recipe))
     db.add_all(added)

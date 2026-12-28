@@ -2,6 +2,18 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (finer drawn looks, four scans retinted)
+
+**Sharper drawn surfaces, and four scans that did not look like their names.** Asked: better procedural textures; thatch,
+sandstone, green marble and red leather looked wrong.
+
+- `uv.lock`: strata-python 1.9.6, with finer drawn wood, brick, cobblestone, leather and cloth.
+- `src/etch/textures.py`: `VERSION` 6, so kept textures and pictures are made again. Looks already approved change too.
+- `src/etch/seeds/scans.json`, `src/etch/seeds/materials.json`: thatch is straw, sandstone lighter, green marble and red
+  leather brighter.
+- `src/etch/materials.py`: loading a retinted scan updates its look and keeps the decision on it.
+- `tests/unit/test_materials.py`: **new** test for that.
+
 ## 2026-12-28 (scanned textures)
 
 **About 50 more scanned looks, each askable by name.** Asked: better texture packs, and more for variety; then paler pine
