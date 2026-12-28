@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (Hazel the squirrel and her treats)
+
+**The Treasure Maze's explorer and treasure.** Asked: a better model for the hero, and treasure to match, as big detailed squirrel delights.
+
+- `makers/animals.py`, `src/etch/solid/packs/animals.toml`: a red squirrel on the shared animal skeleton, with ear tufts, a brush, a scarf and a map satchel.
+- **new** `makers/treats.py`, `src/etch/solid/packs/treats.toml`: a golden acorn, hazelnut stump, pine cone, walnut cake, berry jam and toadstool basket, each waiting for a person.
+- `makers/build.py`, `makers/README.md`, `tests/unit/test_solid_importer.py`: the new pack.
+
 ## 2026-12-28 (living hedge parts)
 
 **Each part of a living hedge as its own animated model.** Asked: make each part of the hedge an asset in Etch for reuse with animations, with real shape and less detail far away, using the library's own simplifier and no second models. Every blade is a closed solid with no UVs, which that simplifier needs. Then, on seeing them: the robin and clump looked flat and low in detail.
