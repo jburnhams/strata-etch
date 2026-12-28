@@ -138,15 +138,112 @@ def test_a_candidate_look_waits_on_the_review_page_and_is_decided_there(
     assert kinds["materials"] == 2
     items = client.get("/api/review/materials").json()["items"]
     assert [i["title"] for i in items] == ["oak", "steel"]
-    assert items[0]["preview"] == "surface"
-    assert "etch-bake-ball" in [m["name"] for m in read_glb(client.get(items[0]["src"]).content)[0]["materials"]]
-    picture = client.get(f"/api/materials/{first}/ball.png")
+    assert items[0]["preview"] == "material"
+    assert items[0]["src"] == f"/api/materials/{first}/swatch.glb"
+    assert items[0]["link"] == f"/materials/{first}"
+    assert "swatch" in [m["name"] for m in read_glb(client.get(items[0]["src"]).content)[0]["materials"]]
+    picture = client.get(f"/api/materials/{first}/swatch.png")
     assert picture.content.startswith(b"\x89PNG")
-    assert [o["id"] for o in client.get("/api/materials", params={"status": "candidate"}).json()] == [second, first]
-    assert client.get("/api/materials/999/ball.glb").status_code == 404
+    assert [o["id"] for o in client.get("/api/materials", params={"status": "candidate"}).json()["items"]] == [
+        first,
+        second,
+    ]
+    assert client.get("/api/materials/999/swatch.glb").status_code == 404
     client.post(f"/api/review/materials/{first}", json={"action": "approve"}).raise_for_status()
     client.post(f"/api/review/materials/{second}", json={"action": "reject"}).raise_for_status()
     assert [o["name"] for o in client.get("/api/v1/materials").json()] == ["oak"]
+
+
+def test_materials_library_facets_detail_decisions_and_textured_swatches(
+    client: TestClient,
+    taxonomy: TestTaxonomy,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.delenv("ETCH_INFINIGEN_PYTHON", raising=False)
+    brick = Material(903, "brick", "stone")
+    taxonomy.made_of = (OAK, STEEL, brick)
+    VOCABULARY.client = taxonomy
+    file = tmp_path / "looks.json"
+    rows = [
+        {"name": "oak", "colour": "#b58a55", "metallic": 0, "roughness": 0.6, "recipe": "procedural:wood_planks"},
+        {"name": "steel", "colour": "#b4b8bc", "metallic": 1, "roughness": 0.35},
+        {
+            "name": "brick",
+            "colour": "#a4503a",
+            "metallic": 0,
+            "roughness": 0.9,
+            "recipe": "composites.bricks:bricks_masonry_brown_preset",
+        },
+    ]
+    file.write_text(json.dumps(rows))
+    with db.session() as s:
+        oak_id, steel_id, brick_id = materials.load(s, file)
+
+    assert client.post(f"/api/materials/{oak_id}/decision", json={"action": "approve"}).json()["status"] == "approved"
+    assert client.post(f"/api/materials/{steel_id}/decision", json={"action": "approve"}).json()["status"] == "approved"
+
+    facets = client.get("/api/materials/facets").json()
+    assert facets == {
+        "materials": 2,
+        "textured": 1,
+        "waiting": 1,
+        "families": {"metal": 1, "wood": 1},
+        "families_by_status": {"approved": {"metal": 1, "wood": 1}, "candidate": {"stone": 1}, "rejected": {}},
+        "statuses": {"approved": 2, "candidate": 1, "rejected": 0},
+    }
+
+    p1 = client.get("/api/materials?limit=1").json()
+    assert [i["name"] for i in p1["items"]] == ["oak"]
+    assert p1["next"] == str(oak_id)
+    p2 = client.get(f"/api/materials?limit=1&after={p1['next']}").json()
+    assert [i["name"] for i in p2["items"]] == ["steel"]
+    assert p2["next"] is None
+    assert [i["name"] for i in client.get("/api/materials?family=wood").json()["items"]] == ["oak"]
+    assert [i["name"] for i in client.get("/api/materials?q=wood_planks").json()["items"]] == ["oak"]
+    assert [i["name"] for i in client.get("/api/materials?status=candidate").json()["items"]] == ["brick"]
+
+    oak_detail = client.get(f"/api/materials/{oak_id}").json()
+    assert oak_detail["backend"] == "procedural"
+    assert oak_detail["textured"] is True
+    assert oak_detail["created_at"].endswith(("Z", "+00:00"))
+    assert client.get(f"/api/materials/{steel_id}").json()["backend"] == "plain"
+    assert client.get(f"/api/materials/{brick_id}").json()["backend"] == "infinigen"
+    assert client.get("/api/materials/999").status_code == 404
+    assert client.post("/api/materials/999/decision", json={"action": "approve"}).status_code == 404
+
+    assert client.post(f"/api/materials/{oak_id}/decision", json={"action": "reopen"}).json()["status"] == "candidate"
+    assert client.post(f"/api/materials/{oak_id}/decision", json={"action": "reject"}).json()["status"] == "rejected"
+    assert client.post(f"/api/materials/{oak_id}/decision", json={"action": "approve"}).json()["status"] == "approved"
+
+    assert client.get(f"/api/materials/{steel_id}/swatch.glb").status_code == 200
+    assert client.get(f"/api/materials/{brick_id}/swatch.glb").status_code == 200
+    assert client.get("/api/materials/999/swatch.glb").status_code == 404
+
+    png1 = client.get(f"/api/materials/{oak_id}/swatch.png?size=64")
+    assert png1.status_code == 200
+    assert png1.content.startswith(b"\x89PNG")
+    assert client.get(f"/api/materials/{oak_id}/swatch.png?size=64").content == png1.content
+    assert client.get(f"/api/materials/{oak_id}/swatch.png?size=16").status_code == 400
+    assert client.get(f"/api/materials/{oak_id}/swatch.png?size=100").status_code == 400
+    assert client.get("/api/materials/999/swatch.png").status_code == 404
+
+    viewed = client.get(f"/api/v1/materials/{oak_id}/viewed").json()
+    assert all(client.get(url).status_code == 200 for url in viewed.values())
+
+    assert cli.main(["materials", "prebake"]) == 0
+    assert "3 material swatches prebaked." in capsys.readouterr().out
+
+    taxonomy.made_of = (OAK, STEEL)
+    assert client.get(f"/api/materials/{brick_id}").status_code == 404
+    assert client.post(f"/api/materials/{brick_id}/decision", json={"action": "approve"}).status_code == 404
+    with db.session() as s:
+        brick_row = s.get(MaterialLook, brick_id)
+        assert brick_row is not None
+        assert brick_row.status == "candidate"
+    assert [i["name"] for i in client.get("/api/materials?status=candidate").json()["items"]] == []
+    assert client.get("/api/materials/facets").json()["waiting"] == 0
 
 
 def test_the_seed_looks_are_all_drawable() -> None:
@@ -213,11 +310,11 @@ def test_a_ball_shows_the_surface_not_just_the_colour(
     file.write_text(json.dumps(rows), encoding="utf-8")
     with db.session() as s:
         first, _ = materials.load(s, file)
-    ball = read_glb(client.get(f"/api/materials/{first}/ball.glb").content)[0]
-    assert "baseColorTexture" in ball["materials"][0]["pbrMetallicRoughness"]
-    assert "normalTexture" in ball["materials"][0]
-    with Image.open(io.BytesIO(client.get(f"/api/materials/{first}/ball.png").content)) as drawn:
-        # A plain ball under a smooth light has a few thousand colours at most; grain has many more.
+    block = read_glb(client.get(f"/api/materials/{first}/swatch.glb").content)[0]
+    assert "baseColorTexture" in block["materials"][0]["pbrMetallicRoughness"]
+    assert "normalTexture" in block["materials"][0]
+    with Image.open(io.BytesIO(client.get(f"/api/materials/{first}/swatch.png").content)) as drawn:
+        # A plain block under a smooth light has only a few dozen shades; baked grain has thousands.
         assert len(set(drawn.convert("RGB").get_flattened_data())) > 5000
 
 

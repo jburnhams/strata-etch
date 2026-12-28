@@ -251,7 +251,10 @@ def _sweep_balls(db: Session, jobs: Queue) -> int:
 
 
 def run_ball(job: Job) -> dict[str, Any]:
-    return {"path": materials.draw_ball(materials.Surfaced(**job.options))}
+    of = materials.Surfaced(**job.options)
+    # Warm WebGPU scene files before publishing the PNG so sweeps never skip a look whose scene bake failed.
+    painted(materials.swatch_glb_of(of))
+    return {"path": materials.draw_ball(of)}
 
 
 def tidy(known: set[str]) -> None:

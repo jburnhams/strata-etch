@@ -318,8 +318,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Material Looks */
-        get: operations["get_material_looks_api_materials_get"];
+        /** Get Material Page */
+        get: operations["get_material_page_api_materials_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -328,15 +328,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/materials/{look_id}/ball.glb": {
+    "/api/materials/facets": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Material Ball */
-        get: operations["get_material_ball_api_materials__look_id__ball_glb_get"];
+        /** Get Material Facets */
+        get: operations["get_material_facets_api_materials_facets_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -345,15 +345,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/materials/{look_id}/ball.png": {
+    "/api/materials/{look_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Material Picture */
-        get: operations["get_material_picture_api_materials__look_id__ball_png_get"];
+        /** Get Material Detail */
+        get: operations["get_material_detail_api_materials__look_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/materials/{look_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Material Decision */
+        post: operations["post_material_decision_api_materials__look_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/materials/{look_id}/swatch.glb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Swatch Glb */
+        get: operations["get_swatch_glb_api_materials__look_id__swatch_glb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/materials/{look_id}/swatch.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Swatch Png */
+        get: operations["get_swatch_png_api_materials__look_id__swatch_png_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1774,6 +1825,23 @@ export interface paths {
         };
         /** Get Materials */
         get: operations["get_materials_api_v1_materials_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/materials/{look_id}/viewed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Material Viewed */
+        get: operations["get_material_viewed_api_v1_materials__look_id__viewed_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3395,6 +3463,78 @@ export interface components {
             /** Picture Id */
             picture_id: number | null;
         };
+        /** MaterialDecisionIn */
+        MaterialDecisionIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "approve" | "reject" | "reopen";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** MaterialDetail */
+        MaterialDetail: {
+            /**
+             * Backend
+             * @enum {string}
+             */
+            backend: "procedural" | "infinigen" | "plain";
+            /** Colour */
+            colour: string;
+            /** Concept Id */
+            concept_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Family */
+            family: string;
+            /** Id */
+            id: number;
+            /** Metallic */
+            metallic: number;
+            /** Name */
+            name: string;
+            /** Recipe */
+            recipe: string | null;
+            /** Roughness */
+            roughness: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "approved" | "rejected";
+            /** Textured */
+            textured: boolean;
+        };
+        /** MaterialFacets */
+        MaterialFacets: {
+            /** Families */
+            families: {
+                [key: string]: number;
+            };
+            /** Families By Status */
+            families_by_status: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Materials */
+            materials: number;
+            /** Statuses */
+            statuses: {
+                [key: string]: number;
+            };
+            /** Textured */
+            textured: number;
+            /** Waiting */
+            waiting: number;
+        };
         /** ModelDecisionIn */
         ModelDecisionIn: {
             /**
@@ -3675,6 +3815,15 @@ export interface components {
         Page_ModelSummary_: {
             /** Items */
             items: components["schemas"]["ModelSummary"][];
+            /** Next */
+            next: string | null;
+            /** Total */
+            total: number | null;
+        };
+        /** Page[Offer] */
+        Page_Offer_: {
+            /** Items */
+            items: components["schemas"]["Offer"][];
             /** Next */
             next: string | null;
             /** Total */
@@ -4354,7 +4503,7 @@ export interface components {
              * Preview
              * @enum {string}
              */
-            preview: "image" | "model" | "audio" | "surface";
+            preview: "image" | "model" | "audio" | "material";
             /** Src */
             src: string;
             /** Title */
@@ -5949,10 +6098,14 @@ export interface operations {
             };
         };
     };
-    get_material_looks_api_materials_get: {
+    get_material_page_api_materials_get: {
         parameters: {
             query?: {
+                q?: string;
+                family?: string;
                 status?: "candidate" | "approved" | "rejected";
+                after?: number | null;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -5966,7 +6119,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Offer"][];
+                    "application/json": components["schemas"]["Page_Offer_"];
                 };
             };
             /** @description Validation Error */
@@ -5980,7 +6133,93 @@ export interface operations {
             };
         };
     };
-    get_material_ball_api_materials__look_id__ball_glb_get: {
+    get_material_facets_api_materials_facets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialFacets"];
+                };
+            };
+        };
+    };
+    get_material_detail_api_materials__look_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                look_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_material_decision_api_materials__look_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                look_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_swatch_glb_api_materials__look_id__swatch_glb_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6011,9 +6250,11 @@ export interface operations {
             };
         };
     };
-    get_material_picture_api_materials__look_id__ball_png_get: {
+    get_swatch_png_api_materials__look_id__swatch_png_get: {
         parameters: {
-            query?: never;
+            query?: {
+                size?: number;
+            };
             header?: never;
             path: {
                 look_id: number;
@@ -9063,6 +9304,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Offer"][];
+                };
+            };
+        };
+    };
+    get_material_viewed_api_v1_materials__look_id__viewed_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                look_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Viewed"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
