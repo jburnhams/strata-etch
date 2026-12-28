@@ -41,6 +41,8 @@ class Settings:
             raise ValueError(f"layers is 1 to 10; not {self.layers}.")
         if not 0.25 <= self.light <= 4:
             raise ValueError(f"light is 0.25 to 4; not {self.light}.")
+        if self.seed < 0:
+            raise ValueError(f"seed is 0 or more; not {self.seed}.")
 
 
 @dataclass(frozen=True)
@@ -57,6 +59,10 @@ def _cloud(data: bytes, pixels: float, rng: np.random.Generator) -> _Cloud:
     corners: list[Floats] = []
     shades: list[Floats] = []
     for s in gltf.Glb(data).surfaces:
+        if s.texture is not None:
+            raise ValueError(
+                "A leaf model with a picture on it cannot be heaped up yet: only coloured corners are read."
+            )
         own = np.ones((len(s.points), 3)) if s.colours is None else s.colours[:, :3]
         corners.append(s.points[s.faces])
         shades.append((own * np.array(s.base[:3]))[s.faces])
@@ -66,7 +72,9 @@ def _cloud(data: bytes, pixels: float, rng: np.random.Generator) -> _Cloud:
     tri = (tri - (low + high) / 2) / wide
     cross = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     twice = np.linalg.norm(cross, axis=1)
-    total = max(float(twice.sum()) / 2, 1e-9)
+    total = float(twice.sum()) / 2
+    if total <= 0:
+        raise ValueError("A leaf model has no surface to see.")
     count = int(min(600_000, max(2_000, total * pixels * pixels * _DENSITY)))
     face = rng.choice(len(tri), size=count, p=twice / twice.sum())
     u, v = rng.random(count), rng.random(count)

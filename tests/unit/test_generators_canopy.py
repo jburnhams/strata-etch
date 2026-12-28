@@ -1,11 +1,13 @@
 import argparse
 import base64
 import io
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
+from strata_python.model3d import gltf
 
 from etch.generators import canopy
 from etch.generators.cli import add_commands
@@ -33,6 +35,8 @@ def test_leaves_cover_the_tile_in_their_own_colour(leaf):
     join = np.abs(seen[:, 0] - seen[:, -1]).mean()
     inside = np.abs(np.diff(seen, axis=1)).mean()
     assert join < inside * 1.6
+    join = np.abs(seen[0] - seen[-1]).mean()
+    assert join < np.abs(np.diff(seen, axis=0)).mean() * 1.6
 
 
 def test_the_same_leaves_make_the_same_picture_and_light_brightens_it(leaf):
@@ -42,7 +46,7 @@ def test_the_same_leaves_make_the_same_picture_and_light_brightens_it(leaf):
     assert _pixels(bright[0]).mean() > _pixels(canopy.render([leaf], cfg)[0]).mean()
 
 
-@pytest.mark.parametrize("wrong", [{"size": 8}, {"across": 1.0}, {"layers": 0}, {"light": 9.0}])
+@pytest.mark.parametrize("wrong", [{"size": 8}, {"across": 1.0}, {"layers": 0}, {"light": 9.0}, {"seed": -1}])
 def test_settings_out_of_range_are_refused(wrong):
     with pytest.raises(ValueError, match=next(iter(wrong))):
         canopy.Settings(**wrong).check()
@@ -80,5 +84,26 @@ def test_an_app_asks_for_it_by_the_leaves_names(client: TestClient, leaf: bytes,
     normals = client.get(asked + "&normals=true")
     assert normals.status_code == 200
     assert normals.content != colour.content
+    # A variant is asked for after a colon.
+    body = {
+        "name": "hedge leaves",
+        "variant": "willow",
+        "source": "a test",
+        "key": "w",
+        "glb": base64.b64encode(leaf).decode(),
+    }
+    made = client.post("/api/v1/models", json=body).json()["id"]
+    client.post(f"/api/models/{made}/decision", json={"action": "approve"})
+    monkeypatch.undo()
+    assert client.get(asked.replace("broad%20leaves", "hedge%20leaves:willow")).status_code == 200
     assert client.get("/api/v1/canopy.png?leaf=nothing").status_code == 404
     assert client.get("/api/v1/canopy.png?leaf=hedge%20leaves&size=8").status_code == 400
+
+
+@pytest.mark.parametrize(("flat", "said"), [(True, "no surface"), (False, "picture on it")])
+def test_models_that_cannot_be_heaped_are_refused(flat, said, monkeypatch: pytest.MonkeyPatch):
+    points = np.zeros((3, 3)) if flat else np.eye(3)
+    surface = gltf.Surface(points, np.array([[0, 1, 2]]), None, None, (1, 1, 1, 1), None if flat else 0, False)
+    monkeypatch.setattr(gltf, "Glb", lambda _: SimpleNamespace(surfaces=[surface]))
+    with pytest.raises(ValueError, match=said):
+        canopy.render([b""])

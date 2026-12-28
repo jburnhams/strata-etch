@@ -22,6 +22,7 @@ from strata_python.files import write_bytes_atomic
 from strata_python.model3d import detail as levels
 from strata_python.model3d import gltf, realistic
 from strata_python.model3d import still as thumbs
+from strata_python.oslib import file_lock
 
 from etch import settings
 from etch.generators import canopy
@@ -488,9 +489,13 @@ def canopy_path(shas: Sequence[str], cfg: canopy.Settings, normals: bool) -> str
     stem = os.path.join(settings.stills(), f"canopy-{hashlib.sha256(asked.encode()).hexdigest()[:32]}")
     path = f"{stem}-{'normals' if normals else 'colour'}.png"
     if not os.path.isfile(path):
-        colour, relief = canopy.render([_bytes(glb_path(sha)) for sha in shas], cfg)
-        write_bytes_atomic(f"{stem}-colour.png", colour)
-        write_bytes_atomic(f"{stem}-normals.png", relief)
+        os.makedirs(settings.stills(), exist_ok=True)
+        # Both maps are asked for together: the second waits for the first's heap instead of making its own.
+        with open(f"{stem}.lock", "a+b") as lock, file_lock(lock):
+            if not os.path.isfile(path):
+                colour, relief = canopy.render([_bytes(glb_path(sha)) for sha in shas], cfg)
+                write_bytes_atomic(f"{stem}-colour.png", colour)
+                write_bytes_atomic(f"{stem}-normals.png", relief)
     return path
 
 
