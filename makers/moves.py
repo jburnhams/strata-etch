@@ -1,4 +1,4 @@
-"""The shared 20 skeletal moves every standing animal knows. Pure Python (`math` + `dataclasses` only, zero `bpy`).
+"""The shared 26 skeletal moves every standing animal knows. Pure Python (`math` + `dataclasses` only, zero `bpy`).
 
 Each move is a function of normalized time `t` in `[0, 1]` returning `{bone: (nod, lean, turn, ...)}`; an animal's
 `Manner` scales stride, bounce, sway, wings, hopping, and girth clearance.
@@ -83,7 +83,7 @@ def blink(t: float, *at: float) -> float:
 
 
 def moves(m: Manner) -> dict[str, tuple[object, ...]]:
-    """All 20 skeletal moves: 10 shared Potion Shop moves plus 10 theatre/action moves."""
+    """All 26 skeletal moves: 10 shared Potion Shop moves, 10 theatre/action moves, and 6 carry/shop moves."""
 
     # --- 10 original Potion Shop moves ---
     def idle(t: float) -> dict[str, tuple[float, ...]]:
@@ -527,6 +527,185 @@ def moves(m: Manner) -> dict[str, tuple[object, ...]]:
             **ears(m, t, 12, 2),
         )
 
+    # --- 6 carry & shop moves ---
+    def carry_walk(t: float) -> dict[str, tuple[float, ...]]:
+        a = s(t)
+        lift = [max(0.0, math.cos(TAU * t)), max(0.0, -math.cos(TAU * t))]
+        bob = 3 * s(t, 2)
+        if m.hop:
+            up = max(0.0, s(t)) ** 0.8
+            legs = {
+                f"{b}.{side}": n
+                for side in "LR"
+                for b, n in (
+                    ("thigh", (-34 * (1 - up) - 6, 0, 0)),
+                    ("shin", (58 * (1 - up) + 6, 0, 0)),
+                    ("foot", (-24 * (1 - up) + 30 * up, 0, 0)),
+                )
+            }
+            return pose(
+                m,
+                ((48 + 4 * up, 8, 22), (48 + 4 * up, 8, 22)),
+                (72 + 4 * up, 72 + 4 * up),
+                blink(t, 0.85),
+                -4,
+                0,
+                root=(0, 0, 0, 0, 0, 0.16 * up),
+                hips=(0, 0, 0, 0, 0, -0.05 * (1 - up)),
+                spine=(6 * (1 - up), 0, 0),
+                head=(-6 * (1 - up) + 4 * up, 0, 0),
+                **legs,
+                **tail(m, 10 * a),
+                **ears(m, t, 10, 1),
+            )
+        k = m.stride
+        legs = {
+            "thigh.L": (-k * a, 0, 0),
+            "thigh.R": (k * a, 0, 0),
+            "shin.L": (6 + k * 1.45 * lift[0], 0, 0),
+            "shin.R": (6 + k * 1.45 * lift[1], 0, 0),
+            "foot.L": (k * a - 6 - k * 1.05 * lift[0] * 0.6, 0, 0),
+            "foot.R": (-k * a - 6 - k * 1.05 * lift[1] * 0.6, 0, 0),
+        }
+        return pose(
+            m,
+            ((48 + bob, 8, 22), (48 + bob, 8, 22)),
+            (72 - bob, 72 - bob),
+            blink(t, 0.42),
+            -4,
+            0,
+            hips=(2, m.sway * math.cos(TAU * t), 4 * a, 0, 0, m.bounce * (abs(math.cos(TAU * t)) - 0.6)),
+            chest=(-2, -m.sway * 0.6 * math.cos(TAU * t), -5 * a),
+            head=(-3 + 2.5 * bob * m.head, -m.sway * 0.3 * math.cos(TAU * t), 2 * a),
+            **legs,
+            **tail(m, 14 * s(t, 1, 0.1), 4),
+            **ears(m, t, 8, 2),
+        )
+
+    def carry_idle(t: float) -> dict[str, tuple[float, ...]]:
+        b = s(t, 2)
+        look = bump(t, 0.32, 0.42, 0.62, 0.72)
+        return pose(
+            m,
+            ((48 + 2.5 * b, 8, 22), (48 + 2.5 * b, 8, 22)),
+            (72 - 1.5 * b, 72 - 1.5 * b),
+            blink(t, 0.18, 0.68),
+            -4,
+            0,
+            chest=(1.5 * b, 0, 0),
+            spine=(0, 1.4 * s(t), 0),
+            hips=(0, 0, 0, 0.005 * s(t), 0, 0),
+            neck=(0, 0, 8 * look * m.head),
+            head=(-2.5 * b, 4 * look * m.head, 10 * look * m.head),
+            **tail(m, 14 * s(t, 3)),
+            **ears(m, t, 5 + 9 * look, 3),
+        )
+
+    def hold_walk(t: float) -> dict[str, tuple[float, ...]]:
+        a = s(t)
+        lift = [max(0.0, math.cos(TAU * t)), max(0.0, -math.cos(TAU * t))]
+        if m.hop:
+            up = max(0.0, s(t)) ** 0.8
+            legs = {
+                f"{b}.{side}": n
+                for side in "LR"
+                for b, n in (
+                    ("thigh", (-34 * (1 - up) - 6, 0, 0)),
+                    ("shin", (58 * (1 - up) + 6, 0, 0)),
+                    ("foot", (-24 * (1 - up) + 30 * up, 0, 0)),
+                )
+            }
+            return pose(
+                m,
+                ((30 * up - 12, 14 * up, 0), (42 + 4 * up, 6, 8)),
+                (25, 62 + 4 * up),
+                blink(t, 0.88),
+                0,
+                0,
+                root=(0, 0, 0, 0, 0, 0.16 * up),
+                hips=(0, 0, 0, 0, 0, -0.05 * (1 - up)),
+                spine=(8 * (1 - up), 0, 0),
+                head=(-8 * (1 - up) + 5 * up, 0, 0),
+                **legs,
+                **tail(m, 8 * a),
+                **ears(m, t, 9, 1),
+            )
+        k = m.stride
+        legs = {
+            "thigh.L": (-k * a, 0, 0),
+            "thigh.R": (k * a, 0, 0),
+            "shin.L": (6 + k * 1.5 * lift[0], 0, 0),
+            "shin.R": (6 + k * 1.5 * lift[1], 0, 0),
+            "foot.L": (k * a - 6 - k * 1.1 * lift[0] * 0.6, 0, 0),
+            "foot.R": (-k * a - 6 - k * 1.1 * lift[1] * 0.6, 0, 0),
+        }
+        return pose(
+            m,
+            ((-k * 0.9 * a * m.arms, 2, 0), (42 + 4 * s(t, 2), 6, 8)),
+            (16 - 12 * a, 62 + 3 * s(t, 2)),
+            blink(t, 0.4),
+            0,
+            0,
+            hips=(3, m.sway * math.cos(TAU * t), 6 * a, 0, 0, m.bounce * (abs(math.cos(TAU * t)) - 0.6)),
+            chest=(0, -m.sway * 0.8 * math.cos(TAU * t), -8 * a),
+            head=(-2 + 2.5 * s(t, 2) * m.head, -m.sway * 0.4 * math.cos(TAU * t), 3 * a),
+            **legs,
+            **tail(m, 14 * s(t, 1, 0.1), 4),
+            **ears(m, t, 7, 2),
+        )
+
+    def impatient(t: float) -> dict[str, tuple[float, ...]]:
+        tap = max(0.0, s(t, 5))
+        look = bump(t, 0.25, 0.35, 0.55, 0.65)
+        glance = bump(t, 0.7, 0.78, 0.9, 0.98)
+        return pose(
+            m,
+            ((28, 12, 58), (34, 12, 58)),
+            (92, 92),
+            24 + blink(t, 0.45),
+            19,
+            0,
+            chest=(3 + 1.5 * s(t, 2), 0, 0),
+            spine=(1, 3.5 * s(t, 1), 0),
+            head=(10 * glance - 2, -6 * m.head, (-12 + 24 * look) * m.head),
+            **{"foot.R": (-20 * tap, 0, 0)},
+            **tail(m, 22 * s(t, 2)),
+            **ears(m, t, 14, 3),
+        )
+
+    def peer(t: float) -> dict[str, tuple[float, ...]]:
+        scan = s(t, 1)
+        lean = bump(t, 0.05, 0.2, 0.8, 0.95)
+        return pose(
+            m,
+            ((14 * lean, 16 * lean, 0), (104 * lean, 22 * lean, 26 * lean)),
+            (22, 108 * lean),
+            16 + blink(t, 0.55),
+            14,
+            2,
+            spine=(12 * lean, 0, 6 * scan),
+            chest=(10 * lean, 0, 12 * scan),
+            head=(-6 * lean, 6 * scan * m.head, 26 * scan * m.head),
+            **tail(m, -8 + 6 * scan),
+            **ears(m, t, 10, 2),
+        )
+
+    def serve(t: float) -> dict[str, tuple[float, ...]]:
+        present = bump(t, 0.1, 0.35, 0.65, 0.9)
+        nod = s(t, 2) * present
+        return pose(
+            m,
+            ((56 * present + 10, 18 * present, -12 * present), (56 * present + 10, 18 * present, -12 * present)),
+            (28 + 18 * (1 - present), 28 + 18 * (1 - present)),
+            18 * present + blink(t, 0.75),
+            -10 * present,
+            14 * present,
+            chest=(6 * present, 0, 0),
+            head=((8 * nod + 4 * present) * m.head, 5 * s(t, 1) * m.head, 0),
+            **tail(m, 18 * s(t, 3)),
+            **ears(m, t, 10, 2),
+        )
+
     p = m.pace
     return {
         "idle": (4 / p, idle, True),
@@ -549,4 +728,10 @@ def moves(m: Manner) -> dict[str, tuple[object, ...]]:
         "shrug": (1.6 / p, shrug, False),
         "drop": (1.6 / p, drop, False),
         "wear": (1.8 / p, wear, False),
+        "carry_walk": (1.0 / p, carry_walk, True),
+        "carry_idle": (3.0 / p, carry_idle, True),
+        "hold_walk": (1.0 / p, hold_walk, True),
+        "impatient": (2.2 / p, impatient, True),
+        "peer": (2.8 / p, peer, True),
+        "serve": (2.0 / p, serve, True),
     }

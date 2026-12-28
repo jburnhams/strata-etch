@@ -5,12 +5,16 @@ Shared procedural 3D builders for `strata-etch` packs (`animals` and `theatre`).
 
 ## Modules
 
-- `sculpt.py`: SDF marching-cubes sculptor, 29-bone armature builder, NLA track recorder, flat-material Principled BSDF
+- `rig.py`: Pure-Python stdlib skeleton builder (`frame(...)`, zero `bpy`/`numpy`) defining the shared 30-bone standing
+  animal armature: the 27 base bones plus 3 carry attachment sockets (`carry.L` on `hand.L`, `carry.R` on `hand.R`, and
+  `carry.two` on `chest` cleared by `carry_depth` in front of each species' belly).
+- `sculpt.py`: SDF marching-cubes sculptor, armature builder, NLA track recorder, flat-material Principled BSDF
   helper (no textures, no vertex colours so `strata_python.colours.recolour_glb` works directly), and GLB exporter
   (`export_yup=True`, Blender `-Y` becomes glTF `+Z`).
-- `moves.py`: Pure-Python library (`math` + `dataclasses` only, zero `bpy` import) defining 20 skeletal moves: the 10
+- `moves.py`: Pure-Python library (`math` + `dataclasses` only, zero `bpy` import) defining 26 skeletal moves: the 10
   original Potion Shop moves (`idle`, `walk`, `talk`, `laugh`, `startled`, `drink`, `pleased`, `grumpy`, `shiver`,
-  `float`) plus 10 theatre/action moves (`jump`, `dance`, `sleep`, `sit`, `eat`, `sad`, `bow`, `shrug`, `drop`, `wear`).
+  `float`), 10 theatre/action moves (`jump`, `dance`, `sleep`, `sit`, `eat`, `sad`, `bow`, `shrug`, `drop`, `wear`),
+  and 6 carry/shop moves (`carry_walk`, `carry_idle`, `hold_walk`, `impatient`, `peer`, `serve`).
 - `animals.py`: 10 Potion Shop animals (`goat`, `frog`, `toad`, `owl`, `penguin`, `hedgehog`, `bear`, `cow`, `fox`,
   `dragon`) with optional `headgear=False` (`standing` vs `shopper` variants) plus 4 new animals (`duck`, `cat`,
   `elephant`, `rabbit`).
