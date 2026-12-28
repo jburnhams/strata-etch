@@ -2,7 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
-## 2026-12-28 (ground, sea and sky models)
+## 2026-12-28 (ground, sea and sky models; birds)
+
+**10 more of our own models: puffins, terns, geese, pelicans and parrots, with repaintable feathers.** For Post Island.
+
+- `src/etch/solid/packs/made.toml`: their entries with `parts`, so `?colour=` repaints them; the gull gained `parts` too (scripts: strata-agent `made/models/birds_1.py`).
+- `src/etch/solid/sizes.txt`: their sizes, as modelled.
 
 **28 more of our own models: grasses, flowers, mushrooms, stones, boats, gulls and butterflies.** For Post Island.
 
