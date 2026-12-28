@@ -25,7 +25,7 @@ import {
 } from 'strata-react'
 import { api, keys, type Reason, reasonWord, reasons, type ReviewItem } from '../api'
 import { LookChoice, useLookChoice } from './LookChoice'
-import { MaterialBall } from './MaterialBall'
+import { MaterialLook } from './MaterialLook'
 import { ModelLook } from './ModelLook'
 
 const PAGE = 24
@@ -176,7 +176,7 @@ function Shown({ item }: { item: ReviewItem }) {
     return <MediaPlayer kind="audio" controls="strata" shortcuts={false} src={api.url(item.src)} label={item.title} />
   // A model's item is numbered as its model is.
   if (item.preview === 'model') return <ShownModel item={item} />
-  if (item.preview === 'surface') return <MaterialBall src={item.src} label={item.title} />
+  if (item.preview === 'material') return <ShownMaterial item={item} />
   return <img src={api.url(item.src)} alt={item.title} className={frame} />
 }
 
@@ -187,6 +187,17 @@ function ShownModel({ item }: { item: ReviewItem }) {
     <div className="grid gap-3">
       <LookChoice choice={choice} />
       <ModelLook id={item.id} {...choice.viewer} label={item.title} />
+    </div>
+  )
+}
+
+/** The material's textured sample block to turn round, in any look, as its own page shows it. */
+function ShownMaterial({ item }: { item: ReviewItem }) {
+  const choice = useLookChoice(item.id)
+  return (
+    <div className="grid gap-3">
+      <LookChoice choice={choice} />
+      <MaterialLook id={item.id} look={choice.drawn?.name ?? choice.plain} label={item.title} />
     </div>
   )
 }

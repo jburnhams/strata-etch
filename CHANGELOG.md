@@ -4,14 +4,25 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-28 (materials in their own colour; woods that look like wood)
 
-Cedar did not look like cedar: shader presets ignored the look's colour (cedar was weathered grey decking), and fine grain turned to dots on the stills.
+Cedar did not look like cedar: shader presets ignored the look's colour (cedar was weathered grey decking).
 
 - `src/etch/textures.py`: a shader preset takes `?colour=` (repaint, keeping light and dark) and `&scale=` (features that many times larger); `VERSION` 5.
 - `src/etch/bake_worker.py`: applies both.
 - `src/etch/seeds/materials.json`: woods use Infinigen's solid grain presets in their own colours (no planks); other presets are repainted in the look's colour; steel, iron and zinc are repainted too, on their glossy colour; slate is slates, not bricks. Run `etch materials load` to apply.
-- `src/etch/materials.py`: stills use the 512 pixel surface.
 - `tests/unit/test_textures.py`: the new recipe options.
 - `README.md`: says what a preset takes.
+
+## 2026-12-28 (per-material pages, bevelled sample blocks, and paginated materials library)
+
+**Follow-up to PR #121: adds a dedicated detail page per material (`/materials/:id`), switches flat-shaded spheres to 1m bevelled sample blocks, adds cursor pagination/facets/decisions/downloads/WebGPU viewer scenes, and warms them in both background sweeps and `etch materials prebake`.** Asked: "materials review just shows a coloured sphere, doesnt seem to have any texture. Everything about it for material doesnt go anywhere. should have materials library page with a page per material".
+
+- `src/etch/materials.py`: added `MaterialDetail`, `MaterialFacets` (with `families_by_status`), `MaterialDecisionIn`, `page()`, `facets()`, `detail()` (UTC-normalised `created_at`), `decide()` (validates taxonomy before committing), `_bare_swatch_glb()` (1m bevelled sample block via `SceneBuilder.add_beveled_box`), `swatch_glb_of()`, `draw_swatch()`, `swatch_glb()`, `swatch_png()` (allowlisted `SWATCH_SIZES`), and `prebake_swatches()`; bumped `SWATCH_VERSION = 2` so cached spheres re-render as bevelled blocks. Preserved `Surfaced`, `surfaced()`, `can_draw()`, `picture_path()`, and `draw_ball()` for `src/etch/solid/ahead.py` with no circular import.
+- `src/etch/solid/ahead.py`: `run_ball()` now warms WebGPU scenes via `painted(materials.swatch_glb_of(of))` before publishing `swatch.png`.
+- `src/etch/review.py`: `Preview = "material"`; `_materials_queue()` returns `src="/api/materials/{id}/swatch.glb"` and `link="/materials/{id}"`.
+- `src/etch/solid/api.py`: replaced PR #121's unpaginated `GET /api/materials` / `ball.glb` / `ball.png` with `GET /api/materials` (`Page[Offer]`), `GET /api/materials/facets`, `GET /api/materials/{look_id}`, `POST /api/materials/{look_id}/decision`, `GET /api/materials/{look_id}/swatch.png`, `GET /api/materials/{look_id}/swatch.glb`, and `GET /api/v1/materials/{look_id}/viewed`. Public `GET /api/v1/materials` stays untouched.
+- `src/etch/cli.py`: added `etch materials prebake` (passing `prepare=ahead.painted`).
+- **new** `web/src/materials.ts`, `web/src/screens/{MaterialLook,MaterialScreen}.tsx`; replaced `web/src/screens/MaterialsScreen.tsx` (URL-synced search/family/status filters using per-status families, facets summary, cursor pagination, links to `/materials/:id`) and removed `web/src/screens/MaterialBall.tsx`.
+- `web/src/screens/ReviewQueue.tsx`, `web/src/routes.tsx`, `web/src/mocks/{handlers,models/handlers,materials/handlers}.ts`, `web/stories/{materials,material}.stories.tsx`, `web/strata-visual.config.ts`, `web/tests/unit/materials.test.ts`, `web/tests/integration/{MaterialsScreen,MaterialScreen,ReviewScreen}.test.tsx`, `tests/unit/test_materials.py`, `web/openapi.json`, `web/src/api.generated.ts`, `README.md`, and material visual baselines. Kept `web/src/screens/Layout.tsx` untouched from `main`.
 
 ## 2026-12-28 (black metals)
 

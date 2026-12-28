@@ -32,6 +32,7 @@ import {
   systemNearlyFull as nearlyFull,
   systemStatus,
 } from './fixtures'
+import { materialHandlers, resetMaterialMock } from './materials/handlers'
 import { modelHandlers, resetModelMock } from './models/handlers'
 import { resetSoundMock, soundHandlers } from './sounds/handlers'
 import { lookHandlers, resetLookMock } from './looks'
@@ -71,6 +72,7 @@ export function resetMock() {
   mock.checks = {}
   mock.regions = {}
   mock.decisions = {}
+  resetMaterialMock()
   resetModelMock()
   resetLookMock()
   resetSoundMock()
@@ -291,6 +293,7 @@ const PIXEL = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ
 
 export const handlers = [
   ...lookHandlers,
+  ...materialHandlers,
   ...modelHandlers,
   ...soundHandlers,
   http.get(at(paths.health), () => HttpResponse.json({ ok: true, version: systemStatus.version, commit: systemStatus.commit })),

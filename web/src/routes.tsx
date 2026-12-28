@@ -16,6 +16,7 @@ import { ConceptsScreen } from './screens/ConceptsScreen'
 import { Layout } from './screens/Layout'
 import { LibraryScreen } from './screens/LibraryScreen'
 import { LooksScreen } from './screens/LooksScreen'
+import { MaterialScreen } from './screens/MaterialScreen'
 import { MaterialsScreen } from './screens/MaterialsScreen'
 import { NotFoundScreen } from './screens/NotFoundScreen'
 import { PartsScreen } from './screens/PartsScreen'
@@ -50,6 +51,7 @@ export const routes: RouteObject[] = [
       { path: 'models/:id', element: <ModelScreen /> },
       { path: 'looks', element: <LooksScreen /> },
       { path: 'materials', element: <MaterialsScreen /> },
+      { path: 'materials/:id', element: <MaterialScreen /> },
       { path: 'sounds', element: <SoundsScreen /> },
       { path: 'sounds/review', element: <SoundReviewScreen /> },
       { path: 'sounds/requests', element: <SoundRequestsScreen /> },

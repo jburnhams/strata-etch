@@ -14,6 +14,7 @@
 import { defineVisualConfig } from 'strata-react/visual'
 import { handlers } from './src/mocks/handlers'
 import { decisionFails } from './src/mocks/models/handlers'
+import { materialDecisionFails } from './src/mocks/materials/handlers'
 
 // The clock is frozen: the System screen's "up 4 h" is the time since the server started, which moves every run otherwise.
 export default defineVisualConfig({
@@ -43,6 +44,21 @@ export default defineVisualConfig({
       { name: 'picture-parts', path: '/pictures/1/parts' },
       { name: 'review', path: '/review' },
       { name: 'materials', path: '/materials' },
+      {
+        name: 'material',
+        path: '/materials/1',
+        states: {
+          ready: [],
+          waiting: { path: '/materials/3' },
+          failed: {
+            handlers: [materialDecisionFails],
+            setup: async page => {
+              await page.getByRole('button', { name: 'Put back to waiting' }).click()
+              await page.getByText('Nothing was changed').waitFor()
+            },
+          },
+        },
+      },
       { name: 'models', path: '/models' },
       {
         name: 'model',

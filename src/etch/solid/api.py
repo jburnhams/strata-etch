@@ -391,16 +391,43 @@ def add_models(app: FastAPI) -> None:
         return materials.listed(s)
 
     @app.get("/api/materials")
-    def get_material_looks(s: DbSession, status: materials.Status = "approved") -> list[materials.Offer]:
-        return materials.listed(s, status)
+    def get_material_page(
+        s: DbSession,
+        q: str = "",
+        family: str = "",
+        status: materials.Status = "approved",
+        after: int | None = None,
+        limit: Annotated[int, Query(ge=1, le=200)] = 48,
+    ) -> Page[materials.Offer]:
+        return materials.page(s, q, family, status, after, limit)
 
-    @app.get("/api/materials/{look_id}/ball.glb", response_class=Response, responses=_binary("model/gltf-binary"))
-    def get_material_ball(look_id: int, s: DbSession) -> Response:
-        return Response(materials.ball(s, look_id), media_type="model/gltf-binary")
+    @app.get("/api/materials/facets")
+    def get_material_facets(s: DbSession) -> materials.MaterialFacets:
+        return materials.facets(s)
 
-    @app.get("/api/materials/{look_id}/ball.png", response_class=Response, responses=_binary("image/png"))
-    def get_material_picture(look_id: int, s: DbSession) -> Response:
-        return Response(materials.ball_picture(s, look_id), media_type="image/png")
+    @app.get("/api/materials/{look_id}")
+    def get_material_detail(look_id: int, s: DbSession) -> materials.MaterialDetail:
+        return materials.detail(s, look_id)
+
+    @app.post("/api/materials/{look_id}/decision")
+    def post_material_decision(
+        look_id: int, ask: materials.MaterialDecisionIn, s: DbSession
+    ) -> materials.MaterialDetail:
+        return materials.decide(s, look_id, ask.action)
+
+    @app.get("/api/materials/{look_id}/swatch.png", response_class=FileResponse, responses=_binary(PNG))
+    def get_swatch_png(look_id: int, s: DbSession, size: int = materials.SWATCH_TEXTURE_SIZE) -> FileResponse:
+        return FileResponse(
+            materials.swatch_png(s, look_id, size), media_type=PNG, headers={"Cache-Control": ASKED_AGAIN}
+        )
+
+    @app.get("/api/materials/{look_id}/swatch.glb", response_class=Response, responses=_binary(GLB))
+    def get_swatch_glb(look_id: int, s: DbSession) -> Response:
+        return Response(materials.swatch_glb(s, look_id), media_type=GLB, headers={"Cache-Control": ASKED_AGAIN})
+
+    @app.get("/api/v1/materials/{look_id}/viewed", response_model=ahead.Viewed)
+    def get_material_viewed(look_id: int, s: DbSession, request: Request) -> Response:
+        return _asked_again(request, ahead.painted(materials.swatch_glb(s, look_id)))
 
     @app.get("/api/models/facets")
     def get_model_facets(s: DbSession) -> library.ModelFacets:
