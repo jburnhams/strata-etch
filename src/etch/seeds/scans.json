@@ -376,7 +376,8 @@
   ],
   "colour": "Marble009_1K-JPG_Color.jpg",
   "normal": "Marble009_1K-JPG_NormalGL.jpg",
-  "roughness": "Marble009_1K-JPG_Roughness.jpg"
+  "roughness": "Marble009_1K-JPG_Roughness.jpg",
+  "tint": "#3f6b55"
  },
  "grey-granite": {
   "licence": "CC0-1.0",
@@ -422,7 +423,8 @@
   ],
   "colour": "Rock029_1K-JPG_Color.jpg",
   "normal": "Rock029_1K-JPG_NormalGL.jpg",
-  "roughness": "Rock029_1K-JPG_Roughness.jpg"
+  "roughness": "Rock029_1K-JPG_Roughness.jpg",
+  "tint": "#c89c6e"
  },
  "roof-slate": {
   "licence": "CC0-1.0",
@@ -495,7 +497,8 @@
   "roughness": [
    "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/thatch_roof_angled/thatch_roof_angled_rough_1k.jpg",
    "81891e8df23ad0019c467095f5eb9631fef44e558a66ed2a472842349a7449ba"
-  ]
+  ],
+  "tint": "#b69658"
  },
  "cardboard": {
   "licence": "CC0-1.0",
@@ -617,7 +620,8 @@
   ],
   "colour": "Leather037_1K-JPG_Color.jpg",
   "normal": "Leather037_1K-JPG_NormalGL.jpg",
-  "roughness": "Leather037_1K-JPG_Roughness.jpg"
+  "roughness": "Leather037_1K-JPG_Roughness.jpg",
+  "tint": "#96281f"
  },
  "black-leather": {
   "licence": "CC0-1.0",
