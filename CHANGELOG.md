@@ -2,16 +2,6 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
-## 2026-12-27 (standing animal carry sockets and 6 carry/shop animations)
-
-**Upgraded all 14 standing and 10 shopper animal rigs from 27 to 30 bones (`carry.L`, `carry.R`, `carry.two`) and from 20 to 26 animations (`carry_walk`, `carry_idle`, `hold_walk`, `impatient`, `peer`, `serve`).** Asked: "upgrade the animal models with added animations and ways for them to carry items".
-
-- **new** `makers/rig.py`: pure-Python stdlib `frame(...)` builder and `CARRY_BONES` (`carry.L` on `hand.L`, `carry.R` on `hand.R`, `carry.two` on `chest` cleared forward by species-specific `carry_depth`).
-- `makers/animals.py`: wraps `rig.frame(...)` as numpy arrays and tunes `carry_depth` across species (`0.20` for frog up to `0.38` for elephant).
-- `makers/moves.py`: added `carry_walk`, `carry_idle`, `hold_walk`, `impatient`, `peer`, and `serve` (all respecting `hop`, `wings`, and `girth`).
-- `tests/unit/test_makers_moves.py`: verifies the 30-bone skeleton and all 26 animations across `Manner` variants.
-- `makers/README.md`: updated bone/move counts.
-
 ## 2026-12-28 (ground, sea and sky models; birds)
 
 **Fuller houses.** Asked: improve the house models, keeping their design.
@@ -35,6 +25,16 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 - `src/etch/solid/packs/made.toml`: their entries (scripts: strata-agent `made/models/ground_1.py`).
 - `src/etch/solid/sizes.txt`: their sizes, as modelled.
+
+## 2026-12-27 (standing animal carry sockets and 6 carry/shop animations)
+
+**Upgraded all 14 standing and 10 shopper animal rigs from 27 to 30 bones (`carry.L`, `carry.R`, `carry.two`) and from 20 to 26 animations (`carry_walk`, `carry_idle`, `hold_walk`, `impatient`, `peer`, `serve`).** Asked: "upgrade the animal models with added animations and ways for them to carry items".
+
+- **new** `makers/rig.py`: pure-Python stdlib `frame(...)` builder and `CARRY_BONES` (`carry.L` on `hand.L`, `carry.R` on `hand.R`, `carry.two` on `chest` cleared forward by species-specific `carry_depth`).
+- `makers/animals.py`: wraps `rig.frame(...)` as numpy arrays and tunes `carry_depth` across species (`0.20` for frog up to `0.38` for elephant).
+- `makers/moves.py`: added `carry_walk`, `carry_idle`, `hold_walk`, `impatient`, `peer`, and `serve` (all respecting `hop`, `wings`, and `girth`).
+- `tests/unit/test_makers_moves.py`: verifies the 30-bone skeleton and all 26 animations across `Manner` variants.
+- `makers/README.md`: updated bone/move counts.
 
 ## 2026-12-27 (streetscape generators, procedural PBR materials, and 6-layer Turn the Day TownDocument)
 
