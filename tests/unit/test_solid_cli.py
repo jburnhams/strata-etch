@@ -7,7 +7,7 @@ import pytest
 from shapes import a_pack, pack_files
 
 from etch import cli
-from etch.solid import importer
+from etch.solid import health, importer
 
 
 @pytest.fixture
@@ -48,6 +48,21 @@ def test_import_says_what_it_could_not_do(checkout: str, capsys: pytest.CaptureF
     assert "skipped car: The model has no triangles to draw." in capsys.readouterr().err
     with pytest.raises(SystemExit, match="no pack 'nope'; the packs are shapes"):
         cli.main(["models", "import", "nope"])
+
+
+def test_check_reports_faults_and_fails_only_for_the_serious(
+    checkout: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    assert cli.main(["models", "import", "shapes", "--folder", checkout]) == 0
+    capsys.readouterr()
+    assert cli.main(["models", "check", "--waste"]) == 0
+    assert "4 models checked, 0 failed" in capsys.readouterr().out
+    bad = health.Finding(check="inside out", severity="fail", message="Faces point inwards.")
+    monkeypatch.setattr(health, "check", lambda _: [bad])
+    assert cli.main(["models", "check", "shapes"]) == 1
+    out = capsys.readouterr().out
+    assert "fail inside out: Faces point inwards." in out
+    assert "4 models checked, 4 failed" in out
 
 
 def test_a_folder_is_one_packs(monkeypatch: pytest.MonkeyPatch):

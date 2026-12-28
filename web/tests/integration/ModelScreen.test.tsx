@@ -21,6 +21,17 @@ describe('Model', () => {
     expect(screen.getByText('pillow')).toBeInTheDocument()
   })
 
+  it('lists the faults the server found, and says nothing when there are none', async () => {
+    const fault = { check: 'inside out', severity: 'fail' as const, message: 'Faces point inwards.' }
+    mock.models = mock.models.map(m => (m.id === 3 ? { ...m, health: [fault] } : m))
+    const bad = openApp('/models/3')
+    expect(await screen.findByRole('region', { name: 'Faults found' })).toHaveTextContent('inside out: Faces point inwards.')
+    bad.unmount()
+    openApp('/models/4')
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Faults found' })).toBeNull()
+  })
+
   it('marks what it does not know, a size that means nothing included', async () => {
     openApp('/models/4')
     const about = await screen.findByLabelText('About this model')

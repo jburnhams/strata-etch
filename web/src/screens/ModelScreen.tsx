@@ -95,6 +95,25 @@ function ModelSkeleton() {
   )
 }
 
+/** What the server's checks found wrong, above the decision it bears on. Nothing when nothing did. */
+function Health({ findings }: { findings: ModelDetail['health'] }) {
+  if (findings.length === 0) return null
+  return (
+    <section aria-labelledby="health" className="grid gap-2">
+      <h2 id="health" className="type-heading">
+        Faults found
+      </h2>
+      <ul className="grid gap-1 type-body-sm">
+        {findings.map(f => (
+          <li key={f.check} className={f.severity === 'fail' ? 'text-danger' : 'text-muted-foreground'}>
+            <strong>{f.check}</strong>: {f.message}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function ModelView({ m }: { m: ModelDetail }) {
   const choice = useLookChoice(m.id)
   const { drawn, plain: look } = choice
@@ -168,6 +187,7 @@ function ModelView({ m }: { m: ModelDetail }) {
           </div>
         </Suspense>
         <div className="grid gap-8">
+          <Health findings={m.health} />
           <Decide m={m} />
           <section aria-labelledby="use" className="grid gap-3">
             <h2 id="use" className="type-heading">

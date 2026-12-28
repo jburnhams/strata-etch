@@ -23,7 +23,7 @@ from strata_python.model3d.export import FORMATS, Options
 from strata_python.model3d.quake2 import KINDS
 
 from etch import db
-from etch.solid import adopt, export, importer, library, real, sounds, taxonomy
+from etch.solid import adopt, export, health, importer, library, real, sounds, taxonomy
 
 
 def cmd_packs(_args: argparse.Namespace) -> int:
@@ -107,6 +107,20 @@ def cmd_taxonomy_missing(args: argparse.Namespace) -> int:
     for group, words in groups.items():
         print(f"  {group} ({len(words)}): {', '.join(words)}")
     return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    failed = 0
+    with db.session() as s:
+        found = library.files(s, args.pack)
+    for number, name, path in found:
+        data = _read(path)
+        findings = health.check(data) + (health.wasted(data) if args.waste else [])
+        failed += any(f.severity == "fail" for f in findings)
+        for f in findings:
+            print(f"  #{number:<5} {name:24} {f.severity:4} {f.check}: {f.message}")
+    print(f"{len(found)} models checked, {failed} failed")
+    return 1 if failed else 0
 
 
 def cmd_search(args: argparse.Namespace) -> int:
@@ -243,6 +257,10 @@ def add_commands(commands: Any) -> None:
     st.add_argument("--create-missing", action="store_true", help="create missing concepts in strata-taxonomy")
     st.add_argument("--source", default="sizes.txt", help="source label stored on seeded records")
     st.set_defaults(fn=cmd_seed_taxonomy)
+    c = sub.add_parser("check", help="look for faults: inside-out faces, movement as one block, wasted triangles")
+    c.add_argument("pack", nargs="*", help="only these packs (default: every model)")
+    c.add_argument("--waste", action="store_true", help="also count wasted triangles: seconds a model")
+    c.set_defaults(fn=cmd_check)
     f = sub.add_parser("search", help="find approved models by words")
     f.add_argument("words", nargs="*")
     f.add_argument("--limit", type=int, default=60)

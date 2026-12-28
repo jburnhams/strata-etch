@@ -21,7 +21,7 @@ from strata_python.model3d import still as thumbs
 
 from etch import settings
 from etch.models import Concept, Model, Pack, PictureDecision
-from etch.solid import sounds
+from etch.solid import health, sounds
 from etch.words import VOCABULARY
 
 Action = Literal["approve", "reject", "reopen", "prefer"]
@@ -122,6 +122,7 @@ class ModelDetail(ModelSummary):
     decisions: list[ModelDecisionOut]
     sounds: list[sounds.SoundOut]
     levels: list[LevelOut]  # empty when there is only the model as it was made
+    health: list[health.Finding]
     parts: list[Part]  # what can be recoloured in its file (`?colour=`); empty when nothing is declared
 
 
@@ -200,6 +201,11 @@ def instance(db: Session, model_id: int) -> ModelDetail:
 def variant_words(tags: str) -> str:
     """A model's variant as a person reads it, and as `find` takes it: "with cushions"."""
     return tags.replace("-", " ")
+
+
+def files(db: Session, packs: list[str]) -> list[tuple[int, str, str]]:
+    """Number, name and file of every model still on offer, or of the named packs', for checking them over."""
+    return [(m.id, c.name, glb_path(m.sha256)) for m, c, p in _open_rows(db) if not packs or p.slug in packs]
 
 
 def _summary(m: Model, c: Concept, p: Pack) -> ModelSummary:
@@ -295,6 +301,7 @@ def detail(db: Session, model_id: int) -> ModelDetail:
         decisions=[ModelDecisionOut(**d.model_dump()) for d in MODELS.decisions(db, m.id)],
         sounds=sounds.of_model(db, m.id, sounds.clip_names(settings.model_files().path(m.sha256, ".glb"))),
         levels=_levels(m),
+        health=_health(m),
         parts=[Part.model_validate(p) for p in m.parts or []],
     )
 
@@ -312,6 +319,14 @@ def _levels(m: Model) -> list[LevelOut]:
     except (KeyError, gltf.ModelError):
         return []
     return out
+
+
+def _health(m: Model) -> list[health.Finding]:
+    """The quick checks, run as the page is asked for: milliseconds, so nothing is kept. None for a missing file."""
+    try:
+        return health.check(_bytes(glb_path(m.sha256)))
+    except (KeyError, gltf.ModelError):
+        return []
 
 
 def _bytes(path: str) -> bytes:

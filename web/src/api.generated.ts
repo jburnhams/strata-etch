@@ -2821,6 +2821,18 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Finding */
+        Finding: {
+            /** Check */
+            check: string;
+            /** Message */
+            message: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "fail" | "warn";
+        };
         /** Flag */
         Flag: {
             /** Author */
@@ -3592,6 +3604,8 @@ export interface components {
             decisions: components["schemas"]["ModelDecisionOut"][];
             /** Depth */
             depth: number;
+            /** Health */
+            health: components["schemas"]["Finding"][];
             /** Height */
             height: number;
             /** Id */
