@@ -2,6 +2,21 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (the robin right side out, and leaves that move and differ)
+
+**The hedge's robin looked inside out, and its foliage only swung as one block.** Asked after looking at them on the review page.
+
+- `generators/foliage.py`: the lofted body, head and wings are wound anticlockwise from outside; each sprig leaf, berry leaf and every third tuft of the clump is its own node on its stalk, and `sway`, `rustle`, `bob` move them out of step. Each leaf also has its own seeded shade.
+- `tests/unit/test_generators_foliage.py`: tests for both.
+
+## 2026-12-28 (Hazel the squirrel and her treats)
+
+**The Treasure Maze's explorer and treasure.** Asked: a better model for the hero, and treasure to match, as big detailed squirrel delights.
+
+- `makers/animals.py`, `src/etch/solid/packs/animals.toml`: a red squirrel on the shared animal skeleton, with ear tufts, a brush, a scarf and a map satchel.
+- **new** `makers/treats.py`, `src/etch/solid/packs/treats.toml`: a golden acorn, hazelnut stump, pine cone, walnut cake, berry jam and toadstool basket, each waiting for a person.
+- `makers/build.py`, `makers/README.md`, `tests/unit/test_solid_importer.py`: the new pack.
+
 ## 2026-12-28 (per-material pages, bevelled sample blocks, and paginated materials library)
 
 **Follow-up to PR #121: adds a dedicated detail page per material (`/materials/:id`), switches flat-shaded spheres to 1m bevelled sample blocks, adds cursor pagination/facets/decisions/downloads/WebGPU viewer scenes, and warms them in both background sweeps and `etch materials prebake`.** Asked: "materials review just shows a coloured sphere, doesnt seem to have any texture. Everything about it for material doesnt go anywhere. should have materials library page with a page per material".

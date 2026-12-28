@@ -17,7 +17,9 @@ Shared procedural 3D builders for `strata-etch` packs (`animals` and `theatre`).
   and 6 carry/shop moves (`carry_walk`, `carry_idle`, `hold_walk`, `impatient`, `peer`, `serve`).
 - `animals.py`: 10 Potion Shop animals (`goat`, `frog`, `toad`, `owl`, `penguin`, `hedgehog`, `bear`, `cow`, `fox`,
   `dragon`) with optional `headgear=False` (`standing` vs `shopper` variants) plus 4 new animals (`duck`, `cat`,
-  `elephant`, `rabbit`).
+  `elephant`, `rabbit`) and `squirrel` (Hazel, the Treasure Maze's explorer).
+- `treats.py`: the Treasure Maze's six treats (golden acorn, hazelnut stump, pine cone, walnut cake, berry jam,
+  toadstool basket), still models in `src/etch/solid/packs/treats.toml`, each waiting for a person.
 - `theatre.py`: `theatre-stage.glb` (animated opening curtain clip `open`), `theatre-audience.glb` (7-viewer MST3K
   silhouette row with `idle`, `applause`, `boo` clips), `theatre-tomato.glb`, and `theatre-chair.glb`.
 - `build.py`: Builds GLBs, validates every entry's `parts` via `recolour_glb`, and generates
@@ -31,4 +33,5 @@ uv run --python 3.13 --with bpy --with numpy --with scikit-image \
 
 STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import animals --folder /tmp/etch-3d-build
 STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import theatre --folder /tmp/etch-3d-build
+STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import treats --folder /tmp/etch-3d-build
 ```

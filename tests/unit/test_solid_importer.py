@@ -24,6 +24,7 @@ def test_the_packs_in_the_repository_are_whole():
         "movers",
         "streetscape",
         "theatre",
+        "treats",
         "usdcraft",
     }
     meant: dict[str, str] = {}
