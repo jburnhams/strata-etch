@@ -12922,6 +12922,114 @@
     "summary": "Get V1 Asset Sounds"
    }
   },
+  "/api/v1/canopy.png": {
+   "get": {
+    "description": "A tileable picture of dense foliage heaped from these approved models, or its normal map.",
+    "operationId": "get_canopy_api_v1_canopy_png_get",
+    "parameters": [
+     {
+      "description": "name, or name:variant",
+      "in": "query",
+      "name": "leaf",
+      "required": true,
+      "schema": {
+       "description": "name, or name:variant",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 8,
+       "minItems": 1,
+       "title": "Leaf",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "normals",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Normals",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "default": 512,
+       "title": "Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "across",
+      "required": false,
+      "schema": {
+       "default": 3.0,
+       "title": "Across",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "layers",
+      "required": false,
+      "schema": {
+       "default": 7,
+       "title": "Layers",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "light",
+      "required": false,
+      "schema": {
+       "default": 1.0,
+       "title": "Light",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "seed",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "title": "Seed",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Canopy"
+   }
+  },
   "/api/v1/colours": {
    "get": {
     "operationId": "get_coloured_api_v1_colours_get",

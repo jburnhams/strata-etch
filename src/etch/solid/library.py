@@ -2,8 +2,12 @@
 decides about one. Functions take the caller's `Session` and answer `ApiModel`s, which the routes declare."""
 
 import datetime
+import hashlib
+import json
 import os
 from collections import Counter
+from collections.abc import Sequence
+from dataclasses import asdict
 from pathlib import Path
 from typing import Literal, cast
 
@@ -20,6 +24,7 @@ from strata_python.model3d import gltf, realistic
 from strata_python.model3d import still as thumbs
 
 from etch import settings
+from etch.generators import canopy
 from etch.models import Concept, Model, Pack, PictureDecision
 from etch.solid import health, sounds
 from etch.words import VOCABULARY
@@ -472,6 +477,20 @@ def still_path(
             write_bytes_atomic(path, realistic.draw(source, settings.blender_python(), size))
         else:
             write_bytes_atomic(path, thumbs.draw(gltf.Glb(_bytes(source)), size, look=look))
+    return path
+
+
+def canopy_path(shas: Sequence[str], cfg: canopy.Settings, normals: bool) -> str:
+    """The foliage picture made from these models (`generators/canopy.py`), drawn the first time it is asked for: both of
+    its maps at once, as one heap gives both."""
+    cfg.check()
+    asked = json.dumps([canopy.VERSION, list(shas), asdict(cfg)])
+    stem = os.path.join(settings.stills(), f"canopy-{hashlib.sha256(asked.encode()).hexdigest()[:32]}")
+    path = f"{stem}-{'normals' if normals else 'colour'}.png"
+    if not os.path.isfile(path):
+        colour, relief = canopy.render([_bytes(glb_path(sha)) for sha in shas], cfg)
+        write_bytes_atomic(f"{stem}-colour.png", colour)
+        write_bytes_atomic(f"{stem}-normals.png", relief)
     return path
 
 
