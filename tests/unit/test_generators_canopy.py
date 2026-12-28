@@ -80,10 +80,11 @@ def test_an_app_asks_for_it_by_the_leaves_names(client: TestClient, leaf: bytes,
     colour = client.get(asked)
     assert (colour.status_code, colour.headers["content-type"]) == (200, "image/png")
     # Both maps came from one heap: the other is a file by now.
-    monkeypatch.setattr(canopy, "render", None)
-    normals = client.get(asked + "&normals=true")
-    assert normals.status_code == 200
-    assert normals.content != colour.content
+    with monkeypatch.context() as patch:  # undone alone: `undo` would drop the test's own home and database too
+        patch.setattr(canopy, "render", None)
+        normals = client.get(asked + "&normals=true")
+        assert normals.status_code == 200
+        assert normals.content != colour.content
     # A variant is asked for after a colon.
     body = {
         "name": "hedge leaves",
@@ -94,7 +95,6 @@ def test_an_app_asks_for_it_by_the_leaves_names(client: TestClient, leaf: bytes,
     }
     made = client.post("/api/v1/models", json=body).json()["id"]
     client.post(f"/api/models/{made}/decision", json={"action": "approve"})
-    monkeypatch.undo()
     assert client.get(asked.replace("broad%20leaves", "hedge%20leaves:willow")).status_code == 200
     assert client.get("/api/v1/canopy.png?leaf=nothing").status_code == 404
     assert client.get("/api/v1/canopy.png?leaf=hedge%20leaves&size=8").status_code == 400
