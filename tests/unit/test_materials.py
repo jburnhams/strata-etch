@@ -342,3 +342,20 @@ def test_balls_are_drawn_ahead_in_the_background(
         assert Path(materials.picture_path(materials.surfaced(first))).read_bytes().startswith(b"\x89PNG")
         ahead.sweep(engine)  # drawn, so not asked again
         assert [t.kind for t in jobs.page(limit=50).items].count(ahead.BALL) == 1
+
+
+def test_parts_that_only_tint_leave_the_whole_model_to_be_drawn_in_a_material(
+    client: TestClient, taxonomy: TestTaxonomy, tmp_path: Path
+) -> None:
+    file = _known(taxonomy, tmp_path)
+    with db.session() as s:
+        for look_id in materials.load(s, file):
+            materials.set_status(s, look_id, "approved")
+    _flat_cars(client)
+    tint = [{**BODY[0], "main": False, "shaded": True}]
+    assert client.put("/api/models/3/parts", json=tint).status_code == 200
+
+    offered = client.get("/api/models/3/choices").json()["parts"]
+    assert [p["id"] for p in offered] == ["body", ""]
+    got = client.get("/api/models/3/model.glb?material=steel")
+    assert got.headers["X-Etch-Colours"] == "material.all=steel"

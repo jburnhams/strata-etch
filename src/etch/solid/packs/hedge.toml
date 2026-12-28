@@ -10,12 +10,12 @@ own_physics = true
 review = true
 
 models = [
-    { name = "hedge leaves", file = "hedge-leaves", category = "plant", tags = "procedural hedge animated" },
-    { name = "hedge leaves", file = "hedge-leaves-broad", category = "plant", tags = "procedural hedge animated", variant = "broad" },
-    { name = "hedge leaves", file = "hedge-leaves-willow", category = "plant", tags = "procedural hedge animated", variant = "willow" },
-    { name = "hedge leaves", file = "hedge-leaves-copper", category = "plant", tags = "procedural hedge animated", variant = "copper" },
-    { name = "hedge blossom", file = "hedge-blossom", category = "plant", tags = "procedural hedge animated" },
-    { name = "hedge berries", file = "hedge-berries", category = "plant", tags = "procedural hedge animated" },
-    { name = "hedge clump", file = "hedge-clump", category = "plant", tags = "procedural hedge animated" },
+    { name = "hedge leaves", file = "hedge-leaves", category = "plant", tags = "procedural hedge animated", parts = [{ id = "leaves", default = "#86bd52", any_colour = true, shaded = true, materials = ["leaves"] }, { id = "leaves-2", default = "#7fb44e", any_colour = true, shaded = true, materials = ["leaves 2"] }, { id = "leaves-3", default = "#8dc656", any_colour = true, shaded = true, materials = ["leaves 3"] }] },
+    { name = "hedge leaves", file = "hedge-leaves-broad", category = "plant", tags = "procedural hedge animated", parts = [{ id = "leaves", default = "#5c9c48", any_colour = true, shaded = true, materials = ["leaves"] }, { id = "leaves-2", default = "#579444", any_colour = true, shaded = true, materials = ["leaves 2"] }, { id = "leaves-3", default = "#61a44c", any_colour = true, shaded = true, materials = ["leaves 3"] }], variant = "broad" },
+    { name = "hedge leaves", file = "hedge-leaves-willow", category = "plant", tags = "procedural hedge animated", parts = [{ id = "leaves", default = "#c3e26a", any_colour = true, shaded = true, materials = ["leaves"] }, { id = "leaves-2", default = "#b9d765", any_colour = true, shaded = true, materials = ["leaves 2"] }, { id = "leaves-3", default = "#cded6f", any_colour = true, shaded = true, materials = ["leaves 3"] }], variant = "willow" },
+    { name = "hedge leaves", file = "hedge-leaves-copper", category = "plant", tags = "procedural hedge animated", parts = [{ id = "leaves", default = "#d8743e", any_colour = true, shaded = true, materials = ["leaves"] }, { id = "leaves-2", default = "#cd6e3b", any_colour = true, shaded = true, materials = ["leaves 2"] }, { id = "leaves-3", default = "#e37a41", any_colour = true, shaded = true, materials = ["leaves 3"] }], variant = "copper" },
+    { name = "hedge blossom", file = "hedge-blossom", category = "plant", tags = "procedural hedge animated", parts = [{ id = "petals", default = "#f8eef0", any_colour = true, shaded = true, materials = ["petals"] }] },
+    { name = "hedge berries", file = "hedge-berries", category = "plant", tags = "procedural hedge animated", parts = [{ id = "berries", default = "#b3142f", any_colour = true, shaded = true, materials = ["berries"] }, { id = "leaves", default = "#72b85a", any_colour = true, shaded = true, materials = ["leaves"] }] },
+    { name = "hedge clump", file = "hedge-clump", category = "plant", tags = "procedural hedge animated", parts = [{ id = "leaves", default = "#86bd52", any_colour = true, shaded = true, materials = ["leaves"] }, { id = "light-leaves", default = "#c3e26a", any_colour = true, shaded = true, materials = ["light leaves"] }] },
     { name = "robin", file = "robin", category = "animal", tags = "procedural hedge animated" },
 ]

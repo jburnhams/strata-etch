@@ -7,7 +7,7 @@ import datetime
 import hashlib
 import json
 import os
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Literal, cast
@@ -402,9 +402,16 @@ def _can_bake(recipe: str | None) -> bool:
     return recipe is not None and (textures.is_procedural_recipe(recipe) or bool(settings.infinigen_python()))
 
 
+def _takes_a_whole_material(parts: Sequence[colours.Part]) -> bool:
+    """Parts that only tint over a model's shading, none of them the main one, leave `material=` meaning all of it."""
+    return all(p.shaded and not p.main for p in parts)  # true of no parts at all
+
+
 def choices(db: Session, m: Model) -> Choices:
     parts = sorted(parts_of(m), key=lambda p: not p.main)
-    found = [PartChoice(id=p.id, colours=_offered(p)) for p in parts] or [PartChoice(id=WHOLE, colours=[])]
+    found = [PartChoice(id=p.id, colours=_offered(p)) for p in parts]
+    if _takes_a_whole_material(parts):
+        found.append(PartChoice(id=WHOLE, colours=[]))
     recipe_by_id = dict(
         db.execute(select(MaterialLook.id, MaterialLook.recipe).where(MaterialLook.status == "approved")).all()
     )
@@ -442,7 +449,7 @@ def paint_model(
     parts = parts_of(m)
     values = colour.asked()
     chosen = colours.resolve(parts, values, names_for(values.values()))
-    main = next((p for p in parts if p.main), parts[0] if len(parts) == 1 else None)
+    main = next((p for p in parts if p.main), parts[0] if len(parts) == 1 and not parts[0].shaded else None)
     offers = listed(db)
     looks: dict[str, materials.Look] = {}
     whole: materials.Look | None = None
@@ -450,7 +457,7 @@ def paint_model(
     said: dict[str, str] = {}
     for part, word in wanted.items():
         to = main if part is None else next((p for p in parts if p.id == part), None)
-        everything = part is None and not parts  # nothing declared, as for a model painted from one atlas
+        everything = part is None and _takes_a_whole_material(parts)
         if to is None and not everything:
             have = ", ".join(p.id for p in parts) or "none declared"
             raise ValueError(f"This model has no {'main' if part is None else part} part. Its parts: {have}.")
