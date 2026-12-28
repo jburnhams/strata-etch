@@ -109,8 +109,7 @@ def set_status(db: Session, look_id: int, status: Status) -> None:
 
 
 BALL = "etch-bake-ball"  # the ball's one material, named so the baker finds it
-BALL_SIZE = 512  # pixels of surface on a ball turned round in the browser
-PICTURE_BALL_SIZE = 256  # and behind a still of it, drawn smaller than that
+BALL_SIZE = 512  # pixels of surface on a ball, turned round or drawn still: at 256 a fine grain turns to dots
 
 
 def _ball() -> bytes:
@@ -148,7 +147,7 @@ def _ball_glb(of: Surfaced, size: int) -> bytes:
 
 def picture_path(of: Surfaced) -> str:
     """Where the still of this ball is kept, named by everything it is drawn from."""
-    drawn_from = [asdict(of), PICTURE_BALL_SIZE, textures.VERSION, still.VERSION]
+    drawn_from = [asdict(of), BALL_SIZE, textures.VERSION, still.VERSION]
     digest = hashlib.sha256(json.dumps(drawn_from, sort_keys=True).encode()).hexdigest()
     return os.path.join(settings.stills(), "balls", f"{digest}.png")
 
@@ -157,10 +156,10 @@ def draw_ball(of: Surfaced) -> str:
     """Bake and draw what a person is shown of a look (the still for a list, the surface for turning round), unless
     it is kept already. The still's path."""
     if of.recipe is not None:
-        textures.bake(_ball(), {BALL: of.recipe}, BALL_SIZE)
+        textures.bake(_ball(), {BALL: of.recipe}, BALL_SIZE)  # even if the still is kept: a person may turn it
     path = picture_path(of)
     if not os.path.isfile(path):
-        write_bytes_atomic(path, still.draw(Glb(_ball_glb(of, PICTURE_BALL_SIZE))))
+        write_bytes_atomic(path, still.draw(Glb(_ball_glb(of, BALL_SIZE))))
     return path
 
 

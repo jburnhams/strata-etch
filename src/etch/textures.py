@@ -29,9 +29,11 @@ WORKER = Path(__file__).with_name("bake_worker.py")
 AHEAD = (128, 256, 512)
 SIZES = (*AHEAD, 1024, 2048)
 TIMEOUT = 1800  # a large bake of several parts on a CPU
-VERSION = 3  # raise when the baker's output changes, so that what is kept is baked again
+VERSION = 4  # raise when the baker's output changes, so that what is kept is baked again
 # The worker imports the module it names, so only a shader preset or built-in procedural generator may be named.
-RECIPE = re.compile(r"(base_materials|composites)\.[a-z0-9_]+:[a-z0-9_]+_preset")
+# A preset has its own colours and sizes, in metres. `colour` repaints it in one colour, keeping its light and dark;
+# `scale` makes everything in it that many times larger.
+RECIPE = re.compile(r"(base_materials|composites)\.[a-z0-9_]+:[a-z0-9_]+_preset(?:\?([A-Za-z0-9_=&.%#-]*))?")
 PROCEDURAL_RECIPE = re.compile(r"procedural:([a-z0-9_]+)(?:\?([A-Za-z0-9_=&.,#%-]*))?")
 _FLOAT_PARAMS = frozenset({"roughness", "metallic", "scale", "wear", "normal_strength"})
 _HEX_PARAMS = frozenset({"colour", "secondary_colour"})
@@ -83,8 +85,23 @@ def parse_procedural_recipe(recipe: str) -> tuple[str, dict[str, Any]]:
     return name, kwargs
 
 
+def _check_preset_query(recipe: str, query: str) -> None:
+    for key, value in parse_qsl(query, keep_blank_values=True):
+        try:
+            if key == "colour":
+                hex_value(value)
+            elif key != "scale" or not 0.1 <= float(value) <= 10:
+                raise ValueError(key)
+        except ValueError as bad:
+            raise ValueError(
+                f"{recipe!r} is not a shader preset: {key}={value!r}; a preset takes colour and scale (0.1 to 10)."
+            ) from bad
+
+
 def check_recipe(recipe: str) -> str:
-    if RECIPE.fullmatch(recipe):
+    if shader := RECIPE.fullmatch(recipe):
+        if query := shader.group(2):
+            _check_preset_query(recipe, query)
         return recipe
     if PROCEDURAL_RECIPE.fullmatch(recipe):
         parse_procedural_recipe(recipe)

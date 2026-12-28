@@ -1,6 +1,6 @@
 """Bakes Infinigen materials onto a model's parts. Not imported by the app: run by `textures.bake` with the Python in
 ETCH_INFINIGEN_PYTHON (3.11 with `infinigen` installed, which this project's 3.13 cannot take), as
-`bake_worker.py IN.glb OUT.glb SIZE MATERIAL=module:preset ...`."""
+`bake_worker.py IN.glb OUT.glb SIZE MATERIAL=module:preset[?colour=%23rrggbb&scale=N] ...`."""
 
 # Blender and Infinigen ship no types this Python can read: it is checked by running it (tests/unit/test_textures.py).
 # pyright: basic, reportMissingImports=false, reportMissingModuleSource=false, reportAttributeAccessIssue=false
@@ -8,8 +8,10 @@ import importlib
 import os
 import sys
 import time
+from urllib.parse import parse_qsl
 
 import bpy  # ty: ignore[import-not-found]
+import numpy as np
 import procfunc as pf  # ty: ignore[import-not-found]
 
 src, out, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
@@ -23,9 +25,27 @@ scene.render.engine = "CYCLES"
 scene.cycles.samples = 4
 
 
+def repaint(image, colour: str) -> None:
+    """`image` in `colour`, keeping where the preset was light and dark. Pixels nothing was baked onto stay."""
+    pixels = np.empty(len(image.pixels), dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    rgba = pixels.reshape(-1, 4)
+    light = rgba[:, :3] @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    baked = light > 0
+    if not baked.any():
+        return
+    value = colour.lstrip("#")
+    target = np.array([int(value[i : i + 2], 16) / 255 for i in (0, 2, 4)], dtype=np.float32)
+    rgba[baked, :3] = np.clip(target * (light[baked] / light[baked].mean())[:, None], 0, 1)
+    image.pixels.foreach_set(pixels)
+    image.update()
+
+
 def paint(target: str, recipe: str, unwrap: str) -> None:
     """One part: its own unwrap and its own three images."""
-    module, preset = recipe.split(":")
+    named, _, query = recipe.partition("?")
+    options = dict(parse_qsl(query))
+    module, preset = named.split(":")
     build = getattr(importlib.import_module(f"infinigen2.shaders.{module}"), preset)
     painted = [o for o in scene.objects if o.type == "MESH" and any(m and m.name == target for m in o.data.materials)]
     if not painted:
@@ -34,7 +54,10 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
     # One material, built from the point's place in the object, shared by every mesh that is drawn in it.
     holder = bpy.data.objects.new("holder", bpy.data.meshes.new("holder"))
     scene.collection.objects.link(holder)
-    surface = build(vector=pf.nodes.shader.coord().object)
+    place = pf.nodes.shader.coord().object
+    if "scale" in options:
+        place = place * (1 / float(options["scale"]))
+    surface = build(vector=place)
     if not isinstance(surface, pf.Material):  # the granite presets give the shader's parts, not a material
         surface = pf.Material(surface=surface.surface, displacement=surface.displacement)
     pf.ops.object.set_material(pf.MeshObject(holder), surface)
@@ -78,9 +101,11 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
         targets[m] = node
         if m != made:
             node.image = spare
-    for kind, options in (("DIFFUSE", {"pass_filter": {"COLOR"}}), ("ROUGHNESS", {}), ("NORMAL", {})):
+    for kind, baking in (("DIFFUSE", {"pass_filter": {"COLOR"}}), ("ROUGHNESS", {}), ("NORMAL", {})):
         targets[made].image = images[kind]
-        bpy.ops.object.bake(type=kind, **options)
+        bpy.ops.object.bake(type=kind, **baking)
+        if kind == "DIFFUSE" and "colour" in options:
+            repaint(images[kind], options["colour"])
         images[kind].pack()
     for m in others:
         m.node_tree.nodes.remove(targets[m])

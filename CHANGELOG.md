@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (materials in their own colour; woods that look like wood)
+
+Cedar did not look like cedar: shader presets ignored the look's colour (cedar was weathered grey decking), and fine grain turned to dots on the stills.
+
+- `src/etch/textures.py`: a shader preset takes `?colour=` (repaint, keeping light and dark) and `&scale=` (features that many times larger); `VERSION` 4.
+- `src/etch/bake_worker.py`: applies both.
+- `src/etch/seeds/materials.json`: woods use Infinigen's solid grain presets in their own colours (no planks); other presets are repainted in the look's colour; steel, iron and zinc are procedural brushed metal, because their presets baked black (only diffuse colour is baked); slate is slates, not bricks. Run `etch materials load` to apply.
+- `src/etch/materials.py`: stills use the 512 pixel surface.
+- `tests/unit/test_textures.py`: the new recipe options.
+- `README.md`: says what a preset takes.
+
 ## 2026-12-28 (baked surfaces in patches, and granite)
 
 A textured ball came out as a patchwork of triangles, and the three granites did not bake.
