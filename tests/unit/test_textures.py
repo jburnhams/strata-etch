@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import struct
@@ -8,7 +9,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image, ImageStat
 from strata_python.colours import read_glb
+from strata_python.model3d.gltf import Glb
 
 from etch import cli, db, materials, textures
 from etch.models import Model
@@ -196,6 +199,16 @@ def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.M
     assert top["name"] == "granite_sandy_preset"
     assert "baseColorTexture" in top["pbrMetallicRoughness"]
     assert "baseColorTexture" not in side.get("pbrMetallicRoughness", {})
+
+    # A metal of glossy shaders has its colour and its metalness, not a black diffuse one.
+    metal = "composites.scratches_overlay:metal_scratched_brushed_preset"
+    top, side = drawn({"top": metal})
+    assert top["pbrMetallicRoughness"].get("metallicFactor", 1.0) == 1.0  # glTF's default is metal
+    assert "baseColorTexture" not in side.get("pbrMetallicRoughness", {})
+    model = Glb(Path(textures.bake(_box(), {"top": metal}, 128)).read_bytes())
+    surface = next(s for s in model.surfaces if s.texture is not None)
+    with Image.open(io.BytesIO(model.image(surface.texture or 0))) as image:
+        assert max(ImageStat.Stat(image.convert("L")).extrema[0]) > 60
 
 
 def _box() -> bytes:

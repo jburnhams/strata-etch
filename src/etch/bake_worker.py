@@ -23,6 +23,19 @@ scene.render.engine = "CYCLES"
 scene.cycles.samples = 4
 
 
+def shaders(tree) -> set[str]:
+    """The kinds of node in a material, those inside its groups too."""
+    found = {n.type for n in tree.nodes}
+    for n in tree.nodes:
+        if n.type == "GROUP" and n.node_tree:
+            found |= shaders(n.node_tree)
+    return found
+
+
+def brightness(image) -> float:
+    return sum(image.pixels[:]) - len(image.pixels) / 4  # less the alpha, which is one throughout
+
+
 def paint(target: str, recipe: str, unwrap: str) -> None:
     """One part: its own unwrap and its own three images."""
     module, preset = recipe.split(":")
@@ -82,6 +95,16 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
         targets[made].image = images[kind]
         bpy.ops.object.bake(type=kind, **options)
         images[kind].pack()
+    # A metal made of glossy shaders has no diffuse colour to bake, and would come out black: its colour is the
+    # glossy one. (Not asked of a principled shader, whose glossy colour is the white of its highlight.)
+    kinds, metal = shaders(made.node_tree), False
+    if "BSDF_GLOSSY" in kinds and "BSDF_PRINCIPLED" not in kinds:
+        images["GLOSSY"] = bpy.data.images.new("GLOSSY", size, size)
+        targets[made].image = images["GLOSSY"]
+        bpy.ops.object.bake(type="GLOSSY", pass_filter={"COLOR"})
+        images["GLOSSY"].pack()
+        if brightness(images["GLOSSY"]) > brightness(images["DIFFUSE"]):
+            images["DIFFUSE"], metal = images["GLOSSY"], True
     for m in others:
         m.node_tree.nodes.remove(targets[m])
 
@@ -89,6 +112,7 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
     flat.use_nodes = True
     tree = flat.node_tree
     shader = tree.nodes["Principled BSDF"]
+    shader.inputs["Metallic"].default_value = 1.0 if metal else 0.0
     uv = tree.nodes.new("ShaderNodeUVMap")
     uv.uv_map = unwrap
 
