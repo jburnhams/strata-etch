@@ -34,7 +34,10 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
     # One material, built from the point's place in the object, shared by every mesh that is drawn in it.
     holder = bpy.data.objects.new("holder", bpy.data.meshes.new("holder"))
     scene.collection.objects.link(holder)
-    pf.ops.object.set_material(pf.MeshObject(holder), build(vector=pf.nodes.shader.coord().object))
+    surface = build(vector=pf.nodes.shader.coord().object)
+    if not isinstance(surface, pf.Material):  # the granite presets give the shader's parts, not a material
+        surface = pf.Material(surface=surface.surface, displacement=surface.displacement)
+    pf.ops.object.set_material(pf.MeshObject(holder), surface)
     made = holder.material_slots[0].material
     bpy.data.objects.remove(holder)
 
@@ -59,6 +62,9 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
         o.active_material_index = list(o.data.materials).index(made)
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.material_slot_select()
+    # A file may give every triangle corners of its own (a ball built in code does). Unwrapped so, each triangle is an
+    # island of a few pixels and the surface comes out as a patchwork: join them, keeping the edges that look sharp.
+    bpy.ops.mesh.remove_doubles(threshold=1e-5, use_sharp_edge_from_normals=True)
     bpy.ops.uv.smart_project(island_margin=0.01)
     bpy.ops.object.mode_set(mode="OBJECT")
 

@@ -191,6 +191,13 @@ def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.M
     unwraps = {m["pbrMetallicRoughness"]["baseColorTexture"].get("texCoord", 0) for m in both}
     assert len(unwraps) == 2
 
+    # Triangles that share no corners are still unwrapped together, and a granite preset, which is shaped
+    # differently from the others, bakes too.
+    loose, _ = read_glb(
+        Path(textures.bake(_box(), {"top": "base_materials.granite:granite_sandy_preset"}, 128)).read_bytes()
+    )
+    assert any("baseColorTexture" in m.get("pbrMetallicRoughness", {}) for m in loose["materials"])
+
 
 def _box() -> bytes:
     """A square with two materials, one per triangle."""
