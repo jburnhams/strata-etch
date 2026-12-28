@@ -7,6 +7,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 **28 more of our own models: grasses, flowers, mushrooms, stones, boats, gulls and butterflies.** For Post Island.
 
 - `src/etch/solid/packs/made.toml`: their entries (scripts: strata-agent `made/models/ground_1.py`).
+- `src/etch/solid/sizes.txt`: their sizes, as modelled.
 
 ## 2026-12-27 (streetscape generators, procedural PBR materials, and 6-layer Turn the Day TownDocument)
 
