@@ -45,6 +45,7 @@ class Offer(ApiModel):
     id: int
     concept_id: int
     name: str
+    variant: str  # a look asked for by its own name ("red leather"); empty for the material's usual look
     family: str
     colour: str
     metallic: float
@@ -57,6 +58,7 @@ class MaterialDetail(ApiModel):
     id: int
     concept_id: int
     name: str
+    variant: str  # a look asked for by its own name ("red leather"); empty for the material's usual look
     family: str
     colour: str
     metallic: float
@@ -105,6 +107,7 @@ def _offer_of(r: MaterialLook, material: Material, *, check_bake: bool = False) 
         id=r.id,
         concept_id=r.concept_id,
         name=material.name,
+        variant=scans.variant(r.recipe),
         family=material.family,
         colour=r.colour,
         metallic=r.metallic,
@@ -145,7 +148,7 @@ def page(
             continue
         if fam and mat.family.lower() != fam:
             continue
-        haystack = f"{mat.name} {mat.family} {r.recipe or ''}".lower()
+        haystack = f"{mat.name} {scans.variant(r.recipe)} {mat.family} {r.recipe or ''}".lower()
         if not all(w in haystack for w in words):
             continue
         found.append(_offer_of(r, mat, check_bake=True))
@@ -193,6 +196,7 @@ def _detail_of(look: MaterialLook, mat: Material) -> MaterialDetail:
         id=look.id,
         concept_id=look.concept_id,
         name=mat.name,
+        variant=scans.variant(look.recipe),
         family=mat.family,
         colour=look.colour,
         metallic=look.metallic,
@@ -244,8 +248,10 @@ def load(db: Session, file: Path = SEED) -> list[int]:
         raise ValueError(f"strata-taxonomy has no material called {', '.join(unknown)}.")
 
     # A scan is a look of its own beside one with the same factors, never a new surface for it: a person compares them.
+    # Two scans can share a colour, so each is told apart by its recipe.
     def key(concept: int, colour: str, metallic: float, roughness: float, recipe: str | None) -> tuple[object, ...]:
-        return concept, colour, metallic, roughness, bool(recipe) and textures.is_scanned_recipe(recipe or "")
+        scan = recipe if recipe and textures.is_scanned_recipe(recipe) else None
+        return concept, colour, metallic, roughness, scan
 
     held = {key(r.concept_id, r.colour, r.metallic, r.roughness, r.recipe): r for r in db.scalars(select(MaterialLook))}
     added: list[MaterialLook] = []
@@ -441,13 +447,18 @@ def asked(params: Mapping[str, str]) -> dict[str | None, str]:
 
 
 def _named(word: str, offers: list[Offer]) -> Offer:
-    """The newest look of the material called `word`, or else of the family called it ("wood")."""
+    """The newest look of the variant called `word` ("red leather"); or else of the material, or the family ("wood"),
+    taking a usual look before a variant, so approving "black marble" never makes `marble` black."""
     wanted = word.strip().lower()
+    found = next((o for o in offers if o.variant == wanted), None)
+    if found:
+        return found
+    offers = sorted(offers, key=lambda o: bool(o.variant))  # stable: still newest first within each
     for field in ("name", "family"):
         found = next((o for o in offers if _plain(getattr(o, field)) == _plain(wanted)), None)
         if found:
             return found
-    have = ", ".join(sorted({o.name for o in offers})) or "none yet"
+    have = ", ".join(sorted({o.variant or o.name for o in offers})) or "none yet"
     raise ValueError(f"There is no look for the material {word!r}. There are: {have}.")
 
 
@@ -478,7 +489,7 @@ def paint_model(
             raise ValueError(f"This model has no {'main' if part is None else part} part. Its parts: {have}.")
         o = _named(word, offers)
         key = to.id if to else "all"
-        name = said[key] = o.name
+        name = said[key] = o.variant or o.name
         recipe = db.get_one(MaterialLook, o.id).recipe if texture is not None else None
         if recipe:
             if key in chosen:

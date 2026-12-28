@@ -3525,6 +3525,8 @@ export interface components {
             status: "candidate" | "approved" | "rejected";
             /** Textured */
             textured: boolean;
+            /** Variant */
+            variant: string;
         };
         /** MaterialFacets */
         MaterialFacets: {
@@ -3792,6 +3794,8 @@ export interface components {
             status: string;
             /** Textured */
             textured: boolean;
+            /** Variant */
+            variant: string;
         };
         /**
          * OtherPicture

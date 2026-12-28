@@ -26,6 +26,7 @@ const look = (id: number, name: string, textured: boolean) => ({
   id,
   concept_id: 900 + id,
   name,
+  variant: '',
   family: name,
   colour: '#8b5a2b',
   metallic: 0,

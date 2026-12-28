@@ -35,7 +35,7 @@ VERSION = 5  # raise when the baker's output changes, so that what is kept is ba
 # `scale` makes everything in it that many times larger.
 RECIPE = re.compile(r"(base_materials|composites)\.[a-z0-9_]+:[a-z0-9_]+_preset(?:\?([A-Za-z0-9_=&.%#-]*))?")
 PROCEDURAL_RECIPE = re.compile(r"procedural:([a-z0-9_]+)(?:\?([A-Za-z0-9_=&.,#%-]*))?")
-SCANNED_RECIPE = re.compile(r"scanned:([a-z0-9_]+)")  # a name in `seeds/scans.json`
+SCANNED_RECIPE = re.compile(r"scanned:([a-z0-9_-]+)")  # a name in `seeds/scans.json`
 _FLOAT_PARAMS = frozenset({"roughness", "metallic", "scale", "wear", "normal_strength"})
 _HEX_PARAMS = frozenset({"colour", "secondary_colour"})
 

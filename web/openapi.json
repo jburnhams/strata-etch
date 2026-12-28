@@ -2808,12 +2808,17 @@
      "textured": {
       "title": "Textured",
       "type": "boolean"
+     },
+     "variant": {
+      "title": "Variant",
+      "type": "string"
      }
     },
     "required": [
      "id",
      "concept_id",
      "name",
+     "variant",
      "family",
      "colour",
      "metallic",
@@ -3458,12 +3463,17 @@
      "textured": {
       "title": "Textured",
       "type": "boolean"
+     },
+     "variant": {
+      "title": "Variant",
+      "type": "string"
      }
     },
     "required": [
      "id",
      "concept_id",
      "name",
+     "variant",
      "family",
      "colour",
      "metallic",
