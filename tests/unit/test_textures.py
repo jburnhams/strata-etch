@@ -201,8 +201,11 @@ def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.M
     assert "baseColorTexture" not in side.get("pbrMetallicRoughness", {})
 
     # A metal of glossy shaders has its colour and its metalness, not a black diffuse one.
-    path = textures.bake(_box(), {"top": "composites.scratches_overlay:metal_scratched_brushed_preset"}, 128)
-    model = Glb(Path(path).read_bytes())
+    metal = "composites.scratches_overlay:metal_scratched_brushed_preset"
+    top, side = drawn({"top": metal})
+    assert top["pbrMetallicRoughness"].get("metallicFactor", 1.0) == 1.0  # glTF's default is metal
+    assert "baseColorTexture" not in side.get("pbrMetallicRoughness", {})
+    model = Glb(Path(textures.bake(_box(), {"top": metal}, 128)).read_bytes())
     surface = next(s for s in model.surfaces if s.texture is not None)
     with Image.open(io.BytesIO(model.image(surface.texture or 0))) as image:
         assert max(ImageStat.Stat(image.convert("L")).extrema[0]) > 60
