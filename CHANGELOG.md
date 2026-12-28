@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (black metals)
+
+Iron, steel and zinc baked black: their presets are glossy shaders, which the diffuse colour bake does not see.
+
+- `src/etch/bake_worker.py`: for such a material, take the glossy colour and mark the surface as metal.
+- `src/etch/textures.py`: `VERSION` 4.
+- `tests/unit/test_textures.py`: bakes a metal with the real baker.
+
 ## 2026-12-28 (living hedge parts)
 
 **Each part of a living hedge as its own animated model.** Asked: make each part of the hedge an asset in Etch for reuse with animations, with real shape and less detail far away, using the library's own simplifier and no second models. Every blade is a closed solid with no UVs, which that simplifier needs. Then, on seeing them: the robin and clump looked flat and low in detail.
