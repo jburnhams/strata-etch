@@ -4,7 +4,10 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-28 (living hedge parts)
 
-**Each part of a living hedge as its own animated model.** Asked: make each part of the hedge an asset in Etch for reuse with animations, with real shape and less detail far away, using the library's own simplifier and no second models. Every blade is a closed solid with no UVs, which that simplifier needs.
+**Each part of a living hedge as its own animated model.** Asked: make each part of the hedge an asset in Etch for reuse with animations, with real shape and less detail far away, using the library's own simplifier and no second models. Every blade is a closed solid with no UVs, which that simplifier needs. Then, on seeing them: the robin and clump looked flat and low in detail.
+
+- `generators/foliage.py`: shading is painted into the vertex colours, the robin is lofted smooth with rows of feathers, leaves have raised veins; `hedge.toml` written again. `uv.lock`: strata-python 1.9.0, whose simplifier has coarser levels. The painted shading keeps the medium and low copies close to full size (the simplifier holds the colour lines); the tiny and speck copies are the far ones. The parts can no longer be repainted, because the library will not tint over vertex colours.
+- `web/openapi.json`, `api.generated.ts`, `tests/unit/test_solid_by_id.py`: the API now takes the `tiny` and `speck` levels.
 
 - **new** `src/etch/generators/foliage.py`: four leaf sprigs, a dog rose, a berry cluster, a hedge clump and a robin, each with its own looping clips; medium and low copies are the library's.
 - **new** `src/etch/solid/packs/hedge.toml` (written by the generator; every model waits for a person), `tests/unit/test_generators_foliage.py`.
