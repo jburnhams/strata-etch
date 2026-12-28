@@ -226,6 +226,10 @@ def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.M
     with Image.open(io.BytesIO(model.image(surface.texture or 0))) as image:
         assert max(ImageStat.Stat(image.convert("L")).extrema[0]) > 60
 
+    # A wall preset is turned to face each side; the baker's nodes for that are Blender's, so it is only asked to bake.
+    top, _ = drawn({"top": "composites.bricks:bricks_masonry_brown_preset"})
+    assert "baseColorTexture" in top["pbrMetallicRoughness"]
+
 
 def _box() -> bytes:
     """A square with two materials, one per triangle."""

@@ -54,6 +54,52 @@ def brightness(image) -> float:
     return sum(image.pixels[:]) - len(image.pixels) / 4  # less the alpha, which is one throughout
 
 
+def wrap_on_faces(tree) -> None:
+    """A preset that draws in the flat (a wall's bricks) reads a point's x and y, so it smears down the other sides of
+    a thing. Turn each side's place so that it is drawn as a wall facing that way: along it, then up."""
+    for coord in [n for n in tree.nodes if n.type == "TEX_COORD"]:
+        used = [link.to_socket for link in coord.outputs["Object"].links]
+        if not used:
+            continue
+
+        def math(kind, a, b):
+            node = tree.nodes.new("ShaderNodeMath")
+            node.operation = kind
+            tree.links.new(a, node.inputs[0])
+            tree.links.new(b, node.inputs[1])
+            return node.outputs[0]
+
+        def split(socket):
+            node = tree.nodes.new("ShaderNodeSeparateXYZ")
+            tree.links.new(socket, node.inputs[0])
+            return node.outputs
+
+        def turned(*axes):
+            node = tree.nodes.new("ShaderNodeCombineXYZ")
+            for i, axis in enumerate(axes):
+                tree.links.new(axis, node.inputs[i])
+            return node.outputs[0]
+
+        def choose(which, there, here):
+            node = tree.nodes.new("ShaderNodeMix")
+            node.data_type = "VECTOR"
+            tree.links.new(which, node.inputs[0])
+            tree.links.new(here, node.inputs[4])
+            tree.links.new(there, node.inputs[5])
+            return node.outputs[1]
+
+        facing = tree.nodes.new("ShaderNodeVectorMath")
+        facing.operation = "ABSOLUTE"
+        tree.links.new(coord.outputs["Normal"], facing.inputs[0])
+        nx, ny, nz = split(facing.outputs[0])
+        x, y, z = split(coord.outputs["Object"])
+        east = math("MULTIPLY", math("GREATER_THAN", nx, ny), math("GREATER_THAN", nx, nz))
+        north = math("MULTIPLY", math("GREATER_THAN", ny, nx), math("GREATER_THAN", ny, nz))
+        place = choose(north, turned(x, z, y), choose(east, turned(y, z, x), turned(x, y, z)))
+        for socket in used:
+            tree.links.new(place, socket)
+
+
 def paint(target: str, recipe: str, unwrap: str) -> None:
     """One part: its own unwrap and its own three images."""
     named, _, query = recipe.partition("?")
@@ -76,6 +122,8 @@ def paint(target: str, recipe: str, unwrap: str) -> None:
     pf.ops.object.set_material(pf.MeshObject(holder), surface)
     made = holder.material_slots[0].material
     bpy.data.objects.remove(holder)
+    if module == "composites.bricks":
+        wrap_on_faces(made.node_tree)
 
     images = {k: bpy.data.images.new(k, size, size) for k in ("DIFFUSE", "ROUGHNESS", "NORMAL")}
     for k in ("ROUGHNESS", "NORMAL"):
