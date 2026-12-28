@@ -236,6 +236,7 @@ def _blade(
     stalk: float = 0.0,
     wave: float = 0.0,
     fine: bool = True,  # off where there are hundreds of blades in one model
+    shade: Tone = (1.0, 1.0, 1.0),  # this blade's own cast over the material's colour
 ) -> None:
     side = _unit(_cross(along, (0.0, 1.0, 0.0)) if abs(along[1]) < 0.99 else (1.0, 0.0, 0.0))
     up = _unit(_cross(side, along))
@@ -263,7 +264,7 @@ def _blade(
             tone, groove = _petal(t, c) if petal else _leaf(t, c, bool(vein))
             lift -= groove * length * 0.012 * min(1.0, half / max(length * shape.wide * 0.3, 1e-9))
             row.append(_add(_add(spine(t), _mul(side, c * half)), _add(_mul(up, lift), _mul(along, dent))))
-            shades.append(tone)
+            shades.append((tone[0] * shade[0], tone[1] * shade[1], tone[2] * shade[2]))
         rows.append(row)
         tones.append(shades)
     # Two faces that meet round the rim: a closed solid, which the library can make lighter copies of.
@@ -306,19 +307,50 @@ def _spray(
     leaves: int,
     long: float,
     shape: Blade,
-) -> None:
-    """A twig with leaves set up it in turn and one at its end."""
+) -> list[tuple[str, Vec]]:
+    """A twig with leaves set up it in turn and one at its end. Each leaf is its own node, pivoting where its stalk
+    joins the twig, so it can move by itself: gives back each one's node and the way it points."""
     leaf, vein, wood = materials
     rng = random.Random(seed)  # noqa: S311 - a fixed seed, so a part is the same each time
+    tint = random.Random(seed + 1)  # noqa: S311 - its own, so shading does not move the leaves
     lean = (rng.uniform(-0.25, 0.25), 1.0, rng.uniform(-0.25, 0.25))
     twig = [_mul(lean, long * 0.55 * t) for t in (0.0, 0.35, 0.7, 1.0)]
     scene.mesh(node, wood).add_tube(twig, long * 0.022, segments=5)
+    grown: list[tuple[str, Vec]] = []
     for k in range(leaves):
         t = k / max(1, leaves - 1)
         a = k * 2.39996 + rng.uniform(-0.3, 0.3)
         along = _unit((math.cos(a), 0.15 + 0.9 * t + rng.uniform(-0.15, 0.25), math.sin(a)))
         size = long * (0.75 + rng.random() * 0.45)
-        _blade(scene, node, leaf, _mul(lean, long * 0.55 * t), along, size, shape, vein=vein, stalk=0.16)
+        own = scene.add_node(f"{node}-leaf{k}", parent=node, translation=_mul(lean, long * 0.55 * t))
+        _blade(scene, own, leaf, (0.0, 0.0, 0.0), along, size, shape, vein=vein, stalk=0.16, shade=_shade(tint))
+        grown.append((own, along))
+    return grown
+
+
+def _flutter(node: str, along: Vec, k: int, *, twist: float, bob: float, beats: int = 1) -> Track:
+    """One leaf on its stalk, twisting about its midrib and nodding, out of step with its neighbours."""
+    side = _unit(_cross(along, (0.0, 1.0, 0.0)) if abs(along[1]) < 0.99 else (1.0, 0.0, 0.0))
+    lag = k * 0.382
+
+    def pose(t: float) -> tuple[float, float, float, float]:
+        phase = 2 * math.pi * (beats * t + lag)
+        ax, ay, az, aw = turn(along, twist * math.sin(phase))
+        bx, by, bz, bw = turn(side, bob * math.sin(phase + 1.9))
+        return (
+            aw * bx + ax * bw + ay * bz - az * by,
+            aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw,
+            aw * bw - ax * bx - ay * by - az * bz,
+        )
+
+    return Track(node, "rotation", pose)
+
+
+def _shade(rng: random.Random) -> Tone:
+    """One leaf's own cast: lighter or darker, a little toward yellow or blue, so no two look stamped."""
+    light, warm = rng.uniform(0.78, 1.0), rng.uniform(-0.14, 0.14)
+    return (light * min(1.0, 1.0 + warm), light, light * min(1.0, 1.0 - warm))
 
 
 @dataclass(frozen=True)
@@ -339,10 +371,12 @@ def leaves(seed: int, count: int, long: float, shape: Blade, colour: str, vein: 
     rib = _paint(scene, "veins", vein, rough=0.6)
     wood = _paint(scene, "twig", "#6a5233", rough=0.9)
     scene.add_node("sprig")
-    _spray(scene, "sprig", (leaf, rib, wood), seed, count, long, shape)
+    grown = _spray(scene, "sprig", (leaf, rib, wood), seed, count, long, shape)
+    sway = tuple(_flutter(n, along, k, twist=0.3, bob=0.18) for k, (n, along) in enumerate(grown))
+    rustle = tuple(_flutter(n, along, k, twist=0.55, bob=0.25, beats=2) for k, (n, along) in enumerate(grown))
     clips = (
-        Clip("sway", 3.0, (swing("sprig", (0, 0, 1), 0.12),)),
-        Clip("rustle", 0.8, (swing("sprig", (1, 0, 0), 0.1, beats=3),)),
+        Clip("sway", 3.0, (swing("sprig", (0, 0, 1), 0.04), *sway)),
+        Clip("rustle", 0.8, rustle),
     )
     return Made(scene, clips)
 
@@ -365,6 +399,7 @@ def blossom() -> Made:
         scene.mesh("flower", pollen).add_sphere(tip, 0.001, segments=5, rings=3)
     scene.mesh("flower", green).add_tube([(0.0, -0.022, 0.0), (0.0, 0.0, 0.0)], 0.0016, segments=5)
     spread: list[Track] = []
+    stir: list[Track] = []
     for k in range(5):
         a = k / 5 * math.tau
         node = scene.add_node(f"petal{k}", parent="flower")
@@ -392,9 +427,10 @@ def blossom() -> Made:
             0.024,
             Blade(wide=0.16, point=1.6),
         )
+        stir.append(_flutter(node, out, k, twist=0.16, bob=0.12))
         hinge = (math.sin(a), 0.0, -math.cos(a))  # turning about it lifts this petal
         spread.append(Track(node, "rotation", lambda t, h=hinge: turn(h, -1.1 * (0.5 + 0.5 * math.cos(math.tau * t)))))
-    clips = (Clip("open", 4.0, tuple(spread)), Clip("sway", 3.0, (swing("flower", (0, 0, 1), 0.15),)))
+    clips = (Clip("open", 4.0, tuple(spread)), Clip("sway", 3.0, (swing("flower", (0, 0, 1), 0.08), *stir)))
     return Made(scene, clips)
 
 
@@ -419,9 +455,12 @@ def berries() -> Made:
         out = _unit((at[0], -0.01, at[2]))
         scene.mesh("cluster", eye).add_sphere(_add(at, _mul(out, size * 0.95)), size * 0.16, segments=5, rings=3)
     shape = Blade(wide=0.3, point=1.3, teeth=7)
-    for along in ((0.9, 0.3, 0.1), (-0.7, 0.35, -0.6), (-0.2, 0.2, 0.95)):
-        _blade(scene, "cluster", leaf, (0.0, 0.044, 0.0), _unit(along), 0.055, shape, vein=rib, stalk=0.15)
-    clips = (Clip("bob", 2.0, (swing("cluster", (1, 0, 0), 0.18),)),)
+    nods: list[Track] = []
+    for k, along in enumerate(((0.9, 0.3, 0.1), (-0.7, 0.35, -0.6), (-0.2, 0.2, 0.95))):
+        own = scene.add_node(f"leaf{k}", parent="cluster", translation=(0.0, 0.044, 0.0))
+        _blade(scene, own, leaf, (0.0, 0.0, 0.0), _unit(along), 0.055, shape, vein=rib, stalk=0.15, shade=_shade(rng))
+        nods.append(_flutter(own, _unit(along), k, twist=0.3, bob=0.2))
+    clips = (Clip("bob", 2.0, (swing("cluster", (1, 0, 0), 0.1), *nods)),)
     return Made(scene, clips)
 
 
@@ -475,7 +514,7 @@ def _loft(
             mesh = scene.mesh(node, material)
             for corner, _ in quad:
                 scene.tone(node, material, corner, tones[_key(corner)])
-            for tri in ((0, 2, 1), (0, 3, 2)):
+            for tri in ((0, 1, 2), (0, 2, 3)):  # anticlockwise from outside: single-sided faces show
                 p = [quad[t][0] for t in tri]
                 if math.hypot(*_cross(_sub(p[1], p[0]), _sub(p[2], p[0]))) < 1e-12:
                     continue
@@ -577,7 +616,7 @@ def robin() -> Made:
 
 
 def clump() -> Made:
-    """A tuft of hedge about 40 cm across, in five bunches that stir on their own."""
+    """A tuft of hedge about 40 cm across; every third bunch of three leaves stirs on its own stalk."""
     scene = Canvas()
     shades = [
         _paint(scene, n, c, rough=0.55, both=True) for n, c in (("leaves", "#86bd52"), ("light leaves", "#c3e26a"))
@@ -587,7 +626,8 @@ def clump() -> Made:
     scene.add_node("clump")
     scene.mesh("clump", core).add_sphere((0.0, 0.14, 0.0), 0.11, segments=12, rings=8, scale=(1.1, 0.95, 1.0))
     rng = random.Random(41)  # noqa: S311 - a fixed seed, so a part is the same each time
-    bunches = [scene.add_node(f"bunch{k}", parent="clump", translation=(0.0, 0.14, 0.0)) for k in range(5)]
+    tint = random.Random(42)  # noqa: S311 - its own, so shading does not move the leaves
+    moving: list[tuple[str, Vec]] = []  # every third tuft, each pivoting on its own stalk
     count = 90
     shape = Blade(wide=0.3, point=1.3, teeth=3)
     for k in range(count):
@@ -595,8 +635,14 @@ def clump() -> Made:
         ring, a = math.sqrt(1 - up * up), k * 2.39996
         out = (math.cos(a) * ring, up, math.sin(a) * ring)
         base = (out[0] * 0.12, out[1] * 0.1, out[2] * 0.11)
-        node = bunches[k % 5]
-        scene.mesh(node, wood).add_tube([_mul(base, 0.6), _mul(base, 1.15)], 0.0022, segments=3)
+        at, node = (0.0, 0.14, 0.0), "clump"
+        scene.mesh(node, wood).add_tube([_add(at, _mul(base, 0.6)), _add(at, _mul(base, 1.15))], 0.0022, segments=3)
+        if k % 3 == 0:  # a node a tuft costs a draw each, so not all of them
+            node = scene.add_node(f"tuft{k}", parent="clump", translation=_add(at, base))
+            moving.append((node, _unit(out)))
+            at = (0.0, 0.0, 0.0)
+        else:
+            at = _add(at, base)
         for _ in range(3):
             along = _unit(_add(out, (rng.uniform(-0.9, 0.9), rng.uniform(-0.4, 0.9), rng.uniform(-0.9, 0.9))))
             size = 0.06 * rng.uniform(0.7, 1.35)
@@ -604,15 +650,16 @@ def clump() -> Made:
                 scene,
                 node,
                 shades[(k // 3) % 2],
-                base,
+                at,
                 along,
                 size,
                 shape,
                 fine=False,
+                shade=_shade(tint),
                 vein=shades[(k // 3) % 2] + " veined",
             )
-    sway = tuple(swing(n, (0, 0, 1), 0.04, lag=k / 5) for k, n in enumerate(bunches))
-    rustle = tuple(swing(n, (1, 0, 0), 0.07, beats=3, lag=k * 0.37) for k, n in enumerate(bunches))
+    sway = tuple(_flutter(n, out, k, twist=0.35, bob=0.2) for k, (n, out) in enumerate(moving))
+    rustle = tuple(_flutter(n, out, k, twist=0.6, bob=0.3, beats=2) for k, (n, out) in enumerate(moving))
     return Made(
         scene,
         (Clip("sway", 3.5, sway), Clip("rustle", 0.9, rustle)),

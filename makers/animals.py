@@ -17,7 +17,7 @@ from sculpt import Part, both, build, chain, curve, disc, egg, grown, limb, surf
 EYES = {"white": "F6EFDC", "pupil": "17110D", "mouth": "4A1518", "tongue": "C4615A"}
 
 HEADGEAR_ANIMALS = ("goat", "frog", "toad", "owl", "penguin", "hedgehog", "bear", "cow", "fox", "dragon")
-EXTRA_ANIMALS = ("duck", "cat", "elephant", "rabbit")
+EXTRA_ANIMALS = ("duck", "cat", "elephant", "rabbit", "squirrel")
 ALL_ANIMALS = (*HEADGEAR_ANIMALS, *EXTRA_ANIMALS)
 
 
@@ -1019,7 +1019,68 @@ def rabbit(headgear: bool = False):
     return b, parts, palette, Manner(stride=32, bounce=0.05, hop=True, arms=1.1, ear=1.5, pace=1.15)
 
 
-ANIMALS = {f.__name__: f for f in (goat, frog, toad, owl, penguin, hedgehog, bear, cow, fox, dragon, duck, cat, elephant, rabbit)}
+def squirrel(headgear: bool = False):
+    """Hazel, the explorer of the Treasure Maze: a red squirrel with a map satchel. Her brush stands up behind her, so
+    which way she faces reads from above."""
+    b = frame(
+        hip=0.30,
+        hip_w=0.085,
+        chest=0.62,
+        shoulder_w=0.135,
+        neck=0.72,
+        head=0.77,
+        arm=0.29,
+        tail=(0, 0.26, 0.30),
+        ear=(0.098, 0.01, 0.22),
+        eye=(0.064, -0.122, 0.128),
+        jaw=(0, -0.095, 0.035),
+        drop=0.73,
+        carry_depth=0.22,
+    )
+    h = at(b, "head")
+    body = [*torso(b, (0.125, 0.115, 0.125), (0.108, 0.095, 0.12)), limb("neck", at(b, "neck") - v(0, 0, 0.06), h + v(0, 0, 0.05), 0.066, 0.068)]
+    skull = [
+        egg("head", h + v(0, 0.0, 0.12), (0.145, 0.128, 0.128)),
+        *(egg("head", h + v(x * 0.068, -0.075, 0.072), (0.068, 0.056, 0.050)) for x in (1, -1)),
+        egg("head", h + v(0, -0.125, 0.085), (0.056, 0.052, 0.042)),
+    ]
+    t1, t2, t3 = at(b, "tail1"), at(b, "tail2"), at(b, "tail2", True)
+    brush = [
+        limb("tail1", t1, t2, 0.045, 0.110),
+        limb("tail2", t2, t3, 0.112, 0.135),
+        limb("tail2", t3, t3 + v(0, -0.02, 0.17), 0.138, 0.100),
+        limb("tail2", t3 + v(0, -0.02, 0.17), t3 + v(0, -0.15, 0.20), 0.098, 0.030),
+    ]
+    ears = both([limb("ear.L", h + v(0.092, 0.01, 0.215), h + v(0.118, 0.012, 0.315), 0.040, 0.014)])
+    parts = [
+        Part("fur", body, 0.035, detail=1.2),
+        Part("belly", body, 0.035, 0.005, keep=lambda p: np.maximum(p[..., 1] + 0.05, np.abs(p[..., 0]) - 0.085)),
+        Part("fur", leg(b, 0.072, 0.048, 0.038), 0.022),
+        Part("fur", feet(b, 0.082, 3, 1.3, 0.65), 0.012),
+        Part("fur", both(arm(b, 0.046, 0.036)), 0.02),
+        Part("fur", mitten(b, 0.034), 0.006, detail=1.2),
+        Part("fur", brush, 0.04, detail=1.3),
+        Part("tip", brush, 0.04, 0.005, keep=lambda p: t3[2] + 0.13 - p[..., 2] + 0.018 * np.sin(p[..., 0] * 120), detail=1.3),
+        Part("fur", skull, 0.028, detail=1.3),
+        Part("belly", skull, 0.028, 0.004, keep=lambda p: np.maximum(p[..., 2] - h[2] - 0.088, p[..., 1] + 0.055), detail=1.3),
+        Part("nose", [egg("head", h + v(0, -0.180, 0.100), (0.020, 0.015, 0.015))], 0.002, detail=0.4, rough=0.35),
+        Part("mouth", [egg("jaw", h + v(0, -0.135, 0.046), (0.030, 0.028, 0.014))], 0.003, detail=0.5),
+        Part("white", [egg("head", h + v(x * 0.009, -0.170, 0.055), (0.008, 0.006, 0.017)) for x in (1, -1)], 0.001, detail=0.35, rough=0.3),
+        Part("fur", ears, 0.004, detail=0.7),
+        Part("tip", both([limb("ear.L", h + v(0.114, 0.012, 0.300), h + v(0.136, 0.014, 0.385), 0.020, 0.002)]), 0.003, detail=0.5),
+        Part("inner", both([limb("ear.L", h + v(0.094, -0.022, 0.222), h + v(0.114, -0.010, 0.295), 0.022, 0.006)]), 0.003, detail=0.6),
+        *eyes(b, 0.040, "fur", (0.0, 0.02), None, 64),
+        *scarf(b, 0.092, 0.024, 0.0, 0.13),
+        # The satchel for her maps, on a strap over one shoulder.
+        Part("satchel", [egg("hips", v(-0.152, -0.02, 0.37), (0.045, 0.082, 0.070))], 0.006, detail=0.9, rough=0.55),
+        Part("satchel", chain("chest", [v(-0.150, -0.03, 0.42), v(-0.060, -0.128, 0.52), v(0.085, -0.075, 0.66)], [0.014, 0.014, 0.014]), 0.006, detail=0.7, rough=0.55),
+        Part("brass", [disc("hips", v(-0.197, -0.03, 0.375), 0.015, 0.008, (0, 90, 0), 0.003)], 0.001, detail=0.45, rough=0.3),
+    ]
+    palette = {**EYES, "fur": "B4532A", "belly": "F2E2C6", "tip": "7A2E18", "inner": "E3A08A", "nose": "5A2A24", "scarf": "3E7D5A", "satchel": "8A5A2C", "brass": "D2A24C"}
+    return b, parts, palette, Manner(stride=32, bounce=0.045, hop=True, arms=1.2, tail=1.5, ear=1.4, pace=1.2)
+
+
+ANIMALS = {f.__name__: f for f in (goat, frog, toad, owl, penguin, hedgehog, bear, cow, fox, dragon, duck, cat, elephant, rabbit, squirrel)}
 
 # Recolourable part declarations for each animal (`main` body + outfit + optional headgear).
 _PARTS: dict[str, tuple[str, str, str | None]] = {
@@ -1037,6 +1098,7 @@ _PARTS: dict[str, tuple[str, str, str | None]] = {
     "cat": ("fur", "cardigan", None),
     "elephant": ("skin", "tunic", None),
     "rabbit": ("fur", "waistcoat", None),
+    "squirrel": ("fur", "scarf", None),
 }
 
 
