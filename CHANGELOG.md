@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (zoom buttons on 3D views)
+
+Asked: "should have zoom controls on viewer".
+
+- `web/package.json`, `package-lock.json`: strata-react 3.24.1, whose 3D views have Zoom in and Zoom out beside Reset view.
+
 ## 2026-12-28 (materials in their own colour; woods that look like wood)
 
 Cedar did not look like cedar: shader presets ignored the look's colour (cedar was weathered grey decking).
