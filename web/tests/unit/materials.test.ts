@@ -10,14 +10,33 @@ import {
 } from '../../src/materials'
 
 describe('materials helpers', () => {
-  it('describes library counts cleanly across empty, singular, plural, and waiting states', () => {
-    expect(describeMaterialLibrary({ materials: 0, textured: 0, waiting: 0, families: {}, statuses: {} })).toContain('etch materials load')
-    expect(describeMaterialLibrary({ materials: 1, textured: 1, waiting: 0, families: { wood: 1 }, statuses: {} })).toBe(
-      '1 approved across 1 family (1 textured).',
-    )
-    expect(describeMaterialLibrary({ materials: 3, textured: 2, waiting: 4, families: { stone: 2, wood: 1 }, statuses: {} })).toBe(
-      '3 approved across 2 families (2 textured); 4 waiting for review.',
-    )
+  it('describes library counts cleanly across empty, rejected-only, singular, plural, and waiting states', () => {
+    expect(
+      describeMaterialLibrary({ materials: 0, textured: 0, waiting: 0, families: {}, families_by_status: {}, statuses: {} }),
+    ).toContain('etch materials load')
+    expect(
+      describeMaterialLibrary({
+        materials: 0,
+        textured: 0,
+        waiting: 0,
+        families: {},
+        families_by_status: { rejected: { metal: 1 } },
+        statuses: { approved: 0, candidate: 0, rejected: 1 },
+      }),
+    ).toBe('0 approved across 0 families (0 textured).')
+    expect(
+      describeMaterialLibrary({ materials: 1, textured: 1, waiting: 0, families: { wood: 1 }, families_by_status: {}, statuses: {} }),
+    ).toBe('1 approved across 1 family (1 textured).')
+    expect(
+      describeMaterialLibrary({
+        materials: 3,
+        textured: 2,
+        waiting: 4,
+        families: { stone: 2, wood: 1 },
+        families_by_status: {},
+        statuses: {},
+      }),
+    ).toBe('3 approved across 2 families (2 textured); 4 waiting for review.')
   })
 
   it('describes status, backend labels, URLs, and usage paths', () => {

@@ -1,5 +1,6 @@
 // The one question: "Which materials and PBR textures may models use?" URL-synced search, family, and status filters
 // over the cached textured sample-block thumbnails; each tile opens `/materials/:id`.
+import { useSearchParams } from 'react-router'
 import { AssetLibrary, ButtonLink, EmptyState, PageHeader, useLoad } from 'strata-react'
 import { api } from '../api'
 import {
@@ -17,14 +18,19 @@ const others: MaterialStatus[] = ['candidate', 'rejected']
 const search = { param: 'q', label: 'Search', placeholder: 'brick, oak, steel' }
 
 export function MaterialsScreen() {
+  const [params] = useSearchParams()
+  const status = (params.get('status') as MaterialStatus | null) ?? 'approved'
+  const chosenFamily = params.get('family') ?? ''
   const facets = useLoad({ queryKey: materialKeys.facets, queryFn: () => api.get('/api/materials/facets') })
   const known = facets.status === 'ready' ? facets.data : undefined
+  const statusFamilies = Object.keys(known?.families_by_status[status] ?? {})
+  const familyNames = [...new Set(chosenFamily ? [...statusFamilies, chosenFamily] : statusFamilies)].sort()
   const fields = [
     {
       param: 'family',
       label: 'Family',
       any: 'Any family',
-      options: Object.keys(known?.families ?? {}).map(f => ({ value: f, label: f })),
+      options: familyNames.map(f => ({ value: f, label: f })),
     },
     {
       param: 'status',

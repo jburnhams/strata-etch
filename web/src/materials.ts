@@ -43,7 +43,11 @@ export const backendWords: Record<MaterialBackend, string> = {
 
 /** The library's finding: how many approved materials, how many are textured, and how many wait for review. */
 export function describeMaterialLibrary(f: MaterialFacets): string {
-  if (f.materials === 0 && f.waiting === 0) {
+  const total = Math.max(
+    f.materials + f.waiting,
+    Object.values(f.statuses).reduce((sum, n) => sum + n, 0),
+  )
+  if (total === 0) {
     return 'There are no materials yet. Run “etch materials load” to import the seed catalogue.'
   }
   const famCount = Object.keys(f.families).length

@@ -15,6 +15,7 @@ from typing import Literal, cast
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python import colours, materials
+from strata_python.assets.store import as_utc
 from strata_python.clients.taxonomy import Material
 from strata_python.contracts import ApiModel, Page
 from strata_python.files import write_bytes_atomic
@@ -37,8 +38,7 @@ MaterialAction = Literal["approve", "reject", "reopen"]
 SWATCH = "swatch"  # the sample block's one material, named so the baker finds it
 SWATCH_VERSION = 2  # v2 switches from flat-shaded sphere to 1m bevelled block
 SWATCH_TEXTURE_SIZE = 256
-MIN_SWATCH_SIZE = 64
-MAX_SWATCH_SIZE = 1024
+SWATCH_SIZES: tuple[int, ...] = (64, 128, 256, 512, 1024)
 
 
 class Offer(ApiModel):
@@ -73,6 +73,7 @@ class MaterialFacets(ApiModel):
     textured: int
     waiting: int
     families: dict[str, int]
+    families_by_status: dict[str, dict[str, int]]
     statuses: dict[str, int]
 
 
@@ -155,7 +156,7 @@ def facets(db: Session) -> MaterialFacets:
     """Library counts across approved, candidate, and rejected material looks known to strata-taxonomy."""
     rows = db.scalars(select(MaterialLook)).all()
     known = _known() if rows else {}
-    families: dict[str, int] = {}
+    families_by_status: dict[str, dict[str, int]] = {"approved": {}, "candidate": {}, "rejected": {}}
     statuses: dict[str, int] = {"approved": 0, "candidate": 0, "rejected": 0}
     approved = 0
     textured = 0
@@ -165,30 +166,26 @@ def facets(db: Session) -> MaterialFacets:
         if mat is None:
             continue
         statuses[r.status] = statuses.get(r.status, 0) + 1
+        by_family = families_by_status.setdefault(r.status, {})
+        by_family[mat.family] = by_family.get(mat.family, 0) + 1
         if r.status == "approved":
             approved += 1
             if _can_bake(r.recipe):
                 textured += 1
-            families[mat.family] = families.get(mat.family, 0) + 1
         elif r.status == "candidate":
             waiting += 1
+    sorted_by_status = {k: dict(sorted(v.items())) for k, v in families_by_status.items()}
     return MaterialFacets(
         materials=approved,
         textured=textured,
         waiting=waiting,
-        families=dict(sorted(families.items())),
+        families=sorted_by_status["approved"],
+        families_by_status=sorted_by_status,
         statuses=statuses,
     )
 
 
-def detail(db: Session, look_id: int) -> MaterialDetail:
-    """Full record for one material look. KeyError when missing or unknown to strata-taxonomy."""
-    look = db.get(MaterialLook, look_id)
-    if look is None:
-        raise KeyError(f"There is no material look {look_id}.")
-    mat = _known().get(look.concept_id)
-    if mat is None:
-        raise KeyError(f"Material look {look_id} is no longer in strata-taxonomy.")
+def _detail_of(look: MaterialLook, mat: Material) -> MaterialDetail:
     return MaterialDetail(
         id=look.id,
         concept_id=look.concept_id,
@@ -201,15 +198,33 @@ def detail(db: Session, look_id: int) -> MaterialDetail:
         textured=_can_bake(look.recipe),
         recipe=look.recipe,
         backend=_backend_of(look.recipe),
-        created_at=look.created_at,
+        created_at=as_utc(look.created_at),
     )
 
 
+def detail(db: Session, look_id: int) -> MaterialDetail:
+    """Full record for one material look. KeyError when missing or unknown to strata-taxonomy."""
+    look = db.get(MaterialLook, look_id)
+    if look is None:
+        raise KeyError(f"There is no material look {look_id}.")
+    mat = _known().get(look.concept_id)
+    if mat is None:
+        raise KeyError(f"Material look {look_id} is no longer in strata-taxonomy.")
+    return _detail_of(look, mat)
+
+
 def decide(db: Session, look_id: int, action: MaterialAction) -> MaterialDetail:
-    """Apply an approve, reject, or reopen decision and return the updated material detail."""
+    """Apply an approve, reject, or reopen decision after validating the taxonomy entry exists."""
+    look = db.get(MaterialLook, look_id)
+    if look is None:
+        raise KeyError(f"There is no material look {look_id}.")
+    mat = _known().get(look.concept_id)
+    if mat is None:
+        raise KeyError(f"Material look {look_id} is no longer in strata-taxonomy.")
     status: Status = "approved" if action == "approve" else "rejected" if action == "reject" else "candidate"
-    set_status(db, look_id, status)
-    return detail(db, look_id)
+    look.status = status
+    db.commit()
+    return _detail_of(look, mat)
 
 
 def load(db: Session, file: Path = SEED) -> list[int]:
@@ -331,8 +346,8 @@ def swatch_glb(db: Session, look_id: int, size: int = SWATCH_TEXTURE_SIZE) -> by
 
 def swatch_png(db: Session, look_id: int, size: int = SWATCH_TEXTURE_SIZE) -> str:
     """Path to a cached PNG thumbnail rendered from `look_id`'s bevelled sample block GLB."""
-    if not MIN_SWATCH_SIZE <= size <= MAX_SWATCH_SIZE:
-        raise ValueError(f"A swatch is {MIN_SWATCH_SIZE} to {MAX_SWATCH_SIZE} pixels; not {size}.")
+    if size not in SWATCH_SIZES:
+        raise ValueError(f"A swatch size must be one of {', '.join(map(str, SWATCH_SIZES))}; not {size}.")
     return draw_swatch(_held(db, look_id), size=size)
 
 

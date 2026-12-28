@@ -1,3 +1,4 @@
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vite-plus/test'
 import { materialDecisionFails } from '../../src/mocks/materials/handlers'
 import { openApp, screen, waitFor } from '../utils/render'
@@ -33,6 +34,18 @@ describe('Material detail screen', () => {
     server.use(materialDecisionFails)
     await user.click(await screen.findByRole('button', { name: 'Reject' }, { timeout: 4000 }))
     expect(await screen.findByText(/Nothing was changed/)).toBeInTheDocument()
+  })
+
+  it('falls back to the cached PNG swatch when viewed or looks requests fail', async () => {
+    server.use(http.get('*/api/v1/materials/:id/viewed', () => new HttpResponse(null, { status: 503 })))
+    const first = openApp('/materials/1')
+    expect(await screen.findByRole('img', { name: 'brick' })).toHaveAttribute('src', expect.stringContaining('/api/materials/1/swatch.png'))
+    first.unmount()
+
+    server.resetHandlers()
+    server.use(http.get('*/api/v1/looks', () => new HttpResponse(null, { status: 503 })))
+    openApp('/materials/1')
+    expect(await screen.findByRole('img', { name: 'brick' })).toHaveAttribute('src', expect.stringContaining('/api/materials/1/swatch.png'))
   })
 
   it('shows server 404 alert for an unknown material id', async () => {

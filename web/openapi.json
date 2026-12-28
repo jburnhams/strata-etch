@@ -2797,6 +2797,16 @@
       "title": "Families",
       "type": "object"
      },
+     "families_by_status": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "type": "integer"
+       },
+       "type": "object"
+      },
+      "title": "Families By Status",
+      "type": "object"
+     },
      "materials": {
       "title": "Materials",
       "type": "integer"
@@ -2822,6 +2832,7 @@
      "textured",
      "waiting",
      "families",
+     "families_by_status",
      "statuses"
     ],
     "title": "MaterialFacets",

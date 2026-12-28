@@ -26,8 +26,15 @@ describe('Materials', () => {
     expect((await tiles()).map(t => t.getAttribute('href'))).toEqual(['/materials/3'])
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Status' })).toHaveDisplayValue('Waiting for a decision'))
     first.unmount()
-    openApp('/materials?status=rejected')
-    expect(await screen.findByText('metal')).toBeInTheDocument()
+
+    const second = openApp('/materials?status=rejected')
+    expect(await screen.findByText('plain metal')).toBeInTheDocument()
+    const familySelect = screen.getByRole('combobox', { name: 'Family' })
+    await waitFor(() => expect(within(familySelect).getByRole('option', { name: 'metal' })).toBeInTheDocument())
+    second.unmount()
+
+    openApp('/materials?family=glass')
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Family' })).toHaveDisplayValue('glass'))
   })
 
   it('pages through a long materials library', async () => {

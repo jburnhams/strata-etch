@@ -190,6 +190,7 @@ def test_materials_library_facets_detail_decisions_and_textured_swatches(
         "textured": 1,
         "waiting": 1,
         "families": {"metal": 1, "wood": 1},
+        "families_by_status": {"approved": {"metal": 1, "wood": 1}, "candidate": {"stone": 1}, "rejected": {}},
         "statuses": {"approved": 2, "candidate": 1, "rejected": 0},
     }
 
@@ -206,9 +207,11 @@ def test_materials_library_facets_detail_decisions_and_textured_swatches(
     oak_detail = client.get(f"/api/materials/{oak_id}").json()
     assert oak_detail["backend"] == "procedural"
     assert oak_detail["textured"] is True
+    assert oak_detail["created_at"].endswith(("Z", "+00:00"))
     assert client.get(f"/api/materials/{steel_id}").json()["backend"] == "plain"
     assert client.get(f"/api/materials/{brick_id}").json()["backend"] == "infinigen"
     assert client.get("/api/materials/999").status_code == 404
+    assert client.post("/api/materials/999/decision", json={"action": "approve"}).status_code == 404
 
     assert client.post(f"/api/materials/{oak_id}/decision", json={"action": "reopen"}).json()["status"] == "candidate"
     assert client.post(f"/api/materials/{oak_id}/decision", json={"action": "reject"}).json()["status"] == "rejected"
@@ -223,6 +226,7 @@ def test_materials_library_facets_detail_decisions_and_textured_swatches(
     assert png1.content.startswith(b"\x89PNG")
     assert client.get(f"/api/materials/{oak_id}/swatch.png?size=64").content == png1.content
     assert client.get(f"/api/materials/{oak_id}/swatch.png?size=16").status_code == 400
+    assert client.get(f"/api/materials/{oak_id}/swatch.png?size=100").status_code == 400
     assert client.get("/api/materials/999/swatch.png").status_code == 404
 
     viewed = client.get(f"/api/v1/materials/{oak_id}/viewed").json()
@@ -233,6 +237,11 @@ def test_materials_library_facets_detail_decisions_and_textured_swatches(
 
     taxonomy.made_of = (OAK, STEEL)
     assert client.get(f"/api/materials/{brick_id}").status_code == 404
+    assert client.post(f"/api/materials/{brick_id}/decision", json={"action": "approve"}).status_code == 404
+    with db.session() as s:
+        brick_row = s.get(MaterialLook, brick_id)
+        assert brick_row is not None
+        assert brick_row.status == "candidate"
     assert [i["name"] for i in client.get("/api/materials?status=candidate").json()["items"]] == []
     assert client.get("/api/materials/facets").json()["waiting"] == 0
 

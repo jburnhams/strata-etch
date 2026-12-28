@@ -80,22 +80,23 @@ const PIXEL = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ
 const toOffer = ({ recipe: _r, backend: _b, created_at: _c, ...offer }: MaterialDetail): MaterialOffer => offer
 
 function facetsOf(list: MaterialDetail[]): MaterialFacets {
-  const families: Record<string, number> = {}
+  const familiesByStatus: Record<string, Record<string, number>> = { approved: {}, candidate: {}, rejected: {} }
   const statuses: Record<string, number> = { approved: 0, candidate: 0, rejected: 0 }
   let materials = 0
   let textured = 0
   let waiting = 0
   for (const m of list) {
     statuses[m.status] = (statuses[m.status] ?? 0) + 1
+    const byFamily = (familiesByStatus[m.status] ??= {})
+    byFamily[m.family] = (byFamily[m.family] ?? 0) + 1
     if (m.status === 'approved') {
       materials += 1
       if (m.textured) textured += 1
-      families[m.family] = (families[m.family] ?? 0) + 1
     } else if (m.status === 'candidate') {
       waiting += 1
     }
   }
-  return { materials, textured, waiting, families, statuses }
+  return { materials, textured, waiting, families: familiesByStatus.approved ?? {}, families_by_status: familiesByStatus, statuses }
 }
 
 function pageOf(url: string, list: MaterialDetail[]): MaterialPage {

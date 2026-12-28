@@ -2,7 +2,7 @@
 // cached textured PNG swatch when the browser has no WebGPU.
 import type { LookViewerProps } from 'strata-react/looks'
 import { lazy, Suspense } from 'react'
-import { DataView, Skeleton, useLoad } from 'strata-react'
+import { Skeleton, useLoad } from 'strata-react'
 import { api } from '../api'
 import { looksLoad, viewedUrls } from '../looks'
 import { materialSwatchUrl, materialViewedLoad } from '../materials'
@@ -20,28 +20,22 @@ export function MaterialLook({ id, look, label }: Props) {
   const served = useLoad(looksLoad)
   const viewed = useLoad(materialViewedLoad(id))
   const still = materialSwatchUrl(id)
+  if (served.status === 'error' || viewed.status === 'error') {
+    return <img src={still} alt={label} className="aspect-square w-full rounded-surface border border-border bg-muted object-contain" />
+  }
+  if (served.status === 'loading' || viewed.status === 'loading') return waiting
+  const urls = viewedUrls(viewed.data)
   return (
-    <DataView state={served} isEmpty={() => false} empty={null} skeleton={waiting}>
-      {({ files }) => (
-        <DataView state={viewed} isEmpty={() => false} empty={null} skeleton={waiting}>
-          {found => {
-            const urls = viewedUrls(found)
-            return (
-              <Suspense fallback={waiting}>
-                <LiveLook
-                  label={label}
-                  look={look}
-                  still={still}
-                  looks={api.url(files)}
-                  scene={urls.scene}
-                  data={urls.data}
-                  quick={urls.light}
-                />
-              </Suspense>
-            )
-          }}
-        </DataView>
-      )}
-    </DataView>
+    <Suspense fallback={waiting}>
+      <LiveLook
+        label={label}
+        look={look}
+        still={still}
+        looks={api.url(served.data.files)}
+        scene={urls.scene}
+        data={urls.data}
+        quick={urls.light}
+      />
+    </Suspense>
   )
 }

@@ -3518,6 +3518,12 @@ export interface components {
             families: {
                 [key: string]: number;
             };
+            /** Families By Status */
+            families_by_status: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
             /** Materials */
             materials: number;
             /** Statuses */
