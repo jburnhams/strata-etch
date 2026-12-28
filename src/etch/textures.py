@@ -23,7 +23,7 @@ from strata_python.model3d import slim
 from strata_python.model3d.textures import PROCEDURAL_MATERIALS, PBRMaps, apply_pbr_textures, generate_pbr
 from strata_python.oslib import file_lock
 
-from etch import settings
+from etch import scans, settings
 
 WORKER = Path(__file__).with_name("bake_worker.py")
 AHEAD = (128, 256, 512)
@@ -35,6 +35,7 @@ VERSION = 5  # raise when the baker's output changes, so that what is kept is ba
 # `scale` makes everything in it that many times larger.
 RECIPE = re.compile(r"(base_materials|composites)\.[a-z0-9_]+:[a-z0-9_]+_preset(?:\?([A-Za-z0-9_=&.%#-]*))?")
 PROCEDURAL_RECIPE = re.compile(r"procedural:([a-z0-9_]+)(?:\?([A-Za-z0-9_=&.,#%-]*))?")
+SCANNED_RECIPE = re.compile(r"scanned:([a-z0-9_]+)")  # a name in `seeds/scans.json`
 _FLOAT_PARAMS = frozenset({"roughness", "metallic", "scale", "wear", "normal_strength"})
 _HEX_PARAMS = frozenset({"colour", "secondary_colour"})
 
@@ -98,7 +99,15 @@ def _check_preset_query(recipe: str, query: str) -> None:
             ) from bad
 
 
+def is_scanned_recipe(recipe: str) -> bool:
+    """Return True when `recipe` names one of the scans in the manifest."""
+    found = SCANNED_RECIPE.fullmatch(recipe)
+    return found is not None and found.group(1) in scans.manifest()
+
+
 def check_recipe(recipe: str) -> str:
+    if is_scanned_recipe(recipe):
+        return recipe
     if shader := RECIPE.fullmatch(recipe):
         if query := shader.group(2):
             _check_preset_query(recipe, query)
@@ -124,8 +133,11 @@ def bake(glb: bytes, recipes: Mapping[str, str], size: int) -> str:
 
     proc_items: list[tuple[str, str]] = []
     inf_said: list[str] = []
+    scanned: list[tuple[str, str]] = []
     for name, recipe in validated.items():
-        if is_procedural_recipe(recipe):
+        if is_scanned_recipe(recipe):
+            scanned.append((name, recipe.removeprefix("scanned:")))
+        elif is_procedural_recipe(recipe):
             proc_items.append((name, recipe))
         else:
             inf_said.append(f"{name}={recipe}")
@@ -139,8 +151,8 @@ def bake(glb: bytes, recipes: Mapping[str, str], size: int) -> str:
     with open(f"{path}.lock", "a+b") as lock, file_lock(lock):
         if not os.path.isfile(path):
             current = glb
-            if proc_items:
-                maps: dict[str, PBRMaps] = {}
+            if proc_items or scanned:
+                maps: dict[str, PBRMaps] = {name: scans.maps(scan, size) for name, scan in scanned}
                 for name, recipe in proc_items:
                     gen_name, kwargs = parse_procedural_recipe(recipe)
                     maps[name] = generate_pbr(gen_name, size, **kwargs)

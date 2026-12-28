@@ -24,7 +24,7 @@ from strata_python.model3d.builder import MaterialSpec, SceneBuilder
 from strata_python.model3d.gltf import Glb
 from strata_python.oslib import file_lock
 
-from etch import settings, textures
+from etch import scans, settings, textures
 from etch.colours import names, names_for, parts_of
 from etch.models import MaterialLook, Model
 from etch.words import VOCABULARY
@@ -33,7 +33,7 @@ SEED = Path(__file__).with_name("seeds") / "materials.json"
 PART_PREFIX = "material."
 WHOLE = ""  # the choice that stands for everything in a model with no parts declared
 Status = Literal["candidate", "approved", "rejected"]
-Backend = Literal["procedural", "infinigen", "plain"]
+Backend = Literal["procedural", "scanned", "infinigen", "plain"]
 MaterialAction = Literal["approve", "reject", "reopen"]
 SWATCH = "swatch"  # the sample block's one material, named so the baker finds it
 SWATCH_VERSION = 2  # v2 switches from flat-shaded sphere to 1m bevelled block
@@ -65,6 +65,7 @@ class MaterialDetail(ApiModel):
     textured: bool
     recipe: str | None
     backend: Backend
+    credit: str | None  # where a scanned surface came from, and its licence
     created_at: datetime.datetime
 
 
@@ -94,6 +95,8 @@ def _known() -> dict[int, Material]:
 def _backend_of(recipe: str | None) -> Backend:
     if not recipe:
         return "plain"
+    if textures.is_scanned_recipe(recipe):
+        return "scanned"
     return "procedural" if textures.is_procedural_recipe(recipe) else "infinigen"
 
 
@@ -198,6 +201,9 @@ def _detail_of(look: MaterialLook, mat: Material) -> MaterialDetail:
         textured=_can_bake(look.recipe),
         recipe=look.recipe,
         backend=_backend_of(look.recipe),
+        credit=scans.credit(look.recipe.removeprefix("scanned:"))
+        if look.recipe and textures.is_scanned_recipe(look.recipe)
+        else None,
         created_at=as_utc(look.created_at),
     )
 
@@ -236,15 +242,21 @@ def load(db: Session, file: Path = SEED) -> list[int]:
     unknown = sorted(r["name"] for r in rows if r["name"] not in by_name)
     if unknown:
         raise ValueError(f"strata-taxonomy has no material called {', '.join(unknown)}.")
-    held = {(r.concept_id, r.colour, r.metallic, r.roughness): r for r in db.scalars(select(MaterialLook))}
+
+    # A scan is a look of its own beside one with the same factors, never a new surface for it: a person compares them.
+    def key(concept: int, colour: str, metallic: float, roughness: float, recipe: str | None) -> tuple[object, ...]:
+        return concept, colour, metallic, roughness, bool(recipe) and textures.is_scanned_recipe(recipe or "")
+
+    held = {key(r.concept_id, r.colour, r.metallic, r.roughness, r.recipe): r for r in db.scalars(select(MaterialLook))}
     added: list[MaterialLook] = []
     for r in rows:
         # Validated as the painter will read it, so a bad value fails here and not at the first request.
         recipe = textures.check_recipe(r["recipe"]) if r.get("recipe") else None
         look = materials.Look.model_validate({k: v for k, v in r.items() if k != "recipe"})
         of = (by_name[look.name], colours.hex_value(look.colour), look.metallic, look.roughness)
-        if of in held:
-            held[of].recipe = recipe or held[of].recipe  # a surface found later for a look already held
+        already = held.get(key(*of, recipe))
+        if already:
+            already.recipe = recipe or already.recipe  # a surface found later for a look already held
         else:
             added.append(MaterialLook(concept_id=of[0], colour=of[1], metallic=of[2], roughness=of[3], recipe=recipe))
     db.add_all(added)
@@ -399,7 +411,10 @@ def _offered(part: colours.Part) -> list[colours.Colour]:
 
 
 def _can_bake(recipe: str | None) -> bool:
-    return recipe is not None and (textures.is_procedural_recipe(recipe) or bool(settings.infinigen_python()))
+    if recipe is None:
+        return False
+    in_process = textures.is_procedural_recipe(recipe) or textures.is_scanned_recipe(recipe)
+    return in_process or bool(settings.infinigen_python())
 
 
 def _takes_a_whole_material(parts: Sequence[colours.Part]) -> bool:

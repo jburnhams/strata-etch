@@ -2734,6 +2734,7 @@
      "backend": {
       "enum": [
        "procedural",
+       "scanned",
        "infinigen",
        "plain"
       ],
@@ -2752,6 +2753,17 @@
       "format": "date-time",
       "title": "Created At",
       "type": "string"
+     },
+     "credit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit"
      },
      "family": {
       "title": "Family",
@@ -2810,6 +2822,7 @@
      "textured",
      "recipe",
      "backend",
+     "credit",
      "created_at"
     ],
     "title": "MaterialDetail",

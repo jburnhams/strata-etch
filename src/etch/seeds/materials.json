@@ -28,7 +28,7 @@
  {"name": "concrete", "colour": "#9e9f9d", "metallic": 0, "roughness": 0.88, "recipe": "base_materials.gravel_concrete:gravel_concrete_bumps_preset?colour=%239e9f9d"},
  {"name": "cobblestone", "colour": "#787a7e", "metallic": 0, "roughness": 0.85, "recipe": "procedural:cobblestone?colour=%23787a7e"},
  {"name": "brick", "colour": "#a4503a", "metallic": 0, "roughness": 0.9, "recipe": "procedural:brick?colour=%23a4503a"},
- {"name": "terracotta", "colour": "#b8583c", "metallic": 0, "roughness": 0.82, "recipe": "procedural:terracotta_tiles?colour=%23b8583c"},
+ {"name": "terracotta", "colour": "#b8583c", "metallic": 0, "roughness": 0.82, "recipe": "procedural:plaster?colour=%23b8583c&roughness=0.95"},
  {"name": "plaster", "colour": "#ece4d4", "metallic": 0, "roughness": 0.9, "recipe": "base_materials.paint:paint_small_bumps_preset?colour=%23ece4d4"},
  {"name": "thatch", "colour": "#b69658", "metallic": 0, "roughness": 0.96, "recipe": "base_materials.carpet:carpet_streaks_faint_preset?colour=%23b69658"},
  {"name": "porcelain", "colour": "#f4f2ee", "metallic": 0, "roughness": 0.15, "recipe": "procedural:porcelain"},
@@ -40,5 +40,11 @@
  {"name": "bronze", "colour": "#8d6a3e", "metallic": 1, "roughness": 0.34, "recipe": "procedural:bronze"},
  {"name": "enamel", "colour": "#b8332a", "metallic": 0, "roughness": 0.2, "recipe": "procedural:enamel"},
  {"name": "bark", "colour": "#5b4432", "metallic": 0, "roughness": 0.94, "recipe": "procedural:bark"},
- {"name": "soil", "colour": "#563e2c", "metallic": 0, "roughness": 0.96, "recipe": "procedural:soil"}
+ {"name": "soil", "colour": "#563e2c", "metallic": 0, "roughness": 0.96, "recipe": "procedural:soil"},
+ {"name": "oak", "colour": "#b58a55", "metallic": 0, "roughness": 0.6, "recipe": "scanned:oak"},
+ {"name": "pine", "colour": "#d9b97c", "metallic": 0, "roughness": 0.65, "recipe": "scanned:pine"},
+ {"name": "birch", "colour": "#e3c9a0", "metallic": 0, "roughness": 0.6, "recipe": "scanned:birch"},
+ {"name": "plywood", "colour": "#c8a165", "metallic": 0, "roughness": 0.7, "recipe": "scanned:plywood"},
+ {"name": "wool", "colour": "#d8cfc0", "metallic": 0, "roughness": 1, "recipe": "scanned:wool"},
+ {"name": "leather", "colour": "#7a4a2b", "metallic": 0, "roughness": 0.5, "recipe": "scanned:leather"}
 ]

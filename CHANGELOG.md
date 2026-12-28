@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (scanned textures)
+
+**Plywood, wool, leather, pine, oak and birch can be a scan of the real thing.** Asked: CC0 scanned textures beside the procedural looks, waiting for review, with source and licence.
+
+- **new** `src/etch/scans.py`, `src/etch/seeds/scans.json`: a `scanned:<name>` recipe; each scan's page, licence and checksums. Fetched on first use and kept in the cache, so none is in git.
+- `src/etch/materials.py`, `seeds/materials.json`: six more looks, candidates of their own beside the approved ones (approving one makes it what `material=oak` gets, being the newest). `etch materials load` adds them.
+- `seeds/materials.json`: terracotta is plain matt clay (`procedural:plaster`), not glazed tiles.
+- `src/etch/textures.py`: bakes them in-process. A tile is a metre across, so anything larger shows it again.
+- `web`: a material's page says where a scan came from. **new** `tests/unit/test_scans.py`.
+
 ## 2026-12-28 (materials you can tell apart)
 
 **Sample blocks read as their material.** Asked: cedar did not look like cedar; carry on until the blocks can be recognised.

@@ -39,6 +39,7 @@ export const backendWords: Record<MaterialBackend, string> = {
   procedural: 'Procedural PBR',
   infinigen: 'Infinigen shader',
   plain: 'Plain PBR factors',
+  scanned: 'Scanned texture',
 }
 
 /** The library's finding: how many approved materials, how many are textured, and how many wait for review. */
