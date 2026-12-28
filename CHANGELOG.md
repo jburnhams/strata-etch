@@ -14,6 +14,7 @@ and birch.
   `material=red leather` asks for it; `material=leather` still means the usual look. Loading tells two scans with the same
   factors apart.
 - `web/src/`: the variant is the look's title.
+- `uv.lock`: strata-python 1.9.4, so a sample block's picture shows the surface's relief (grain, mortar, weave).
 
 **Plywood, wool, leather, pine, oak and birch can be a scan of the real thing.** Asked: CC0 scanned textures beside the procedural looks, waiting for review, with source and licence.
 
