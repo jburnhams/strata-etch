@@ -1507,7 +1507,9 @@
       "enum": [
        "full",
        "medium",
-       "low"
+       "low",
+       "tiny",
+       "speck"
       ],
       "title": "Level",
       "type": "string"
@@ -8949,7 +8951,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -9071,7 +9075,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -9221,7 +9227,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -9297,7 +9305,9 @@
          "enum": [
           "full",
           "medium",
-          "low"
+          "low",
+          "tiny",
+          "speck"
          ],
          "type": "string"
         },
@@ -9858,7 +9868,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -9959,7 +9971,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -12683,7 +12697,9 @@
          "enum": [
           "full",
           "medium",
-          "low"
+          "low",
+          "tiny",
+          "speck"
          ],
          "type": "string"
         },
@@ -13109,7 +13125,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -13324,7 +13342,9 @@
          "enum": [
           "full",
           "medium",
-          "low"
+          "low",
+          "tiny",
+          "speck"
          ],
          "type": "string"
         },
@@ -13503,7 +13523,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -14649,7 +14671,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -14781,7 +14805,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -14941,7 +14967,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -15076,7 +15104,9 @@
          "enum": [
           "full",
           "medium",
-          "low"
+          "low",
+          "tiny",
+          "speck"
          ],
          "type": "string"
         },
@@ -15261,7 +15291,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"
@@ -15372,7 +15404,9 @@
        "enum": [
         "full",
         "medium",
-        "low"
+        "low",
+        "tiny",
+        "speck"
        ],
        "title": "Detail",
        "type": "string"

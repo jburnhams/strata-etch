@@ -2878,7 +2878,7 @@ export interface components {
              * Level
              * @enum {string}
              */
-            level: "full" | "medium" | "low";
+            level: "full" | "medium" | "low" | "tiny" | "speck";
             /** Size Bytes */
             size_bytes: number;
             /** Triangles */
@@ -6234,7 +6234,7 @@ export interface operations {
                 name?: string;
                 skin?: string;
                 height?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
             };
             header?: never;
             path: {
@@ -6272,7 +6272,7 @@ export interface operations {
                 size?: number | null;
                 yaw?: number | null;
                 pitch?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
                 look?: string;
             };
             header?: never;
@@ -6320,7 +6320,7 @@ export interface operations {
                 size?: number | null;
                 yaw?: number | null;
                 pitch?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
                 look?: string;
             };
             header?: never;
@@ -6364,7 +6364,7 @@ export interface operations {
     get_model_glb_api_models__model_id__model_glb_get: {
         parameters: {
             query?: {
-                detail?: ("full" | "medium" | "low") | null;
+                detail?: ("full" | "medium" | "low" | "tiny" | "speck") | null;
                 colour?: string | null;
                 material?: string | null;
                 texture?: number | null;
@@ -6554,7 +6554,7 @@ export interface operations {
                 size?: number | null;
                 yaw?: number | null;
                 pitch?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
                 look?: string;
             };
             header?: never;
@@ -6599,7 +6599,7 @@ export interface operations {
             query?: {
                 look?: string;
                 size?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
                 yaw?: number | null;
                 pitch?: number | null;
                 action?: string;
@@ -8259,7 +8259,7 @@ export interface operations {
         parameters: {
             query?: {
                 variant?: string;
-                detail?: ("full" | "medium" | "low") | null;
+                detail?: ("full" | "medium" | "low" | "tiny" | "speck") | null;
                 colour?: string | null;
                 material?: string | null;
                 texture?: number | null;
@@ -8407,7 +8407,7 @@ export interface operations {
                 variant?: string;
                 look?: "realistic" | "standard" | "toon" | "flat";
                 size?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
             };
             header?: never;
             path: {
@@ -8559,7 +8559,7 @@ export interface operations {
     get_instance_file_api_v1_instances__model_id__model_glb_get: {
         parameters: {
             query?: {
-                detail?: ("full" | "medium" | "low") | null;
+                detail?: ("full" | "medium" | "low" | "tiny" | "speck") | null;
                 colour?: string | null;
                 material?: string | null;
                 texture?: number | null;
@@ -8628,7 +8628,7 @@ export interface operations {
             query?: {
                 look?: "realistic" | "standard" | "toon" | "flat";
                 size?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
             };
             header?: never;
             path: {
@@ -9209,7 +9209,7 @@ export interface operations {
                 kind?: "model" | "player" | "monster";
                 skin?: string;
                 height?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
             };
             header?: never;
             path: {
@@ -9248,7 +9248,7 @@ export interface operations {
                 size?: number | null;
                 yaw?: number | null;
                 pitch?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
                 look?: string;
             };
             header?: never;
@@ -9297,7 +9297,7 @@ export interface operations {
                 size?: number | null;
                 yaw?: number | null;
                 pitch?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
                 look?: string;
             };
             header?: never;
@@ -9375,7 +9375,7 @@ export interface operations {
         parameters: {
             query?: {
                 variant?: string;
-                detail?: ("full" | "medium" | "low") | null;
+                detail?: ("full" | "medium" | "low" | "tiny" | "speck") | null;
                 colour?: string | null;
                 material?: string | null;
                 texture?: number | null;
@@ -9417,7 +9417,7 @@ export interface operations {
                 size?: number | null;
                 yaw?: number | null;
                 pitch?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
                 look?: string;
             };
             header?: never;
@@ -9463,7 +9463,7 @@ export interface operations {
                 variant?: string;
                 look?: string;
                 size?: number | null;
-                detail?: "full" | "medium" | "low";
+                detail?: "full" | "medium" | "low" | "tiny" | "speck";
                 yaw?: number | null;
                 pitch?: number | null;
                 action?: string;
