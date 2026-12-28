@@ -840,3 +840,5 @@ l 3.178 90 = deciduous tree|apple
 l 3.9 90 = evergreen tree|spruce
 l 1.87 15 = bush|berry
 l 1.845 15 = bush|flowering
+h 8 0 = house|storybook; cottage|storybook
+h 4 0 = cabin|storybook

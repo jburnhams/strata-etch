@@ -4,6 +4,10 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-28 (ground, sea and sky models; birds)
 
+**Fuller houses.** Asked: improve the house models, keeping their design.
+
+- `src/etch/solid/packs/made.toml`, `sizes.txt`: `storybook` variants of house, cottage and cabin (scripts: strata-threedee `made/models/storybook_houses.py`).
+
 **Detailed trees and bushes.** Asked: more and higher poly big tree and bush models.
 
 - `src/etch/solid/packs/made.toml`, `sizes.txt`: oak, birch, willow, poplar, apple and spruce trees and three bushes, with repaintable leaves (scripts: strata-agent `made/models/trees_1.py`).
