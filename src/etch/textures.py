@@ -29,7 +29,7 @@ WORKER = Path(__file__).with_name("bake_worker.py")
 AHEAD = (128, 256, 512)
 SIZES = (*AHEAD, 1024, 2048)
 TIMEOUT = 1800  # a large bake of several parts on a CPU
-VERSION = 3  # raise when the baker's output changes, so that what is kept is baked again
+VERSION = 4  # raise when the baker's output changes, so that what is kept is baked again
 # The worker imports the module it names, so only a shader preset or built-in procedural generator may be named.
 RECIPE = re.compile(r"(base_materials|composites)\.[a-z0-9_]+:[a-z0-9_]+_preset")
 PROCEDURAL_RECIPE = re.compile(r"procedural:([a-z0-9_]+)(?:\?([A-Za-z0-9_=&.,#%-]*))?")
