@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image, ImageStat
+from PIL import Image, ImageChops, ImageStat
 from strata_python.colours import read_glb
 from strata_python.model3d.gltf import Glb
 
@@ -212,6 +212,10 @@ def test_the_real_baker_puts_images_on_only_the_named_part(monkeypatch: pytest.M
     lit = pixels.convert("L").point(lambda v: 255 if v > 10 else 0)  # not the margins nothing was baked onto
     red, _, blueness = ImageStat.Stat(pixels, lit).mean
     assert blueness > red * 3
+    # Scaling moves the grain: the same colour unscaled is a different picture.
+    plain = Glb(Path(textures.bake(_box(), {"top": f"{LEATHER}?colour=%232040c0"}, 128)).read_bytes())
+    with Image.open(io.BytesIO(plain.image(source))) as unscaled:
+        assert ImageChops.difference(pixels, unscaled.convert("RGB")).getbbox() is not None
     # A metal of glossy shaders has its colour and its metalness, not a black diffuse one.
     metal = "composites.scratches_overlay:metal_scratched_brushed_preset"
     top, side = drawn({"top": metal})
