@@ -27,3 +27,4 @@ Not gated. `pytest tests/integration -n auto --cov --cov-fail-under=0 --cov-repo
 | --- | --- |
 | `cli.py` | `test_cli.py`: doctor, an import into the SQLite fallback in the app home and a search, approval kept between commands, settings, `openapi --check`, real subprocess |
 | `server/app.py` | `test_server_api.py`: the CLI's import served, searched, approved and rendered over HTTP; requests made over HTTP and seen by the CLI; error bodies; a reload on any screen |
+| `solid/kits.py` | `test_kits.py`: a pack imported by the CLI from a folder, approved over HTTP, then a kit with a model inside |

@@ -35,6 +35,12 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
     GET | POST /api/models/{id}/render?look=&size=&yaw=&pitch=&action=&at=  a render on request, up to 4096
     GET  /api/models/{id}/render.png (same query)                           the finished picture, to keep
 
+    Kits (`solid/kits.py`): things made to measure out of pieces, with others inside
+    GET  /api/v1/kits                                        the kits, and what may be asked of each
+    GET  /api/v1/kits/{name}/meta | model.glb                a lorry, van, cage or glass case as asked: one GLB, one answer
+         ?<parameter>=&inside=<name>[/<variant>]&colour.<part>=&material.<part>=&texture=
+         (the parameters are the kit's own, as /api/v1/kits lists them; `colour.2.fur` is a part of the second thing inside)
+
 A model's file, still and export also take `detail=full`, `medium` or `low`. Every `model.glb` route also takes `?colour=red&colour.<part>=green` (`etch.colours`); stills and exports are as made.
 With none asked for, a file is sent medium
 (it is for a web viewer), and a still or an export is made from the full model."""
@@ -62,7 +68,7 @@ from strata_python.model3d.quake2 import Kind
 from etch import colours, materials
 from etch.generators import canopy
 from etch.models import Model
-from etch.solid import ahead, export, importer, library, looks
+from etch.solid import ahead, export, importer, kits, library, looks
 
 FOREVER = "public, max-age=31536000, immutable"  # a model's id never comes to mean other bytes
 BY_NAME = "public, max-age=300"  # a name's answer can change when a person prefers another model
@@ -391,8 +397,56 @@ def add_looks(app: FastAPI) -> None:
         return FileResponse(looks.frame_path(a), media_type=PNG, filename=name, headers={"Cache-Control": FOREVER})
 
 
+KIT_QUERY = (
+    "The kit's own parameters, as `/api/v1/kits` lists them, are query parameters too (`length=2`), and so are "
+    "`colour.<part>` and `material.<part>`. One that the kit does not have is a 400."
+)
+
+
+def add_kits(app: FastAPI) -> None:
+    def made(http: Request, s: Session, name: str, texture: int | None) -> kits.Made:
+        return kits.make(s, name, kits.read(name, http.query_params.multi_items(), texture))
+
+    # `inside`, `colour` and `material` are in the signatures for the schema; they are read from the query with the rest.
+    @app.get("/api/v1/kits")
+    def get_kits() -> list[kits.KitOut]:
+        return kits.listing()
+
+    @app.get("/api/v1/kits/{name}/meta", description=KIT_QUERY)
+    def get_kit(
+        name: str,
+        http: Request,
+        s: DbSession,
+        inside: Annotated[list[str] | None, Query()] = None,
+        colour: str | None = None,
+        material: str | None = None,
+        texture: int | None = None,
+    ) -> kits.KitMade:
+        return made(http, s, name, texture).about()
+
+    @app.get(
+        "/api/v1/kits/{name}/model.glb", response_class=FileResponse, responses=_binary(GLB), description=KIT_QUERY
+    )
+    def get_kit_file(
+        name: str,
+        http: Request,
+        s: DbSession,
+        inside: Annotated[list[str] | None, Query()] = None,
+        colour: str | None = None,
+        material: str | None = None,
+        texture: int | None = None,
+    ) -> Response:
+        out = made(http, s, name, texture)
+        # The same request can mean another file later (a piece made again), so it is asked after as a name is.
+        headers = {"Cache-Control": BY_NAME, "ETag": f'"{out.etag[:32]}"', "X-Etch-Colours": out.said}
+        if http.headers.get("if-none-match") == headers["ETag"]:
+            return Response(status_code=304, headers=headers)
+        return FileResponse(out.path, media_type=GLB, headers=headers)
+
+
 def add_models(app: FastAPI) -> None:
     add_looks(app)
+    add_kits(app)
 
     @app.get("/api/models")
     def get_models(

@@ -7,7 +7,7 @@ import datetime
 import hashlib
 import json
 import os
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Literal, cast
@@ -462,6 +462,13 @@ def _named(word: str, offers: list[Offer]) -> Offer:
             return found
     have = ", ".join(sorted({o.variant or o.name for o in offers})) or "none yet"
     raise ValueError(f"There is no look for the material {word!r}. There are: {have}.")
+
+
+def has_surface(db: Session, words: Collection[str]) -> bool:
+    """Whether any of those materials can be asked for with `texture=`. ValueError for one there is no look for."""
+    offers = listed(db) if words else []
+    named = [_named(w, offers) for w in words]  # every one, so that a wrong name is always said
+    return any(o.textured for o in named)
 
 
 def paint_model(

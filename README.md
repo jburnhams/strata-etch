@@ -92,6 +92,26 @@ uv run etch models export chair --format obj -o out/
 
 The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
 
+### Kits
+
+A kit is a thing made to measure out of approved pieces, as one GLB: `flatbed-lorry`, `box-van`, `cage` and `glass-case`. `GET /api/v1/kits` lists them with every parameter; `/api/v1/kits/{name}/model.glb` is the file, and `/api/v1/kits/{name}/meta` with the same query says its size, parts, moves, room and pieces.
+
+```
+/api/v1/kits/flatbed-lorry/model.glb?length=4&width=2&bed_length=4&bed_width=3&bed=stake&cab=nose&colour.paint=red&material.deck=oak
+/api/v1/kits/box-van/model.glb?length=4&width=2&body=closed
+/api/v1/kits/cage/model.glb?inside=knight&height=2
+/api/v1/kits/cage/model.glb?length=4&width=2&height=2&inside=soldier&inside=pirate&material.bars=brass
+/api/v1/kits/glass-case/model.glb?length=2&inside=golden acorn&material.wood=oak&texture=256
+```
+
+- **Colours and materials** are asked for as for any model, by part, all through the kit. `colour.2.coat` is a part of the second thing inside.
+- **`inside=`** (a cage or a case; up to 12) is a model's name, `name/variant` or `id/1234`. It is never resized or turned. Sizes left out are the smallest that hold it; one that is too small is a 400 that names the smallest that would do. A thing is measured through its `idle` move, or as its file has it when it has none, so other moves (a leap, a wave) may reach through the bars.
+- **Moves**: those of one name play together, a short looping one going round until the longest ends. A cage's door is `open`; a lorry's sides are `drop near`, `drop far` and `drop rear`. A thing's own move that the kit has too is `inside <move>`.
+- **Pieces** come from the packs `freight` and `holders`, and all of a kit's must be approved before it is served (404 until then, naming those that wait). Physics and interactivity in a file are not carried into the whole.
+- **Another kit** is a line in `KITS` (`src/etch/solid/kits.py`), a layout in `kit_layouts.py` and a pack of pieces; it needs no route. Files are kept in the stills folder under `kits/`, the 400 last asked for.
+
+### Materials with a surface
+
 Materials with a surface are baked onto the model's own shape, so no tile repeats: `…/model.glb?material=oak&texture=256` (128, 256 or 512 take seconds on a CPU; 1024 and 2048 take minutes and are made when first asked for). Each is kept and served as a file after that; `etch materials bake [ID ...] [--size N]` makes the small ones ahead. A shader preset may be given `?colour=%23rrggbb` and `scale=N` (features N times larger). Pure-Python `procedural:*` recipes bake in-process with zero Blender or Infinigen dependency. `scanned:<name>` recipes are CC0 photographs listed in `src/etch/seeds/scans.json`, fetched once from Poly Haven or ambientCG and cached; one with a variant name is asked for by it (`material=red leather`). Shader-preset recipes use [Infinigen](https://github.com/princeton-vl/infinigen), which needs Python 3.11 of its own (`python3.11 -m venv DIR && DIR/bin/pip install infinigen==1.27.0`, about 2 GB); `ETCH_INFINIGEN_PYTHON` names that Python. Without it, `texture=` on an Infinigen-only material answers 400. `RUN_INFINIGEN=DIR/bin/python` also runs the one test that uses the real baker.
 
 In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
