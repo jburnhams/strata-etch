@@ -16,6 +16,7 @@ from PIL import Image
 from strata_python.model3d import gltf
 
 from etch import cli, db, materials, textures
+from etch.solid import library
 from tests.unit.test_colours import BODY, _flat_cars
 from tests.unit.test_materials import _known
 
@@ -174,7 +175,7 @@ def test_model_glb_normalize_and_max_texture_across_routes(client: TestClient) -
 def test_texture_bake_coexists_with_max_texture(
     client: TestClient, taxonomy: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Stand-in baker injects a 256x256 PNG texture so the test verifies max_texture=128 runs after paint_model.
+    # Stand-in baker injects `_textured_glb()` (512x512 noisy + 64x64 uniform PNG) so max_texture=128 runs after paint_model.
     baked_glb = tmp_path / "baked.glb"
     baked_glb.write_bytes(_textured_glb())
     script = tmp_path / "stand_in.py"
@@ -227,3 +228,15 @@ def test_cli_models_get_normalize_and_max_texture(client: TestClient, tmp_path: 
     cap_sizes = _image_sizes(cap_out.read_bytes())
     assert len(cap_sizes) == 2
     assert max(max(w, h) for w, h in cap_sizes) <= 256
+
+    # Reject overwriting the stored source GLB directly or via symlink.
+    with db.session() as s:
+        src_path = Path(library.glb_path(library.find(s, "poster", "").sha256))
+    src_bytes = src_path.read_bytes()
+    with pytest.raises(SystemExit, match="must not overwrite"):
+        cli.main(["models", "get", "poster", "--normalize", "-o", str(src_path)])
+    link_path = tmp_path / "poster-link.glb"
+    link_path.symlink_to(src_path)
+    with pytest.raises(SystemExit, match="must not overwrite"):
+        cli.main(["models", "get", "poster", "--max-texture", "128", "-o", str(link_path)])
+    assert src_path.read_bytes() == src_bytes

@@ -146,6 +146,8 @@ def cmd_get(args: argparse.Namespace) -> int:
             if args.out:
                 src = library.glb_path(m.sha256)
                 if args.normalize or max_texture is not None:
+                    if os.path.exists(args.out) and os.path.samefile(src, args.out):
+                        sys.exit("--out must not overwrite the stored source GLB.")
                     data = _read(src)
                     if args.normalize:
                         data = normalize_glb(data, max_texture_size=max_texture or 512).glb
