@@ -19,6 +19,13 @@ freight details so the models can be used in other games, and packed in more way
 - `makers/freight_cargo.py`: the keyboard is as it was and the case behind it half as long, so it fills two by two less the
   treble corner. `tests/unit/test_makers_freight.py` to match.
 
+## 2026-12-29 (Cages are for fighters)
+
+**The cage holds the human fighters, not animals.** Asked: animals are people in this world.
+
+- `src/etch/solid/kits.py`, `README.md`, `makers/holders.py`: the cage is described and shown with `knight`, `soldier` and
+  `pirate`. Any model that fits can still be put inside.
+
 ## 2026-12-29 (a grain for each wood)
 
 **The drawn woods are told apart by more than colour.** Asked: each wood its own grain.
