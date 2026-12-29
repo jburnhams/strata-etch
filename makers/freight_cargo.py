@@ -53,7 +53,7 @@ ROW2, ROW3 = ((0, 0), (1, 0)), ((0, 0), (1, 0), (2, 0))
 CORNER = ((0, 0), (1, 0), (0, 1))
 FOOTPRINTS: dict[str, tuple[tuple[int, int], ...]] = {
     "piano": ((0, 1), (0, 0), (1, 1)),  # a corner: keys across the front, the long strings behind their left end
-    "chaise-sofa": ((2, 0), (1, 0), (0, 0), (2, 1)),  # an L of the other hand, which no turning makes the piano's
+    "chaise-sofa": ((2, 0), (1, 0), (0, 0), (2, 1)),  # an L of four: a long seat with a short arm
     "corner-desk": CORNER,
     "corner-counter": ((0, 0), (1, 0), (2, 0), (0, 1), (0, 2)),  # a corner with arms of three
     "curly-seat": ((1, 0), (0, 0), (1, 1), (2, 1)),  # an S: two seats that face opposite ways
