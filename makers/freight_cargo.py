@@ -234,28 +234,28 @@ OWN: dict[str, dict[str, Skin]] = {
 }
 # What a game may recolour, the main one first.
 COLOURS: dict[str, tuple[str, ...]] = {
-    "piano": ("lacquer",),
-    "chaise-sofa": ("upholstery", "piping", "pillow", "throw"),
-    "corner-desk": ("oak", "paint", "shade"),
-    "corner-counter": ("paint", "till", "oak"),
-    "curly-seat": ("upholstery", "piping", "pillow"),
-    "stage-plane": ("paint", "canvas"),
-    "canoe": ("paint", "grip"),
-    "bench": ("upholstery", "piping"),
-    "corner-seat": ("upholstery", "piping", "pillow"),
-    "corner-seat-b": ("upholstery", "piping", "pillow"),
+    "piano": ("lacquer", "felt"),
+    "chaise-sofa": ("upholstery", "piping", "pillow", "throw", "foot"),
+    "corner-desk": ("oak", "paint", "shade", "felt", "walnut", "base rim"),
+    "corner-counter": ("paint", "till", "oak", "cloth"),
+    "curly-seat": ("upholstery", "piping", "pillow", "walnut"),
+    "stage-plane": ("paint", "canvas", "upholstery", "oak", "walnut"),
+    "canoe": ("paint", "grip", "oak", "pine", "walnut", "blanket", "rope"),
+    "bench": ("upholstery", "piping", "walnut"),
+    "corner-seat": ("upholstery", "piping", "pillow", "foot"),
+    "corner-seat-b": ("upholstery", "piping", "pillow", "foot"),
     "long-bench": ("paint", "oak"),
-    "sofa": ("upholstery", "piping", "pillow"),
-    "crate": ("pine",),
+    "sofa": ("upholstery", "piping", "pillow", "foot"),
+    "crate": ("pine", "rope"),
     "tea-chest": ("ply", "stencil"),
-    "harp": ("gold", "cushion"),
-    "bread-trolley": ("grip", "cloth"),
-    "wardrobe": ("paint",),
-    "rolled-rug": ("rug", "rug border", "rug pattern"),
-    "trunk-mask": ("panel",),
-    "trunk-drum": ("panel",),
-    "trunk-crown": ("panel",),
-    "parcel-fragile": ("cardboard",),
+    "harp": ("gold", "cushion", "walnut"),
+    "bread-trolley": ("grip", "cloth", "stripe"),
+    "wardrobe": ("paint", "blanket", "coat", "dress", "shirt"),
+    "rolled-rug": ("rug", "rug border", "rug pattern", "oak"),
+    "trunk-mask": ("panel", "lining"),
+    "trunk-drum": ("panel", "lining", "oak", "panel red"),
+    "trunk-crown": ("panel", "lining"),
+    "parcel-fragile": ("cardboard", "tape"),
 }
 
 
@@ -265,7 +265,7 @@ def _skin(stem: str, name: str) -> Skin:
 
 def parts_of(stem: str) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
-    for i, name in enumerate(COLOURS.get(stem, ("base rim",))):
+    for i, name in enumerate(COLOURS.get(stem, ("base rim", "base"))):
         skin = _skin(stem, name)
         part: dict[str, Any] = {"id": name.replace(" ", "-"), "default": skin.colour}
         if i == 0:

@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-29 (freight models: more that can be recoloured)
+
+**Every surface worth changing on the freight models can take another colour or material.** Asked: as many as possible where appropriate, such as sofa cloth, so a game can customise them.
+
+- `makers/freight_cargo.py`: wood legs and frames, sofa feet, felt, cloth, rope, linings, blankets, hanging clothes, tape and the fitted bases' top are now parts.
+- `makers/freight_depot.py`: van trim, rails, lining, chassis and floor, brickwork, stone, wood, apron and yard too; surfaces whose colour is in their picture declare the whole picture as their patch.
+- `src/etch/solid/packs/freight.toml`: written again by the makers. Metal fittings, glass, lamps and rubber stay as drawn.
+
 ## 2026-12-29 (Turn the Day looks: luminous, impressionist, watercolour-wash)
 
 **Three new artistic looks served by Etch.** Asked: add each of the Turn the Day looks to Etch (`luminous`, `impressionist`, and `watercolour-wash`, leaving existing `watercolour` untouched).
