@@ -22,6 +22,9 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
     GET  /api/v1/concepts/{id}/model/meta | model.glb | still.png      by strata-taxonomy's concept id
     GET  /api/v1/instances/{id}/model/meta | model.glb | still.png     one exact model
 
+    GET  /api/v1/canopy.png?leaf=name[:variant]&leaf=...&normals=&size=&across=&layers=&light=&seed=
+                                              tileable foliage heaped from those models (`generators/canopy.py`)
+
     Looks (`solid/looks.py`): still.png?look=<name>&size=&yaw=&pitch=&action=&at=&ground=
     GET  /api/models/{id}/frames?action=&frames=&look=&size=&yaw=&pitch=  what a move's sheet holds
     GET  /api/models/{id}/sheet.png | frames/{n}.png (same query)          all frames on one sheet, or one
@@ -63,6 +66,7 @@ from strata_python.model3d.export import Options
 from strata_python.model3d.quake2 import Kind
 
 from etch import colours, materials
+from etch.generators import canopy
 from etch.models import Model
 from etch.solid import ahead, export, importer, kits, library, looks
 
@@ -247,6 +251,22 @@ def _moment(s: Session, model_id: int, action: str, at: float) -> looks.Ask:
 
 
 def add_looks(app: FastAPI) -> None:
+    @app.get("/api/v1/canopy.png", response_class=FileResponse, responses=_binary(PNG))
+    def get_canopy(
+        s: DbSession,
+        leaf: Annotated[list[str], Query(min_length=1, max_length=8, description="name, or name:variant")],
+        normals: bool = False,
+        size: int = 512,
+        across: float = 3.0,
+        layers: int = 7,
+        light: float = 1.0,
+        seed: int = 1,
+    ) -> FileResponse:
+        """A tileable picture of dense foliage heaped from these approved models, or its normal map."""
+        shas = [library.find(s, name, variant).sha256 for name, _, variant in (x.partition(":") for x in leaf)]
+        cfg = canopy.Settings(size=size, across=across, layers=layers, light=light, seed=seed)
+        return _png(library.canopy_path(shas, cfg, normals), BY_NAME)
+
     @app.get("/api/v1/looks", response_model=looks.Looks)
     def get_looks(request: Request) -> Response:
         return _asked_again(request, looks.listing())
