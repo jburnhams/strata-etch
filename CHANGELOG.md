@@ -8,7 +8,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 - `makers/freight_cargo.py`: wood legs and frames, sofa feet, felt, cloth, rope, linings, blankets, hanging clothes, tape and the fitted bases' top are now parts.
 - `makers/freight_depot.py`: van trim, rails, lining, chassis and floor, brickwork, stone, wood, apron and yard too; surfaces whose colour is in their picture declare the whole picture as their patch.
-- `src/etch/solid/packs/freight.toml`: written again by the makers. Metal fittings, glass, lamps and rubber stay as drawn.
+- `src/etch/solid/packs/freight.toml`: written again by the makers. The aluminium trim is a part; other metal fittings, glass, lamps and rubber stay as drawn.
 
 ## 2026-12-29 (Turn the Day looks: luminous, impressionist, watercolour-wash)
 

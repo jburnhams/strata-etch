@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from strata_python.clients.taxonomy import Material
-from strata_python.colours import read_glb
+from strata_python.colours import Part, read_glb
 from strata_python.model3d.gltf import Glb
 
 from etch import db, materials
@@ -30,10 +30,11 @@ def test_cargo_depot_and_lorry_build_with_the_parts_they_declare(tmp_path: Path)
 
 
 def test_the_manifest_lists_every_model_once():
-    listed = {m.file: [p["id"] for p in m.parts] for m in importer.packs()["freight"].models}
+    listed = {m.file: [Part.model_validate(p) for p in m.parts] for m in importer.packs()["freight"].models}
     assert set(listed) == {e["file"] for e in HERE} | set(freight.MARLOW_FILES)
     # The parts are what a game may ask to change, so a maker that gains one must have its manifest written again.
-    assert all(listed[e["file"]] == [p["id"] for p in e.get("parts", [])] for e in HERE)
+    for entry in HERE:
+        assert listed[entry["file"]] == [Part.model_validate(p) for p in entry.get("parts", [])], entry["file"]
 
 
 def _turns(squares: tuple[tuple[int, int], ...]) -> set[frozenset[tuple[int, int]]]:
