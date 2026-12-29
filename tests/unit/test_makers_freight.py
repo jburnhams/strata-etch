@@ -49,11 +49,10 @@ def _turns(squares: tuple[tuple[int, int], ...]) -> set[frozenset[tuple[int, int
 def test_cargo_comes_in_shapes_that_are_not_all_oblongs():
     shapes = freight_cargo.FOOTPRINTS
     piano, chaise = shapes["piano"], shapes["chaise-sofa"]
-    assert len(piano) == len(chaise) == 4
-    assert _turns(piano) == _turns(tuple((-x, z) for x, z in chaise))  # mirror images
-    assert _turns(piano).isdisjoint(_turns(chaise))  # which no turning makes the same
-    # One, two, three and four in a row, a corner, a corner with long arms, both Ls, a T and an S.
-    assert len({frozenset(_turns(squares)) for squares in shapes.values()}) == 10
+    assert len(chaise) == 4
+    assert _turns(piano) == _turns(shapes["corner-seat"])
+    # One, two, three and four in a row, a corner, a corner with long arms, an L, a T and an S.
+    assert len({frozenset(_turns(squares)) for squares in shapes.values()}) == 9
     for squares in shapes.values():
         assert len(set(squares)) == len(squares)
         assert min(x for x, _ in squares) == min(z for _, z in squares) == 0
@@ -74,7 +73,11 @@ def test_every_piece_can_come_to_grief(stem: str, tmp_path: Path):
     freight_cargo.build(f"freight-{stem}", path)  # which itself refuses a piece that is outside its footprint at rest
     model = Glb(path.read_bytes())
     rest = np.concatenate([s.points for s in model.surfaces])
-    low, high = rest.min(axis=0), rest.max(axis=0)
+    half = np.array([(max(s[k] for s in freight_cargo.FOOTPRINTS[stem]) + 1) / 2 for k in (0, 1)])
+    low, high = (
+        np.array((-half[0], 0, -half[1])),
+        np.array((half[0], 0, half[1])),
+    )  # its squares, as the thing has no base
     clips = {name: (i, seconds) for i, (name, seconds) in enumerate(model.clips)}
     assert list(clips) == ["bumped", "dropped", "squashed", "broken"]
     for name, (i, seconds) in clips.items():
@@ -91,6 +94,24 @@ def test_every_piece_can_come_to_grief(stem: str, tmp_path: Path):
             assert strayed < 0.3, name
 
 
+@pytest.mark.parametrize("style", freight_cargo.STYLES)
+def test_a_base_is_a_model_of_its_own_and_fills_its_squares(style: str, tmp_path: Path):
+    for shape in freight_cargo.BASES:
+        path = tmp_path / f"{style}-{shape}.glb"
+        freight_cargo.build(f"freight-{style}-{shape}", path)  # which refuses one that is not its footprint
+        model = Glb(path.read_bytes())
+        assert [name for name, _ in model.clips] == ["bumped", "dropped", "squashed", "broken"]
+        rest = np.concatenate([s.points for s in model.surfaces])
+        for i, (name, seconds) in enumerate(model.clips):
+            moved = float(np.abs(_standing(model, i, 0) - rest).max())
+            assert moved == pytest.approx(freight_damage.HELD if name == "dropped" else 0, abs=2e-3), name
+            assert np.allclose(_standing(model, i, seconds), rest, atol=3e-3), name
+    # Every thing has a base of its shape to travel on.
+    assert {frozenset(f) for f in freight_cargo.FOOTPRINTS.values()} <= {
+        frozenset(f) for f in freight_cargo.BASES.values()
+    }
+
+
 def test_what_breaks_is_what_would():
     """Each piece breaks in its own way, and what flies is a node with a name of its own."""
     flies = {
@@ -102,8 +123,7 @@ def test_what_breaks_is_what_would():
         "chaise-sofa": ("spring", "pillow-1"),
     }
     for stem, names in flies.items():
-        piece = freight_cargo.Piece(stem)
-        piece.base()
+        piece = freight_cargo.Piece(stem, bare=True)
         freight_cargo.MAKERS[stem](piece)
         assert set(names) <= set(piece.broken[1]), stem
 

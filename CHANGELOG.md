@@ -2,6 +2,23 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-29 (Freight Shift: things and their bases apart)
+
+**Cargo is now the thing alone, and the base or pallet under it a model of its own.** Asked: separate the footprint and other
+freight details so the models can be used in other games, and packed in more ways.
+
+- `makers/freight_cargo.py`: each thing is `prop` (the crate is the plain one) standing on y = 0, with no base and no base
+  colour. **New** `fitted base` and `pallet` models for every footprint, with the same four moves.
+- `makers/freight.py`, `src/etch/solid/packs/freight.toml`, `tests/unit/test_makers_freight.py`,
+  `makers/README.md`: to match.
+
+## 2026-12-29 (Freight Shift: a corner piano)
+
+**The grand piano is a corner of three squares, not an L of four.** Asked: the L looked a bit weird.
+
+- `makers/freight_cargo.py`: the keyboard is as it was and the case behind it half as long, so it fills two by two less the
+  treble corner. `tests/unit/test_makers_freight.py` to match.
+
 ## 2026-12-29 (Cages are for fighters)
 
 **The cage holds the human fighters, not animals.** Asked: animals are people in this world.

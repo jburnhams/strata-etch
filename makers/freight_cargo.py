@@ -1,13 +1,13 @@
-"""Freight Shift's cargo: furniture, crates and theatre trunks, each on a fitted base that is exactly its footprint.
+"""Freight Shift's cargo: furniture, crates and theatre trunks, each a thing on its own, with bases apart.
 
 One grid square is 1 m of the game's floor. `FOOTPRINTS` lists the squares a piece fills as `(x, z)`, x to the right and z
 towards the viewer, the one it is held by first; the origin is the middle of the footprint's bounding box, on the floor.
-Several are the shape the real thing is: a concert grand is an L because its bass strings are long and its treble ones
+Several are the shape the real thing is: a grand piano is a corner because its bass strings are long and its treble ones
 short. How big and heavy the real ones are is strata-taxonomy's to say (`taxonomy seed-cargo`), not this file's.
 
 What can come loose is a node of its own, and `freight_damage.py` moves it: every piece can be `bumped`, `dropped`,
 `squashed` and `broken`. The camera is nearly overhead, so what a thing is has to show from above: the wardrobe travels on
-its back, the harp leans on a padded easel, the trunks' plates are on their lids. At rest nothing but the base's rim comes
+its back, the harp leans on a padded easel, the trunks' plates are on their lids. At rest nothing of a thing comes
 within `CLEAR` of the footprint's edge, so the rim always shows all round.
 
 Built with strata-python's `SceneBuilder`, so no Blender is needed:  uv run python makers/freight_cargo.py --out DIR
@@ -52,8 +52,8 @@ Vec2 = tuple[float, float]
 ROW2, ROW3 = ((0, 0), (1, 0)), ((0, 0), (1, 0), (2, 0))
 CORNER = ((0, 0), (1, 0), (0, 1))
 FOOTPRINTS: dict[str, tuple[tuple[int, int], ...]] = {
-    "piano": ((0, 2), (0, 1), (0, 0), (1, 2)),  # an L: keys across the front, long strings behind their left end
-    "chaise-sofa": ((2, 0), (1, 0), (0, 0), (2, 1)),  # an L of the other hand, which no turning makes the piano's
+    "piano": ((0, 1), (0, 0), (1, 1)),  # a corner: keys across the front, the long strings behind their left end
+    "chaise-sofa": ((2, 0), (1, 0), (0, 0), (2, 1)),  # an L of four: a long seat with a short arm
     "corner-desk": CORNER,
     "corner-counter": ((0, 0), (1, 0), (2, 0), (0, 1), (0, 2)),  # a corner with arms of three
     "curly-seat": ((1, 0), (0, 0), (1, 1), (2, 1)),  # an S: two seats that face opposite ways
@@ -260,12 +260,12 @@ COLOURS: dict[str, tuple[str, ...]] = {
 
 
 def _skin(stem: str, name: str) -> Skin:
-    return OWN[stem].get(name) or SKINS[name]
+    return OWN.get(stem, {}).get(name) or SKINS[name]
 
 
 def parts_of(stem: str) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
-    for i, name in enumerate((*COLOURS[stem], "base rim")):
+    for i, name in enumerate(COLOURS.get(stem, ("base rim",))):
         skin = _skin(stem, name)
         part: dict[str, Any] = {"id": name.replace(" ", "-"), "default": skin.colour}
         if i == 0:
@@ -525,10 +525,13 @@ def boundary(squares: Sequence[tuple[int, int]]) -> list[Vec2]:
 
 class Piece:
     """One model: a root over `whole`, which holds `base` (the footprint) and `cargo` (what stands on it). What can come
-    loose from the cargo is a `part` of its own."""
+    loose from the cargo is a `part` of its own. A `bare` one is the thing alone, for any game: it stands on y = 0 with
+    nothing under it (its maker still counts heights from the deck). `squares` makes one that is only a base."""
 
-    def __init__(self, stem: str) -> None:
-        self.stem, self.squares = stem, FOOTPRINTS[stem]
+    def __init__(
+        self, stem: str, *, bare: bool = False, lift: float = 0.0, squares: tuple[tuple[int, int], ...] | None = None
+    ) -> None:
+        self.stem, self.squares = stem, squares or FOOTPRINTS[stem]
         self.scene, self.rng = SceneBuilder(), SeededRNG(sum(map(ord, stem)))
         self.scene.add_node(stem)
         # Not the root: a game puts that where it likes.
@@ -536,7 +539,7 @@ class Piece:
         self.scene.add_node("base", parent="whole")
         self.pivots: dict[str, Vec3] = {"whole": (0, 0, 0), "base": (0, 0, 0), "cargo": (0, DECK, 0)}
         self.scene.add_node(
-            "cargo", parent="whole", translation=self.pivots["cargo"]
+            "cargo", parent="whole", translation=(0, lift, 0) if bare else self.pivots["cargo"]
         )  # so that it is squashed downwards
         self.here = "cargo"  # the node that `put` adds to
         self.loose: list[str] = []  # what hops when it is knocked
@@ -723,75 +726,89 @@ def _leg(p: Piece, wood: str, x: float, z: float, tall: float, r: float = 0.035)
     p.put(wood, lathe([*shape, (r * 1.15, tall * 0.82), (r * 1.15, tall)], 10), (x, DECK, z), grain=1)
 
 
+SHORTER = 0.5  # how much nearer the middle the piano's keyboard is than a concert grand's
+
+
+def _short(z: float) -> float:
+    """A concert grand's depth brought into two squares: the keyboard end as it was, the case behind it half as long."""
+    return z - SHORTER if z >= 0.57 else 0.07 - (0.57 - z) * 0.497
+
+
 def piano(p: Piece) -> None:
-    """A concert grand. Its front is as wide as the keys; behind them only the bass strings are long, so the case runs
+    """A grand piano, short enough for a corner. Its front is as wide as the keys; behind them only the bass strings are long, so the case runs
     back on the left alone, and the bent side turns in round the empty squares. The lid is shut and its flap folded
     back: the gold frame, music and keys all show from above."""
     y, left, right, front, keys = DECK, -0.94, 0.94, -1.10, 1.445
     bent = [(0.94, -0.84), (0.77, -0.70), (0.42, -0.615), (0.12, -0.59), (-0.08, -0.515), (-0.125, -0.33), (-0.15, 0)]
     tail = [(-0.20, 0.6), (-0.28, 1.08), (-0.42, 1.34), (-0.61, 1.42), (-0.81, 1.33), (-0.92, 1.08), (-0.94, 0.8)]
     side = curve([*bent, *tail], 5)
-    case = [(left, front), (right, front), *side]
-    with p.part("case", (-0.5, y, 0.95)):
+    case = [(x, -_short(-b)) for x, b in [(left, front), (right, front), *side]]
+    with p.part("case", (-0.5, y, 0.45)):
         p.put("lacquer", plate(case, 0.29, 0.01), (0, y + 0.56, 0))
         p.put("gold", plate(inset(case, 0.05), 0.006), (0, y + 0.85, 0))  # what an open lid shows
         for i in range(16):  # the strings, the long ones to the left
             x = -0.86 + 0.055 * i
             far = max((b for a, b in side if a >= x + 0.03), default=0.0) - 0.12
-            p.put("ink", box(0.005, 0.004, far + 0.74, 0), (x, y + 0.859, (0.74 - far) / 2))
+            near, end = _short(0.74), _short(-far)
+            p.put("ink", box(0.005, 0.004, near - end, 0), (x, y + 0.859, (near + end) / 2))
         for x in (left + 0.02, right - 0.02):  # the case's sides beside the frame, and the arms beside the keys
-            p.put("lacquer", box(0.04, 0.09, 0.36, 0.008), (x, y + 0.885, 0.925))
-            p.put("lacquer", box(0.10, 0.27, keys + front + 0.01, 0.016), (x * 0.965, y + 0.70, (keys - front) / 2))
-        p.put("gold", box(1.80, 0.02, 0.33, 0.006), (0, y + 0.855, 0.935))
+            p.put("lacquer", box(0.04, 0.09, 0.36, 0.008), (x, y + 0.885, 0.425))
+            p.put(
+                "lacquer",
+                box(0.10, 0.27, keys + front + 0.01, 0.016),
+                (x * 0.965, y + 0.70, (keys - front) / 2 - SHORTER),
+            )
+        p.put("gold", box(1.80, 0.02, 0.33, 0.006), (0, y + 0.855, 0.435))
         for row in range(3):
             for i in range(28):
                 x = -0.84 + 1.68 * (i + row / 3) / 27.7
-                p.put("steel", lathe([(0.0085, 0), (0.0065, 0.026), (0, 0.027)], 5), (x, y + 0.864, 1.0 - row * 0.034))
+                p.put("steel", lathe([(0.0085, 0), (0.0065, 0.026), (0, 0.027)], 5), (x, y + 0.864, 0.5 - row * 0.034))
         for i in range(38):
-            p.put("ink", box(0.0045, 0.004, 0.115, 0), (-0.84 + 1.68 * i / 37, y + 0.869, 0.845))
-        p.put("lacquer", box(1.84, 0.11, keys + front, 0.012), (0, y + 0.615, (keys - front) / 2))
-        p.put("lacquer", box(1.66, 0.13, 0.026, 0.008), (0, y + 0.80, 1.112), (-14, 0, 0))
-        p.put("felt", box(1.62, 0.012, 0.022, 0), (0, y + 0.699, 1.136))
-        p.put("gold", box(0.30, 0.018, 0.003, 0), (0, y + 0.815, 1.129), (-14, 0, 0))
+            p.put("ink", box(0.0045, 0.004, 0.115, 0), (-0.84 + 1.68 * i / 37, y + 0.869, 0.345))
+        p.put("lacquer", box(1.84, 0.11, keys + front, 0.012), (0, y + 0.615, (keys - front) / 2 - SHORTER))
+        p.put("lacquer", box(1.66, 0.13, 0.026, 0.008), (0, y + 0.80, 0.612), (-14, 0, 0))
+        p.put("felt", box(1.62, 0.012, 0.022, 0), (0, y + 0.699, 0.636))
+        p.put("gold", box(0.30, 0.018, 0.003, 0), (0, y + 0.815, 0.629), (-14, 0, 0))
         for x in (-0.09, 0.09):
-            p.put("lacquer", pipe([(x, 0.58, 0.92), (x * 0.7, 0.1, 0.98)], 0.014, 6), (0, y, 0))
-        p.put("lacquer", box(0.22, 0.06, 0.12, 0.012), (0, y + 0.09, 0.98))
+            p.put("lacquer", pipe([(x, 0.58, 0.42), (x * 0.7, 0.1, 0.48)], 0.014, 6), (0, y, 0))
+        p.put("lacquer", box(0.22, 0.06, 0.12, 0.012), (0, y + 0.09, 0.48))
         for x in (-0.055, 0, 0.055):
-            p.put("brass", box(0.026, 0.010, 0.10, 0.004), (x, y + 0.075, 1.075))
+            p.put("brass", box(0.026, 0.010, 0.10, 0.004), (x, y + 0.075, 0.575))
         with p.part("lid", (left, y + 0.92, 0), "case", loose=True):
-            wide = inset([(left, -0.77), (right, -0.77), *[q for q in side if q[1] > -0.77]], -0.010)
+            wide = [(left, -0.77), (right, -0.77), *[q for q in side if q[1] > -0.77]]
+            wide = inset([(x, -_short(-b)) for x, b in wide], -0.010)
             p.put("lacquer", plate(wide, 0.026, 0.008), (0, y + 0.92, 0))
-            p.put("lacquer", box(1.88, 0.022, 0.185, 0.008), (0, y + 0.960, 0.667))  # its flap, folded over
+            p.put("lacquer", box(1.88, 0.022, 0.185, 0.008), (0, y + 0.960, 0.167))  # its flap, folded over
             for x in (-0.75, 0, 0.75):
-                p.put("brass", box(0.10, 0.010, 0.034, 0.003), (x, y + 0.949, 0.765))
-        with p.part("music", (0, y + 0.90, 1.0), "case", loose=True):
-            p.put("lacquer", box(0.74, 0.016, 0.24, 0.006), (0, y + 0.945, 0.89), (32, 0, 0))
-            p.put("lacquer", box(0.74, 0.022, 0.03, 0.005), (0, y + 0.895, 1.0), (32, 0, 0))
+                p.put("brass", box(0.10, 0.010, 0.034, 0.003), (x, y + 0.949, 0.265))
+        with p.part("music", (0, y + 0.90, 0.5), "case", loose=True):
+            p.put("lacquer", box(0.74, 0.016, 0.24, 0.006), (0, y + 0.945, 0.39), (32, 0, 0))
+            p.put("lacquer", box(0.74, 0.022, 0.03, 0.005), (0, y + 0.895, 0.5), (32, 0, 0))
             for s in (-1, 1):
-                p.put("cream", box(0.165, 0.004, 0.215, 0), (s * 0.085, y + 0.958, 0.895), (32, 0, s * 2))
+                p.put("cream", box(0.165, 0.004, 0.215, 0), (s * 0.085, y + 0.958, 0.395), (32, 0, s * 2))
                 for line in range(5):
                     p.put(
                         "ink",
                         box(0.125, 0.002, 0.007, 0),
-                        (s * 0.085, y + 0.9825 - line * 0.0203, 0.827 + line * 0.0325),
+                        (s * 0.085, y + 0.9825 - line * 0.0203, 0.327 + line * 0.0325),
                         (32, 0, s * 2),
                     )
         white, some = 1.62 / 38, 9  # wider than a real one's, to be seen as keys from high up
         for g in range(some):
             mine = [i for i in range(38) if i * some // 38 == g]
             middle = -0.81 + white * (mine[0] + mine[-1] + 1) / 2
-            with p.part(f"keys-{g + 1}", (middle, y + 0.68, 1.24), "case", loose=True):
+            with p.part(f"keys-{g + 1}", (middle, y + 0.68, 0.74), "case", loose=True):
                 for i in mine:
                     p.put(
-                        "ivory", box(white - 0.004, 0.034, 0.20, 0.004), (-0.81 + white * (i + 0.5), y + 0.687, 1.248)
+                        "ivory", box(white - 0.004, 0.034, 0.20, 0.004), (-0.81 + white * (i + 0.5), y + 0.687, 0.748)
                     )
                     if i % 7 not in (2, 6) and i < 37:
                         p.put(
                             "ebony",
                             box(white * 0.56, 0.026, 0.12, 0.004),
-                            (-0.81 + white * (i + 1), y + 0.714, 1.208),
+                            (-0.81 + white * (i + 1), y + 0.714, 0.708),
                         )
-    for name, x, z in (("leg-left", -0.76, 0.98), ("leg-right", 0.76, 0.98), ("leg-tail", -0.60, -1.08)):
+    for name, x, z in (("leg-left", -0.76, 0.48), ("leg-right", 0.76, 0.48), ("leg-tail", -0.60, -0.74)):
         shape = [(0.035, 0.05), (0.04, 0.10), (0.052, 0.34), (0.075, 0.42), (0.058, 0.45), (0.09, 0.50), (0.09, 0.565)]
         with p.part(name, (x, y, z)):
             p.put("lacquer", lathe(shape, 12), (x, y, z))
@@ -2671,27 +2688,66 @@ MAKERS: dict[str, Callable[[Piece], None]] = {
     "parcel-fragile": parcel,
 }
 
+# The bases a thing can travel on, apart from what stands on them: one for each footprint as it lies unturned.
+BASES: dict[str, tuple[tuple[int, int], ...]] = {
+    "one": ((0, 0),),
+    "two": ROW2,
+    "three": ROW3,
+    "four": FOOTPRINTS["canoe"],
+    "corner": CORNER,
+    "corner-front": FOOTPRINTS["piano"],
+    "long-corner": FOOTPRINTS["corner-counter"],
+    "ell": FOOTPRINTS["chaise-sofa"],
+    "tee": FOOTPRINTS["stage-plane"],
+    "ess": FOOTPRINTS["curly-seat"],
+}
+STYLES = {"fitted": "fitted base", "pallet": "pallet"}  # how it is packed: the file's word, and the thing's name
+OWN["pallet"] = {"base rim": _wood("#c9a06a", "#a47d4c")}
+
+
+def _base_of(stem: str) -> tuple[str, str] | None:
+    """(style, shape) for a base's file, None for a thing's."""
+    style, _, shape = stem.partition("-")
+    return (style, shape) if style in STYLES and shape in BASES else None
+
+
 ENTRIES: list[dict[str, Any]] = [
+    # The things, under one name that says nothing of freight; the crate is the plain one.
     {
-        "name": "freight shift",
+        "name": "prop",
         "file": f"freight-{stem}",
-        "category": "transport",
-        "variant": stem,
-        "tags": "freight cargo animated",
+        "category": "home",
+        **({} if stem == "crate" else {"variant": stem}),
+        "tags": "prop animated",
         "parts": parts_of(stem),
     }
     for stem in FOOTPRINTS
+] + [
+    {
+        "name": name,
+        "file": f"freight-{style}-{shape}",
+        "category": "transport",
+        **({} if shape == "one" else {"variant": shape}),
+        "tags": "freight base animated",
+        "parts": parts_of(style),
+    }
+    for style, name in STYLES.items()
+    for shape in BASES
 ]
 
 
 def outside(stem: str, glb: bytes) -> list[str]:
-    """What is wrong with a finished piece: its base must be its footprint to the millimetre and nothing may reach past it."""
-    squares = FOOTPRINTS[stem]
+    """What is wrong with a finished piece: a base must be its footprint to the millimetre, and a thing must keep inside
+    its own, clear of where a base's rim is."""
+    base = _base_of(stem)
+    squares = BASES[base[1]] if base else FOOTPRINTS[stem]
     wide, deep = (max(s[k] for s in squares) + 1 for k in (0, 1))
     model, wrong = gltf.Glb(glb), []
     low, high = model.bounds
     want = (-wide / 2, 0.0, -deep / 2, wide / 2, deep / 2)
-    if max(abs(a - b) for a, b in zip((*low, high[0], high[2]), want, strict=True)) > 0.0005:
+    if not base and abs(low[1]) > 0.0005:
+        wrong.append(f"stands at y = {low[1]:.4f}, not 0")
+    if base and max(abs(a - b) for a, b in zip((*low, high[0], high[2]), want, strict=True)) > 0.0005:
         wrong.append(f"bounds {low} {high}, not {want}")
     points = np.concatenate([s.points for s in model.surfaces])
     inside = np.zeros(len(points), dtype=bool)
@@ -2700,7 +2756,7 @@ def outside(stem: str, glb: bytes) -> list[str]:
         inside |= (np.abs(points[:, 0] - x0 - 0.5) < 0.5005) & (np.abs(points[:, 2] - z0 - 0.5) < 0.5005)
     if not inside.all():
         wrong.append(f"{int((~inside).sum())} corners outside the footprint")
-    above = points[points[:, 1] > RIM + 0.004]
+    above = points[points[:, 1] > (RIM if base else RIM - DECK) + 0.004]
     clear = np.zeros(len(above), dtype=bool)
     for dx, dz in ((-CLEAR, -CLEAR), (CLEAR, -CLEAR), (-CLEAR, CLEAR), (CLEAR, CLEAR)):
         here = np.zeros(len(above), dtype=bool)
@@ -2717,9 +2773,20 @@ def outside(stem: str, glb: bytes) -> list[str]:
 
 def build(file_stem: str, path: Path) -> int:
     stem = file_stem.removeprefix("freight-")
-    p = Piece(stem)
-    p.base()
-    MAKERS[stem](p)
+    if base := _base_of(stem):
+        style, shape = base
+        p = Piece(style, squares=BASES[shape])
+        p.base()
+        # Only `dropped` moves a base: a knock, a weight or a break leaves it as it is. The other moves are there so a game
+        # may play any on the thing and its base alike.
+        p.broken = (1.0, {"whole": lambda _: REST})
+    else:
+        p = Piece(stem, bare=True)
+        MAKERS[stem](p)
+        # A base hid what hung a little below the deck, or stood a little above it; alone, the thing rests on y = 0.
+        if abs(low := gltf.Glb(p.scene.to_glb()).bounds[0][1]) > 0.0005:
+            p = Piece(stem, bare=True, lift=-low)
+            MAKERS[stem](p)
     triangles = p.write(path)
     if wrong := outside(stem, path.read_bytes()):
         raise ValueError(f"{file_stem}: {'; '.join(wrong)}")  # the file is left there to be looked at
@@ -2734,7 +2801,7 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     wrong = 0
     for entry in ENTRIES:
-        if args.only and entry["variant"] not in args.only:
+        if args.only and entry["file"].removeprefix("freight-") not in args.only:
             continue
         path = args.out / f"{entry['file']}.glb"
         try:
