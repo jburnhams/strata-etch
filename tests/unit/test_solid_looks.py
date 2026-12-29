@@ -47,6 +47,17 @@ def test_the_icing_look_is_listed_and_its_files_served(client: TestClient):
     assert client.get("/api/v1/looks/files/icing.json").json()["name"] == "icing"
 
 
+def test_the_turn_the_day_looks_are_listed_and_served(client: TestClient):
+    said = client.get("/api/v1/looks").json()["collections"]
+    names = {x["name"] for c in said for x in c["looks"]}
+    for name in ("luminous", "impressionist", "watercolour-wash"):
+        assert name in names
+        assert client.get(f"/api/v1/looks/files/{name}.wgsl").status_code == 200
+        answer = client.get(f"/api/v1/looks/files/{name}.json")
+        assert answer.status_code == 200
+        assert answer.json()["name"] == name
+
+
 def test_a_still_is_queued_once_then_really_drawn(client: TestClient, walker: int):
     url = f"/api/models/{walker}/still.png?look=lamplit&size=64&action=Walk&at=1"
     first, second = client.get(url), client.get(url)

@@ -6,6 +6,13 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 - Takes strata-react 3.24.4 and starts its client log in the web app's `main.tsx`, so errors and slow or failed requests reach the site's collector.
 
+## 2026-12-29 (Turn the Day looks: luminous, impressionist, watercolour-wash)
+
+**Three new artistic looks served by Etch.** Asked: add each of the Turn the Day looks to Etch (`luminous`, `impressionist`, and `watercolour-wash`, leaving existing `watercolour` untouched).
+
+- `pyproject.toml`, `uv.lock`: bump `strata-python[db,svg,model3d,looks]` to `>=1.11.1,<2` for the three looks in `model3d.looks`.
+- `tests/unit/test_solid_looks.py`: assert `luminous`, `impressionist`, and `watercolour-wash` are listed by `/api/v1/looks` and their `.wgsl` and `.json` files are served by `/api/v1/looks/files/`.
+
 ## 2026-12-28 (foliage textures)
 
 **A foliage texture made from our own leaves.** Asked: the solid body of the maze hedge shows through; procedurally make
