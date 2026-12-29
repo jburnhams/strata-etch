@@ -10,6 +10,10 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - `makers/freight_depot.py`: van trim, rails, lining, chassis and floor, brickwork, stone, wood, apron and yard too; surfaces whose colour is in their picture declare the whole picture as their patch.
 - `src/etch/solid/packs/freight.toml`: written again by the makers. The aluminium trim is a part; other metal fittings, glass, lamps and rubber stay as drawn.
 
+## 2026-12-29: browser faults are logged
+
+- Takes strata-react 3.24.6 and starts its client log in the web app's `main.tsx`, so errors and slow or failed requests reach the site's collector.
+
 ## 2026-12-29 (Turn the Day looks: luminous, impressionist, watercolour-wash)
 
 **Three new artistic looks served by Etch.** Asked: add each of the Turn the Day looks to Etch (`luminous`, `impressionist`, and `watercolour-wash`, leaving existing `watercolour` untouched).
