@@ -166,6 +166,33 @@ SKINS: dict[str, Skin] = {
         more={"normal_strength": 0.6, "secondary_colour": "#8d392f"},
         often=4,
     ),
+    # The flatbed lorry's (`freight_lorry`). What Etch may swap for another material is never shared between two parts, and
+    # repeats once a metre, which is the size a baked surface is.
+    "running gear": Skin("#8a3a30", 0.5, 0.1),
+    "bed frame": Skin("#464e55", 0.5, 0.35, "brushed_metal", size=128),
+    "deck wood": Skin(
+        "#a8794c",
+        0.78,
+        program="wood_grain",
+        tinted=False,
+        more={"secondary_colour": "#7c5432", "normal_strength": 0.4},
+    ),
+    "deck ply": Skin(
+        "#c9a26a",
+        0.7,
+        program="wood_grain",
+        tinted=False,
+        more={"secondary_colour": "#b0874f", "normal_strength": 0.12, "scale": 0.5},
+    ),
+    "deck steel": Skin("#a7afb5", 0.45, 0.6),
+    "side wood": Skin(
+        "#c08a52",
+        0.75,
+        program="wood_grain",
+        tinted=False,
+        more={"secondary_colour": "#966538", "normal_strength": 0.35},
+    ),
+    "side paint": Skin("#e9a23b", 0.42, program="plastic", size=128, more=PAINT),
     # The signs' pictures. Each picture has a shape of its own; its colours only help.
     "gold": Skin("#f2c04e", 0.45),
     "dark": Skin("#37222b", 0.6),
@@ -676,7 +703,7 @@ def _cab(rows: int) -> Callable[[Model], None]:
         waist = cab.height(WAIST)
         cut = min(range(len(ss)), key=lambda i: abs(ss[i] - waist))
         for skin, part in (("paint", ss[: cut + 1]), ("cream", ss[cut:])):
-            _sheet(m.mesh(skin), [[cab.at(s, z) for z in zs] for s in part], flip=True)
+            _sheet(m.mesh(skin), [[cab.at(s, z) for z in zs] for s in part])
         side = [cab.at(s, w)[:2] for s in ss]
         for out in (-1.0, 1.0):
             for skin, keep in (("paint", -1.0), ("cream", 1.0)):
@@ -686,7 +713,6 @@ def _cab(rows: int) -> Callable[[Model], None]:
         _sheet(
             m.mesh("stripe"),
             cab.patch(waist - 0.035, waist + 0.035, -w, w, 0.004, zs=zs),
-            flip=True,
         )
         # Glass in a rubber edge; a wide van has a post in the middle of its windscreen.
         s0, s1 = cab.height(WAIST + 0.09), cab.height(0.98)
@@ -695,9 +721,8 @@ def _cab(rows: int) -> Callable[[Model], None]:
             _sheet(
                 m.mesh("rubber"),
                 cab.patch(s0 - 0.02, s1 + 0.02, z0 - 0.02, z1 + 0.02, 0.003, 0.07, 2 + rows),
-                flip=True,
             )
-            _sheet(m.mesh("glass"), cab.patch(s0, s1, z0, z1, 0.007, 0.055, 2 + rows), flip=True)
+            _sheet(m.mesh("glass"), cab.patch(s0, s1, z0, z1, 0.007, 0.055, 2 + rows))
             for k in (0.3, 0.75):  # wipers
                 z = z0 + (z1 - z0) * k
                 a, b = cab.at(s0 + 0.01, z, 0.014), cab.at(s0 + 0.24, z - 0.12, 0.014)
@@ -737,8 +762,8 @@ def _cab_front(m: Model, cab: _Cab, rows: int) -> None:
     bars = min(0.62 * w, 0.62)
     for k in range(4):
         s = cab.height(-0.06 + 0.075 * k)
-        _sheet(m.mesh("chrome"), cab.patch(s - 0.014, s + 0.014, -bars, bars, 0.012, n=4 + rows), flip=True)
-    _sheet(m.mesh("chassis"), cab.patch(cab.height(-0.1), cab.height(0.21), -bars - 0.03, bars + 0.03, 0.004, 0.04, 4 + rows), flip=True)  # fmt: skip
+        _sheet(m.mesh("chrome"), cab.patch(s - 0.014, s + 0.014, -bars, bars, 0.012, n=4 + rows))
+    _sheet(m.mesh("chassis"), cab.patch(cab.height(-0.1), cab.height(0.21), -bars - 0.03, bars + 0.03, 0.004, 0.04, 4 + rows))  # fmt: skip
     for z in (-w + 0.17, w - 0.17):
         x, y, _ = cab.at(cab.height(0.08), z)
         m.mesh("chrome").add_cylinder((x, y, z), 0.088, 0.088, 0.05, segments=18, axis="x")
@@ -746,7 +771,7 @@ def _cab_front(m: Model, cab: _Cab, rows: int) -> None:
     # The bumper bends with the front, and stands far enough out to show from above.
     line = [cab.at(cab.height(-0.18), z, 0.075) for z in cab.zs(-w + 0.03, w - 0.03, 6 + 2 * rows)]
     profile = [(0.03, -0.06), (0.03, 0.06), (0.0, 0.075), (-0.03, 0.06), (-0.03, -0.06), (0.0, -0.075), (0.03, -0.06)]
-    _sheet(m.mesh("cream"), [[(x + dx, y + dy, z) for dx, dy in profile] for x, y, z in line], flip=True)
+    _sheet(m.mesh("cream"), [[(x + dx, y + dy, z) for dx, dy in profile] for x, y, z in line])
     for x, y, z in (line[0], line[-1]):
         m.mesh("cream").add_sphere((x, y, z), 0.03, scale=(1, 2.45, 1), segments=8, rings=6)
 

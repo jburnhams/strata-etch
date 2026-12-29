@@ -2,6 +2,22 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-29 (Freight Shift's flatbed lorry)
+
+**A flatbed lorry in pieces, for any size of chassis and bed.** Asked: the vehicle as separate parts, a cab and chassis at
+most two units wide under a bed up to three, chassis lengths 1 to 4, beds from 1x1 to 3x4, cab colours, several kinds of
+flatbed, and several materials for each.
+
+- Fixed the van cab's front and roof, which were wound inside out (`makers/freight_depot.py`), so a game that hides back faces drew no roof.
+- **new** `makers/freight_lorry.py`: 32 pieces (cabs, chassis, decks, sides, corners, headboards), none ever stretched;
+  `lorry_layout` lists the pieces of one lorry and refuses the sizes that could not stand. Colours and materials are
+  Etch's own `colour.<part>` and `material.<part>`: no file is made twice for them.
+- `makers/freight_depot.py`: the lorry's surfaces in `SKINS`. The van's and depot's files are the same bytes as before.
+- `makers/freight.py`, `src/etch/solid/packs/freight.toml`: the lorry's models, each waiting for a person.
+- `tests/unit/test_makers_freight.py`: every size laid out, bed edges that meet, skins that face outwards, and a bed served
+  in other materials through the API.
+- `makers/README.md`: the kit.
+
 ## 2026-12-28 (Freight Shift's depot models)
 
 **Models for the first Freight Shift job.** Asked: start on the Freight Shift spec, making new models with the generator

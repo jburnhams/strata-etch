@@ -1,4 +1,4 @@
-"""Freight Shift's one pack: the cargo, the depot and van kit, and Marlow with his folding rule, gathered from their
+"""Freight Shift's one pack: the cargo, the depot and van kit, the lorry kit, and Marlow with his folding rule, gathered from their
 makers. Marlow needs Blender (`bpy`), so he is imported only when built; the rest is plain Python."""
 
 from __future__ import annotations
@@ -8,6 +8,7 @@ from typing import Any
 
 import freight_cargo
 import freight_depot
+import freight_lorry
 
 # Marlow and his rule, declared here so the manifest can be read without Blender; a test holds them to the maker's own.
 MARLOW_FILES = ("pangolin-standing", "freight-folding-rule")
@@ -29,7 +30,9 @@ def _named(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 def entries() -> list[dict[str, Any]]:
-    return [_named(e) for e in (*_marlow_entries(), *freight_cargo.ENTRIES, *freight_depot.ENTRIES)]
+    return [
+        _named(e) for e in (*_marlow_entries(), *freight_cargo.ENTRIES, *freight_depot.ENTRIES, *freight_lorry.ENTRIES)
+    ]
 
 
 def build_freight(file_stem: str, path: Path) -> int:
@@ -37,5 +40,7 @@ def build_freight(file_stem: str, path: Path) -> int:
         import freight_marlow
 
         return freight_marlow.build(file_stem, path)
+    if file_stem.startswith("freight-lorry-"):
+        return freight_lorry.build(file_stem, path)
     maker = freight_cargo if file_stem.removeprefix("freight-") in freight_cargo.FOOTPRINTS else freight_depot
     return maker.build(file_stem, path)

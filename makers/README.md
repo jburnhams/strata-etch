@@ -24,7 +24,11 @@ Shared procedural 3D builders for `strata-etch` packs (`animals` and `theatre`).
   silhouette row with `idle`, `applause`, `boo` clips), `theatre-tomato.glb`, and `theatre-chair.glb`.
 - `freight*.py`: Freight Shift's depot: `freight_cargo.py` (cargo on exact footprints), `freight_depot.py` (the van, in
   one-square pieces; its docstring says how they assemble) and `freight_marlow.py` (Marlow and the folding rule).
-  `freight.py` gathers them into `src/etch/solid/packs/freight.toml`; cargo and depot need no Blender.
+  `freight_lorry.py` is a flatbed lorry as a kit of 32 pieces: three cabs, chassis 1 to 4 units long and 1 or 2 wide, beds
+  from 1x1 to 4x3 squares with four kinds of side and three decks. Its docstring has the positions, the sizes that go
+  together and the parts to recolour or make of another material; `lorry_layout(...)` lists the pieces of one lorry, and
+  `finish(stem, wanted)` says what to ask Etch for each. `freight.py` gathers them all into
+  `src/etch/solid/packs/freight.toml`; only Marlow needs Blender.
 - `build.py`: Builds GLBs, validates every entry's `parts` via `recolour_glb`, and generates
   `src/etch/solid/packs/{animals,theatre}.toml` with `--write-packs`.
 
