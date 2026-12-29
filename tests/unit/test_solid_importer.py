@@ -15,7 +15,9 @@ def test_the_packs_in_the_repository_are_whole():
     assert set(packs) == {
         "animals",
         "buildings",
+        "freight",
         "hedge",
+        "holders",
         "kaykit-city",
         "kaykit-furniture",
         "kaykit-restaurant",

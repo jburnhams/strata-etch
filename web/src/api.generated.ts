@@ -1662,6 +1662,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/kits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Kits */
+        get: operations["get_kits_api_v1_kits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kits/{name}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Kit
+         * @description The kit's own parameters, as `/api/v1/kits` lists them, are query parameters too (`length=2`), and so are `colour.<part>` and `material.<part>`. One that the kit does not have is a 400.
+         */
+        get: operations["get_kit_api_v1_kits__name__meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kits/{name}/model.glb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Kit File
+         * @description The kit's own parameters, as `/api/v1/kits` lists them, are query parameters too (`length=2`), and so are `colour.<part>` and `material.<part>`. One that the kit does not have is a 400.
+         */
+        get: operations["get_kit_file_api_v1_kits__name__model_glb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/looks": {
         parameters: {
             query?: never;
@@ -2948,6 +3005,153 @@ export interface components {
              * @default 1
              */
             seed: number;
+        };
+        /**
+         * KitInside
+         * @description A thing in a holder, by its number from 1 in the order asked. `size` is what it takes up standing (`idle`).
+         */
+        KitInside: {
+            /** At */
+            at: [
+                number,
+                number,
+                number
+            ];
+            /** Model Id */
+            model_id: number;
+            /** Name */
+            name: string;
+            /** Number */
+            number: number;
+            /** Size */
+            size: [
+                number,
+                number,
+                number
+            ];
+            /** Variant */
+            variant: string;
+        };
+        /**
+         * KitMade
+         * @description What one request makes: the file at `model.glb` with the same query.
+         */
+        KitMade: {
+            /** Asked */
+            asked: {
+                [key: string]: number | string | string[] | null;
+            };
+            /** High */
+            high: [
+                number,
+                number,
+                number
+            ];
+            /** Inside */
+            inside: components["schemas"]["KitInside"][];
+            /** Kit */
+            kit: string;
+            /** Low */
+            low: [
+                number,
+                number,
+                number
+            ];
+            /** Moves */
+            moves: components["schemas"]["KitMove"][];
+            /** Parts */
+            parts: components["schemas"]["KitPart"][];
+            /** Pieces */
+            pieces: components["schemas"]["KitPiece"][];
+            room: components["schemas"]["KitRoom"] | null;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Triangles */
+            triangles: number;
+        };
+        /** KitMove */
+        KitMove: {
+            /** Name */
+            name: string;
+            /** Seconds */
+            seconds: number;
+        };
+        /** KitOut */
+        KitOut: {
+            /** About */
+            about: string;
+            /** Holds */
+            holds: boolean;
+            /** Main */
+            main: string;
+            /** Name */
+            name: string;
+            /** Parameters */
+            parameters: components["schemas"]["KitParameter"][];
+            /** Title */
+            title: string;
+        };
+        /**
+         * KitParameter
+         * @description One thing that may be asked, as a query parameter of its name.
+         */
+        KitParameter: {
+            /** About */
+            about: string;
+            /** Choices */
+            choices: string[];
+            /** Default */
+            default: number | string | null;
+            /** Least */
+            least: number | null;
+            /** Most */
+            most: number | null;
+            /** Name */
+            name: string;
+            /** Several */
+            several: boolean;
+        };
+        /**
+         * KitPart
+         * @description A part to ask for as `colour.<id>` and `material.<id>`: the kit's own, or `<number>.<part>` of a thing inside.
+         */
+        KitPart: {
+            /** Default */
+            default: string;
+            /** Id */
+            id: string;
+            /** Main */
+            main: boolean;
+        };
+        /** KitPiece */
+        KitPiece: {
+            /** At */
+            at: [
+                number,
+                number,
+                number
+            ];
+            /** Model Id */
+            model_id: number;
+            /** Name */
+            name: string;
+            /** Turn */
+            turn: number;
+        };
+        /** KitRoom */
+        KitRoom: {
+            /** High */
+            high: [
+                number,
+                number,
+                number
+            ];
+            /** Low */
+            low: [
+                number,
+                number,
+                number
+            ];
         };
         /**
          * LevelOut
@@ -8984,6 +9188,98 @@ export interface operations {
                 content: {
                     "image/png": unknown;
                     "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_kits_api_v1_kits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitOut"][];
+                };
+            };
+        };
+    };
+    get_kit_api_v1_kits__name__meta_get: {
+        parameters: {
+            query?: {
+                inside?: string[] | null;
+                colour?: string | null;
+                material?: string | null;
+                texture?: number | null;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitMade"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_kit_file_api_v1_kits__name__model_glb_get: {
+        parameters: {
+            query?: {
+                inside?: string[] | null;
+                colour?: string | null;
+                material?: string | null;
+                texture?: number | null;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "model/gltf-binary": string;
                 };
             };
             /** @description Validation Error */

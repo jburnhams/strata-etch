@@ -10,6 +10,77 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - `src/etch/textures.py`: `VERSION` 7, so kept textures and pictures are made again.
 - `pyproject.toml`, `uv.lock`: strata-python 1.9.9 or later, which has these generators.
 
+## 2026-12-29 (Kits: one model for a set of sizes, cages and glass cases)
+
+**Etch puts a kit together: ask for a lorry, van, cage or glass case with its sizes and get one GLB.** Asked: different
+dimensions with one model, with cab colours and materials for each part, extending Etch to do it; and a cage that can
+contain the animals and a glass case that can contain other things, both of variable size.
+
+- **new** `src/etch/solid/kits.py`: the kits as data (parameters, pieces, room inside), what goes inside and where, and the
+  files kept. What is inside is never resized: the smallest size that holds it is chosen, or a size too small is refused
+  with the one that would do.
+- **new** `src/etch/solid/compose.py`: many files as one, each mesh, picture and skeleton written once. Animated contents go
+  on moving; moves of one name play together.
+- **new** `src/etch/solid/kit_layouts.py`: where every piece goes. `lorry_layout`, `van_layout` and the sizes and kinds they
+  use moved here from `makers/freight_lorry.py` and `makers/freight_depot.py`, which are not in the installed app.
+- `src/etch/solid/api.py`: `GET /api/v1/kits`, `/api/v1/kits/{name}/meta` and `/api/v1/kits/{name}/model.glb`;
+  `web/openapi.json` and `web/src/api.generated.ts` with them.
+- `src/etch/materials.py`: `has_surface`, whether any of some materials takes `texture=`.
+- **new** `makers/holders.py`, `src/etch/solid/packs/holders.toml`: a cage in 11 pieces and a glass case in 9, and one whole
+  glass case, each waiting for a person. `makers/build.py` builds them; their surfaces are in `makers/freight_depot.py`.
+- Tests: **new** `tests/unit/test_solid_kits.py`, `test_solid_compose.py`, `test_makers_holders.py`,
+  `tests/integration/test_kits.py` and `tests/utils/shelf.py`; `tests/utils/shapes.py` (a box that moves),
+  `tests/unit/test_solid_importer.py` and `test_makers_freight.py`.
+- `README.md` ("Kits"), `docs/overview.md`, `makers/README.md`, `AGENTS.md`, `tests/unit/README.md`.
+
+## 2026-12-29 (Freight Shift's cargo: shapes and damage)
+
+**Cargo in the shapes things really are, and four ways for each to come to grief.** Asked: a grand piano that is an L, more
+things that are naturally an L or a corner, and cargo that can be dropped, squashed or otherwise damaged.
+
+- `makers/freight_cargo.py`: the piano is an L of four squares (it filled a square of two by two). **New** pieces: a chaise sofa (the other L),
+  a corner desk, a baker's corner counter with a glass case and a till, a conversation seat (an S), the theatre's flying
+  machine (a T) and a canoe (four in a row). In every piece, what can come loose is now a node of its own, and glass is made
+  of the pieces it breaks into.
+- **new** `makers/freight_damage.py`: the clips `bumped` and `dropped`, which end at rest, and `squashed` and `broken`, which
+  hold the damage. What breaking means is the piece's own: keys fly off the piano, the case's glass falls in on the cakes,
+  the wardrobe's mirrors and doors go, the crate's lid bursts, the canoe parts in the middle.
+- `src/etch/solid/packs/freight.toml`: the new models, each waiting for a person. The older pieces' bytes changed too, so
+  they are to be reviewed again.
+- `tests/unit/test_makers_freight.py`: the shapes, and every move of every piece.
+- `makers/README.md`: the cargo's shapes and moves.
+
+## 2026-12-29 (Freight Shift's flatbed lorry)
+
+**A flatbed lorry in pieces, for any size of chassis and bed.** Asked: the vehicle as separate parts, a cab and chassis at
+most two units wide under a bed up to three, chassis lengths 1 to 4, beds from 1x1 to 3x4, cab colours, several kinds of
+flatbed, and several materials for each.
+
+- Fixed the van cab's front and roof, which were wound inside out (`makers/freight_depot.py`), so a game that hides back faces drew no roof.
+- **new** `makers/freight_lorry.py`: 32 pieces (cabs, chassis, decks, sides, corners, headboards), none ever stretched;
+  `lorry_layout` lists the pieces of one lorry and refuses the sizes that could not stand. Colours and materials are
+  Etch's own `colour.<part>` and `material.<part>`: no file is made twice for them.
+- `makers/freight_depot.py`: the lorry's surfaces in `SKINS`. The van's other pieces and the depot's are the same bytes as before.
+- `makers/freight.py`, `src/etch/solid/packs/freight.toml`: the lorry's models, each waiting for a person.
+- `tests/unit/test_makers_freight.py`: every size laid out, bed edges that meet, skins that face outwards, and a bed served
+  in other materials through the API.
+- `makers/README.md`: the kit.
+
+## 2026-12-28 (Freight Shift's depot models)
+
+**Models for the first Freight Shift job.** Asked: start on the Freight Shift spec, making new models with the generator
+code and the existing materials.
+
+- **new** `makers/freight_cargo.py`: 16 pieces of cargo, each on a base that is exactly its footprint.
+- **new** `makers/freight_depot.py`: a removal van assembled from one-square pieces for any floor from 2x1 to 4x3, and the depot.
+- **new** `makers/freight_marlow.py`: Marlow the pangolin on the standing animals' bones, and the folding rule.
+- **new** `makers/freight.py`, `src/etch/solid/packs/freight.toml`: the pack, each model waiting for a person.
+- `makers/build.py`, `makers/README.md`: build and import the pack.
+- **new** `tests/unit/test_makers_freight.py`; `tests/unit/test_solid_importer.py`: the new pack.
+- After review: `freight_cargo.py` run on its own exits 1 when a model fails its checks; `freight_marlow.py` keys the
+  load's socket on every sample of `lower`; `freight_depot.py` says the far wheel plays `drive` backwards; the freight test finds `makers` through pytest's `pythonpath` (`pyproject.toml`), with no
+  `sys.path` change.
+
 ## 2026-12-28 (icing look)
 
 **The icing look.** Asked: put Cube Cakes and the icing look live.

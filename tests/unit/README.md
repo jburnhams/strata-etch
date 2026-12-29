@@ -18,4 +18,5 @@ Fast and isolated: synthetic data, a migrated SQLite copy per test for the recor
 | `cli.py`, `db.py` | `test_cli.py` | done | doctor, imports, search, approval/rejection/reopening, decision history, requests, settings, serve delegation and OpenAPI |
 | `specs.py` | `test_specs.py` | 99% | done | validated regions, immutable specs, name/alias precedence, manifest hashes, and complex-name routes |
 | `maps.py` | `test_maps.py` | 98%+ | done | bundled `map:uk` / `map:world` seeds, unlabelled SVG rendering, `/api/v1/` and manifest hashes, inline and `--svg-dir` export round-trips, validation errors, 11 geometric shape SVGs and CLI commands |
+| `solid/kits.py`, `solid/kit_layouts.py`, `solid/compose.py` | `test_solid_kits.py`, `test_solid_compose.py` | 97%+ | done | the real pieces (`tests/utils/shelf.py`) put together over HTTP: sizes, what goes inside and what is refused, colours and materials by part, moves, the kept files |
 | `server/app.py` | `test_server.py` | 98% | done | committed OpenAPI/static index, library and requests, errors, system, settings and main; the additional live shared-client suite is in tests/integration |

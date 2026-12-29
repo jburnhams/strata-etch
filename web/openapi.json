@@ -1527,6 +1527,437 @@
     "title": "ImpactSoundIn",
     "type": "object"
    },
+   "KitInside": {
+    "description": "A thing in a holder, by its number from 1 in the order asked. `size` is what it takes up standing (`idle`).",
+    "properties": {
+     "at": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "At",
+      "type": "array"
+     },
+     "model_id": {
+      "title": "Model Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "integer"
+     },
+     "size": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Size",
+      "type": "array"
+     },
+     "variant": {
+      "title": "Variant",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number",
+     "model_id",
+     "name",
+     "variant",
+     "at",
+     "size"
+    ],
+    "title": "KitInside",
+    "type": "object"
+   },
+   "KitMade": {
+    "description": "What one request makes: the file at `model.glb` with the same query.",
+    "properties": {
+     "asked": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Asked",
+      "type": "object"
+     },
+     "high": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "High",
+      "type": "array"
+     },
+     "inside": {
+      "items": {
+       "$ref": "#/components/schemas/KitInside"
+      },
+      "title": "Inside",
+      "type": "array"
+     },
+     "kit": {
+      "title": "Kit",
+      "type": "string"
+     },
+     "low": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Low",
+      "type": "array"
+     },
+     "moves": {
+      "items": {
+       "$ref": "#/components/schemas/KitMove"
+      },
+      "title": "Moves",
+      "type": "array"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/KitPart"
+      },
+      "title": "Parts",
+      "type": "array"
+     },
+     "pieces": {
+      "items": {
+       "$ref": "#/components/schemas/KitPiece"
+      },
+      "title": "Pieces",
+      "type": "array"
+     },
+     "room": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/KitRoom"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "size_bytes": {
+      "title": "Size Bytes",
+      "type": "integer"
+     },
+     "triangles": {
+      "title": "Triangles",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "kit",
+     "asked",
+     "low",
+     "high",
+     "triangles",
+     "size_bytes",
+     "parts",
+     "moves",
+     "room",
+     "inside",
+     "pieces"
+    ],
+    "title": "KitMade",
+    "type": "object"
+   },
+   "KitMove": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "seconds": {
+      "title": "Seconds",
+      "type": "number"
+     }
+    },
+    "required": [
+     "name",
+     "seconds"
+    ],
+    "title": "KitMove",
+    "type": "object"
+   },
+   "KitOut": {
+    "properties": {
+     "about": {
+      "title": "About",
+      "type": "string"
+     },
+     "holds": {
+      "title": "Holds",
+      "type": "boolean"
+     },
+     "main": {
+      "title": "Main",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "parameters": {
+      "items": {
+       "$ref": "#/components/schemas/KitParameter"
+      },
+      "title": "Parameters",
+      "type": "array"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "title",
+     "about",
+     "parameters",
+     "main",
+     "holds"
+    ],
+    "title": "KitOut",
+    "type": "object"
+   },
+   "KitParameter": {
+    "description": "One thing that may be asked, as a query parameter of its name.",
+    "properties": {
+     "about": {
+      "title": "About",
+      "type": "string"
+     },
+     "choices": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Choices",
+      "type": "array"
+     },
+     "default": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default"
+     },
+     "least": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Least"
+     },
+     "most": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Most"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "several": {
+      "title": "Several",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name",
+     "about",
+     "least",
+     "most",
+     "choices",
+     "several",
+     "default"
+    ],
+    "title": "KitParameter",
+    "type": "object"
+   },
+   "KitPart": {
+    "description": "A part to ask for as `colour.<id>` and `material.<id>`: the kit's own, or `<number>.<part>` of a thing inside.",
+    "properties": {
+     "default": {
+      "title": "Default",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "main": {
+      "title": "Main",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "default",
+     "main"
+    ],
+    "title": "KitPart",
+    "type": "object"
+   },
+   "KitPiece": {
+    "properties": {
+     "at": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "At",
+      "type": "array"
+     },
+     "model_id": {
+      "title": "Model Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "turn": {
+      "title": "Turn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "model_id",
+     "name",
+     "at",
+     "turn"
+    ],
+    "title": "KitPiece",
+    "type": "object"
+   },
+   "KitRoom": {
+    "properties": {
+     "high": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "High",
+      "type": "array"
+     },
+     "low": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Low",
+      "type": "array"
+     }
+    },
+    "required": [
+     "low",
+     "high"
+    ],
+    "title": "KitRoom",
+    "type": "object"
+   },
    "LevelOut": {
     "description": "One level of detail a model can be had at.",
     "properties": {
@@ -14113,6 +14544,243 @@
      }
     },
     "summary": "Get Instance Picture"
+   }
+  },
+  "/api/v1/kits": {
+   "get": {
+    "operationId": "get_kits_api_v1_kits_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/KitOut"
+         },
+         "title": "Response Get Kits Api V1 Kits Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Kits"
+   }
+  },
+  "/api/v1/kits/{name}/meta": {
+   "get": {
+    "description": "The kit's own parameters, as `/api/v1/kits` lists them, are query parameters too (`length=2`), and so are `colour.<part>` and `material.<part>`. One that the kit does not have is a 400.",
+    "operationId": "get_kit_api_v1_kits__name__meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "inside",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Inside"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KitMade"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Kit"
+   }
+  },
+  "/api/v1/kits/{name}/model.glb": {
+   "get": {
+    "description": "The kit's own parameters, as `/api/v1/kits` lists them, are query parameters too (`length=2`), and so are `colour.<part>` and `material.<part>`. One that the kit does not have is a 400.",
+    "operationId": "get_kit_file_api_v1_kits__name__model_glb_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "inside",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Inside"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "model/gltf-binary": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Kit File"
    }
   },
   "/api/v1/looks": {

@@ -35,7 +35,7 @@ artifacts = ["src/etch/server/static/**", "src/etch/coded_render/**"]
 packages = ["src/etch"]
 
 [tool.pytest.ini_options]
-pythonpath = ["tests/utils"]
+pythonpath = ["tests/utils", "makers"]   # makers: its scripts import each other by bare name
 strata_env_prefix = "ETCH"                 # strata-python plugin: ETCH_HOME and ETCH_DATA point into a tmp dir for every test
 strata_tuning_vars = ["ETCH_DEFAULT_LOOK"]    # removed from the environment for every test
 testpaths = ["tests/unit"]
