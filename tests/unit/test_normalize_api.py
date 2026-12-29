@@ -155,6 +155,7 @@ def test_model_glb_normalize_and_max_texture_across_routes(client: TestClient) -
 
         norm = client.get(route, params={"normalize": "true"})
         assert norm.status_code == 200, route
+        assert norm.headers["cache-control"] == "public, max-age=300"
         norm_doc, _ = gltf.split_glb(norm.content)
         assert len(norm_doc["images"]) == 1  # stone_tile_wall generalized away
 
@@ -173,8 +174,14 @@ def test_model_glb_normalize_and_max_texture_across_routes(client: TestClient) -
 def test_texture_bake_coexists_with_max_texture(
     client: TestClient, taxonomy: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # Stand-in baker injects a 256x256 PNG texture so the test verifies max_texture=128 runs after paint_model.
+    baked_glb = tmp_path / "baked.glb"
+    baked_glb.write_bytes(_textured_glb())
     script = tmp_path / "stand_in.py"
-    script.write_text("import shutil, sys\nshutil.copy(sys.argv[1], sys.argv[2])\n", encoding="utf-8")
+    script.write_text(
+        f"import shutil, sys\nshutil.copy({str(baked_glb)!r}, sys.argv[2])\n",
+        encoding="utf-8",
+    )
     monkeypatch.setattr(textures, "WORKER", script)
     monkeypatch.setenv("ETCH_INFINIGEN_PYTHON", sys.executable)
 
@@ -193,7 +200,10 @@ def test_texture_bake_coexists_with_max_texture(
     res = client.get("/api/models/3/model.glb", params={"material": "oak", "texture": 256, "max_texture": 128})
     assert res.status_code == 200
     assert res.headers["X-Etch-Colours"] == "material.body=oak;texture=256"
-    assert res.content[:4] == b"glTF"
+    assert res.headers["cache-control"] == "public, max-age=300"
+    sizes = _image_sizes(res.content)
+    assert len(sizes) >= 1
+    assert max(max(w, h) for w, h in sizes) <= 128
 
 
 def test_cli_models_get_normalize_and_max_texture(client: TestClient, tmp_path: Path) -> None:

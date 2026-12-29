@@ -41,7 +41,7 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
          ?<parameter>=&inside=<name>[/<variant>]&colour.<part>=&material.<part>=&texture=
          (the parameters are the kit's own, as /api/v1/kits lists them; `colour.2.fur` is a part of the second thing inside)
 
-A model's file, still and export also take `detail=full`, `medium` or `low`. Every `model.glb` route also takes `?colour=red&colour.<part>=green` (`etch.colours`), `?normalize=true`, and `?max_texture=N` (`64..2048`, downsampling/compressing embedded textures via `strata_python.model3d.normalize`); `?texture=N` bakes procedural material textures at size `N`. Stills and exports are as made.
+A model's file, still and export also take `detail=full`, `medium` or `low`. Every `model.glb` route also takes `?colour=red&colour.<part>=green` (`etch.colours`), and `?texture=N` bakes procedural material textures at size `N`. The four model routes (`/api/models/{id}/model.glb`, `/api/v1/models/{name}/model.glb`, `/api/v1/concepts/{id}/model.glb`, and `/api/v1/instances/{id}/model.glb`, not `/api/v1/kits/{name}/model.glb`) also accept `?normalize=true` and `?max_texture=N` (`64..2048`, downsampling/compressing embedded textures via `strata_python.model3d.normalize`). Stills and exports are as made.
 With none asked for, a file is sent medium
 (it is for a web viewer), and a still or an export is made from the full model."""
 
@@ -138,10 +138,10 @@ def _glb(
         return FileResponse(path, media_type=GLB, headers={"Cache-Control": cache})
     with open(path, "rb") as f:
         body = f.read()
-    headers = {"Cache-Control": cache}
+    headers = {"Cache-Control": BY_NAME}
     if asked.asked() or wanted or texture is not None:
         body, key = materials.paint_model(s, m, body, asked, wanted or {}, texture)
-        headers = {"Cache-Control": BY_NAME, "X-Etch-Colours": key}
+        headers["X-Etch-Colours"] = key
     if normalize:
         body = normalize_glb(body, max_texture_size=max_texture or 512).glb
     elif max_texture is not None:
