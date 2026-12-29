@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-29 (a grain for each wood)
+
+**The drawn woods are told apart by more than colour.** Asked: each wood its own grain.
+
+- `src/etch/seeds/materials.json`: drawn oak, pine, walnut, birch, plywood and cedar each use their own generator.
+- `src/etch/textures.py`: `VERSION` 7, so kept textures and pictures are made again.
+- `uv.lock`: strata-python 1.9.9.
+
 ## 2026-12-28 (icing look)
 
 **The icing look.** Asked: put Cube Cakes and the icing look live.
