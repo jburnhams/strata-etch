@@ -1,15 +1,12 @@
 """Freight Shift's pack holds what its makers make. Cargo and depot need no Blender, so they are built here."""
 
-import sys
 from pathlib import Path
-
-from etch.solid import importer
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "makers"))
 
 import freight
 import freight_cargo
 import freight_depot
+
+from etch.solid import importer
 
 
 def test_cargo_and_depot_build_with_the_parts_they_declare(tmp_path: Path):
