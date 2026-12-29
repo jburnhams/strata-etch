@@ -12,7 +12,7 @@ flatbed, and several materials for each.
 - **new** `makers/freight_lorry.py`: 32 pieces (cabs, chassis, decks, sides, corners, headboards), none ever stretched;
   `lorry_layout` lists the pieces of one lorry and refuses the sizes that could not stand. Colours and materials are
   Etch's own `colour.<part>` and `material.<part>`: no file is made twice for them.
-- `makers/freight_depot.py`: the lorry's surfaces in `SKINS`. The van's and depot's files are the same bytes as before.
+- `makers/freight_depot.py`: the lorry's surfaces in `SKINS`. The van's other pieces and the depot's are the same bytes as before.
 - `makers/freight.py`, `src/etch/solid/packs/freight.toml`: the lorry's models, each waiting for a person.
 - `tests/unit/test_makers_freight.py`: every size laid out, bed edges that meet, skins that face outwards, and a bed served
   in other materials through the API.
