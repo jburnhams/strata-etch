@@ -20,6 +20,7 @@ from strata_python.clients.taxonomy import TaxonomyClient
 from strata_python.db.config import local_url, resolve_url
 from strata_python.model3d import still as thumbs
 from strata_python.model3d.export import FORMATS, Options
+from strata_python.model3d.normalize import compress_textures, normalize_glb
 from strata_python.model3d.quake2 import KINDS
 
 from etch import db
@@ -134,11 +135,28 @@ def cmd_search(args: argparse.Namespace) -> int:
 
 
 def cmd_get(args: argparse.Namespace) -> int:
+    max_texture: int | None = args.max_texture
+    if (args.normalize or max_texture is not None) and not args.out:
+        sys.exit("--normalize and --max-texture require -o/--out.")
+    if max_texture is not None and not 64 <= max_texture <= 2048:
+        sys.exit(f"--max-texture must be between 64 and 2048; got {max_texture}.")
     with db.session() as s:
         try:
             m = library.find(s, args.name, args.variant)
             if args.out:
-                shutil.copyfile(library.glb_path(m.sha256), args.out)
+                src = library.glb_path(m.sha256)
+                if args.normalize or max_texture is not None:
+                    if os.path.exists(args.out) and os.path.samefile(src, args.out):
+                        sys.exit("--out must not overwrite the stored source GLB.")
+                    data = _read(src)
+                    if args.normalize:
+                        data = normalize_glb(data, max_texture_size=max_texture or 512).glb
+                    elif max_texture is not None:
+                        data = compress_textures(data, max_texture_size=max_texture).glb
+                    with open(args.out, "wb") as f:
+                        f.write(data)
+                else:
+                    shutil.copyfile(src, args.out)
         except KeyError as e:
             sys.exit(str(e.args[0]))
     print(args.out or json.dumps(m.model_dump(mode="json"), indent=1))
@@ -268,6 +286,8 @@ def add_commands(commands: Any) -> None:
     g = sub.add_parser("get", help="the model a name is answered with")
     g.add_argument("name")
     g.add_argument("--variant", default="", help='how it differs from the plain thing, such as "chopped"')
+    g.add_argument("--normalize", action="store_true", help="generalize part materials and compress bespoke textures")
+    g.add_argument("--max-texture", type=int, help="maximum embedded texture dimension (64..2048)")
     g.add_argument("-o", "--out", help="write its GLB file here")
     g.set_defaults(fn=cmd_get)
     x = sub.add_parser("export", help="write a model as a Quake 2 player or monster, or as OBJ")

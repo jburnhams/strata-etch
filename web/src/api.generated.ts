@@ -6863,6 +6863,8 @@ export interface operations {
                 colour?: string | null;
                 material?: string | null;
                 texture?: number | null;
+                normalize?: boolean;
+                max_texture?: number | null;
             };
             header?: never;
             path: {
@@ -8796,6 +8798,8 @@ export interface operations {
                 colour?: string | null;
                 material?: string | null;
                 texture?: number | null;
+                normalize?: boolean;
+                max_texture?: number | null;
             };
             header?: never;
             path: {
@@ -9096,6 +9100,8 @@ export interface operations {
                 colour?: string | null;
                 material?: string | null;
                 texture?: number | null;
+                normalize?: boolean;
+                max_texture?: number | null;
             };
             header?: never;
             path: {
@@ -10035,6 +10041,8 @@ export interface operations {
                 colour?: string | null;
                 material?: string | null;
                 texture?: number | null;
+                normalize?: boolean;
+                max_texture?: number | null;
             };
             header?: never;
             path: {
