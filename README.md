@@ -99,8 +99,8 @@ A kit is a thing made to measure out of approved pieces, as one GLB: `flatbed-lo
 ```
 /api/v1/kits/flatbed-lorry/model.glb?length=4&width=2&bed_length=4&bed_width=3&bed=stake&cab=nose&colour.paint=red&material.deck=oak
 /api/v1/kits/box-van/model.glb?length=4&width=2&body=closed
-/api/v1/kits/cage/model.glb?inside=cow/standing
-/api/v1/kits/cage/model.glb?length=4&width=2&height=2&inside=elephant/standing&inside=fox/standing&colour.2.coat=red&material.bars=brass
+/api/v1/kits/cage/model.glb?inside=knight&height=2
+/api/v1/kits/cage/model.glb?length=4&width=2&height=2&inside=soldier&inside=pirate&material.bars=brass
 /api/v1/kits/glass-case/model.glb?length=2&inside=golden acorn&material.wood=oak&texture=256
 ```
 

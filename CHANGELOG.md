@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-29 (Cages are for fighters)
+
+**The cage holds the human fighters, not animals.** Asked: animals are people in this world.
+
+- `src/etch/solid/kits.py`, `README.md`, `makers/holders.py`: the cage is described and shown with `knight`, `soldier` and
+  `pirate`. Any model can still be put inside.
+
 ## 2026-12-29 (a grain for each wood)
 
 **The drawn woods are told apart by more than colour.** Asked: each wood its own grain.
