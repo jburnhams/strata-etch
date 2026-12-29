@@ -2,7 +2,7 @@
 
 One grid square is 1 m of the game's floor. `FOOTPRINTS` lists the squares a piece fills as `(x, z)`, x to the right and z
 towards the viewer, the one it is held by first; the origin is the middle of the footprint's bounding box, on the floor.
-Several are the shape the real thing is: a concert grand is an L because its bass strings are long and its treble ones
+Several are the shape the real thing is: a grand piano is a corner because its bass strings are long and its treble ones
 short. How big and heavy the real ones are is strata-taxonomy's to say (`taxonomy seed-cargo`), not this file's.
 
 What can come loose is a node of its own, and `freight_damage.py` moves it: every piece can be `bumped`, `dropped`,
@@ -52,7 +52,7 @@ Vec2 = tuple[float, float]
 ROW2, ROW3 = ((0, 0), (1, 0)), ((0, 0), (1, 0), (2, 0))
 CORNER = ((0, 0), (1, 0), (0, 1))
 FOOTPRINTS: dict[str, tuple[tuple[int, int], ...]] = {
-    "piano": ((0, 2), (0, 1), (0, 0), (1, 2)),  # an L: keys across the front, long strings behind their left end
+    "piano": ((0, 1), (0, 0), (1, 1)),  # a corner: keys across the front, the long strings behind their left end
     "chaise-sofa": ((2, 0), (1, 0), (0, 0), (2, 1)),  # an L of the other hand, which no turning makes the piano's
     "corner-desk": CORNER,
     "corner-counter": ((0, 0), (1, 0), (2, 0), (0, 1), (0, 2)),  # a corner with arms of three
@@ -723,75 +723,85 @@ def _leg(p: Piece, wood: str, x: float, z: float, tall: float, r: float = 0.035)
     p.put(wood, lathe([*shape, (r * 1.15, tall * 0.82), (r * 1.15, tall)], 10), (x, DECK, z), grain=1)
 
 
+SHORTER = 0.5  # how much nearer the middle the piano's keyboard is than a concert grand's
+
+
+def _short(z: float) -> float:
+    """A concert grand's depth brought into two squares: the keyboard end as it was, the case behind it half as long."""
+    return z - SHORTER if z >= 0.57 else 0.07 - (0.57 - z) * 0.497
+
+
 def piano(p: Piece) -> None:
-    """A concert grand. Its front is as wide as the keys; behind them only the bass strings are long, so the case runs
+    """A grand piano, short enough for a corner. Its front is as wide as the keys; behind them only the bass strings are long, so the case runs
     back on the left alone, and the bent side turns in round the empty squares. The lid is shut and its flap folded
     back: the gold frame, music and keys all show from above."""
     y, left, right, front, keys = DECK, -0.94, 0.94, -1.10, 1.445
     bent = [(0.94, -0.84), (0.77, -0.70), (0.42, -0.615), (0.12, -0.59), (-0.08, -0.515), (-0.125, -0.33), (-0.15, 0)]
     tail = [(-0.20, 0.6), (-0.28, 1.08), (-0.42, 1.34), (-0.61, 1.42), (-0.81, 1.33), (-0.92, 1.08), (-0.94, 0.8)]
     side = curve([*bent, *tail], 5)
-    case = [(left, front), (right, front), *side]
-    with p.part("case", (-0.5, y, 0.95)):
+    case = [(x, -_short(-b)) for x, b in [(left, front), (right, front), *side]]
+    with p.part("case", (-0.5, y, 0.45)):
         p.put("lacquer", plate(case, 0.29, 0.01), (0, y + 0.56, 0))
         p.put("gold", plate(inset(case, 0.05), 0.006), (0, y + 0.85, 0))  # what an open lid shows
         for i in range(16):  # the strings, the long ones to the left
             x = -0.86 + 0.055 * i
             far = max((b for a, b in side if a >= x + 0.03), default=0.0) - 0.12
-            p.put("ink", box(0.005, 0.004, far + 0.74, 0), (x, y + 0.859, (0.74 - far) / 2))
+            near, end = _short(0.74), _short(-far)
+            p.put("ink", box(0.005, 0.004, near - end, 0), (x, y + 0.859, (near + end) / 2))
         for x in (left + 0.02, right - 0.02):  # the case's sides beside the frame, and the arms beside the keys
-            p.put("lacquer", box(0.04, 0.09, 0.36, 0.008), (x, y + 0.885, 0.925))
-            p.put("lacquer", box(0.10, 0.27, keys + front + 0.01, 0.016), (x * 0.965, y + 0.70, (keys - front) / 2))
-        p.put("gold", box(1.80, 0.02, 0.33, 0.006), (0, y + 0.855, 0.935))
+            p.put("lacquer", box(0.04, 0.09, 0.36, 0.008), (x, y + 0.885, 0.425))
+            p.put("lacquer", box(0.10, 0.27, keys + front + 0.01, 0.016), (x * 0.965, y + 0.70, (keys - front) / 2 - SHORTER))
+        p.put("gold", box(1.80, 0.02, 0.33, 0.006), (0, y + 0.855, 0.435))
         for row in range(3):
             for i in range(28):
                 x = -0.84 + 1.68 * (i + row / 3) / 27.7
-                p.put("steel", lathe([(0.0085, 0), (0.0065, 0.026), (0, 0.027)], 5), (x, y + 0.864, 1.0 - row * 0.034))
+                p.put("steel", lathe([(0.0085, 0), (0.0065, 0.026), (0, 0.027)], 5), (x, y + 0.864, 0.5 - row * 0.034))
         for i in range(38):
-            p.put("ink", box(0.0045, 0.004, 0.115, 0), (-0.84 + 1.68 * i / 37, y + 0.869, 0.845))
-        p.put("lacquer", box(1.84, 0.11, keys + front, 0.012), (0, y + 0.615, (keys - front) / 2))
-        p.put("lacquer", box(1.66, 0.13, 0.026, 0.008), (0, y + 0.80, 1.112), (-14, 0, 0))
-        p.put("felt", box(1.62, 0.012, 0.022, 0), (0, y + 0.699, 1.136))
-        p.put("gold", box(0.30, 0.018, 0.003, 0), (0, y + 0.815, 1.129), (-14, 0, 0))
+            p.put("ink", box(0.0045, 0.004, 0.115, 0), (-0.84 + 1.68 * i / 37, y + 0.869, 0.345))
+        p.put("lacquer", box(1.84, 0.11, keys + front, 0.012), (0, y + 0.615, (keys - front) / 2 - SHORTER))
+        p.put("lacquer", box(1.66, 0.13, 0.026, 0.008), (0, y + 0.80, 0.612), (-14, 0, 0))
+        p.put("felt", box(1.62, 0.012, 0.022, 0), (0, y + 0.699, 0.636))
+        p.put("gold", box(0.30, 0.018, 0.003, 0), (0, y + 0.815, 0.629), (-14, 0, 0))
         for x in (-0.09, 0.09):
-            p.put("lacquer", pipe([(x, 0.58, 0.92), (x * 0.7, 0.1, 0.98)], 0.014, 6), (0, y, 0))
-        p.put("lacquer", box(0.22, 0.06, 0.12, 0.012), (0, y + 0.09, 0.98))
+            p.put("lacquer", pipe([(x, 0.58, 0.42), (x * 0.7, 0.1, 0.48)], 0.014, 6), (0, y, 0))
+        p.put("lacquer", box(0.22, 0.06, 0.12, 0.012), (0, y + 0.09, 0.48))
         for x in (-0.055, 0, 0.055):
-            p.put("brass", box(0.026, 0.010, 0.10, 0.004), (x, y + 0.075, 1.075))
+            p.put("brass", box(0.026, 0.010, 0.10, 0.004), (x, y + 0.075, 0.575))
         with p.part("lid", (left, y + 0.92, 0), "case", loose=True):
-            wide = inset([(left, -0.77), (right, -0.77), *[q for q in side if q[1] > -0.77]], -0.010)
+            wide = [(left, -0.77), (right, -0.77), *[q for q in side if q[1] > -0.77]]
+            wide = inset([(x, -_short(-b)) for x, b in wide], -0.010)
             p.put("lacquer", plate(wide, 0.026, 0.008), (0, y + 0.92, 0))
-            p.put("lacquer", box(1.88, 0.022, 0.185, 0.008), (0, y + 0.960, 0.667))  # its flap, folded over
+            p.put("lacquer", box(1.88, 0.022, 0.185, 0.008), (0, y + 0.960, 0.167))  # its flap, folded over
             for x in (-0.75, 0, 0.75):
-                p.put("brass", box(0.10, 0.010, 0.034, 0.003), (x, y + 0.949, 0.765))
-        with p.part("music", (0, y + 0.90, 1.0), "case", loose=True):
-            p.put("lacquer", box(0.74, 0.016, 0.24, 0.006), (0, y + 0.945, 0.89), (32, 0, 0))
-            p.put("lacquer", box(0.74, 0.022, 0.03, 0.005), (0, y + 0.895, 1.0), (32, 0, 0))
+                p.put("brass", box(0.10, 0.010, 0.034, 0.003), (x, y + 0.949, 0.265))
+        with p.part("music", (0, y + 0.90, 0.5), "case", loose=True):
+            p.put("lacquer", box(0.74, 0.016, 0.24, 0.006), (0, y + 0.945, 0.39), (32, 0, 0))
+            p.put("lacquer", box(0.74, 0.022, 0.03, 0.005), (0, y + 0.895, 0.5), (32, 0, 0))
             for s in (-1, 1):
-                p.put("cream", box(0.165, 0.004, 0.215, 0), (s * 0.085, y + 0.958, 0.895), (32, 0, s * 2))
+                p.put("cream", box(0.165, 0.004, 0.215, 0), (s * 0.085, y + 0.958, 0.395), (32, 0, s * 2))
                 for line in range(5):
                     p.put(
                         "ink",
                         box(0.125, 0.002, 0.007, 0),
-                        (s * 0.085, y + 0.9825 - line * 0.0203, 0.827 + line * 0.0325),
+                        (s * 0.085, y + 0.9825 - line * 0.0203, 0.327 + line * 0.0325),
                         (32, 0, s * 2),
                     )
         white, some = 1.62 / 38, 9  # wider than a real one's, to be seen as keys from high up
         for g in range(some):
             mine = [i for i in range(38) if i * some // 38 == g]
             middle = -0.81 + white * (mine[0] + mine[-1] + 1) / 2
-            with p.part(f"keys-{g + 1}", (middle, y + 0.68, 1.24), "case", loose=True):
+            with p.part(f"keys-{g + 1}", (middle, y + 0.68, 0.74), "case", loose=True):
                 for i in mine:
                     p.put(
-                        "ivory", box(white - 0.004, 0.034, 0.20, 0.004), (-0.81 + white * (i + 0.5), y + 0.687, 1.248)
+                        "ivory", box(white - 0.004, 0.034, 0.20, 0.004), (-0.81 + white * (i + 0.5), y + 0.687, 0.748)
                     )
                     if i % 7 not in (2, 6) and i < 37:
                         p.put(
                             "ebony",
                             box(white * 0.56, 0.026, 0.12, 0.004),
-                            (-0.81 + white * (i + 1), y + 0.714, 1.208),
+                            (-0.81 + white * (i + 1), y + 0.714, 0.708),
                         )
-    for name, x, z in (("leg-left", -0.76, 0.98), ("leg-right", 0.76, 0.98), ("leg-tail", -0.60, -1.08)):
+    for name, x, z in (("leg-left", -0.76, 0.48), ("leg-right", 0.76, 0.48), ("leg-tail", -0.60, -0.74)):
         shape = [(0.035, 0.05), (0.04, 0.10), (0.052, 0.34), (0.075, 0.42), (0.058, 0.45), (0.09, 0.50), (0.09, 0.565)]
         with p.part(name, (x, y, z)):
             p.put("lacquer", lathe(shape, 12), (x, y, z))

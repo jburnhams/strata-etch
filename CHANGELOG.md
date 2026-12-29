@@ -2,6 +2,13 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-29 (Freight Shift: a corner piano)
+
+**The grand piano is a corner of three squares, not an L of four.** Asked: the L looked a bit weird.
+
+- `makers/freight_cargo.py`: the keyboard is as it was and the case behind it half as long, so it fills two by two less the
+  treble corner. `tests/unit/test_makers_freight.py` to match.
+
 ## 2026-12-29 (Kits: one model for a set of sizes, cages and glass cases)
 
 **Etch puts a kit together: ask for a lorry, van, cage or glass case with its sizes and get one GLB.** Asked: different

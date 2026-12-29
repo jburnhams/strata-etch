@@ -49,11 +49,10 @@ def _turns(squares: tuple[tuple[int, int], ...]) -> set[frozenset[tuple[int, int
 def test_cargo_comes_in_shapes_that_are_not_all_oblongs():
     shapes = freight_cargo.FOOTPRINTS
     piano, chaise = shapes["piano"], shapes["chaise-sofa"]
-    assert len(piano) == len(chaise) == 4
-    assert _turns(piano) == _turns(tuple((-x, z) for x, z in chaise))  # mirror images
-    assert _turns(piano).isdisjoint(_turns(chaise))  # which no turning makes the same
-    # One, two, three and four in a row, a corner, a corner with long arms, both Ls, a T and an S.
-    assert len({frozenset(_turns(squares)) for squares in shapes.values()}) == 10
+    assert len(chaise) == 4
+    assert _turns(piano) == _turns(shapes["corner-seat"])
+    # One, two, three and four in a row, a corner, a corner with long arms, an L, a T and an S.
+    assert len({frozenset(_turns(squares)) for squares in shapes.values()}) == 9
     for squares in shapes.values():
         assert len(set(squares)) == len(squares)
         assert min(x for x, _ in squares) == min(z for _, z in squares) == 0
