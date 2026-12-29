@@ -180,7 +180,7 @@ def test_texture_bake_coexists_with_max_texture(
     baked_glb.write_bytes(_textured_glb())
     script = tmp_path / "stand_in.py"
     script.write_text(
-        f"import shutil, sys\nshutil.copy({str(baked_glb)!r}, sys.argv[2])\n",
+        f'import shutil, sys\nassert sys.argv[3] == "256", f"expected 256, got {{sys.argv[3]!r}}"\nshutil.copy({str(baked_glb)!r}, sys.argv[2])\n',
         encoding="utf-8",
     )
     monkeypatch.setattr(textures, "WORKER", script)
