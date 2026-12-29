@@ -33,7 +33,7 @@ from etch.solid.kit_layouts import CAGE_FLOOR, CASE_FLOOR, case_layout
 
 LINE = 0.020  # how far in from the footprint the middle of a bar or a pane is
 ROUND = 0.010  # a bar's radius
-STEP = 1 / 6  # from bar to bar: closer than any animal's head is wide
+STEP = 1 / 6  # from bar to bar: too close for a figure.s head to pass
 OUT = 0.002  # how far a corner's foot and cap stand outside the footprint
 
 

@@ -126,7 +126,7 @@ KITS: dict[str, Kit] = {
     ),
     "cage": Kit(
         "Cage",
-        "A barred cage with a door that opens, for animals. It stands on y = 0 and fills its squares.",
+        "A barred cage with a door that opens, for fighters. It stands on y = 0 and fills its squares.",
         "holders",
         "",
         "paint",
