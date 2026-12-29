@@ -2,6 +2,10 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-29: browser faults are logged
+
+- Takes strata-react 3.24.4 and starts its client log in the web app's `main.tsx`, so errors and slow or failed requests reach the site's collector.
+
 ## 2026-12-29 (Freight Shift: things and their bases apart)
 
 **Cargo is now the thing alone, and the base or pallet under it a model of its own.** Asked: separate the footprint and other
