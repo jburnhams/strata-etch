@@ -99,7 +99,13 @@ def test_a_base_is_a_model_of_its_own_and_fills_its_squares(style: str, tmp_path
     for shape in freight_cargo.BASES:
         path = tmp_path / f"{style}-{shape}.glb"
         freight_cargo.build(f"freight-{style}-{shape}", path)  # which refuses one that is not its footprint
-        assert [name for name, _ in Glb(path.read_bytes()).clips] == ["bumped", "dropped", "squashed", "broken"]
+        model = Glb(path.read_bytes())
+        assert [name for name, _ in model.clips] == ["bumped", "dropped", "squashed", "broken"]
+        rest = np.concatenate([s.points for s in model.surfaces])
+        for i, (name, seconds) in enumerate(model.clips):
+            moved = float(np.abs(_standing(model, i, 0) - rest).max())
+            assert moved == pytest.approx(freight_damage.HELD if name == "dropped" else 0, abs=2e-3), name
+            assert np.allclose(_standing(model, i, seconds), rest, atol=3e-3), name
     # Every thing has a base of its shape to travel on.
     assert {frozenset(f) for f in freight_cargo.FOOTPRINTS.values()} <= {
         frozenset(f) for f in freight_cargo.BASES.values()
@@ -117,8 +123,7 @@ def test_what_breaks_is_what_would():
         "chaise-sofa": ("spring", "pillow-1"),
     }
     for stem, names in flies.items():
-        piece = freight_cargo.Piece(stem)
-        piece.base()
+        piece = freight_cargo.Piece(stem, bare=True)
         freight_cargo.MAKERS[stem](piece)
         assert set(names) <= set(piece.broken[1]), stem
 

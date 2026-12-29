@@ -9,7 +9,7 @@ freight details so the models can be used in other games, and packed in more way
 
 - `makers/freight_cargo.py`: each thing is `prop` (the crate is the plain one) standing on y = 0, with no base and no base
   colour. **New** `fitted base` and `pallet` models for every footprint, with the same four moves.
-- `makers/freight.py`, `src/etch/solid/packs/freight.toml`, `tests/unit/test_makers_freight.py`, `README.md`,
+- `makers/freight.py`, `src/etch/solid/packs/freight.toml`, `tests/unit/test_makers_freight.py`,
   `makers/README.md`: to match.
 
 ## 2026-12-29 (Freight Shift: a corner piano)

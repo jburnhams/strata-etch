@@ -1,4 +1,4 @@
-"""Freight Shift's cargo: furniture, crates and theatre trunks, each on a fitted base that is exactly its footprint.
+"""Freight Shift's cargo: furniture, crates and theatre trunks, each a thing on its own, with bases apart.
 
 One grid square is 1 m of the game's floor. `FOOTPRINTS` lists the squares a piece fills as `(x, z)`, x to the right and z
 towards the viewer, the one it is held by first; the origin is the middle of the footprint's bounding box, on the floor.
@@ -7,7 +7,7 @@ short. How big and heavy the real ones are is strata-taxonomy's to say (`taxonom
 
 What can come loose is a node of its own, and `freight_damage.py` moves it: every piece can be `bumped`, `dropped`,
 `squashed` and `broken`. The camera is nearly overhead, so what a thing is has to show from above: the wardrobe travels on
-its back, the harp leans on a padded easel, the trunks' plates are on their lids. At rest nothing but the base's rim comes
+its back, the harp leans on a padded easel, the trunks' plates are on their lids. At rest nothing of a thing comes
 within `CLEAR` of the footprint's edge, so the rim always shows all round.
 
 Built with strata-python's `SceneBuilder`, so no Blender is needed:  uv run python makers/freight_cargo.py --out DIR
@@ -528,7 +528,9 @@ class Piece:
     loose from the cargo is a `part` of its own. A `bare` one is the thing alone, for any game: it stands on y = 0 with
     nothing under it (its maker still counts heights from the deck). `squares` makes one that is only a base."""
 
-    def __init__(self, stem: str, *, bare: bool = False, squares: tuple[tuple[int, int], ...] | None = None) -> None:
+    def __init__(
+        self, stem: str, *, bare: bool = False, lift: float = 0.0, squares: tuple[tuple[int, int], ...] | None = None
+    ) -> None:
         self.stem, self.squares = stem, squares or FOOTPRINTS[stem]
         self.scene, self.rng = SceneBuilder(), SeededRNG(sum(map(ord, stem)))
         self.scene.add_node(stem)
@@ -537,7 +539,7 @@ class Piece:
         self.scene.add_node("base", parent="whole")
         self.pivots: dict[str, Vec3] = {"whole": (0, 0, 0), "base": (0, 0, 0), "cargo": (0, DECK, 0)}
         self.scene.add_node(
-            "cargo", parent="whole", translation=(0, 0, 0) if bare else self.pivots["cargo"]
+            "cargo", parent="whole", translation=(0, lift, 0) if bare else self.pivots["cargo"]
         )  # so that it is squashed downwards
         self.here = "cargo"  # the node that `put` adds to
         self.loose: list[str] = []  # what hops when it is knocked
@@ -2743,6 +2745,8 @@ def outside(stem: str, glb: bytes) -> list[str]:
     model, wrong = gltf.Glb(glb), []
     low, high = model.bounds
     want = (-wide / 2, 0.0, -deep / 2, wide / 2, deep / 2)
+    if not base and abs(low[1]) > 0.0005:
+        wrong.append(f"stands at y = {low[1]:.4f}, not 0")
     if base and max(abs(a - b) for a, b in zip((*low, high[0], high[2]), want, strict=True)) > 0.0005:
         wrong.append(f"bounds {low} {high}, not {want}")
     points = np.concatenate([s.points for s in model.surfaces])
@@ -2773,10 +2777,16 @@ def build(file_stem: str, path: Path) -> int:
         style, shape = base
         p = Piece(style, squares=BASES[shape])
         p.base()
-        p.broken = (1.0, {"whole": lambda _: REST})  # a base does not break; the move is there so a game may ask it
+        # Only `dropped` moves a base: a knock, a weight or a break leaves it as it is. The other moves are there so a game
+        # may play any on the thing and its base alike.
+        p.broken = (1.0, {"whole": lambda _: REST})
     else:
         p = Piece(stem, bare=True)
         MAKERS[stem](p)
+        # A base hid what hung a little below the deck, or stood a little above it; alone, the thing rests on y = 0.
+        if abs(low := gltf.Glb(p.scene.to_glb()).bounds[0][1]) > 0.0005:
+            p = Piece(stem, bare=True, lift=-low)
+            MAKERS[stem](p)
     triangles = p.write(path)
     if wrong := outside(stem, path.read_bytes()):
         raise ValueError(f"{file_stem}: {'; '.join(wrong)}")  # the file is left there to be looked at
