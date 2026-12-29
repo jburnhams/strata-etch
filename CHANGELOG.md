@@ -2,6 +2,19 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-28 (foliage textures)
+
+**A foliage texture made from our own leaves.** Asked: the solid body of the maze hedge shows through; procedurally make
+a texture that matches the leaf models, by rendering very many of them on top of each other.
+
+- **new** `src/etch/generators/canopy.py`: heaps leaf models and looks down on them: a tileable colour map and normal
+  map, seeded.
+- `src/etch/solid/api.py`, `src/etch/solid/library.py`: **new** `GET /api/v1/canopy.png?leaf=name[:variant]`, from the
+  approved models, drawn once and kept.
+- `src/etch/generators/cli.py`: **new** `etch generate canopy`.
+- `web/openapi.json`, `web/src/api.generated.ts`: the route.
+- **new** `tests/unit/test_generators_canopy.py`; `README.md`.
+
 ## 2026-12-29 (Freight Shift: things and their bases apart)
 
 **Cargo is now the thing alone, and the base or pallet under it a model of its own.** Asked: separate the footprint and other

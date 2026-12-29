@@ -10,6 +10,7 @@ from typing import Any
 from strata_python.model3d.textures import generate_pbr, list_procedural_materials, render_material_swatch_glb
 from strata_python.model3d.town import TownDocument
 
+from etch.generators import canopy
 from etch.generators.building import generate_building
 from etch.generators.building_params import BUILDING_TYPES, STYLE_REGIONS, sample_building_params
 from etch.generators.curated import build_curated_pack
@@ -193,6 +194,16 @@ def _cmd_hedge_pack(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_canopy(args: argparse.Namespace) -> int:
+    cfg = canopy.Settings(size=args.size, across=args.across, layers=args.layers, light=args.light, seed=args.seed)
+    colour, relief = canopy.render([Path(f).read_bytes() for f in args.glb], cfg)
+    Path(args.out).write_bytes(colour)
+    if args.normals:
+        Path(args.normals).write_bytes(relief)
+    print(f"made {args.size} px of foliage from {len(args.glb)} model(s)")
+    return 0
+
+
 def add_commands(commands: Any) -> None:
     gen = commands.add_parser("generate", help="procedural 3D buildings, streetscape props, materials and townscapes")
     sub = gen.add_subparsers(dest="gen_cmd", required=True)
@@ -228,6 +239,17 @@ def add_commands(commands: Any) -> None:
     hp.add_argument("-o", "--out", default="", help="folder to write the GLBs to")
     hp.add_argument("--write-pack", action="store_true", help="rewrite packs/hedge.toml")
     hp.set_defaults(fn=_cmd_hedge_pack)
+
+    c = sub.add_parser("canopy", help="heap leaf models into a tileable foliage texture")
+    c.add_argument("glb", nargs="+", help="leaf model GLB files")
+    c.add_argument("--size", type=int, default=512)
+    c.add_argument("--across", type=float, default=3.0, help="how many models wide the tile is")
+    c.add_argument("--layers", type=int, default=7)
+    c.add_argument("--light", type=float, default=1.0)
+    c.add_argument("--seed", type=int, default=1)
+    c.add_argument("--normals", default="", help="optional PNG path for the normal map")
+    c.add_argument("-o", "--out", required=True)
+    c.set_defaults(fn=_cmd_canopy)
 
     m = sub.add_parser("material", help="generate a seamless pure-Python procedural PBR material swatch or maps")
     m.add_argument("name", nargs="?", default="")

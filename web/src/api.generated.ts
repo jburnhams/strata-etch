@@ -1406,6 +1406,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/canopy.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Canopy
+         * @description A tileable picture of dense foliage heaped from these approved models, or its normal map.
+         */
+        get: operations["get_canopy_api_v1_canopy_png_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/colours": {
         parameters: {
             query?: never;
@@ -8648,6 +8668,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SoundSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_canopy_api_v1_canopy_png_get: {
+        parameters: {
+            query: {
+                /** @description name, or name:variant */
+                leaf: string[];
+                normals?: boolean;
+                size?: number;
+                across?: number;
+                layers?: number;
+                light?: number;
+                seed?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
                 };
             };
             /** @description Validation Error */
