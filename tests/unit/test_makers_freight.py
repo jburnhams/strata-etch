@@ -4,6 +4,7 @@ from pathlib import Path
 
 import freight
 import freight_cargo
+import freight_damage
 import freight_depot
 import freight_lorry
 import numpy as np
@@ -14,7 +15,7 @@ from strata_python.colours import read_glb
 from strata_python.model3d.gltf import Glb
 
 from etch import db, materials
-from etch.solid import importer
+from etch.solid import importer, kit_layouts
 from etch.words import VOCABULARY
 from tests.conftest import TestTaxonomy
 
@@ -35,15 +36,87 @@ def test_the_manifest_lists_every_model_once():
     assert all(listed[e["file"]] == [p["id"] for p in e.get("parts", [])] for e in HERE)
 
 
+def _turns(squares: tuple[tuple[int, int], ...]) -> set[frozenset[tuple[int, int]]]:
+    """A footprint turned to each of its four sides, each moved back to the corner."""
+    found: set[frozenset[tuple[int, int]]] = set()
+    for _ in range(4):
+        squares = tuple((-z, x) for x, z in squares)
+        left, top = min(x for x, _ in squares), min(z for _, z in squares)
+        found.add(frozenset((x - left, z - top) for x, z in squares))
+    return found
+
+
+def test_cargo_comes_in_shapes_that_are_not_all_oblongs():
+    shapes = freight_cargo.FOOTPRINTS
+    piano, chaise = shapes["piano"], shapes["chaise-sofa"]
+    assert len(piano) == len(chaise) == 4
+    assert _turns(piano) == _turns(tuple((-x, z) for x, z in chaise))  # mirror images
+    assert _turns(piano).isdisjoint(_turns(chaise))  # which no turning makes the same
+    # One, two, three and four in a row, a corner, a corner with long arms, both Ls, a T and an S.
+    assert len({frozenset(_turns(squares)) for squares in shapes.values()}) == 10
+    for squares in shapes.values():
+        assert len(set(squares)) == len(squares)
+        assert min(x for x, _ in squares) == min(z for _, z in squares) == 0
+        joined = {squares[0]}
+        for _ in squares:
+            joined |= {(x, z) for x, z in squares if any(abs(x - a) + abs(z - b) == 1 for a, b in joined)}
+        assert joined == set(squares)  # in one piece
+
+
+def _standing(model: Glb, clip: int, seconds: float) -> np.ndarray:
+    return np.concatenate([s.points for s in model.posed(clip, seconds)])
+
+
+@pytest.mark.parametrize("stem", freight_cargo.FOOTPRINTS)
+def test_every_piece_can_come_to_grief(stem: str, tmp_path: Path):
+    """The same four moves for every piece, so a game may ask any of any. Two mend themselves and two hold the damage."""
+    path = tmp_path / f"{stem}.glb"
+    freight_cargo.build(f"freight-{stem}", path)  # which itself refuses a piece that is outside its footprint at rest
+    model = Glb(path.read_bytes())
+    rest = np.concatenate([s.points for s in model.surfaces])
+    low, high = rest.min(axis=0), rest.max(axis=0)
+    clips = {name: (i, seconds) for i, (name, seconds) in enumerate(model.clips)}
+    assert list(clips) == ["bumped", "dropped", "squashed", "broken"]
+    for name, (i, seconds) in clips.items():
+        assert 0.8 < seconds <= 2.0
+        start, end = _standing(model, i, 0), _standing(model, i, seconds)
+        held = freight_damage.HELD if name == "dropped" else 0.0
+        assert np.allclose(start, rest + np.array((0, held, 0)), atol=2e-3), name  # `dropped` starts in the hand
+        moved = float(np.abs(end - rest).max())
+        assert moved < 3e-3 if name in ("bumped", "dropped") else moved > 0.2, name
+        for share in (0.15, 0.3, 0.45, 0.6, 0.8, 1.0):
+            now = _standing(model, i, seconds * share)
+            # Bits may fly, but not so far that it is not clear whose they were.
+            strayed = max((low - now.min(axis=0))[[0, 2]].max(), (now.max(axis=0) - high)[[0, 2]].max())
+            assert strayed < 0.3, name
+
+
+def test_what_breaks_is_what_would():
+    """Each piece breaks in its own way, and what flies is a node with a name of its own."""
+    flies = {
+        "piano": ("keys-1", "lid", "music"),
+        "corner-counter": ("glass-1-1", "cake-1", "coin-1", "till-drawer"),
+        "stage-plane": ("propeller", "wing-left"),
+        "canoe": ("bow", "stern", "splinter-1"),
+        "wardrobe": ("glass-1-1", "door-1"),
+        "chaise-sofa": ("spring", "pillow-1"),
+    }
+    for stem, names in flies.items():
+        piece = freight_cargo.Piece(stem)
+        piece.base()
+        freight_cargo.MAKERS[stem](piece)
+        assert set(names) <= set(piece.broken[1]), stem
+
+
 def test_every_size_of_lorry_is_laid_out_from_pieces_that_exist():
-    sizes = freight_lorry.sizes()
+    sizes = kit_layouts.lorry_sizes()
     assert {(length, width) for length, width, _, _ in sizes} == {(n, w) for n in range(1, 5) for w in (1, 2)}
     assert {(columns, rows) for _, _, columns, rows in sizes} == {(c, r) for c in range(1, 5) for r in range(1, 4)}
     used: set[str] = set()
     for length, width, columns, rows in sizes:
-        for style in freight_lorry.BEDS:
-            for cab in freight_lorry.CABS:
-                laid = freight_lorry.lorry_layout(length, width, columns, rows, style=style, cab=cab)
+        for style in kit_layouts.BEDS:
+            for cab in kit_layouts.CABS:
+                laid = kit_layouts.lorry_layout(length, width, columns, rows, style=style, cab=cab)
                 stems = [stem for stem, _, _ in laid]
                 used |= set(stems)
                 assert len(set(laid)) == len(laid)  # no piece twice in one place
@@ -60,8 +133,8 @@ def test_every_size_of_lorry_is_laid_out_from_pieces_that_exist():
 
 
 def test_a_wide_bed_is_held_up_clear_of_the_wheels():
-    for length, width, columns, rows in freight_lorry.sizes():
-        laid = freight_lorry.lorry_layout(length, width, columns, rows)
+    for length, width, columns, rows in kit_layouts.lorry_sizes():
+        laid = kit_layouts.lorry_layout(length, width, columns, rows)
         axles = [x for stem, (x, _, _), _ in laid if "-axle-" in stem]
         arms = [x for stem, (x, _, _), _ in laid if stem.endswith("outrigger")]
         assert (len(arms) >= 2 * 2) == (rows > width)  # two a side at least, and none where nothing hangs over
@@ -71,7 +144,7 @@ def test_a_wide_bed_is_held_up_clear_of_the_wheels():
 
 
 def test_a_lorry_that_could_not_stand_is_refused():
-    lay = freight_lorry.lorry_layout
+    lay = kit_layouts.lorry_layout
     for size, why in (
         ((5, 1, 1, 1), "1 to 4 units"),
         ((3, 3, 3, 3), "1 or 2 wide"),
@@ -89,7 +162,7 @@ def test_a_lorry_that_could_not_stand_is_refused():
 
 
 def test_a_lifted_side_is_down_to_its_rim_and_any_deck_goes_with_any_sides():
-    laid = freight_lorry.lorry_layout(2, 1, 2, 2, style="stake", deck="chequer", lifted=("near",))
+    laid = kit_layouts.lorry_layout(2, 1, 2, 2, style="stake", deck="chequer", lifted=("near",))
     near = [stem for stem, (_, _, z), turn in laid if "-side-" in stem and z == 1 and turn == 0]
     assert near == ["lorry-bed-side-plain"] * 2
     assert [stem for stem, _, _ in laid].count("lorry-bed-side-stake") == 4
@@ -122,7 +195,7 @@ def test_tiles_fill_their_square_and_stay_out_of_the_cargo(tmp_path: Path):
         assert np.allclose(points[:, (0, 2)].max(axis=0), 0.5, atol=1e-4)
         assert points[:, 1].max() < 0.002
         assert points[:, 1].min() == pytest.approx(freight_lorry.UNDER, abs=1e-4)
-    for style in freight_lorry.BEDS:
+    for style in kit_layouts.BEDS:
         points = np.concatenate(list(_points(_made(f"lorry-bed-side-{style}", tmp_path)).values()))
         assert points[:, 2].min() > -0.001
         assert (points[:, 0].min(), points[:, 0].max()) == pytest.approx((-0.5, 0.5), abs=1e-3)
@@ -130,7 +203,7 @@ def test_tiles_fill_their_square_and_stay_out_of_the_cargo(tmp_path: Path):
 
 def test_a_cabs_skin_faces_outwards(tmp_path: Path):
     """Wound the wrong way it looks right in Blender, which draws both sides, and has no roof in a game."""
-    for name in freight_lorry.CABS:
+    for name in kit_layouts.CABS:
         glb = _made(f"lorry-cab-{name}-2", tmp_path)
         at, facing = _points(glb)["cream"], _points(glb, "NORMAL")["cream"]
         roof = (at[:, 1] > at[:, 1].max() - 0.03) & (abs(facing[:, 1]) > 0.8) & (abs(at[:, 2]) > 0.4)  # past the badge

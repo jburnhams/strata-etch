@@ -1,7 +1,8 @@
 """Freight Shift's flatbed lorry: a kit of small pieces, so one set of models makes every length, width and kind of bed.
 
 The surfaces, the `Model` and the drawing helpers are the van's (`freight_depot`). No piece is ever stretched: a longer
-lorry has more of them. `lorry_layout` returns the pieces of one lorry and where they go.
+lorry has more of them. `etch.solid.kit_layouts.lorry_layout`
+returns the pieces of one lorry and where they go, and Etch serves it whole at `/api/v1/kits/flatbed-lorry/model.glb`.
 
 HOW THE PIECES GO TOGETHER (metres, Y up, a unit is one game square, the cab is at -X)
 
@@ -46,7 +47,7 @@ from __future__ import annotations
 
 import math
 import sys
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
@@ -77,6 +78,8 @@ from freight_depot import (
 )
 from strata_python.model3d.builder import MeshBuilder, Vec2, Vec3
 
+from etch.solid.kit_layouts import CABS, DECKS
+
 EDGE = 0.08  # how far a side stands out from the squares
 UNDER = -0.09  # the underside of the bed, where it lies on the chassis; a wheel's top is a centimetre lower
 RAIL = (
@@ -86,7 +89,6 @@ RAIL_LOW = -0.23
 BACK = -0.18  # the back of the cab: the headboard and a gap stand between it and the load
 HEAD = 1.02  # the headboard, a little lower than the lowest cab's roof
 AXLE = ROAD + TYRE
-AXLES: dict[int, tuple[float, ...]] = {1: (0.5,), 2: (0.55,), 3: (0.6,), 4: (0.45, 1.05)}  # in from the chassis' end
 
 
 # ---- the cab ---------------------------------------------------------------------------------------------------------
@@ -109,7 +111,7 @@ class Style:
     badge: float
 
 
-CABS: dict[str, Style] = {
+STYLES: dict[str, Style] = {
     # The van's own face.
     "round": Style(
         ((BACK, -0.30, 0.0), (-1.42, -0.30, 0.16), (-1.48, 0.05, 0.2), (-1.42, 0.40, 0.12), (-1.06, 1.07, 0.22), (BACK, 1.11, 0.0)),
@@ -145,7 +147,7 @@ class _Shell(_Cab):
 
 
 def _cab(name: str, units: int) -> Maker:
-    style = CABS[name]
+    style = STYLES[name]
 
     def make(m: Model) -> None:
         cab = _Shell(style, units / 2 + 0.03)
@@ -211,7 +213,7 @@ def _badge(m: Model, cab: _Shell, x: float) -> None:
 def _screen(m: Model, cab: _Shell, style: Style, units: int) -> None:
     w = cab.half
     s0, s1 = (cab.height(y) for y in style.screen)
-    side = 0.10 if style is CABS["square"] else 0.115
+    side = 0.10 if style is STYLES["square"] else 0.115
     for z0, z1 in [(-w + side, w - side)] if units < 2 else [(-w + side, -0.025), (0.025, w - side)]:
         _sheet(m.mesh("rubber"), cab.patch(s0 - 0.02, s1 + 0.02, z0 - 0.02, z1 + 0.02, 0.003, 0.07, 10))
         _sheet(m.mesh("glass"), cab.patch(s0, s1, z0, z1, 0.007, 0.055, 10))
@@ -644,25 +646,6 @@ def _post(m: Model) -> None:
 # ---- the list --------------------------------------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class Bed:
-    """A kind of flatbed: its sides, and the deck and headboard it has unless others are asked for."""
-
-    deck: str
-    head: str
-
-
-BEDS: dict[str, Bed] = {
-    "plain": Bed("timber", "boards"),
-    "drop": Bed("ply", "panel"),
-    "stake": Bed("timber", "boards"),
-    "kerb": Bed("chequer", "bars"),
-}
-DECKS: dict[str, tuple[str, ...]] = {
-    "timber": ("lorry-bed-deck-timber", "lorry-bed-deck-timber-b", "lorry-bed-deck-timber-c"),
-    "ply": ("lorry-bed-deck-ply",),
-    "chequer": ("lorry-bed-deck-chequer",),
-}
 SIDES: dict[str, Maker] = {"plain": _side_plain, "drop": _side_drop, "stake": _side_stake, "kerb": _side_kerb}
 
 LORRY: dict[str, tuple[Maker, str]] = {
@@ -693,83 +676,6 @@ PAINTED: dict[str, tuple[str, ...]] = {
     "frame": ("bed frame",),
     "gridline": ("gridline",),
 }
-
-Placed = tuple[str, Vec3, float]
-
-
-def sizes() -> list[tuple[int, int, int, int]]:
-    """Every size there is: the chassis' length and width, and the bed's."""
-    return [
-        (length, width, columns, rows)
-        for length in range(1, 5)
-        for width in (1, 2)
-        for columns in range(1, min(4, length + 1) + 1)
-        for rows in (width, width + 1)
-    ]
-
-
-def lorry_layout(
-    length: int,
-    width: int,
-    columns: int,
-    rows: int,
-    *,
-    style: str = "plain",
-    cab: str = "round",
-    deck: str | None = None,
-    lifted: Collection[str] = (),
-) -> list[Placed]:
-    """Every piece of a lorry: its stem, where it goes, and its turn about Y in degrees.
-
-    The chassis is `length` by `width` units and the bed `columns` by `rows` squares, centred on (0, 0, 0). `style` is the
-    bed's sides (`BEDS`), `deck` another deck than the style's own. `lifted` names sides ("near", "far", "rear") that are
-    taken off, down to the rim: from above, a tall near side would hide the squares behind it."""
-    if not (1 <= length <= 4 and 1 <= width <= 2):
-        raise ValueError(f"A lorry's chassis is 1 to 4 units long and 1 or 2 wide; not {length} by {width}.")
-    if not (1 <= columns <= 4 and 1 <= rows <= 3):
-        raise ValueError(f"A lorry's bed is 1 to 4 squares long and 1 to 3 wide; not {columns} by {rows}.")
-    if rows not in (width, width + 1):
-        raise ValueError(f"A bed is as wide as its chassis or one square wider; not {rows} on {width}.")
-    if columns > length + 1:
-        raise ValueError(f"A bed is at most one square longer than its chassis; not {columns} on {length}.")
-    for asked, known in ((style, BEDS), (cab, CABS), (deck or "timber", DECKS)):
-        if asked not in known:
-            raise ValueError(f"There is no {asked!r}; there are {', '.join(known)}.")
-    if unknown := set(lifted) - {"near", "far", "rear"}:
-        raise ValueError(f"A side is near, far or rear; not {', '.join(sorted(unknown))}.")
-    front, side, edge = -columns / 2, width / 2, rows / 2
-    end = front + length
-    wheels = [end - back for back in AXLES[length]]
-    out: list[Placed] = [(f"lorry-cab-{cab}-{width}", (front, 0.0, 0.0), 0.0)]
-    out += [(f"lorry-chassis-frame-{width}", (front + i + 0.5, 0.0, 0.0), 0.0) for i in range(length)]
-    out += [(f"lorry-chassis-axle-{width}", (x, 0.0, 0.0), 0.0) for x in wheels]
-    out.append((f"lorry-chassis-tail-{width}", (end, 0.0, 0.0), 0.0))
-    for i in range(length - len(wheels)):  # the units ahead of the wheels have room for something at their sides
-        x = front + i + 0.5
-        near, far = ("tank", "box") if i % 2 == 0 else ("box", "tank")
-        out += [(f"lorry-chassis-{near}", (x, 0.0, side), 0.0), (f"lorry-chassis-{far}", (x, 0.0, -side), 180.0)]
-    if rows > width:
-        for x in _arms(front, columns, end):
-            if all(abs(x - w) > TYRE + 0.09 for w in wheels):
-                out += [("lorry-chassis-outrigger", (x, 0.0, s * side), 0.0 if s > 0 else 180.0) for s in (1, -1)]
-    cuts = DECKS[deck or BEDS[style].deck]
-    xs = [c - (columns - 1) / 2 for c in range(columns)]
-    zs = [r - (rows - 1) / 2 for r in range(rows)]
-    out += [(cuts[(c + 2 * r) % len(cuts)], (x, 0.0, z), 0.0) for c, x in enumerate(xs) for r, z in enumerate(zs)]
-    made = {s: "lorry-bed-side-" + ("plain" if s in lifted else style) for s in ("near", "far", "rear")}
-    for x in xs:
-        out += [(made["near"], (x, 0.0, edge), 0.0), (made["far"], (x, 0.0, -edge), 180.0)]
-    for z in zs:
-        out += [(made["rear"], (-front, 0.0, z), 90.0), (f"lorry-bed-head-{BEDS[style].head}", (front, 0.0, z), -90.0)]
-    out += [(f"lorry-bed-corner-{style}", (-front, 0.0, s * edge), 0.0 if s > 0 else 90.0) for s in (1, -1)]
-    out += [("lorry-bed-post", (front, 0.0, s * edge), 0.0) for s in (1, -1)]
-    return out
-
-
-def _arms(front: float, columns: int, end: float) -> list[float]:
-    """Where a wide bed is held: between its squares, and just inside each end of the chassis it is held by."""
-    inside = [min(max(front + k, front + 0.06), end - 0.06, front + columns - 0.06) for k in range(columns + 1)]
-    return sorted(set(inside))
 
 
 def finish(stem: str, wanted: Mapping[str, str]) -> dict[str, str]:

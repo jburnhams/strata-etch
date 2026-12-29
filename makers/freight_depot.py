@@ -23,7 +23,8 @@ at x = c - (C - 1) / 2, z = r - (R - 1) / 2. Nothing of the van stands on or ove
     van-roof, van-roof-emblem (x, 1.5, z) of every square           lifts off; one emblem square is enough
 
 To close the van for the drive, take away each van-wall and put a van-wall-far (or -arch) there turned 180 about Y, add the
-roof, and play the shutter's `roll`. `van_layout(C, R)` returns exactly this list, for a game or a test to follow.
+roof, and play the shutter's `roll`. `etch.solid.kit_layouts.van_layout(C, R)` returns exactly this list, and Etch serves
+the van whole at `/api/v1/kits/box-van/model.glb`.
 
 The apron keeps the van's grid, one square out: apron square (c, r) has its middle at z = R/2 + 1 + r, so its near edge is
 half a metre from the load floor. dock-edge goes at (x, 0, R/2 + 0.5) and fills the space back towards the van to
@@ -57,12 +58,11 @@ from strata_python.model3d.builder import MaterialSpec, MeshBuilder, Opening, Sc
 from strata_python.model3d.slim import slim
 from strata_python.model3d.textures import generate_pbr
 
-ROAD = -0.6  # the ground the van stands on, below the load floor
+from etch.solid.kit_layouts import HIGH, ROAD, TYRE
+
 WALL = 0.10  # how far a side stands out from the squares
-HIGH = 1.5  # the top of the walls, where the roof sits
 LOW = 0.10  # the near side: low enough to hide 4 cm of floor from a camera 20 degrees off the vertical
 WAIST = 0.40  # the paint changes here, in one line from the cab to the doors
-TYRE = 0.25
 LINE = 0.014  # half of a grid line: a square brings one half and its neighbour the other
 
 
@@ -193,6 +193,28 @@ SKINS: dict[str, Skin] = {
         more={"secondary_colour": "#966538", "normal_strength": 0.35},
     ),
     "side paint": Skin("#e9a23b", 0.42, program="plastic", size=128, more=PAINT),
+    # The cage's and the glass case's (`holders`), each part's its own, as the lorry's are.
+    "cage paint": Skin("#b3392f", 0.42, program="plastic", size=128, more=PAINT),
+    "cage bars": Skin("#4b5158", 0.45, 0.35),
+    "cage floor": Skin(
+        "#b98d5a",
+        0.8,
+        program="wood_grain",
+        tinted=False,
+        more={"secondary_colour": "#8d6539", "normal_strength": 0.4},
+    ),
+    "straw": Skin("#e5c25c", 0.9),
+    "case wood": Skin(
+        "#7b4a2d",
+        0.5,
+        program="wood_grain",
+        tinted=False,
+        more={"secondary_colour": "#54301c", "normal_strength": 0.15},
+    ),
+    "case metal": Skin("#c9a04a", 0.32, 1.0, "brass", size=128),
+    "case lining": Skin("#7d2340", 0.95, program="fabric_weave", size=128, more={"normal_strength": 0.4}, often=4),
+    "case glass": Skin("#cfe8ee", 0.06, alpha=0.14),
+    "glint": Skin("#ffffff", 0.3, alpha=0.3),
     # The signs' pictures. Each picture has a shape of its own; its colours only help.
     "gold": Skin("#f2c04e", 0.45),
     "dark": Skin("#37222b", 0.6),
@@ -1258,31 +1280,6 @@ MODELS: dict[str, tuple[Maker, str, str]] = {
     "depot-trolley": (_trolley, "tool device", "depot animated"),
     "depot-hoist": (_hoist, "tool device", "depot animated"),
 }
-
-
-def van_layout(columns: int, rows: int, *, closed: bool = False) -> list[tuple[str, Vec3, float]]:
-    """Every piece of a van with that load floor: its stem, where it goes, and its turn about Y in degrees."""
-    if not (2 <= columns <= 4 and 1 <= rows <= 3):
-        raise ValueError(f"A van's floor is 2 to 4 squares by 1 to 3; not {columns} by {rows}.")
-    xs = [c - (columns - 1) / 2 for c in range(columns)]
-    zs = [r - (rows - 1) / 2 for r in range(rows)]
-    woods = ("van-floor", "van-floor-b", "van-floor-c")
-    out: list[tuple[str, Vec3, float]] = []
-    for c, x in enumerate(xs):
-        out += [(woods[(c + 2 * r) % 3], (x, 0.0, z), 0.0) for r, z in enumerate(zs)]
-        arch = "-arch" if c == columns - 1 else ""
-        out.append((f"van-wall-far{arch or ('-blanket' if c == 0 else '')}", (x, 0.0, -rows / 2), 0.0))
-        near = (f"van-wall-far{arch}", 180.0) if closed else (f"van-wall{arch}", 0.0)
-        out.append((near[0], (x, 0.0, rows / 2), near[1]))
-        if closed:
-            badge = (c, rows // 2)
-            out += [
-                ("van-roof-emblem" if (c, r) == (columns // 2, badge[1]) else "van-roof", (x, HIGH, z), 0.0)
-                for r, z in enumerate(zs)
-            ]
-    out += [(f"van-cab-{rows}", (-columns / 2, 0.0, 0.0), 0.0), (f"van-shutter-{rows}", (columns / 2, 0.0, 0.0), 0.0)]
-    out += [("van-wheel", (xs[-1], ROAD, side * (rows / 2 + 0.01)), 0.0 if side > 0 else 180.0) for side in (1, -1)]
-    return out
 
 
 # What may be painted: a part's name, and the materials that change with it. Only those a model has are listed.

@@ -147,3 +147,31 @@ def a_walker() -> bytes:
     ]
     files["box.gltf"] = json.dumps(doc).encode()
     return gltf.pack(files["box.gltf"], files.__getitem__)
+
+
+def boxed(clips: dict[str, list[tuple[float, tuple[float, ...]]]] | None = None, **more: Any) -> bytes:
+    """A 1 m box under a node called `arm`, with moves that shift the arm."""
+    files = box()
+    doc, binary = gltf.split_glb(gltf.pack(files["box.gltf"], files.__getitem__))
+    data = bytearray(binary)
+    doc["materials"][0]["name"] = "coat"
+    doc["nodes"] = [{"mesh": 0, "name": "arm", **more.pop("node", {})}]
+    for name, keys in (clips or {}).items():
+        starts = []
+        for rows, kind in (([(t,) for t, _ in keys], "SCALAR"), ([v for _, v in keys], "VEC3")):
+            block = np.array(rows, "<f4").tobytes()
+            doc["bufferViews"].append({"buffer": 0, "byteOffset": len(data), "byteLength": len(block)})
+            data += block
+            doc["accessors"].append(
+                {"bufferView": len(doc["bufferViews"]) - 1, "componentType": 5126, "count": len(rows), "type": kind}
+            )
+            starts.append(len(doc["accessors"]) - 1)
+        doc.setdefault("animations", []).append(
+            {
+                "name": name,
+                "samplers": [{"input": starts[0], "output": starts[1]}],
+                "channels": [{"sampler": 0, "target": {"node": 0, "path": "translation"}}],
+            }
+        )
+    doc["buffers"] = [{"byteLength": len(data)}]
+    return gltf.join_glb(doc | more, bytes(data))

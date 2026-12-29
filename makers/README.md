@@ -22,13 +22,19 @@ Shared procedural 3D builders for `strata-etch` packs (`animals` and `theatre`).
   toadstool basket), still models in `src/etch/solid/packs/treats.toml`, each waiting for a person.
 - `theatre.py`: `theatre-stage.glb` (animated opening curtain clip `open`), `theatre-audience.glb` (7-viewer MST3K
   silhouette row with `idle`, `applause`, `boo` clips), `theatre-tomato.glb`, and `theatre-chair.glb`.
-- `freight*.py`: Freight Shift's depot: `freight_cargo.py` (cargo on exact footprints), `freight_depot.py` (the van, in
-  one-square pieces; its docstring says how they assemble) and `freight_marlow.py` (Marlow and the folding rule).
+- `freight*.py`: Freight Shift's depot: `freight_cargo.py` (22 pieces of cargo, each on a base that is
+  exactly its footprint: rows of one to four squares, corners, two Ls, a T and an S), `freight_damage.py` (the four moves
+  every piece of cargo has: `bumped`, `dropped`, `squashed` and `broken`), `freight_depot.py` (the van, in one-square
+  pieces; its docstring says how they assemble) and `freight_marlow.py` (Marlow and the folding rule).
   `freight_lorry.py` is a flatbed lorry as a kit of 32 pieces: three cabs, chassis 1 to 4 units long and 1 or 2 wide, beds
   from 1x1 to 4x3 squares with four kinds of side and three decks. Its docstring has the positions, the sizes that go
-  together and the parts to recolour or make of another material; `lorry_layout(...)` lists the pieces of one lorry, and
+  together and the parts to recolour or make of another material; `lorry_layout(...)` in `src/etch/solid/kit_layouts.py` lists the pieces of one lorry, and
   `finish(stem, wanted)` says what to ask Etch for each. `freight.py` gathers them all into
   `src/etch/solid/packs/freight.toml`; only Marlow needs Blender.
+- `holders.py`: a cage with a door that opens and a glass case, as pieces for any size up to 4 by 3 by 3 m, in
+  `src/etch/solid/packs/holders.toml`, each waiting for a person. Needs no Blender.
+  Etch puts these, the lorry's and the van's together at `/api/v1/kits/...` (the main README, "Kits"); where each piece
+  goes is in `src/etch/solid/kit_layouts.py`, which ships with the app as this folder does not.
 - `build.py`: Builds GLBs, validates every entry's `parts` via `recolour_glb`, and generates
   `src/etch/solid/packs/{animals,theatre}.toml` with `--write-packs`.
 
@@ -42,4 +48,5 @@ STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import animals --
 STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import theatre --folder /tmp/etch-3d-build
 STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import treats --folder /tmp/etch-3d-build
 STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import freight --folder /tmp/etch-3d-build
+STRATA_DB_LIVE=1 STRATA_DB_DATABASE=omarchy uv run etch models import holders --folder /tmp/etch-3d-build
 ```
