@@ -8,7 +8,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 - `src/etch/seeds/materials.json`: drawn oak, pine, walnut, birch, plywood and cedar each use their own generator.
 - `src/etch/textures.py`: `VERSION` 7, so kept textures and pictures are made again.
-- `uv.lock`: strata-python 1.9.9.
+- `pyproject.toml`, `uv.lock`: strata-python 1.9.9 or later, which has these generators.
 
 ## 2026-12-28 (icing look)
 
