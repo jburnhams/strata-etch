@@ -41,7 +41,7 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
          ?<parameter>=&inside=<name>[/<variant>]&colour.<part>=&material.<part>=&texture=
          (the parameters are the kit's own, as /api/v1/kits lists them; `colour.2.fur` is a part of the second thing inside)
 
-A model's file, still and export also take `detail=full`, `medium` or `low`. Every `model.glb` route also takes `?colour=red&colour.<part>=green` (`etch.colours`); stills and exports are as made.
+A model's file, still and export also take `detail=full`, `medium` or `low`. Every `model.glb` route also takes `?colour=red&colour.<part>=green` (`etch.colours`), `?normalize=true`, and `?max_texture=N` (`64..2048`, downsampling/compressing embedded textures via `strata_python.model3d.normalize`); `?texture=N` bakes procedural material textures at size `N`. Stills and exports are as made.
 With none asked for, a file is sent medium
 (it is for a web viewer), and a still or an export is made from the full model."""
 
@@ -63,6 +63,7 @@ from strata_python.model3d import looks as library_looks
 from strata_python.model3d import still as thumbs
 from strata_python.model3d.detail import Level
 from strata_python.model3d.export import Options
+from strata_python.model3d.normalize import compress_textures, normalize_glb
 from strata_python.model3d.quake2 import Kind
 
 from etch import colours, materials
@@ -127,15 +128,25 @@ def _glb(
     asked: ColourRequest,
     wanted: dict[str | None, str] | None = None,
     texture: int | None = None,
+    normalize: bool = False,
+    max_texture: int | None = None,
 ) -> Response:
-    """The model's file, painted as asked. A painted one is never kept for good: its parts can be declared again."""
+    """The model's file, painted and/or normalized as asked. A painted one is never kept for good: its parts can be declared again."""
     m = s.get_one(Model, model_id)
     path = library.web_glb_path(m.sha256, detail)
-    if not asked.asked() and not wanted and texture is None:
+    if not asked.asked() and not wanted and texture is None and not normalize and max_texture is None:
         return FileResponse(path, media_type=GLB, headers={"Cache-Control": cache})
     with open(path, "rb") as f:
-        body, key = materials.paint_model(s, m, f.read(), asked, wanted or {}, texture)
-    return Response(body, media_type=GLB, headers={"Cache-Control": BY_NAME, "X-Etch-Colours": key})
+        body = f.read()
+    headers = {"Cache-Control": cache}
+    if asked.asked() or wanted or texture is not None:
+        body, key = materials.paint_model(s, m, body, asked, wanted or {}, texture)
+        headers = {"Cache-Control": BY_NAME, "X-Etch-Colours": key}
+    if normalize:
+        body = normalize_glb(body, max_texture_size=max_texture or 512).glb
+    elif max_texture is not None:
+        body = compress_textures(body, max_texture_size=max_texture).glb
+    return Response(body, media_type=GLB, headers=headers)
 
 
 def _named_glb(
@@ -145,10 +156,12 @@ def _named_glb(
     asked: ColourRequest,
     wanted: dict[str | None, str],
     texture: int | None = None,
+    normalize: bool = False,
+    max_texture: int | None = None,
 ) -> Response:
     if asked.asked():
         model_id = colours.model_that_can(s, model_id, asked).id
-    return _glb(s, model_id, detail, BY_NAME, asked, wanted, texture)
+    return _glb(s, model_id, detail, BY_NAME, asked, wanted, texture, normalize, max_texture)
 
 
 def _still(sha256: str, look: thumbs.Look, size: int | None, detail: Level, cache: str) -> FileResponse:
@@ -532,9 +545,21 @@ def add_models(app: FastAPI) -> None:
         colour: str | None = None,
         material: str | None = None,
         texture: int | None = None,
+        normalize: bool = False,
+        max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
     ) -> Response:
         library.sha_of(s, model_id)  # a 404 before anything else
-        return _glb(s, model_id, detail, FOREVER, _asked(http, colour), _made_of(http, material), texture)
+        return _glb(
+            s,
+            model_id,
+            detail,
+            FOREVER,
+            _asked(http, colour),
+            _made_of(http, material),
+            texture,
+            normalize,
+            max_texture,
+        )
 
     @app.put("/api/models/{model_id}/parts")
     def put_model_parts(model_id: int, parts: list[Part], s: DbSession) -> list[Part]:
@@ -653,9 +678,18 @@ def add_models(app: FastAPI) -> None:
         colour: str | None = None,
         material: str | None = None,
         texture: int | None = None,
+        normalize: bool = False,
+        max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
     ) -> Response:
         return _named_glb(
-            s, library.find(s, name, variant).id, detail, _asked(http, colour), _made_of(http, material), texture
+            s,
+            library.find(s, name, variant).id,
+            detail,
+            _asked(http, colour),
+            _made_of(http, material),
+            texture,
+            normalize,
+            max_texture,
         )
 
     @app.get("/api/v1/models/{name}/still.png", response_class=FileResponse, responses=_binary(PNG))
@@ -746,9 +780,13 @@ def add_models(app: FastAPI) -> None:
         colour: str | None = None,
         material: str | None = None,
         texture: int | None = None,
+        normalize: bool = False,
+        max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
     ) -> Response:
         model_id = library.of_concept(s, concept_id, variant).id
-        return _named_glb(s, model_id, detail, _asked(http, colour), _made_of(http, material), texture)
+        return _named_glb(
+            s, model_id, detail, _asked(http, colour), _made_of(http, material), texture, normalize, max_texture
+        )
 
     @app.get("/api/v1/concepts/{concept_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_concept_still(
@@ -774,9 +812,21 @@ def add_models(app: FastAPI) -> None:
         colour: str | None = None,
         material: str | None = None,
         texture: int | None = None,
+        normalize: bool = False,
+        max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
     ) -> Response:
         library.instance(s, model_id)
-        return _glb(s, model_id, detail, FOREVER, _asked(http, colour), _made_of(http, material), texture)
+        return _glb(
+            s,
+            model_id,
+            detail,
+            FOREVER,
+            _asked(http, colour),
+            _made_of(http, material),
+            texture,
+            normalize,
+            max_texture,
+        )
 
     @app.get("/api/v1/instances/{model_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
     def get_instance_still(

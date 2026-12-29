@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-29 (On-demand GLB normalization and texture caps)
+
+**Expose `strata-python`'s two-pass GLB normalization and texture compression over HTTP and CLI.**
+
+- `src/etch/solid/api.py`: add `?normalize=true` and `?max_texture=N` (`64..2048`) to all four model `model.glb` routes (not `/api/v1/kits/{name}/model.glb`), using `BY_NAME` cache headers for transformed responses while preserving `?texture=N` procedural material baking and the un-transformed `FileResponse` fast path.
+- `src/etch/solid/cli.py`: add `--normalize` and `--max-texture` to `etch models get` (requiring `-o/--out`, rejecting values outside `64..2048`, and refusing to overwrite the stored source GLB).
+- `web/openapi.json`, `web/src/api.generated.ts`: regenerated for the new query parameters.
+- **new** `tests/unit/test_normalize_api.py`: cover `?max_texture=`, `?normalize=`, `422` bounds, `?texture=` coexistence, cache headers, and CLI flags.
+
 ## 2026-12-29 (freight models: more that can be recoloured)
 
 **Every surface worth changing on the freight models can take another colour or material.** Asked: as many as possible where appropriate, such as sofa cloth, so a game can customise them.
