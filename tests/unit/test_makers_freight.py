@@ -73,7 +73,11 @@ def test_every_piece_can_come_to_grief(stem: str, tmp_path: Path):
     freight_cargo.build(f"freight-{stem}", path)  # which itself refuses a piece that is outside its footprint at rest
     model = Glb(path.read_bytes())
     rest = np.concatenate([s.points for s in model.surfaces])
-    low, high = rest.min(axis=0), rest.max(axis=0)
+    half = np.array([(max(s[k] for s in freight_cargo.FOOTPRINTS[stem]) + 1) / 2 for k in (0, 1)])
+    low, high = (
+        np.array((-half[0], 0, -half[1])),
+        np.array((half[0], 0, half[1])),
+    )  # its squares, as the thing has no base
     clips = {name: (i, seconds) for i, (name, seconds) in enumerate(model.clips)}
     assert list(clips) == ["bumped", "dropped", "squashed", "broken"]
     for name, (i, seconds) in clips.items():
@@ -88,6 +92,18 @@ def test_every_piece_can_come_to_grief(stem: str, tmp_path: Path):
             # Bits may fly, but not so far that it is not clear whose they were.
             strayed = max((low - now.min(axis=0))[[0, 2]].max(), (now.max(axis=0) - high)[[0, 2]].max())
             assert strayed < 0.3, name
+
+
+@pytest.mark.parametrize("style", freight_cargo.STYLES)
+def test_a_base_is_a_model_of_its_own_and_fills_its_squares(style: str, tmp_path: Path):
+    for shape in freight_cargo.BASES:
+        path = tmp_path / f"{style}-{shape}.glb"
+        freight_cargo.build(f"freight-{style}-{shape}", path)  # which refuses one that is not its footprint
+        assert [name for name, _ in Glb(path.read_bytes()).clips] == ["bumped", "dropped", "squashed", "broken"]
+    # Every thing has a base of its shape to travel on.
+    assert {frozenset(f) for f in freight_cargo.FOOTPRINTS.values()} <= {
+        frozenset(f) for f in freight_cargo.BASES.values()
+    }
 
 
 def test_what_breaks_is_what_would():

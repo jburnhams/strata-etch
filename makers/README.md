@@ -22,8 +22,8 @@ Shared procedural 3D builders for `strata-etch` packs (`animals` and `theatre`).
   toadstool basket), still models in `src/etch/solid/packs/treats.toml`, each waiting for a person.
 - `theatre.py`: `theatre-stage.glb` (animated opening curtain clip `open`), `theatre-audience.glb` (7-viewer MST3K
   silhouette row with `idle`, `applause`, `boo` clips), `theatre-tomato.glb`, and `theatre-chair.glb`.
-- `freight*.py`: Freight Shift's depot: `freight_cargo.py` (22 pieces of cargo, each on a base that is
-  exactly its footprint: rows of one to four squares, corners, two Ls, a T and an S), `freight_damage.py` (the four moves
+- `freight*.py`: Freight Shift's depot: `freight_cargo.py` (22 pieces of cargo, each a thing on its own, with fitted bases and pallets apart that are
+  exactly each footprint: rows of one to four squares, corners, two Ls, a T and an S), `freight_damage.py` (the four moves
   every piece of cargo has: `bumped`, `dropped`, `squashed` and `broken`), `freight_depot.py` (the van, in one-square
   pieces; its docstring says how they assemble) and `freight_marlow.py` (Marlow and the folding rule).
   `freight_lorry.py` is a flatbed lorry as a kit of 32 pieces: three cabs, chassis 1 to 4 units long and 1 or 2 wide, beds

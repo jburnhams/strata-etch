@@ -21,8 +21,8 @@ def _marlow_entries() -> list[dict[str, Any]]:
 
 
 def _named(entry: dict[str, Any]) -> dict[str, Any]:
-    """Every name in a pack needs one plain model: the crate is Freight Shift's, and Marlow is the only pangolin."""
-    if entry["file"] == "freight-crate":
+    """Every name in a pack needs one plain model: Marlow is the only pangolin."""
+    if entry["file"] == "freight-folding-rule":  # the plain `freight shift`: what is left under it is the depot's own
         return {k: v for k, v in entry.items() if k != "variant"}
     if entry["file"] == "pangolin-standing":
         return {**{k: v for k, v in entry.items() if k != "variant"}, "name": "pangolin"}
@@ -42,5 +42,5 @@ def build_freight(file_stem: str, path: Path) -> int:
         return freight_marlow.build(file_stem, path)
     if file_stem.startswith("freight-lorry-"):
         return freight_lorry.build(file_stem, path)
-    maker = freight_cargo if file_stem.removeprefix("freight-") in freight_cargo.FOOTPRINTS else freight_depot
+    maker = freight_cargo if file_stem in {e["file"] for e in freight_cargo.ENTRIES} else freight_depot
     return maker.build(file_stem, path)

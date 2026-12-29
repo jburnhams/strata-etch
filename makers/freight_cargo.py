@@ -260,12 +260,12 @@ COLOURS: dict[str, tuple[str, ...]] = {
 
 
 def _skin(stem: str, name: str) -> Skin:
-    return OWN[stem].get(name) or SKINS[name]
+    return OWN.get(stem, {}).get(name) or SKINS[name]
 
 
 def parts_of(stem: str) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
-    for i, name in enumerate((*COLOURS[stem], "base rim")):
+    for i, name in enumerate(COLOURS.get(stem, ("base rim",))):
         skin = _skin(stem, name)
         part: dict[str, Any] = {"id": name.replace(" ", "-"), "default": skin.colour}
         if i == 0:
@@ -525,10 +525,11 @@ def boundary(squares: Sequence[tuple[int, int]]) -> list[Vec2]:
 
 class Piece:
     """One model: a root over `whole`, which holds `base` (the footprint) and `cargo` (what stands on it). What can come
-    loose from the cargo is a `part` of its own."""
+    loose from the cargo is a `part` of its own. A `bare` one is the thing alone, for any game: it stands on y = 0 with
+    nothing under it (its maker still counts heights from the deck). `squares` makes one that is only a base."""
 
-    def __init__(self, stem: str) -> None:
-        self.stem, self.squares = stem, FOOTPRINTS[stem]
+    def __init__(self, stem: str, *, bare: bool = False, squares: tuple[tuple[int, int], ...] | None = None) -> None:
+        self.stem, self.squares = stem, squares or FOOTPRINTS[stem]
         self.scene, self.rng = SceneBuilder(), SeededRNG(sum(map(ord, stem)))
         self.scene.add_node(stem)
         # Not the root: a game puts that where it likes.
@@ -536,7 +537,7 @@ class Piece:
         self.scene.add_node("base", parent="whole")
         self.pivots: dict[str, Vec3] = {"whole": (0, 0, 0), "base": (0, 0, 0), "cargo": (0, DECK, 0)}
         self.scene.add_node(
-            "cargo", parent="whole", translation=self.pivots["cargo"]
+            "cargo", parent="whole", translation=(0, 0, 0) if bare else self.pivots["cargo"]
         )  # so that it is squashed downwards
         self.here = "cargo"  # the node that `put` adds to
         self.loose: list[str] = []  # what hops when it is knocked
@@ -750,7 +751,11 @@ def piano(p: Piece) -> None:
             p.put("ink", box(0.005, 0.004, near - end, 0), (x, y + 0.859, (near + end) / 2))
         for x in (left + 0.02, right - 0.02):  # the case's sides beside the frame, and the arms beside the keys
             p.put("lacquer", box(0.04, 0.09, 0.36, 0.008), (x, y + 0.885, 0.425))
-            p.put("lacquer", box(0.10, 0.27, keys + front + 0.01, 0.016), (x * 0.965, y + 0.70, (keys - front) / 2 - SHORTER))
+            p.put(
+                "lacquer",
+                box(0.10, 0.27, keys + front + 0.01, 0.016),
+                (x * 0.965, y + 0.70, (keys - front) / 2 - SHORTER),
+            )
         p.put("gold", box(1.80, 0.02, 0.33, 0.006), (0, y + 0.855, 0.435))
         for row in range(3):
             for i in range(28):
@@ -2681,27 +2686,64 @@ MAKERS: dict[str, Callable[[Piece], None]] = {
     "parcel-fragile": parcel,
 }
 
+# The bases a thing can travel on, apart from what stands on them: one for each footprint as it lies unturned.
+BASES: dict[str, tuple[tuple[int, int], ...]] = {
+    "one": ((0, 0),),
+    "two": ROW2,
+    "three": ROW3,
+    "four": FOOTPRINTS["canoe"],
+    "corner": CORNER,
+    "corner-front": FOOTPRINTS["piano"],
+    "long-corner": FOOTPRINTS["corner-counter"],
+    "ell": FOOTPRINTS["chaise-sofa"],
+    "tee": FOOTPRINTS["stage-plane"],
+    "ess": FOOTPRINTS["curly-seat"],
+}
+STYLES = {"fitted": "fitted base", "pallet": "pallet"}  # how it is packed: the file's word, and the thing's name
+OWN["pallet"] = {"base rim": _wood("#c9a06a", "#a47d4c")}
+
+
+def _base_of(stem: str) -> tuple[str, str] | None:
+    """(style, shape) for a base's file, None for a thing's."""
+    style, _, shape = stem.partition("-")
+    return (style, shape) if style in STYLES and shape in BASES else None
+
+
 ENTRIES: list[dict[str, Any]] = [
+    # The things, under one name that says nothing of freight; the crate is the plain one.
     {
-        "name": "freight shift",
+        "name": "prop",
         "file": f"freight-{stem}",
-        "category": "transport",
-        "variant": stem,
-        "tags": "freight cargo animated",
+        "category": "home",
+        **({} if stem == "crate" else {"variant": stem}),
+        "tags": "prop animated",
         "parts": parts_of(stem),
     }
     for stem in FOOTPRINTS
+] + [
+    {
+        "name": name,
+        "file": f"freight-{style}-{shape}",
+        "category": "transport",
+        **({} if shape == "one" else {"variant": shape}),
+        "tags": "freight base animated",
+        "parts": parts_of(style),
+    }
+    for style, name in STYLES.items()
+    for shape in BASES
 ]
 
 
 def outside(stem: str, glb: bytes) -> list[str]:
-    """What is wrong with a finished piece: its base must be its footprint to the millimetre and nothing may reach past it."""
-    squares = FOOTPRINTS[stem]
+    """What is wrong with a finished piece: a base must be its footprint to the millimetre, and a thing must keep inside
+    its own, clear of where a base's rim is."""
+    base = _base_of(stem)
+    squares = BASES[base[1]] if base else FOOTPRINTS[stem]
     wide, deep = (max(s[k] for s in squares) + 1 for k in (0, 1))
     model, wrong = gltf.Glb(glb), []
     low, high = model.bounds
     want = (-wide / 2, 0.0, -deep / 2, wide / 2, deep / 2)
-    if max(abs(a - b) for a, b in zip((*low, high[0], high[2]), want, strict=True)) > 0.0005:
+    if base and max(abs(a - b) for a, b in zip((*low, high[0], high[2]), want, strict=True)) > 0.0005:
         wrong.append(f"bounds {low} {high}, not {want}")
     points = np.concatenate([s.points for s in model.surfaces])
     inside = np.zeros(len(points), dtype=bool)
@@ -2710,7 +2752,7 @@ def outside(stem: str, glb: bytes) -> list[str]:
         inside |= (np.abs(points[:, 0] - x0 - 0.5) < 0.5005) & (np.abs(points[:, 2] - z0 - 0.5) < 0.5005)
     if not inside.all():
         wrong.append(f"{int((~inside).sum())} corners outside the footprint")
-    above = points[points[:, 1] > RIM + 0.004]
+    above = points[points[:, 1] > (RIM if base else RIM - DECK) + 0.004]
     clear = np.zeros(len(above), dtype=bool)
     for dx, dz in ((-CLEAR, -CLEAR), (CLEAR, -CLEAR), (-CLEAR, CLEAR), (CLEAR, CLEAR)):
         here = np.zeros(len(above), dtype=bool)
@@ -2727,9 +2769,14 @@ def outside(stem: str, glb: bytes) -> list[str]:
 
 def build(file_stem: str, path: Path) -> int:
     stem = file_stem.removeprefix("freight-")
-    p = Piece(stem)
-    p.base()
-    MAKERS[stem](p)
+    if base := _base_of(stem):
+        style, shape = base
+        p = Piece(style, squares=BASES[shape])
+        p.base()
+        p.broken = (1.0, {"whole": lambda _: REST})  # a base does not break; the move is there so a game may ask it
+    else:
+        p = Piece(stem, bare=True)
+        MAKERS[stem](p)
     triangles = p.write(path)
     if wrong := outside(stem, path.read_bytes()):
         raise ValueError(f"{file_stem}: {'; '.join(wrong)}")  # the file is left there to be looked at
@@ -2744,7 +2791,7 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     wrong = 0
     for entry in ENTRIES:
-        if args.only and entry["variant"] not in args.only:
+        if args.only and entry["file"].removeprefix("freight-") not in args.only:
             continue
         path = args.out / f"{entry['file']}.glb"
         try:
