@@ -29,7 +29,7 @@ WORKER = Path(__file__).with_name("bake_worker.py")
 AHEAD = (128, 256, 512)
 SIZES = (*AHEAD, 1024, 2048)
 TIMEOUT = 1800  # a large bake of several parts on a CPU
-VERSION = 6  # raise when the baker's output changes, so that what is kept is baked again
+VERSION = 7  # raise when the baker's output changes, so that what is kept is baked again
 # The worker imports the module it names, so only a shader preset or built-in procedural generator may be named.
 # A preset has its own colours and sizes, in metres. `colour` repaints it in one colour, keeping its light and dark;
 # `scale` makes everything in it that many times larger.
