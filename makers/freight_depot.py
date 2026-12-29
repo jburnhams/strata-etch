@@ -1296,6 +1296,16 @@ PAINTED: dict[str, tuple[str, ...]] = {
     "dado": ("dado",),
     "frame": ("frame",),
     "hazard": ("hazard",),
+    "trim": ("aluminium",),
+    "rail": ("rail",),
+    "lining": ("lining",),
+    "chassis": ("chassis",),
+    "floor": ("floor",),
+    "brick": ("brick", "brickwork"),
+    "stone": ("stone",),
+    "wood": ("wood",),
+    "apron": ("concrete",),
+    "yard": ("asphalt",),
 }
 
 
@@ -1311,8 +1321,10 @@ def _parts(stem: str) -> list[dict[str, Any]]:
     for part, materials in PAINTED.items():
         here = [n for n in materials if scene.has_material(n)]
         if here:
-            colour = scene.material(here[0]).colour
-            out.append({"id": part, "default": colour, "any_colour": True, "materials": here})
+            entry = {"id": part, "default": scene.material(here[0]).colour, "any_colour": True, "materials": here}
+            if not SKINS[here[0]].tinted:  # its colour is in its picture: the whole of it is the patch
+                entry["swatches"] = [[0.0, 0.0, 1.0, 1.0]]
+            out.append(entry)
     if out:
         out[0]["main"] = True
     return out
