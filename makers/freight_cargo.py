@@ -1388,6 +1388,7 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", default=[])
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    wrong = 0
     for entry in ENTRIES:
         if args.only and entry["variant"] not in args.only:
             continue
@@ -1396,6 +1397,9 @@ def main() -> None:
             print(f"MADE {path.name} ({build(entry['file'], path)} tris, {path.stat().st_size // 1024} KB)")
         except ValueError as error:
             print(f"WRONG {error}")
+            wrong += 1
+    if wrong:
+        raise SystemExit(1)  # or a script would take a model that failed its checks for a good one
 
 
 if __name__ == "__main__":

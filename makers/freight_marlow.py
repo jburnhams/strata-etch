@@ -876,7 +876,9 @@ def marlow_moves(bones: Mapping[str, Any], m: Manner, hide: Part) -> dict[str, t
         turn = _turn((66 * down, 0, 0))
         head_now = moved(bones, low, "chest", at(bones, "chest"))
         local = at(bones, "chest") + turn.T @ (at_now - head_now)
-        shift = local - socket
+        # Never quite nothing: `record` keys a bone's place only when it has one, and a sample left unkeyed is filled in
+        # from its neighbours, which would drift the load before it is let down.
+        shift = local - socket + 1e-9
         low["carry.two"] = (-lean, 0, 0, shift[0], -shift[1], shift[2])
         arms = {}
         for side, sign in (("L", 1), ("R", -1)):

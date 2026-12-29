@@ -13,6 +13,8 @@ code and the existing materials.
 - **new** `makers/freight.py`, `src/etch/solid/packs/freight.toml`: the pack, each model waiting for a person.
 - `makers/build.py`, `makers/README.md`: build and import the pack.
 - **new** `tests/unit/test_makers_freight.py`; `tests/unit/test_solid_importer.py`: the new pack.
+- After review: `freight_cargo.py` run on its own exits 1 when a model fails its checks; `freight_marlow.py` keys the
+  load's socket on every sample of `lower`; `freight_depot.py` says the far wheel plays `drive` backwards.
 
 ## 2026-12-28 (icing look)
 

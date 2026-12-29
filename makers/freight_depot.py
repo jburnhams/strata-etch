@@ -34,7 +34,8 @@ Going in and out: the doorway is as wide as the floor and 1.2 m high, so what sl
 the header box. The cab's mirrors stand 0.2 m out from the floor's edge, 0.6 m up; the wheel arches fill the walls' 0.10.
 
 Moves: van-shutter-R `roll` (1.5 s, from open to shut, with a bounce; play it backwards to open), under the node
-`shutter`; van-cab-R and van-wheel `drive` (one turn of the wheels in 1 s, rolling towards -X); dispatch-button `press`
+`shutter`; van-cab-R and van-wheel `drive` (one turn of the wheels in 1 s, rolling towards -X; on the far wheel, which is turned 180,
+play it backwards, or it rolls the other way); dispatch-button `press`
 (the node `button` goes down 0.05 m and returns); depot-hoist `lower` (the node `hook` goes down 1.2 m, and `cable`
 grows after it); depot-trolley `drive`. The hoist's own 0 is the tip of its hook at rest.
 """
