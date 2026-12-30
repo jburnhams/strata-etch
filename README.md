@@ -94,7 +94,7 @@ The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Ble
 
 ### Buildings to measure
 
-`/api/v1/buildings/{name}/model.glb?width=6.4&depth=7.6&height=7.2` is an approved town building (the `buildings` pack; `&variant=town` where it has one) made again with walls exactly that size in metres, so that a room of a made-up world fits inside. `height` is to the top of the walls, with the roof above; 0 is in the middle of the walls, on the ground. Doors and windows stay their own size, and colours and materials are asked for by part as for any model. Clock towers, churches and the other fixed shapes are a 400: scale their models instead.
+`/api/v1/buildings/{name}/model.glb?width=6.4&depth=7.6&height=7.2` is an approved town building (the `buildings` pack; `&variant=town` where it has one) made again with walls that size in metres, to the centimetre, so that a room of a made-up world fits inside. `height` is to the top of the walls, with the roof above; 0 is in the middle of the walls, on the ground. Doors and windows stay their own size unless the front is too narrow for them, and colours and materials are asked for by part as for any model. Clock towers, churches and the other fixed shapes are a 400: scale their models instead.
 
 ### Kits
 

@@ -37,7 +37,7 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
 
     Buildings to measure (`solid/measured.py`)
     GET  /api/v1/buildings/{name}/model.glb?width=&depth=&height=&variant=&colour.<part>=&material.<part>=&texture=
-         an approved town building with walls that size in metres; the roof is above them, and 0 is in their middle
+         an approved town building with walls that size in metres, to the centimetre; the roof is above them, and 0 is in their middle
 
     Kits (`solid/kits.py`): things made to measure out of pieces, with others inside
     GET  /api/v1/kits                                        the kits, and what may be asked of each

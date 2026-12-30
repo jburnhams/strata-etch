@@ -8,12 +8,17 @@ import pytest
 import shelf
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from strata_python.clients.taxonomy import Material
+from strata_python.colours import read_glb
 from strata_python.model3d.gltf import Glb
 
-from etch import db
+from etch import db, materials
+from etch.generators.building import generate_building
 from etch.generators.curated import CURATED_BUILDINGS, build_curated_pack
 from etch.models import Model
 from etch.solid import importer, measured
+from etch.words import VOCABULARY
+from tests.conftest import TestTaxonomy
 
 URL = "/api/v1/buildings/{}/model.glb"
 # Sizes a town asks for: two floors under a shop window, one low floor, and four floors.
@@ -63,10 +68,13 @@ def test_the_walls_are_the_size_asked_with_0_in_their_middle(town: TestClient):
 
 @pytest.mark.parametrize(("name", "variant", "width", "depth", "height"), TOWN)
 def test_the_walls_end_at_the_height_asked(name: str, variant: str, width: float, depth: float, height: float):
-    m = measured._params(measured._preset(name, variant), width, depth, height).massing
-    top = m.foundation_height_m + m.ground_floor_height_m + (m.floors - 1) * m.upper_floor_height_m
-    assert (m.width_m, m.depth_m, m.footprint) == (width, depth, "rectangle")
-    assert top == pytest.approx(height, abs=0.011)
+    params = measured._params(measured._preset(name, variant), width, depth, height)
+    made = generate_building(params, centre_on_walls=True)
+    tops = [p.bounds_max[1] for p in made.physics_parts if p.role == "wall" and "_wall_" in p.name]
+    assert max(tops) == pytest.approx(height, abs=0.011)
+    assert (params.massing.width_m, params.massing.depth_m, params.massing.footprint) == (width, depth, "rectangle")
+    # A door above the ground has steps up to it.
+    assert (params.entrance.steps > 0) == (params.massing.foundation_height_m > 0.1)
 
 
 def test_it_keeps_the_approved_looks_and_takes_colours_and_materials(town: TestClient):
@@ -81,6 +89,25 @@ def test_it_keeps_the_approved_looks_and_takes_colours_and_materials(town: TestC
     assert "walls" in red.headers["X-Etch-Colours"]
     assert red.content != plain
     assert "chimney" in town.get(URL.format("townhouse"), params=size | {"colour.chimney": "red"}).json()["detail"]
+
+
+def test_a_part_is_made_of_the_material_asked(town: TestClient, tmp_path: Path):
+    taxonomy = TestTaxonomy()
+    taxonomy.made_of = (Material(901, "oak", "wood"), Material(902, "steel", "metal"))
+    VOCABULARY.client = taxonomy
+    looks = tmp_path / "looks.json"
+    looks.write_text(
+        '[{"name": "oak", "colour": "#b58a55", "metallic": 0, "roughness": 0.6, "recipe": "procedural:wood_grain"},'
+        ' {"name": "steel", "colour": "#b4b8bc", "metallic": 1, "roughness": 0.35}]'
+    )
+    with db.session() as s:
+        for look in materials.load(s, looks):
+            materials.set_status(s, look, "approved")
+    size = {"width": 6.4, "depth": 7.6, "height": 7.2}
+    answer = town.get(URL.format("townhouse"), params=size | {"material.roof": "steel"})
+    assert answer.status_code == 200, answer.text
+    assert "material.roof=steel" in answer.headers["X-Etch-Colours"]
+    assert "steel" in {m["name"] for m in read_glb(answer.content)[0]["materials"]}
 
 
 def test_what_cannot_be_made_says_why(town: TestClient):

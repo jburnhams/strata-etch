@@ -2,10 +2,13 @@
 as asked (`GET /api/v1/buildings/{name}/model.glb`).
 
 A world says how big each of its buildings is, and has rooms inside it. Scaling a finished model to fit would shrink its
-doors and windows with it and match one side at most, so the building is generated again from its preset instead. Only a
-preset whose own model a person has approved is made, as that is the look they agreed to."""
+doors and windows with it and match one side at most, so the building is generated again from its preset instead.
+
+What a person approved is the preset's looks, not these bytes, which nobody has seen: only a preset whose own model is
+approved is made. A change to the generator changes these buildings at once, before the pack is imported and judged again."""
 
 from functools import lru_cache
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -20,7 +23,8 @@ PACK = "buildings"
 # Their shapes are fixed, or round, so a width, a depth and a height of walls mean nothing certain.
 FIXED = ("clock_tower", "windmill", "lighthouse", "castle", "bandstand", "market_stall", "church")
 STOREY_M = 2.9  # the height of floor aimed for when there is a choice of how many
-FOUNDATIONS_M = (0.45, 0.3, 0.2, 0.0)  # the first that lets the walls come out right
+FOUNDATIONS_M = (0.45, 0.3, 0.2, 0.0)  # tried in turn when the preset's own does not let the walls come out right
+STEP_M = 0.18  # as the generator has it, which counts its steps before it is told of another foundation
 CLOSE_M = 0.011  # sizes are kept to the centimetre
 
 
@@ -38,18 +42,21 @@ def _params(preset: CuratedPreset, width: float, depth: float, height: float) ->
     """The preset with walls of that size, in as many floors as come nearest to an ordinary height. The generator raises a
     floor that its door or shop window needs higher, so what it settled on is read back and the rest shared out again."""
 
-    def sampled(**massing: float | str) -> BuildingParams:
+    def sampled(**massing: float) -> BuildingParams:
         # One rectangle: a wing would stand outside the size asked.
         sizes = {"width_m": width, "depth_m": depth, "footprint": "rectangle", **massing}
+        more: dict[str, Any] = {"massing": sizes}
+        if "foundation_height_m" in massing:
+            more["entrance"] = {"steps": round(massing["foundation_height_m"] / STEP_M)}
         return sample_building_params(
             preset.building_type,
             seed=preset.seed,
             complexity=preset.complexity,
             style_region=preset.style_region,
-            overrides={**(preset.overrides or {}), "massing": sizes},
+            overrides={**(preset.overrides or {}), **more},
         )
 
-    for foundation in FOUNDATIONS_M:
+    for foundation in (sampled().massing.foundation_height_m, *FOUNDATIONS_M):
         for floors in sorted(range(1, 6), key=lambda n: abs((height - foundation) / n - STOREY_M)):
             each = round((height - foundation) / floors, 3)
             if not 2.3 <= each <= (5.5 if floors == 1 else 4.2):
@@ -80,7 +87,8 @@ def _made(preset_file: str, width: float, depth: float, height: float) -> bytes:
 
 
 def building(db: Session, name: str, variant: str, width: float, depth: float, height: float) -> tuple[Model, bytes]:
-    """The approved model whose looks these are, and its building at that size, standing at 0 in the middle of its walls."""
+    """The approved model whose looks these are, and its building at that size, standing at 0 in the middle of its walls.
+    Sizes are to the centimetre."""
     preset = _preset(name, variant)
     model = db.scalar(
         select(Model)
