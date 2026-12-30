@@ -38,6 +38,16 @@ def test_the_longest_unused_go_first_and_a_pair_goes_together() -> None:
 
 
 @pytest.mark.usefixtures("small")
+def test_the_maps_of_a_canopy_go_together() -> None:
+    maps = [_file("canopy-ab-colour.png", 9000, 900), _file("canopy-ab-normals.png", 2000, 900)]
+    older = _file("one.glb", 8000, 900)
+
+    assert cache.trim() == 1800
+    assert not older.exists()
+    assert all(p.exists() for p in maps)
+
+
+@pytest.mark.usefixtures("small")
 def test_a_use_saves_a_file_and_new_ones_are_left() -> None:
     first, second = _file("first.png", 9000, 900), _file("second.png", 8000, 900)
     assert cache.used(str(first)) == str(first)

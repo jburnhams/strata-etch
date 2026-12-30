@@ -33,8 +33,8 @@ def used(path: str) -> str:
 
 
 def _entries() -> dict[str, tuple[float, int, list[str]]]:
-    """What can be removed, each as (last used, bytes, files). The files of one prepared scene (`<name>-scene.*`) are one
-    entry, as half a pair is no use."""
+    """What can be removed, each as (last used, bytes, files). The files of one prepared scene (`<name>-scene.*`), and the
+    two maps of one canopy, are one entry, as half a pair is no use."""
     root = settings.cache_dir()
     found: dict[str, tuple[float, int, list[str]]] = {}
     for folder, folders, files in os.walk(root):
@@ -51,7 +51,11 @@ def _entries() -> dict[str, tuple[float, int, list[str]]]:
                 stat = os.stat(path)
             except FileNotFoundError:
                 continue
-            key = os.path.join(folder, file.split("-", 1)[0]) if here == AHEAD else path
+            key = path
+            if here == AHEAD:
+                key = os.path.join(folder, file.split("-", 1)[0])
+            elif file.startswith("canopy-"):
+                key = os.path.join(folder, file.rsplit("-", 1)[0])
             last, size, paths = found.get(key, (0.0, 0, []))
             found[key] = (max(last, stat.st_mtime), size + stat.st_size, [*paths, path])
     return found
