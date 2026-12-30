@@ -149,7 +149,17 @@ def test_the_size_is_a_number_of_pixels(client: TestClient) -> None:
 
 
 def test_how_large_is_by_the_things_own_size(client: TestClient) -> None:
-    assert [shrink.side_for(m) for m in (0.1, 0.25, 0.99, 1.0, 3.0, None)] == [512, 1024, 1024, 2048, 2048, 2048]
+    assert [shrink.side_for(m) for m in (0.1, 0.25, 0.99, 1.0, 3.0, None, 0.0, -1.0, float("nan"))] == [
+        512,
+        1024,
+        1024,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+    ]
     assert client.put("/api/settings", json={"texture_size": "600"}).status_code == 200
     assert [shrink.side_for(m) for m in (0.1, 0.5, 3.0, None)] == [512, 600, 600, 600]
 
@@ -256,6 +266,10 @@ def test_the_importer_goes_by_real_metres(client: TestClient) -> None:
     # A 1.0 m panel tiled 5x5 spans 0.20 m per repeat, so it caps at 512px instead of 2048px.
     tiled_panel = _stored(_submit_and_approve(client, _quad_glb(1.0, uv_scale=5.0), name="fabric")["id"])
     assert _image_sizes(tiled_panel) == [(512, 512)]
+
+    # A degenerate zero-bounds GLB falls back to `texture_size` instead of raising ValueError.
+    zero_bounds = _stored(_submit_and_approve(client, _quad_glb(0.0), name="point")["id"])
+    assert _image_sizes(zero_bounds) == [(1024, 1024)]
 
 
 def test_a_model_over_the_megabytes_has_its_largest_pictures_halved(client: TestClient) -> None:

@@ -7,6 +7,7 @@ within `texture_mb`; each level of detail has them smaller still (`SIDES`); and 
 (`textures=`).
 A model already in the library keeps the bytes it has, as games ask for it by number and are promised the same file."""
 
+import math
 from typing import Literal
 
 from strata_python.model3d import detail, gltf
@@ -34,9 +35,13 @@ def _pictures(glb: bytes, side: int, to: TextureFormat = "webp", quality: int = 
     ).glb
 
 
+def _valid_span(across: float | None) -> float | None:
+    return across if across is not None and math.isfinite(across) and across > 0.0 else None
+
+
 def side_for(across: float | None) -> int:
     """The longest side a picture is kept at for a world-space display span of `across` metres; None uses `texture_size`."""
-    return texture_tier_for_size(across, settings.texture_size())
+    return texture_tier_for_size(_valid_span(across), settings.texture_size())
 
 
 def pictures_bytes(glb: bytes) -> int:
@@ -53,7 +58,7 @@ def kept(glb: bytes, across: float | None = None) -> bytes:
     return compress_textures(
         glb,
         max_texture_size=settings.texture_size(),
-        physical_size_m=across,
+        physical_size_m=_valid_span(across),
         max_texture_bytes=max(1, int(settings.texture_mb() * 1e6)),
         min_texture_size=settings.SMALLEST_TEXTURE,
         texture_format="webp",
