@@ -69,7 +69,7 @@ same items, for offline and static sites.
 
 ## What an app does
 
-A round says parts instead of one string:
+A round says parts instead of one string (from its declared lines, below):
 
     [ {"say": "The"}, {"thing": 812, "form": "one", "position": "middle"}, {"say": "is next to"}, ... ]
 
@@ -77,20 +77,51 @@ The fixed parts are the app's own clips; each `thing` is Etch's. If any part is 
 sentence, so a half-recorded sentence is never played. Each round template marks its own slots; nothing is guessed
 from finished text.
 
+## How Flashtap finds what to say: declared, not swept
+
+Asked (the owner, 2026-12-30): Flashtap should work out the clips it needs from the templates, not by generating vast
+numbers of rounds. Today the voice build makes rounds over seeds, choices and steps (about two million, one process per
+core before the cap) to collect what they happen to say.
+
+Each template instead **declares its speech** beside its levels:
+
+    speech = [
+        line("Which letter does {thing:one} start with?", thing=pool("first_sounds")),
+        line("The {a:one} is between the {b:one} and the {c:one}.", a=pool("scene"), b=pool("scene"), c=pool("scene")),
+        line("There are {n}.", n=numbers(1, 20)),
+        line("Look at the pictures."),
+    ]
+
+- A round is built **from** its declared lines (it picks one and fills the slots), so it cannot say something that
+  is not declared.
+- The build is then a lookup: the fixed text of each line, the values of each number, time or word slot, and for
+  things a request to Etch for the pool's concepts in that form. No rounds are generated; it takes seconds, and a
+  new picture in a pool needs no sentence work at all.
+- A slot that cannot be a separate clip (a sum, "No, 3 and 4 make 7") declares its range and is recorded whole; its
+  size is known and can be refused if too large.
+- Templates saved in the database carry the same declarations in their spec, checked when saved.
+- A small test builds a sample of rounds from every template and checks each says only declared lines, in CI, not in
+  the running app.
+- Only templates learners can reach are built, as now.
+
+This does not depend on the name clips: until Etch has them, a thing slot is recorded as whole sentences, listed
+from its pool. So it can be done first and removes the sweep on its own.
+
 ## Size
 
 About 10 clips a thing (5 forms, 2 positions): 1,000 things is about 10,000 short clips, shared by every app.
 
 ## Order of work
 
-1. **Listen first.** Make the parts for a dozen sentences with 1-3 slots and compare them with whole sentences. If
-   `middle` cannot be made to sound right, slot fewer places. Nothing else starts until this passes.
-2. Voice profile in strata-python; plural and article fields in strata-taxonomy.
-3. Etch: table, generation, review, API, bundle.
-4. Flashtap: slots in templates, players join parts, then drop the sentences that are no longer said.
+1. **Declared speech in Flashtap**, template family by family, the sweep covering the rest until none is left.
+2. **Listen first:** make the parts for a dozen sentences with 1-3 slots and compare them with whole sentences. If
+   `middle` cannot be made to sound right, slot fewer places. No name clips are built until this passes.
+3. Voice profile in strata-python; plural and article fields in strata-taxonomy.
+4. Etch: table, generation, review, API, bundle.
+5. Flashtap: thing slots play Etch's clips; drop the whole sentences no longer said.
 
 ## Open questions
 
-- Is `middle` really needed, or does one clip do for both places? Step 1 answers it.
+- Is `middle` really needed, or does one clip do for both places? Step 2 answers it.
 - Does Flashtap's word list (231 words) map onto taxonomy concepts in full? Words without a concept keep their clips
   in Flashtap until they have one.
