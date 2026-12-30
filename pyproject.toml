@@ -82,6 +82,9 @@ file = "src/etch/strata-db.toml"
 [tool.ty.environment]
 extra-paths = ["tests/utils"]
 
+[tool.uv.sources]  # until the release that has it is out: jburnhams/strata-python#478
+strata-python = { git = "https://github.com/jburnhams/strata-python", rev = "64d7360579fffa826a57e3fbec93a8841b1526f6" }
+
 [tool.uv]
 # Third-party releases must be 48 hours old before we take them (a hijacked release is usually pulled within that).
 # Our own packages are exempt. Override one only with the owner's permission: add it here with a comment saying why.
