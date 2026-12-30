@@ -190,3 +190,32 @@ def test_match_passes_over_a_thing_with_no_model_and_stops_at_the_limit(library_
     ]
     assert [m.name for m in library.match(library_db, "root", limit=1)] == ["carrot"]
     assert [m.name for m in library.match(library_db, "root", limit=5)] == ["carrot", other.name]
+
+
+def test_detail_builds_all_levels_once_on_cold_cache_and_reuses_cache(
+    library_db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[int] = []
+    real_lighten_all = library.levels.lighten_all
+
+    def spy_lighten_all(data: bytes) -> dict[library.levels.Lighter, bytes]:
+        calls.append(len(data))
+        return real_lighten_all(data)
+
+    monkeypatch.setattr(library.levels, "lighten_all", spy_lighten_all)
+    cold = library.detail(library_db, 1)
+    assert [lv.level for lv in cold.levels] == ["full", *library.levels.LEVELS]
+    assert len(calls) == 1
+    warm = library.detail(library_db, 1)
+    assert [lv.level for lv in warm.levels] == ["full", *library.levels.LEVELS]
+    assert len(calls) == 1
+
+
+def test_detail_includes_medium_level_health_findings(library_db: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        library.health,
+        "check_level",
+        lambda full, med: [library.health.Finding(check="broken medium level", severity="fail", message="lost -X")],
+    )
+    info = library.detail(library_db, 1)
+    assert any(f.check == "broken medium level" and f.severity == "fail" for f in info.health)

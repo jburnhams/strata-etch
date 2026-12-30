@@ -75,3 +75,153 @@ def test_wasted_triangles_are_warned_of_past_their_share(monkeypatch: pytest.Mon
     monkeypatch.setattr(waste, "audit", lambda _: None)
     monkeypatch.setattr(waste, "total", lambda _: Total())
     assert [f.check for f in health.wasted(b"")] == ["spare triangles", "flat or doubled"]
+
+
+def _box_glb(*, omit_minus_x: bool = False, flip_normals: bool = False) -> bytes:
+    """Unit cube made of 6 quads (12 triangles), optionally dropping the -X face or flipping normals inward."""
+    pts = [
+        (-0.5, -0.5, -0.5),
+        (0.5, -0.5, -0.5),
+        (0.5, 0.5, -0.5),
+        (-0.5, 0.5, -0.5),
+        (-0.5, -0.5, 0.5),
+        (0.5, -0.5, 0.5),
+        (0.5, 0.5, 0.5),
+        (-0.5, 0.5, 0.5),
+    ]
+    sides = [
+        ((0, 3, 2, 1), (0.0, 0.0, -1.0)),  # -Z
+        ((4, 5, 6, 7), (0.0, 0.0, 1.0)),  # +Z
+        ((0, 1, 5, 4), (0.0, -1.0, 0.0)),  # -Y
+        ((2, 3, 7, 6), (0.0, 1.0, 0.0)),  # +Y
+        ((1, 2, 6, 5), (1.0, 0.0, 0.0)),  # +X
+        ((0, 4, 7, 3), (-1.0, 0.0, 0.0)),  # -X
+    ]
+    pos_b = bytearray()
+    nrm_b = bytearray()
+    idx_b = bytearray()
+    v = 0
+    for (a, b, c, d), n in sides:
+        if omit_minus_x and n == (-1.0, 0.0, 0.0):
+            continue
+        out_n = (-n[0], -n[1], -n[2]) if flip_normals else n
+        for idx in (a, b, c, d):
+            pos_b.extend(struct.pack("<3f", *pts[idx]))
+            nrm_b.extend(struct.pack("<3f", *out_n))
+        idx_b.extend(struct.pack("<6H", v, v + 1, v + 2, v, v + 2, v + 3))
+        v += 4
+    binary = bytes(pos_b + nrm_b + idx_b)
+    doc: dict[str, object] = {
+        "asset": {"version": "2.0"},
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"name": "box", "mesh": 0}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1}, "indices": 2}]}],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": v, "type": "VEC3"},
+            {"bufferView": 1, "componentType": 5126, "count": v, "type": "VEC3"},
+            {"bufferView": 2, "componentType": 5123, "count": len(idx_b) // 2, "type": "SCALAR"},
+        ],
+        "bufferViews": [
+            {"buffer": 0, "byteOffset": 0, "byteLength": len(pos_b)},
+            {"buffer": 0, "byteOffset": len(pos_b), "byteLength": len(nrm_b)},
+            {"buffer": 0, "byteOffset": len(pos_b) + len(nrm_b), "byteLength": len(idx_b)},
+        ],
+        "buffers": [{"byteLength": len(binary)}],
+    }
+    return gltf.join_glb(doc, binary)
+
+
+def test_bloat_flags_heavy_counts_and_micro_detail(monkeypatch: pytest.MonkeyPatch) -> None:
+    box = _box_glb()
+    assert found(box) == []
+
+    # Micro-detail bloat: mock _surface_stats to mirror a 280k-tri screw part on 0.04% area.
+    monkeypatch.setattr(
+        health,
+        "_surface_stats",
+        lambda doc, binary: (12_000, 10.0, {"+X": 10.0}, [(1000, 9.996), (11_000, 0.004)]),
+    )
+    assert [(f.check, f.severity) for f in health.check(box)] == [("micro-detail bloat", "fail")]
+
+    monkeypatch.setattr(
+        health,
+        "_surface_stats",
+        lambda doc, binary: (120_000, 10.0, {"+X": 10.0}, [(120_000, 10.0)]),
+    )
+    assert [(f.check, f.severity) for f in health.check(box)] == [("many triangles", "warn")]
+
+    monkeypatch.setattr(
+        health,
+        "_surface_stats",
+        lambda doc, binary: (250_000, 10.0, {"+X": 10.0}, [(250_000, 10.0)]),
+    )
+    assert [(f.check, f.severity) for f in health.check(box)] == [("too many triangles", "fail")]
+
+
+def test_coplanar_sheets_warns_on_back_to_back_triangles() -> None:
+    # Build 55 opposing back-to-back triangle pairs sharing positions (>= COPLANAR_MIN=50).
+    pos_b = bytearray()
+    idx_b = bytearray()
+    for i in range(55):
+        x = float(i)
+        pos_b.extend(struct.pack("<3f3f3f", x, 0.0, 0.0, x + 0.5, 0.0, 0.0, x, 1.0, 0.0))
+        b = i * 3
+        idx_b.extend(struct.pack("<6H", b, b + 1, b + 2, b, b + 2, b + 1))
+    binary = bytes(pos_b + idx_b)
+    doc: dict[str, object] = {
+        "asset": {"version": "2.0"},
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"name": "sheet", "mesh": 0}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": 1}]}],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": 165, "type": "VEC3"},
+            {"bufferView": 1, "componentType": 5123, "count": 330, "type": "SCALAR"},
+        ],
+        "bufferViews": [
+            {"buffer": 0, "byteOffset": 0, "byteLength": len(pos_b)},
+            {"buffer": 0, "byteOffset": len(pos_b), "byteLength": len(idx_b)},
+        ],
+        "buffers": [{"byteLength": len(binary)}],
+    }
+    assert found(gltf.join_glb(doc, binary)) == [("pinched sheets", "warn")]
+    assert found(_box_glb()) == []
+
+
+def test_check_level_catches_missing_side_and_flipped_normals(monkeypatch: pytest.MonkeyPatch) -> None:
+    full = _box_glb()
+    assert health.check_level(full, full) == []
+    # Global area loss (<85%) when -X vanishes from a unit cube (83.3% kept).
+    missing_back = _box_glb(omit_minus_x=True)
+    res_back = health.check_level(full, missing_back)
+    assert [(f.check, f.severity) for f in res_back] == [("broken medium level", "fail")]
+    # Flipped normals in medium fail.
+    flipped = _box_glb(flip_normals=True)
+    assert [(f.check, f.severity) for f in health.check_level(full, flipped)] == [("medium inside out", "fail")]
+    # Per-side loss when global area stays >= 85% (90% total, -X lost 80%).
+    calls = iter(
+        [
+            (100, 10.0, {"+X": 1.0, "-X": 1.0, "+Y": 2.0, "-Y": 2.0, "+Z": 2.0, "-Z": 2.0}, []),
+            (80, 9.2, {"+X": 1.0, "-X": 0.2, "+Y": 2.0, "-Y": 2.0, "+Z": 2.0, "-Z": 2.0}, []),
+        ]
+    )
+    monkeypatch.setattr(health, "_surface_stats", lambda doc, binary: next(calls))
+    res_side = health.check_level(full, full)
+    assert [(f.check, f.severity) for f in res_side] == [("broken medium level", "fail")]
+    assert "-X side" in res_side[0].message
+
+
+def test_check_looks_warns_when_light_preview_is_heavier_than_medium(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from strata_python.model3d.looks import light as looks_light
+
+    box = _box_glb()
+    assert health.check_looks(box) == []
+
+    def fake_detailed(_scene: object, detail: str) -> object:
+        if detail == "light":
+            return SimpleNamespace(facts={"corners": 300}, data=b"x" * 200)
+        return SimpleNamespace(facts={"corners": 90}, data=b"x" * 80)
+
+    monkeypatch.setattr(looks_light, "detailed", fake_detailed)
+    assert [(f.check, f.severity) for f in health.check_looks(box)] == [("bloated light preview", "warn")]

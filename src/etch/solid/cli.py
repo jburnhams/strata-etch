@@ -20,6 +20,8 @@ from typing import Any, get_args
 from strata_python.client import Rejected, Unavailable
 from strata_python.clients.taxonomy import TaxonomyClient
 from strata_python.db.config import local_url, resolve_url
+from strata_python.model3d import detail as levels
+from strata_python.model3d import gltf
 from strata_python.model3d import still as thumbs
 from strata_python.model3d.export import FORMATS, Options
 from strata_python.model3d.normalize import compress_textures, normalize_glb
@@ -150,7 +152,17 @@ def cmd_check(args: argparse.Namespace) -> int:
         found = library.files(s, args.pack)
     for number, name, path in found:
         data = _read(path)
-        findings = health.check(data) + (health.wasted(data) if args.waste else [])
+        findings = health.check(data)
+        doc, _ = gltf.split_glb(data)
+        if levels.supported(doc):
+            sha = Path(path).stem
+            med_path = library._level_path(sha, "medium")  # pyright: ignore[reportPrivateUsage]
+            med_data = _read(med_path) if os.path.isfile(med_path) else levels.lighten(data, "medium")
+            findings.extend(health.check_level(data, med_data))
+        if args.waste:
+            findings.extend(health.wasted(data))
+        if args.looks:
+            findings.extend(health.check_looks(data))
         failed += any(f.severity == "fail" for f in findings)
         for f in findings:
             print(f"  #{number:<5} {name:24} {f.severity:4} {f.check}: {f.message}")
@@ -322,9 +334,10 @@ def add_commands(commands: Any) -> None:
     st.add_argument("--create-missing", action="store_true", help="create missing concepts in strata-taxonomy")
     st.add_argument("--source", default="sizes.txt", help="source label stored on seeded records")
     st.set_defaults(fn=cmd_seed_taxonomy)
-    c = sub.add_parser("check", help="look for faults: inside-out faces, movement as one block, wasted triangles")
+    c = sub.add_parser("check", help="look for faults: inside-out faces, bloat, pinched sheets, broken medium LOD")
     c.add_argument("pack", nargs="*", help="only these packs (default: every model)")
     c.add_argument("--waste", action="store_true", help="also count wasted triangles: seconds a model")
+    c.add_argument("--looks", action="store_true", help="also verify WebGPU light preview stays smaller than medium")
     c.set_defaults(fn=cmd_check)
     f = sub.add_parser("search", help="find approved models by words")
     f.add_argument("words", nargs="*")
