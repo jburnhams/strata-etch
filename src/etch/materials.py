@@ -324,7 +324,7 @@ def picture_path(of: Surfaced, size: int = SWATCH_TEXTURE_SIZE) -> str:
         "still_v": still.VERSION,
     }
     digest = hashlib.sha256(json.dumps(key_data, sort_keys=True).encode()).hexdigest()[:32]
-    return os.path.join(settings.stills(), "swatches", f"{digest}.png")
+    return os.path.join(settings.cache_dir(), "swatches", f"{digest}.png")
 
 
 def draw_swatch(of: Surfaced, size: int = SWATCH_TEXTURE_SIZE) -> str:

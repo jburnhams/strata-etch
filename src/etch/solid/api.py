@@ -70,6 +70,7 @@ from strata_python.model3d.export import Options
 from strata_python.model3d.normalize import compress_textures, normalize_glb
 from strata_python.model3d.quake2 import Kind
 
+from etch import cache as cached
 from etch import colours, materials
 from etch.generators import canopy
 from etch.models import Model
@@ -170,7 +171,7 @@ def _named_glb(
 
 def _still(sha256: str, look: thumbs.Look, size: int | None, detail: Level, cache: str) -> FileResponse:
     path = library.still_path(sha256, look, size, detail)
-    return FileResponse(path, media_type=PNG, headers={"Cache-Control": cache})
+    return FileResponse(cached.used(path), media_type=PNG, headers={"Cache-Control": cache})
 
 
 waiting: dict[int | str, dict[str, Any]] = {202: {"model": looks.Drawing}}
@@ -238,14 +239,17 @@ def _scene_file(a: looks.Ask, which: int, cache: str, detail: ahead.Detail = "me
     else:
         name = ahead.make(a, detail)
     kind = "application/json" if which == 0 else "application/octet-stream"
-    return FileResponse(ahead.path(name, ahead.FILES[which]), media_type=kind, headers={"Cache-Control": cache})
+    return FileResponse(
+        cached.used(ahead.path(name, ahead.FILES[which])), media_type=kind, headers={"Cache-Control": cache}
+    )
 
 
 def _prepared(request: Request, name: str, file: str) -> FileResponse:
     """A prepared file, gzipped for whoever takes that; the copy was made with the file."""
     if not re.fullmatch("[0-9a-f]{32}", name) or file not in ahead.FILES or not os.path.isfile(ahead.path(name, file)):
         raise KeyError("There is no such prepared file.")
-    path = ahead.path(name, file)
+    path = cached.used(ahead.path(name, file))
+    cached.used(path + ".gz")
     headers = {"Cache-Control": KEPT, "Vary": "Accept-Encoding"}
     if "gzip" in request.headers.get("accept-encoding", "") and os.path.isfile(path + ".gz"):
         path, headers["Content-Encoding"] = path + ".gz", "gzip"
@@ -411,7 +415,9 @@ def add_looks(app: FastAPI) -> None:
         if not looks.drawn(a):
             raise KeyError("That render has not been made; ask for it first.")
         name = f"model-{model_id}-{a.look}-{a.size}.png"
-        return FileResponse(looks.frame_path(a), media_type=PNG, filename=name, headers={"Cache-Control": FOREVER})
+        return FileResponse(
+            cached.used(looks.frame_path(a)), media_type=PNG, filename=name, headers={"Cache-Control": FOREVER}
+        )
 
 
 KIT_QUERY = (

@@ -1065,6 +1065,10 @@
       "title": "Author Model",
       "type": "string"
      },
+     "cache_gb": {
+      "title": "Cache Gb",
+      "type": "string"
+     },
      "default_look": {
       "title": "Default Look",
       "type": "string"
@@ -1080,6 +1084,7 @@
     },
     "required": [
      "default_look",
+     "cache_gb",
      "agent_url",
      "agent_runs_url",
      "author_model",

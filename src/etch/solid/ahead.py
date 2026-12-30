@@ -29,7 +29,7 @@ from strata_python.model3d.looks import light
 from strata_python.model3d.looks import scene as scenes_3d
 from strata_python.tasks.queue import Job, Queue, Worker
 
-from etch import materials, settings, textures
+from etch import cache, materials, settings, textures
 from etch.models import PREPARE_JOBS, MaterialLook, Model
 from etch.solid import looks
 
@@ -91,7 +91,7 @@ def key(a: looks.Ask, detail: Detail) -> str:
 
 
 def folder() -> str:
-    return os.path.join(settings.stills(), "looks", "ahead")
+    return os.path.join(settings.cache_dir(), "looks", "ahead")
 
 
 def path(name: str, file: str) -> str:
@@ -183,6 +183,8 @@ def viewed(engine: Engine, target: Target, by_name: str) -> Viewed:
         if name != wanted:
             _ask_for(jobs, target, detail, wanted)
         if name:
+            for file in FILES:
+                cache.used(path(name, file))
             urls[detail] = (f"/api/v1/looks/ahead/{name}/scene.json", f"/api/v1/looks/ahead/{name}/scene.bin")
         else:
             query = "?detail=light" if detail == "light" else ""
@@ -215,15 +217,19 @@ def _targets(db: Session) -> Iterator[Target]:
 
 
 def sweep(engine: Engine) -> int:
-    """Queue everything that is missing or made from something that has changed, then tidy. How many were out of date."""
+    """Hold the cache to its cap, queue what has changed since it was made (and, while there is room, what has not been
+    made yet), then tidy. How many were queued or already waiting."""
     jobs = queue(engine)
     jobs.prune(older_than_s=FORGET_S)
     stale = 0
+    room = cache.has_room(cache.trim())
     with Session(engine) as db:
         for target in _targets(db):
             for detail in DETAILS:
                 wanted = key(target.ask, detail)
-                if current(target, detail) != wanted:
+                made = current(target, detail)
+                # Scenes are few and every page shows them; a model not made waits to be looked at once it is full.
+                if made != wanted and (made or room or target.name.startswith("scene-")):
                     _ask_for(jobs, target, detail, wanted)
                     stale += 1
         stale += _sweep_balls(db, jobs)
@@ -267,7 +273,11 @@ def tidy(known: set[str]) -> None:
             os.unlink(one.path)
             continue
         with open(one.path, encoding="ascii") as f:
-            used.add(f.read().strip())
+            name = f.read().strip()
+        if _whole(name):
+            used.add(name)
+        else:  # removed to keep the cache to its size
+            os.unlink(one.path)
     old = time.time() - KEEP_S
     for one in os.scandir(folder()) if os.path.isdir(folder()) else ():
         if one.is_file() and one.name.split("-", 1)[0] not in used and one.stat().st_mtime < old:
