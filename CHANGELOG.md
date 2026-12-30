@@ -20,8 +20,8 @@ largest size for what comes in. Measured on eight Amazon models, 0.5 to 44 MB as
 - `src/etch/solid/api.py`, `cli.py`: `?textures=webp|jpeg|png` on the four model routes, `--textures` on `etch models get`.
 - `tests/unit/test_shrink.py` (**new**), `test_server.py`, `test_normalize_api.py`; `web/openapi.json` and the types made
   from it; `README.md`, `AGENTS.md`; strata-python 1.13.1, whose `compress_textures` can convert.
-- `web/tests/integration/LooksScreen.test.tsx`: a test ended with pictures still being asked for, and the next one could
-  count such a request as its own (it failed CI once).
+- `web/tests/integration/LooksScreen.test.tsx`: the WebGPU test looks at another scene than the one before it, whose last
+  request it could count as its own (it failed CI once).
 
 ## 2026-12-30 (NVIDIA SimReady Assets pack)
 

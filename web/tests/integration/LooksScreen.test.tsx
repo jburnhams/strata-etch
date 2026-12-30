@@ -38,8 +38,6 @@ describe('Looks', () => {
     await waitFor(() => expect(pictures()).toContain('/api/v1/scenes/shop/still.png?look=lamplit&size=1024'), { timeout: 5000 })
     expect((await screen.findAllByText('Drawing…')).length).toBeGreaterThan(0)
     expect((await screen.findAllByText(/no card/, {}, { timeout: 5000 })).length).toBeGreaterThan(0)
-    // None still waiting, or one asks again as this test ends and the next test counts it.
-    await waitFor(() => expect(screen.queryByText('Drawing…')).not.toBeInTheDocument(), { timeout: 5000 })
   })
 })
 
@@ -48,12 +46,13 @@ describe('A browser with WebGPU', () => {
     // An adapter and no device: the page chooses to draw live, and drawing fails. jsdom cannot draw, so frames
     // are checked on a real card, not here.
     Object.defineProperty(navigator, 'gpu', { configurable: true, value: { requestAdapter: () => Promise.resolve({}) } })
+    // The yard's only: the test before asks for the shop's until it ends, and its last one can arrive here.
     const stills: string[] = []
     server.events.on('request:start', ({ request }) => {
-      if (request.url.includes('still.png')) stills.push(request.url)
+      if (request.url.includes('/yard/still.png')) stills.push(request.url)
     })
     try {
-      openApp('/looks')
+      openApp('/looks?scene=yard')
       expect(await screen.findByRole('link', { name: 'Pencil' })).toBeInTheDocument()
       expect((await screen.findAllByText('No picture', {}, { timeout: 5000 })).length).toBeGreaterThan(0)
       expect(stills).toEqual([])
