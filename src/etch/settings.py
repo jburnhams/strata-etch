@@ -5,9 +5,9 @@ ETCH_DEFAULT_LOOK overrides the file (handy for tests and one-off runs).
   default_look  the look a request is answered in when it names none and that look has the picture (default: 'noto').
   cache_gb      how large the folder of drawn files (`~/.etch/cache`) may grow, in gigabytes (default: 5). Past it,
                 what has gone longest unused is removed, and made again if asked for.
-  texture_size  the longest side of a picture inside a model that comes in, in pixels (default: 2048, at most 8192). A
-                larger one is made smaller, smaller still on a thing under a metre, and all are kept as WebP; models
-                already here are left as they are (`solid/shrink.py`).
+  texture_size  the longest side of a picture inside a model that comes in, in pixels (default: 2048, at most 8192). Each
+                picture is sized by its unwrapped world-space display span (`solid/shrink.py`), capped by this setting,
+                and kept as WebP; models already here are left as they are.
   texture_mb    how much all the pictures in one such model may come to, in megabytes (default: 8). Past it the largest
                 are halved until they fit.
   agent_url     the strata-agent service that draws (for example http://127.0.0.1:8373/strata-agent); empty means drawing is off.
