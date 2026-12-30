@@ -2,6 +2,11 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30: name clips, a proposal
+
+- Asked (the owner): design Etch owning the spoken names of things, several clips per thing. `docs/name-clips.md`
+  (**new**); nothing built.
+
 ## 2026-12-30 (Bulk asset bundle and DB pool relief)
 
 **A caller can fetch up to 256 read-only binary assets in one request, and model/sound file routes no longer hold Postgres connections across disk or CPU work.** Cold loads issuing dozens of concurrent uncached asset requests previously risked exhausting the DB connection pool.
