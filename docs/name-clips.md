@@ -114,14 +114,15 @@ About 10 clips a thing (5 forms, 2 positions): 1,000 things is about 10,000 shor
 ## Order of work
 
 1. **Declared speech in Flashtap**, template family by family, the sweep covering the rest until none is left.
-2. **Listen first:** make the parts for a dozen sentences with 1-3 slots and compare them with whole sentences. If
-   `middle` cannot be made to sound right, slot fewer places. No name clips are built until this passes.
+2. Joins: Flashtap already plays sentences joined from a head and a noun; the owner finds them a little awkward but
+   fine (2026-12-30), so joins do not hold up the rest. `middle` clips and several slots in a sentence are new: listen
+   to them as the first ones are made.
 3. Voice profile in strata-python; plural and article fields in strata-taxonomy.
 4. Etch: table, generation, review, API, bundle.
 5. Flashtap: thing slots play Etch's clips; drop the whole sentences no longer said.
 
 ## Open questions
 
-- Is `middle` really needed, or does one clip do for both places? Step 2 answers it.
+- Is `middle` really needed, or does one clip do for both places?
 - Does Flashtap's word list (231 words) map onto taxonomy concepts in full? Words without a concept keep their clips
   in Flashtap until they have one.
