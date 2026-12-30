@@ -5517,6 +5517,20 @@
       "title": "Colour",
       "type": "string"
      },
+     "fabrics": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fabrics",
+      "type": "array"
+     },
+     "finishes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Finishes",
+      "type": "array"
+     },
      "height_m": {
       "anyOf": [
        {
@@ -5531,6 +5545,13 @@
      "item_id": {
       "title": "Item Id",
       "type": "string"
+     },
+     "keywords": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Keywords",
+      "type": "array"
      },
      "length_m": {
       "anyOf": [
@@ -5584,8 +5605,41 @@
       "title": "Path",
       "type": "string"
      },
+     "patterns": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Patterns",
+      "type": "array"
+     },
+     "points": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "shapes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shapes",
+      "type": "array"
+     },
+     "styles": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Styles",
+      "type": "array"
+     },
      "thing": {
       "title": "Thing",
+      "type": "string"
+     },
+     "variant": {
+      "default": "",
+      "title": "Variant",
       "type": "string"
      },
      "width_m": {
@@ -5605,10 +5659,18 @@
      "path",
      "thing",
      "category",
+     "variant",
      "name",
      "brand",
      "materials",
      "colour",
+     "fabrics",
+     "finishes",
+     "styles",
+     "patterns",
+     "shapes",
+     "keywords",
+     "points",
      "width_m",
      "height_m",
      "length_m",

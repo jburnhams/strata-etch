@@ -8,12 +8,14 @@ approved chairs would change which chair every app is given. Run again it fetche
 
 import csv
 import gzip
+import itertools
 import json
+import math
 import re
 import tarfile
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, NamedTuple, cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -31,6 +33,9 @@ PACK = "amazon-berkeley-objects"
 LISTINGS = "archives/abo-listings.tar"  # 87 MB, every product's listings
 MODELS_CSV = "3dmodels/metadata/3dmodels.csv.gz"
 BATCH = 20  # products per commit: a model is some 20 MB, and a long run that stops keeps what it has
+LOOKED_AT = Path(__file__).parent / "abo_looked_at.txt"
+SURE = 0.1  # how much better, in summed log ratios, another order of the sides must fit before it is taken
+EMAIL = re.compile(r"\S@\S+\.")  # a seller's address is no fact about a thing, and is not kept
 
 # A shop's product type, as the thing and the library category it is filed under. A type that says nothing ("HOME") is
 # not here: its products are placed by the last word of their English name that is one of these things, or left out.
@@ -82,6 +87,57 @@ _NOUNS = {thing: (thing, category) for thing, category in KINDS.values()} | {
     "wardrobe": ("wardrobe", "furniture"),
     "basket": ("basket", "household"),
 }
+
+
+class Choice(NamedTuple):
+    """What a list says a product is; empty leaves it to the listing."""
+
+    thing: str = ""
+    variant: str = ""
+    category: str = ""
+
+
+def choices(path: Path) -> dict[str, Choice]:
+    """A list of products by id, one a line: `id[,thing[,variant[,category]]]`. `#` starts a comment."""
+    out: dict[str, Choice] = {}
+    for line in path.read_text("utf-8").splitlines():
+        fields = [f.strip() for f in line.split("#")[0].split(",")]
+        if fields[0]:
+            out[fields[0]] = Choice(*fields[1:4])
+    return out
+
+
+def _has_email(value: Any) -> bool:
+    if isinstance(value, str):
+        return bool(EMAIL.search(value))
+    if isinstance(value, dict):
+        return any(map(_has_email, cast("dict[str, Any]", value).values()))
+    return isinstance(value, list) and any(map(_has_email, cast("list[Any]", value)))
+
+
+def scrubbed(listing: dict[str, Any]) -> dict[str, Any]:
+    """The listing without any text that holds an email address: one entry of a list, else the whole field."""
+    out: dict[str, Any] = {}
+    for key, value in listing.items():
+        if isinstance(value, list):
+            out[key] = [v for v in cast("list[Any]", value) if not _has_email(v)]
+        elif not _has_email(value):
+            out[key] = value
+    return out
+
+
+def standing(sides: Sequence[float | None], model: Sequence[float]) -> list[float | None]:
+    """A shop's width, height and length put in the order across, up and front to back. Which side a shop calls which
+    differs from one product to the next (a tall mirror is an inch high), and the model says how the thing stands."""
+    known = [s for s in sides if s]
+    if len(known) < 3 or min(model) <= 0:
+        return list(sides)
+
+    def misfit(order: Sequence[float]) -> float:
+        return sum(abs(math.log(said / made)) for said, made in zip(order, model, strict=True))
+
+    best = min(itertools.permutations(known), key=misfit)
+    return list(best) if misfit(best) < misfit(known) - SURE else list(known)
 
 
 class Imported(ApiModel):
@@ -137,7 +193,7 @@ def kind_of(listings: Sequence[dict[str, Any]]) -> tuple[str, str] | None:
     return None
 
 
-def products(models_csv: Path, listings_tar: Path) -> Iterator[Product]:
+def products(models_csv: Path, listings_tar: Path, named: Mapping[str, Choice] | None = None) -> Iterator[Product]:
     """Every product with a model that can be named, in the order of its id."""
     with gzip.open(models_csv, "rt", encoding="utf-8", newline="") as f:
         rows = {r["3dmodel_id"]: r for r in csv.DictReader(f)}
@@ -152,24 +208,39 @@ def products(models_csv: Path, listings_tar: Path) -> Iterator[Product]:
                 for line in lines:
                     d = json.loads(line)
                     if d.get("3dmodel_id") in rows:
-                        listed.setdefault(d["3dmodel_id"], []).append(d)
+                        listed.setdefault(d["3dmodel_id"], []).append(scrubbed(d))
     for model_id in sorted(listed):
-        listings = listed[model_id]
-        if (found := kind_of(listings)) is None:
+        # An English listing first: the facts read from one listing are then in English.
+        listings = sorted(listed[model_id], key=lambda d: not _texts([d], "item_name", english_only=True))
+        choice = (named or {}).get(model_id, Choice())
+        said = kind_of(listings)
+        thing = choice.thing or (said[0] if said else "")
+        category = choice.category or (said[1] if said else "")
+        if not thing or not category:
             continue
         row = rows[model_id]
+        sides = [_measure(listings, "item_dimensions", side) for side in ("width", "height", "length")]
+        across, up, deep = standing(sides, [float(row.get(f"extent_{axis}") or 0) for axis in "xyz"])
         yield Product(
             item_id=model_id,
             path=row["path"],
-            thing=found[0],
-            category=found[1],
+            thing=thing,
+            variant=choice.variant,
+            category=category,
             name=next(iter(_texts(listings, "item_name")), model_id),
             brand=next(iter(_texts(listings, "brand")), ""),
             materials=_texts(listings[:1], "material"),
             colour=next(iter(_texts(listings, "color")), ""),
-            width_m=_measure(listings, "item_dimensions", "width"),
-            height_m=_measure(listings, "item_dimensions", "height"),
-            length_m=_measure(listings, "item_dimensions", "length"),
+            fabrics=_texts(listings[:1], "fabric_type"),
+            finishes=_texts(listings[:1], "finish_type"),
+            styles=_texts(listings[:1], "style"),
+            patterns=_texts(listings[:1], "pattern"),
+            shapes=_texts(listings[:1], "item_shape"),
+            keywords=_texts(listings[:1], "item_keywords"),
+            points=_texts(listings[:1], "bullet_point", english_only=True),
+            width_m=across,
+            height_m=up,
+            length_m=deep,
             mass_kg=_measure(listings, "item_weight"),
             listings=listings,
             model_facts={k: v for k, v in row.items() if k not in ("3dmodel_id", "path")},
@@ -236,7 +307,7 @@ def load(db: Session, found: Sequence[Product], read: Callable[[str], bytes], *,
                     name=p.thing,
                     file=p.item_id,
                     category=p.category,
-                    variant=p.item_id.lower(),
+                    variant=p.variant or p.item_id.lower(),
                     source=f"{BASE}/3dmodels/original/{p.path}",
                 )
                 for p in batch.values()

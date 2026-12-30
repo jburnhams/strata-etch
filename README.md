@@ -120,7 +120,7 @@ Materials with a surface are baked onto the model's own shape, so no tile repeat
 
 In the web app they are under **Models** (`/models`): search, look round one in 3D, play with it under Physics, approve it, and compare the models of one thing.
 
-`uv run etch models import-abo --per-thing 5` brings in real products from [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html) ((c) Amazon.com, CC BY 4.0): each full model with its listings (`product` on the model's detail), waiting for a person unless `--approve`. A model is about 20 MB and all of them about 155 GB; `--dry-run` counts.
+`uv run etch models import-abo --per-thing 5` brings in real products from [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html) ((c) Amazon.com, CC BY 4.0): each full model with its listings (`product` on the model's detail), waiting for a person unless `--approve`. `--looked-at` takes only the 104 that were looked at one at a time. A model is about 20 MB and all of them about 155 GB; `--dry-run` counts.
 
 ## Looks
 

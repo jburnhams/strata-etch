@@ -14,7 +14,10 @@ their data. 7,953 products have a model (glTF, metres, CC BY 4.0), about 155 GB 
 - `src/etch/solid/library.py`, `web/openapi.json`, `web/src/api.generated.ts`, `web/src/mocks/models/fixtures.ts`:
   `product` on a model's detail.
 - **new** `tests/unit/test_solid_abo.py`.
-- Not done: the catalogue photographs and turntable images, and the part labels; the web app does not show `product` yet.
+- **new** `src/etch/solid/abo_looked_at.txt` (`--looked-at`, or `--ids FILE`): 104 models each looked at. `NOTICE` credits.
+- A shop's width, height and length are put in the order that fits the model; listing text holding an email address is left out.
+- `web/src/screens/ModelScreen.tsx`: **The real one** on a model's page, with its mock, story, test and baselines.
+- Not done: the catalogue photographs and turntable images, and the part labels.
 
 ## 2026-12-30 (Buildings made to measure)
 

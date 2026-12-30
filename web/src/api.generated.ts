@@ -4570,10 +4570,16 @@ export interface components {
             category: string;
             /** Colour */
             colour: string;
+            /** Fabrics */
+            fabrics: string[];
+            /** Finishes */
+            finishes: string[];
             /** Height M */
             height_m: number | null;
             /** Item Id */
             item_id: string;
+            /** Keywords */
+            keywords: string[];
             /** Length M */
             length_m: number | null;
             /** Listings */
@@ -4592,8 +4598,21 @@ export interface components {
             name: string;
             /** Path */
             path: string;
+            /** Patterns */
+            patterns: string[];
+            /** Points */
+            points: string[];
+            /** Shapes */
+            shapes: string[];
+            /** Styles */
+            styles: string[];
             /** Thing */
             thing: string;
+            /**
+             * Variant
+             * @default
+             */
+            variant: string;
             /** Width M */
             width_m: number | null;
         };

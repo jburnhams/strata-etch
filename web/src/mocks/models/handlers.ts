@@ -184,3 +184,35 @@ export const glbGone = http.get(at(paths.glb), () => refused('The file of this m
 export const decisionFails = http.post(at(paths.decision), down)
 
 /** A server installed from a wheel (no source commit) whose home folder's disk could not be read. */
+
+/** The cushion as a model of a real product, with what its shop says of it. */
+export const productOf = (told: Partial<NonNullable<ModelDetail['product']>> = {}) =>
+  http.get(at(paths.model), () => {
+    const product: ModelDetail['product'] = {
+      item_id: 'B000000001',
+      path: '1/B000000001.glb',
+      thing: 'pillow',
+      variant: '',
+      category: 'home',
+      name: 'Velvet cushion with a hidden zip, 45 cm, blue',
+      brand: 'A Brand',
+      materials: ['Velvet', 'Feathers'],
+      colour: 'Blue',
+      fabrics: [],
+      finishes: [],
+      styles: ['Modern'],
+      patterns: [],
+      shapes: ['Square'],
+      keywords: ['cushion', 'throw pillow'],
+      points: ['The cover comes off to be washed.', 'Filled with feathers.'],
+      width_m: 0.45,
+      height_m: 0.45,
+      length_m: 0.15,
+      mass_kg: 0.64,
+      listings: [],
+      model_facts: {},
+      ...told,
+    }
+    return HttpResponse.json({ ...library[2], real_size: true, product })
+  })
+export const ofAProduct = productOf()

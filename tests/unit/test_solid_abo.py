@@ -76,3 +76,23 @@ def test_a_model_waits_for_a_person_and_keeps_its_listings(client: TestClient, t
     assert detail["licence"] == "CC-BY-4.0"
     assert detail["product"]["name"] == "Oak Chair"
     assert [d.get("country") for d in detail["product"]["listings"]] == [None, "DE"]
+
+
+def test_the_sides_are_put_as_the_model_stands():
+    assert abo.standing([0.6, 0.03, 1.5], [0.6, 1.5, 0.03]) == [0.6, 1.5, 0.03]
+    assert abo.standing([0.5, 0.9, 0.6], [0.5, 0.9, 0.6]) == [0.5, 0.9, 0.6]
+    assert abo.standing([None, 0.9, 0.6], [0.5, 0.9, 0.6]) == [None, 0.9, 0.6]
+
+
+def test_a_list_names_what_it_chooses(tmp_path: Path):
+    listed = tmp_path / "ids.txt"
+    listed.write_text("# chosen\nB003,sculpture,small,household\n", encoding="utf-8")
+    named = abo.choices(listed)
+    [gift] = [p for p in abo.products(*dataset(tmp_path), named) if p.item_id in named]
+    assert (gift.thing, gift.variant, gift.category) == ("sculpture", "small", "household")
+    assert len(abo.choices(abo.LOOKED_AT)) == 104
+
+
+def test_no_email_address_is_kept():
+    listing = {"bullet_point": [{"value": "ask a@shop.example"}, {"value": "oak"}], "note": "b@c.de", "id": "1"}
+    assert abo.scrubbed(listing) == {"bullet_point": [{"value": "oak"}], "id": "1"}

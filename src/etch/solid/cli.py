@@ -59,9 +59,11 @@ def cmd_import(args: argparse.Namespace) -> int:
 
 def cmd_import_abo(args: argparse.Namespace) -> int:
     folder = Path(args.data) if args.data else abo.cache()
-    found = abo.chosen(
-        abo.products(*abo.metadata(folder)), things=args.thing or (), per_thing=args.per_thing, limit=args.limit
-    )
+    ids = abo.LOOKED_AT if args.looked_at else Path(args.ids) if args.ids else None
+    named = abo.choices(ids) if ids else None
+    every = abo.products(*abo.metadata(folder), named)
+    listed = (p for p in every if named is None or p.item_id in named)
+    found = abo.chosen(listed, things=args.thing or (), per_thing=args.per_thing, limit=args.limit)
     if args.dry_run:
         for thing, n in Counter(p.thing for p in found).most_common():
             print(f"{thing}: {n}")
@@ -286,6 +288,9 @@ def add_commands(commands: Any) -> None:
     b.add_argument("--thing", action="append", help="only this thing (chair, sofa ...); may be given again")
     b.add_argument("--per-thing", type=int, default=0, help="at most this many of each thing")
     b.add_argument("--limit", type=int, default=0, help="at most this many in all (a model is about 20 MB)")
+    only = b.add_mutually_exclusive_group()
+    only.add_argument("--ids", help="only these: a file of `id[,thing[,variant[,category]]]` lines")
+    only.add_argument("--looked-at", action="store_true", help="only the models looked at one at a time")
     b.add_argument("--approve", action="store_true", help="serve them at once instead of waiting for a person")
     b.add_argument("--data", help="folder for the dataset's metadata (default: in Etch's home)")
     b.add_argument("--dry-run", action="store_true", help="count what would be brought in")

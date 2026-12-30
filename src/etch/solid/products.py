@@ -3,6 +3,7 @@ without the importer, which needs the library."""
 
 from typing import Any
 
+from pydantic import Field
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
@@ -16,11 +17,21 @@ class Product(ApiModel):
     path: str  # under 3dmodels/original/
     thing: str
     category: str
+    variant: str = ""  # what a list chose to call this one of its thing
     name: str  # its English name, else its first
     brand: str
     materials: list[str]
     colour: str
-    width_m: float | None  # as the listing says (inches and pounds converted); the model's own size is measured
+    fabrics: list[str] = Field(default_factory=list[str])
+    finishes: list[str] = Field(default_factory=list[str])
+    styles: list[str] = Field(default_factory=list[str])
+    patterns: list[str] = Field(default_factory=list[str])
+    shapes: list[str] = Field(default_factory=list[str])
+    keywords: list[str] = Field(default_factory=list[str])
+    points: list[str] = Field(default_factory=list[str])  # what the shop says is good about it, a sentence each
+    # As it stands: across, up, front to back. A shop names its sides in any order, so these are put in the order that
+    # fits the model (inches and pounds converted); the model's own size is measured apart.
+    width_m: float | None
     height_m: float | None
     length_m: float | None
     mass_kg: float | None

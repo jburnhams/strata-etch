@@ -1,3 +1,10 @@
 Third-party material used or ported (see docs/progress.md for context):
 
+3D models, and what is said of the products they are of (`etch models import-abo`, src/etch/solid/abo_looked_at.txt):
+Amazon Berkeley Objects (https://amazon-berkeley-objects.s3.amazonaws.com/index.html), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Models and data: Amazon.com. Data set, archives and benchmarks: Matthieu
+Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora (Amazon.com), Jasmine Collins and Jitendra Malik (UC Berkeley).
+Changed here: the models are kept as published; listing text holding an email address is left out, and sizes are also
+given in metres and weights in kilograms, the sides in the order that fits the model.
+
 Structure, build configuration, test harness and conventions extracted from strata-360 and strata-stills.
