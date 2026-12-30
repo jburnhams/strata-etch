@@ -571,7 +571,7 @@ def add_models(app: FastAPI) -> None:
 
     @app.get("/api/models/{model_id}")
     def get_model(model_id: int, s: DbSession) -> library.ModelDetail:
-        return library.detail(s, model_id)
+        return library.described(s, library.detail(s, model_id))
 
     @app.get("/api/models/{model_id}/model.glb", response_class=FileResponse, responses=_binary(GLB))
     def get_model_glb(
@@ -674,7 +674,7 @@ def add_models(app: FastAPI) -> None:
 
     @app.post("/api/models/{model_id}/decision")
     def post_decision(model_id: int, b: ModelDecisionIn, s: DbSession) -> library.ModelDetail:
-        return library.decide(s, model_id, b.action, b.note)
+        return library.described(s, library.decide(s, model_id, b.action, b.note))
 
     @app.get("/api/models/{model_id}/export", response_class=Response, responses=_binary(ZIP))
     def get_export(
@@ -705,7 +705,7 @@ def add_models(app: FastAPI) -> None:
 
     @app.get("/api/v1/models/{name}/meta")
     def get_named(name: str, s: DbSession, variant: str = "") -> library.ModelDetail:
-        return library.find(s, name, variant)
+        return library.described(s, library.find(s, name, variant))
 
     @app.get("/api/v1/models/{name}/model.glb", response_class=FileResponse, responses=_binary(GLB))
     def get_named_file(
@@ -809,7 +809,7 @@ def add_models(app: FastAPI) -> None:
 
     @app.get("/api/v1/concepts/{concept_id}/model/meta")
     def get_model_concept_meta(concept_id: int, s: DbSession, variant: str = "") -> library.ModelDetail:
-        return library.of_concept(s, concept_id, variant)
+        return library.described(s, library.of_concept(s, concept_id, variant))
 
     @app.get("/api/v1/concepts/{concept_id}/model.glb", response_class=FileResponse, responses=_binary(GLB))
     def get_concept_file(
@@ -851,7 +851,7 @@ def add_models(app: FastAPI) -> None:
 
     @app.get("/api/v1/instances/{model_id}/model/meta")
     def get_model_instance_meta(model_id: int, s: DbSession) -> library.ModelDetail:
-        return library.instance(s, model_id)
+        return library.described(s, library.instance(s, model_id))
 
     @app.get("/api/v1/instances/{model_id}/model.glb", response_class=FileResponse, responses=_binary(GLB))
     def get_instance_file(

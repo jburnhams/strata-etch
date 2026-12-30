@@ -3488,6 +3488,16 @@
       "title": "Preferred",
       "type": "boolean"
      },
+     "product": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Product"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "real_size": {
       "title": "Real Size",
       "type": "boolean"
@@ -3576,7 +3586,8 @@
      "sounds",
      "levels",
      "health",
-     "parts"
+     "parts",
+     "product"
     ],
     "title": "ModelDetail",
     "type": "object"
@@ -5504,6 +5515,185 @@
      "items"
     ],
     "title": "PlacesOut",
+    "type": "object"
+   },
+   "Product": {
+    "description": "One product: its model's file and everything the dataset says of it.",
+    "properties": {
+     "brand": {
+      "title": "Brand",
+      "type": "string"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "colour": {
+      "title": "Colour",
+      "type": "string"
+     },
+     "fabrics": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fabrics",
+      "type": "array"
+     },
+     "finishes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Finishes",
+      "type": "array"
+     },
+     "height_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Height M"
+     },
+     "item_id": {
+      "title": "Item Id",
+      "type": "string"
+     },
+     "keywords": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Keywords",
+      "type": "array"
+     },
+     "length_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Length M"
+     },
+     "listings": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Listings",
+      "type": "array"
+     },
+     "mass_kg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mass Kg"
+     },
+     "materials": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "model_facts": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Model Facts",
+      "type": "object"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "path": {
+      "title": "Path",
+      "type": "string"
+     },
+     "patterns": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Patterns",
+      "type": "array"
+     },
+     "points": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "shapes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shapes",
+      "type": "array"
+     },
+     "styles": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Styles",
+      "type": "array"
+     },
+     "thing": {
+      "title": "Thing",
+      "type": "string"
+     },
+     "variant": {
+      "default": "",
+      "title": "Variant",
+      "type": "string"
+     },
+     "width_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Width M"
+     }
+    },
+    "required": [
+     "item_id",
+     "path",
+     "thing",
+     "category",
+     "variant",
+     "name",
+     "brand",
+     "materials",
+     "colour",
+     "fabrics",
+     "finishes",
+     "styles",
+     "patterns",
+     "shapes",
+     "keywords",
+     "points",
+     "width_m",
+     "height_m",
+     "length_m",
+     "mass_kg",
+     "listings",
+     "model_facts"
+    ],
+    "title": "Product",
     "type": "object"
    },
    "Progress": {

@@ -214,6 +214,16 @@ class Model(Asset, kw_only=True):
     legacy_id: Mapped[int | None] = mapped_column(Integer, default=None, nullable=True)
 
 
+class ModelProduct(Base):
+    """What a model is a real product's: the dataset's facts and every listing of it (`solid/abo.py`)."""
+
+    __tablename__ = "model_products"
+
+    asset_id: Mapped[int] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"), primary_key=True)
+    source: Mapped[str] = mapped_column(String(20))
+    data: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
 class Pack(Base):
     """A set of models published together, at the revision last imported."""
 
