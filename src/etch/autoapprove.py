@@ -54,10 +54,15 @@ def why_passes(drawing: str, tags: Tags) -> str:
 
 
 def moving_parts(db: Session, *, only: int | None = None, apply: bool = True) -> list[Passed]:
-    """Approve the waiting sets that pass (the newest of each picture; just the set `only`). With `apply` false, only
-    say which would."""
+    """Approve the waiting sets that pass (the newest of each picture; just the set `only`), where no other set of the
+    picture has been approved or rejected: a person has had a say there. With `apply` false, only say which would."""
     newest = select(func.max(PartTags.id)).group_by(PartTags.asset_id)
-    query = select(PartTags).where(PartTags.id.in_(newest), PartTags.status == "candidate").order_by(PartTags.id)
+    decided = select(PartTags.asset_id).where(PartTags.status != "candidate")
+    query = (
+        select(PartTags)
+        .where(PartTags.id.in_(newest), PartTags.status == "candidate", PartTags.asset_id.not_in(decided))
+        .order_by(PartTags.id)
+    )
     if only is not None:
         query = query.where(PartTags.id == only)
     passed: list[Passed] = []
@@ -78,11 +83,11 @@ def _draws(svg: str) -> bool:
     return Image.open(io.BytesIO(bytes(png))).convert("RGBA").getchannel("A").getbbox() is not None
 
 
-def _picture_passes(db: Session, picture: Picture) -> str:
+def _picture_passes(db: Session, picture: Picture, apply: bool) -> str:
     if not _draws(picture.svg):
         return ""
     check = picmatch.kept(db, picture.id)
-    if check is None and picmatch.built(db):
+    if check is None and apply and picmatch.built(db):  # building and checking both write
         picmatch.build(db)
         picmatch.check(db, picture.id)
         check = picmatch.kept(db, picture.id)
@@ -91,7 +96,7 @@ def _picture_passes(db: Session, picture: Picture) -> str:
     return f"first for its concept; draws, and the library check says {check.verdict}"
 
 
-def _model_passes(db: Session, model: Model) -> str:
+def _model_passes(db: Session, model: Model, apply: bool) -> str:
     data = Path(solid.glb_path(model.sha256)).read_bytes()
     doc, binary = health.gltf.split_glb(data)
     return "" if health.inside_out(doc, binary) else "first for its concept; no surface is inside out"
@@ -100,7 +105,7 @@ def _model_passes(db: Session, model: Model) -> str:
 def _new_assets[A: (Picture, Model)](
     db: Session,
     table: type[A],
-    passes: Callable[[Session, A], str],
+    passes: Callable[[Session, A, bool], str],
     approve: Callable[[Session, int], object],
     apply: bool,
 ) -> list[Passed]:
@@ -114,7 +119,7 @@ def _new_assets[A: (Picture, Model)](
         if concept in held:
             continue
         try:
-            why = passes(db, row)
+            why = passes(db, row, apply)
             if not why:
                 continue
             if apply:
@@ -138,13 +143,13 @@ def material_looks(db: Session, *, apply: bool = True) -> list[Passed]:
         found, concept, of = row.id, row.concept_id, materials.surfaced(row)
         if concept in held or not materials.can_draw(of):
             continue
-        db.commit()  # a bake takes long enough for Postgres to drop a connection idle in a transaction
-        try:
-            materials.draw_swatch(of)
-        except Exception:
-            log.warning("could not draw material look %s", found, exc_info=True)
-            continue
-        if apply:
+        if apply:  # drawing the sample writes its file, so a dry run takes a look that can be drawn as one that will
+            db.commit()  # a bake takes long enough for Postgres to drop a connection idle in a transaction
+            try:
+                materials.draw_swatch(of)
+            except Exception:
+                log.warning("could not draw material look %s", found, exc_info=True)
+                continue
             materials.set_status(db, found, "approved")
         held.add(concept)
         passed.append(Passed(kind="material", id=found, why="first look for its material; its sample draws"))
@@ -152,7 +157,8 @@ def material_looks(db: Session, *, apply: bool = True) -> list[Passed]:
 
 
 def sweep(db: Session, *, apply: bool = True) -> list[Passed]:
-    """Approve everything waiting that passes. With `apply` false, only say what would be."""
+    """Approve everything waiting that passes. With `apply` false, only say what would be, writing nothing: a picture
+    with no library check yet is left out, and a material's sample is not drawn."""
     return [
         *_new_assets(db, Picture, _picture_passes, lambda s, i: PICTURES.approve(s, i, "passed checks", ACTOR), apply),
         *_new_assets(db, Model, _model_passes, lambda s, i: solid.MODELS.approve(s, i, "passed checks", ACTOR), apply),

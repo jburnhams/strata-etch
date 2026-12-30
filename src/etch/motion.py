@@ -28,7 +28,7 @@ def _transform(part: Part, phase: int) -> str:
         scale = 1.0 if phase > 0 else 0.5
         return f"translate({part.travel[0] * scale:g} {part.travel[1] * scale:g})"
     low, high = part.limits or (-10.0, 10.0)
-    return f"rotate({(high if phase > 0 else low) / 1:g} {x:g} {y:g})"
+    return f"rotate({(high if phase > 0 else low):g} {x:g} {y:g})"
 
 
 def posed(drawing: str, tags: Tags, phase: int) -> str:

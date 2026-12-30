@@ -10,8 +10,8 @@ from pathlib import Path
 
 from sqlalchemy import func, select
 
+from etch import autoapprove, motion
 from etch import db as records
-from etch import motion
 from etch.models import PartTags, Picture
 from etch.tags import Tags
 
@@ -42,7 +42,9 @@ def main(data: Path) -> None:
     with records.session() as db:
         newest = select(func.max(PartTags.id)).group_by(PartTags.asset_id)
         decided = PartTags.status.in_(("approved", "rejected"))
-        for row in db.scalars(select(PartTags).where(PartTags.id.in_(newest), decided).order_by(PartTags.id)):
+        people = ~PartTags.note.startswith(autoapprove.PREFIX)  # the checks' own approvals are not ground truth
+        query = select(PartTags).where(PartTags.id.in_(newest), decided, people).order_by(PartTags.id)
+        for row in db.scalars(query):
             tags = Tags.model_validate(row.tags)
             if not motion.moving(tags):
                 continue

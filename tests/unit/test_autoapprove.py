@@ -1,7 +1,16 @@
-from sqlalchemy import select
+import io
+from pathlib import Path
+from types import SimpleNamespace
 
-from etch import autoapprove, db, importer, motion
-from etch.models import Look, Picture, PictureCheck
+import pytest
+from PIL import Image
+from sqlalchemy import select
+from strata_python.model3d.builder import MaterialSpec, SceneBuilder
+
+from etch import autoapprove, cli, db, importer, motion, tags, verdicts
+from etch.models import Look, MaterialLook, PartTags, Picture, PictureCheck, PictureDecision
+from etch.solid import health
+from etch.solid import library as solid
 from etch.specs import put_picture
 from etch.tags import Part, Tags
 
@@ -37,7 +46,10 @@ def test_nothing_moving_passes() -> None:
 
 
 def test_the_strip_is_three_panels() -> None:
-    assert motion.strip(ROUND, _tags("wheel", (50, 70)), 64).startswith(b"\x89PNG")
+    made = Image.open(io.BytesIO(motion.strip(ROUND, _tags("wheel", (20, 70)), 64)))
+    assert made.size == (3 * 64 + 16, 64)
+    rest, turned = (made.crop((x, 0, x + 64, 64)).tobytes() for x in (0, 72))
+    assert rest != turned
 
 
 def _candidate(s, svg: str) -> int:
@@ -49,7 +61,7 @@ def _candidate(s, svg: str) -> int:
 def test_only_the_first_sound_picture_of_a_concept_is_approved() -> None:
     with db.session() as s:
         first, second = (_candidate(s, ROUND.replace('r="15"', f'r="{r}"')) for r in (15, 16))
-        s.add(PictureCheck(picture_id=first, model="m", verdict="unclear"))
+        s.add_all(PictureCheck(picture_id=p, model="m", verdict="unclear") for p in (first, second))
         s.commit()
         assert [(p.kind, p.id) for p in autoapprove.sweep(s)] == [("picture", first)]
         assert s.get_one(Picture, first).status == "approved"
@@ -62,3 +74,62 @@ def test_a_picture_that_looks_like_something_else_waits() -> None:
         s.add(PictureCheck(picture_id=found, model="m", verdict="looks-like-other"))
         s.commit()
         assert autoapprove.sweep(s) == []
+
+
+def test_a_clean_wheel_set_is_approved_once_and_not_over_a_decision() -> None:
+    wheel = _tags("wheel", (50, 70))
+    with db.session() as s:
+        picture = _candidate(s, ROUND)
+        first = tags.propose(s, picture, tags.TagsIn(tags=wheel)).id
+        assert [p.id for p in autoapprove.moving_parts(s, apply=False)] == [first]
+        assert s.get_one(PartTags, first).status == "candidate"
+        assert [p.id for p in autoapprove.moving_parts(s, only=first)] == [first]
+        row = s.get_one(PartTags, first)
+        assert row.status == "approved"
+        assert row.note.startswith(autoapprove.PREFIX)
+        tags.propose(s, picture, tags.TagsIn(tags=wheel))
+        assert autoapprove.moving_parts(s) == []
+
+
+def test_a_dry_run_changes_nothing(capsys) -> None:
+    with db.session() as s:
+        picture = _candidate(s, ROUND)
+        s.add(PictureCheck(picture_id=picture, model="m", verdict="matches"))
+        s.commit()
+    assert cli.main(["auto-approve", "--dry-run"]) == 0
+    assert "1 would be approved" in capsys.readouterr().out
+    with db.session() as s:
+        assert s.get_one(Picture, picture).status == "candidate"
+
+
+def test_the_first_look_of_a_material_is_approved() -> None:
+    with db.session() as s:
+        concept = s.get_one(Picture, _candidate(s, ROUND)).concept_id
+        one, two = (
+            MaterialLook(concept_id=concept, colour=c, metallic=0, roughness=0.5) for c in ("#aa0000", "#00aa00")
+        )
+        s.add_all([one, two])
+        s.commit()
+        assert [p.id for p in autoapprove.material_looks(s)] == [one.id]
+        assert (one.status, two.status) == ("approved", "candidate")
+
+
+def test_strata_agent_is_not_told_of_an_automatic_approval() -> None:
+    with db.session() as s:
+        picture = s.get_one(Picture, _candidate(s, ROUND))
+        verdicts.note(s, picture, PictureDecision(asset_id=picture.id, status="approved", note="", actor="auto"))
+        assert not s.new
+
+
+def test_a_model_with_a_surface_inside_out_waits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    builder = SceneBuilder()
+    builder.define_material(MaterialSpec("m", "#888888"))
+    builder.mesh(builder.add_node("box"), "m").add_beveled_box((0.0, 0.5, 0.0), (1.0, 1.0, 1.0), 0.05)
+    file = tmp_path / "box.glb"
+    file.write_bytes(builder.to_glb(physics_static=False))
+    monkeypatch.setattr(solid, "glb_path", lambda sha256: str(file))
+    model = SimpleNamespace(sha256="x")
+    with db.session() as s:
+        assert autoapprove._model_passes(s, model, True)
+        monkeypatch.setattr(health, "inside_out", lambda doc, binary: [object()])
+        assert autoapprove._model_passes(s, model, True) == ""
