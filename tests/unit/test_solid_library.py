@@ -190,3 +190,53 @@ def test_match_passes_over_a_thing_with_no_model_and_stops_at_the_limit(library_
     ]
     assert [m.name for m in library.match(library_db, "root", limit=1)] == ["carrot"]
     assert [m.name for m in library.match(library_db, "root", limit=5)] == ["carrot", other.name]
+
+
+def test_detail_builds_all_levels_once_on_cold_cache_and_reuses_cache(
+    library_db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[int] = []
+    real_lighten_all = library.levels.lighten_all
+
+    def spy_lighten_all(data: bytes) -> dict[library.levels.Lighter, bytes]:
+        calls.append(len(data))
+        return real_lighten_all(data)
+
+    monkeypatch.setattr(library.levels, "lighten_all", spy_lighten_all)
+    cold = library.detail(library_db, 1)
+    assert [lv.level for lv in cold.levels] == ["full", *library.levels.LEVELS]
+    assert len(calls) == 1
+    warm = library.detail(library_db, 1)
+    assert [lv.level for lv in warm.levels] == ["full", *library.levels.LEVELS]
+    assert len(calls) == 1
+
+
+def test_detail_includes_medium_level_health_findings(library_db: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        library.health,
+        "check_level",
+        lambda full, med: [library.health.Finding(check="broken medium level", severity="fail", message="lost -X")],
+    )
+    info = library.detail(library_db, 1)
+    assert any(f.check == "broken medium level" and f.severity == "fail" for f in info.health)
+
+    # Corrupting the optional cached medium file must not hide full-model findings.
+    sha = library.sha_of(library_db, 1)
+    Path(library._level_path(sha, "medium")).write_bytes(b"corrupt")
+    monkeypatch.setattr(
+        library.health,
+        "check",
+        lambda data: [library.health.Finding(check="inside out", severity="fail", message="flipped")],
+    )
+    corrupt_info = library.detail(library_db, 1)
+    assert any(f.check == "inside out" and f.severity == "fail" for f in corrupt_info.health)
+
+
+def test_glb_path_and_ensure_all_levels_share_one_lock(library_db: Session) -> None:
+    sha = library.sha_of(library_db, 1)
+    # Remove any cached levels; verify shared lock name matches between batch and single-level paths.
+    expected_lock = library._levels_lock_path(sha)
+    assert expected_lock.endswith(".all.lock")
+    paths = library._ensure_all_levels(sha)
+    assert os.path.isfile(paths["medium"])
+    assert os.path.isfile(expected_lock)

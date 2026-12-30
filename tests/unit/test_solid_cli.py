@@ -64,6 +64,17 @@ def test_check_reports_faults_and_fails_only_for_the_serious(
     assert "fail inside out: Faces point inwards." in out
     assert "4 models checked, 4 failed" in out
 
+    # Medium-only failure fails exit status, and --looks emits WebGPU preview warnings.
+    monkeypatch.setattr(health, "check", lambda _: [])
+    med_bad = health.Finding(check="broken medium level", severity="fail", message="lost -X")
+    monkeypatch.setattr(health, "check_level", lambda _full, _med: [med_bad])
+    looks_warn = health.Finding(check="bloated light preview", severity="warn", message="light > medium")
+    monkeypatch.setattr(health, "check_looks", lambda _: [looks_warn])
+    assert cli.main(["models", "check", "--looks", "shapes"]) == 1
+    out2 = capsys.readouterr().out
+    assert "fail broken medium level: lost -X" in out2
+    assert "warn bloated light preview: light > medium" in out2
+
 
 def test_a_folder_is_one_packs(monkeypatch: pytest.MonkeyPatch):
     with pytest.raises(SystemExit, match="name the one pack"):

@@ -5,8 +5,10 @@ A new picture, 3D model or material look passes when nothing is approved yet for
 before, and its checks pass:
 
 - picture: it draws something, and the library check does not say it looks like another thing (no check yet: it waits);
-- model: its file is there and no surface is inside out (`solid.health.inside_out`). A real product's (`solid/abo.py`)
-  always waits: the owner chose to approve those in person;
+- model: its file is there, no surface is inside out on the full or derived `medium` copy, triangle count stays at or
+  below 100k with no micro-detail bloat, and the derived `medium` copy retains global and per-side surface area
+  (`solid.health.check` and `solid.health.check_level`). A real product's (`solid/abo.py`) always waits: the owner chose
+  to approve those in person;
 - material: its sample block draws.
 
 These are checks of soundness, not of taste. Sounds and animations are not approved here: nothing checks them yet.
@@ -17,6 +19,7 @@ tried could tell the good from the bad (strata-models evals `part-motion` and `p
 
 import io
 import logging
+import os
 from collections.abc import Callable
 from pathlib import Path
 
@@ -25,6 +28,8 @@ from PIL import Image
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
+from strata_python.model3d import detail as levels
+from strata_python.model3d import gltf
 
 from etch import materials, motion, picmatch
 from etch.assets import PICTURES
@@ -99,8 +104,16 @@ def _picture_passes(db: Session, picture: Picture, apply: bool) -> str:
 
 def _model_passes(db: Session, model: Model, apply: bool) -> str:
     data = Path(solid.glb_path(model.sha256)).read_bytes()
-    doc, binary = health.gltf.split_glb(data)
-    return "" if health.inside_out(doc, binary) else "first for its concept; no surface is inside out"
+    findings = health.check(data)
+    if any(getattr(f, "severity", "fail") == "fail" or getattr(f, "check", "") == "many triangles" for f in findings):
+        return ""
+    doc, _ = gltf.split_glb(data)
+    if levels.supported(doc):
+        med_path = solid._level_path(model.sha256, "medium")  # pyright: ignore[reportPrivateUsage]
+        med_data = Path(med_path).read_bytes() if os.path.isfile(med_path) else levels.lighten(data, "medium")
+        if any(f.severity == "fail" for f in health.check_level(data, med_data)):
+            return ""
+    return "first for its concept; passed geometry and medium-level checks"
 
 
 def _new_assets[A: (Picture, Model)](

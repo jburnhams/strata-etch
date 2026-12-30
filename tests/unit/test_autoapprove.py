@@ -136,6 +136,37 @@ def test_a_model_with_a_surface_inside_out_waits(monkeypatch: pytest.MonkeyPatch
         assert autoapprove._model_passes(s, model, True) == ""
 
 
+def test_a_model_with_bloat_or_broken_medium_waits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    builder = SceneBuilder()
+    builder.define_material(MaterialSpec("m", "#888888"))
+    builder.mesh(builder.add_node("box"), "m").add_beveled_box((0.0, 0.5, 0.0), (1.0, 1.0, 1.0), 0.05)
+    file = tmp_path / "box.glb"
+    file.write_bytes(builder.to_glb(physics_static=False))
+    monkeypatch.setattr(solid, "glb_path", lambda sha256: str(file))
+    model = SimpleNamespace(sha256="x")
+    with db.session() as s:
+        # Cold-cache dry run must not write any cached medium GLB or lock file.
+        cache_dir = tmp_path / "cache"
+        cache_dir.mkdir()
+        monkeypatch.setattr(solid.settings, "cache_dir", lambda: str(cache_dir))
+        assert autoapprove._model_passes(s, model, False)
+        assert list(cache_dir.iterdir()) == []
+        assert autoapprove._model_passes(s, model, True)
+        monkeypatch.setattr(
+            health,
+            "check_level",
+            lambda full, med: [health.Finding(check="broken medium level", severity="fail", message="lost -X")],
+        )
+        assert autoapprove._model_passes(s, model, True) == ""
+        monkeypatch.setattr(health, "check_level", lambda full, med: [])
+        monkeypatch.setattr(
+            health,
+            "bloat",
+            lambda doc, binary: [health.Finding(check="many triangles", severity="warn", message="120,000 tris")],
+        )
+        assert autoapprove._model_passes(s, model, True) == ""
+
+
 def test_a_real_products_model_waits_for_a_person() -> None:
     builder = SceneBuilder()
     builder.define_material(MaterialSpec("m", "#888888"))
