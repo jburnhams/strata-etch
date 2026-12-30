@@ -104,3 +104,55 @@ B07B8PXMTK,sculpture,,household
 B07B8K1DL3,wine rack,,kitchen
 B078J9MF2W,beanbag,,furniture
 B07Q16JDH5,keyboard stand,,music
+
+# Kinds of thing NVIDIA's SimReady assets do not have (checked against its 3,285 folders). A fifth field says how many the shop's
+# weight is for, where it sells a set and the model is one of them.
+B07DMGM9T6,trolley,kitchen,kitchen
+B07HSJVTHP,trolley,drinks,kitchen
+B075YP3BCY,trolley,drinks wooden,kitchen
+B07W4JBRTM,wagon,folding,tools
+B01LR5R18K,dumbbell,,sport,2
+B01LR5SM74,dumbbell,set,sport
+B072Z1WN4S,weight bench,,sport
+B07J2LR5C1,rowing machine,,sport
+B01LP0U5X0,exercise mat,,sport
+B07WDYVQCP,batting tee,,sport
+B078JM7LS7,oar,,sport
+B07HPMBN4B,birdhouse,,garden
+B07HPQ358H,bat box,,garden
+B07YLYRSB6,gazebo,red,garden
+B0753P16BL,patio heater,,garden
+B082VGJ58Z,fire pit,,garden
+B07ZVLSZTV,plant pot,with trellis,household
+B07TTTGQKZ,plant stand,,household
+B07YNFQCWM,sun lounger,,garden,2
+B071173FS8,sun lounger,folding,garden
+B07JXZRQHL,lantern,,household
+B07N6PKKWJ,air conditioner,,household
+B07Y2B3ZXV,air conditioner,window,household
+B07F3T4RSD,laundry basket,,household
+B07B8PXQ49,jewellery box,,household
+B01E3R7GWA,paper shredder,,office
+B00WRDRRWW,laptop stand,,office
+B017DOS5C0,monitor stand,,office
+B07DHK5DHN,monitor arm,,office
+B01DN8TG46,footrest,,office
+B076YFLYFR,usb hub,,office
+B003QTD4Y6,mouse mat,,office
+B07T9NM5QR,projector stand,,office
+B075YL3HWX,blackboard,,school
+B07YBHC87T,easel,,school
+B07Y3P85T1,chair,classroom,furniture,6
+B0814SPW1L,chair,small,furniture,4
+B07TLFBRKD,armchair,small,furniture
+B07Y5Y1264,folding chair,,furniture,4
+B07Y5XBTNQ,folding table,,furniture
+B07M7MMPWY,chaise longue,,furniture
+B07RF7S8WR,stool,piano,music
+B07RGR6XYT,bunk bed,,furniture
+B07GFRKNR1,wardrobe,,furniture
+B07GFS1VB6,wardrobe,sliding,furniture
+B07TY5QHX1,clothes rail,,furniture
+B077HZ23BG,shoe cabinet,,furniture
+B07DBB76JV,shoe rack,,furniture
+B07KR4BT31,tv bracket,ceiling,furniture

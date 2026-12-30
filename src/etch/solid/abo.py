@@ -98,16 +98,20 @@ class Choice(NamedTuple):
     thing: str = ""
     variant: str = ""
     category: str = ""
+    pieces: int = 1  # how many the shop's weight is for: a chair sold six at a time is modelled once
 
 
 def choices(path: Path) -> dict[str, Choice]:
-    """A list of products by id, one a line: `id[,thing[,variant[,category]]]`. `#` starts a comment."""
+    """A list of products by id, one a line: `id[,thing[,variant[,category[,pieces]]]]`. `#` starts a comment."""
     out: dict[str, Choice] = {}
     for number, line in enumerate(path.read_text("utf-8").splitlines(), 1):
         fields = [f.strip() for f in line.split("#")[0].split(",")]
         if fields[0]:
-            choice = Choice(*fields[1:4])
             try:
+                thing, variant, category, pieces = (*fields[1:5], "", "", "", "")[:4]
+                choice = Choice(thing, variant, category, int(pieces or 1))
+                if choice.pieces < 1:
+                    raise ValueError(f"{choice.pieces} pieces is no set")
                 parse_tags([choice.variant])
             except ValueError as e:
                 raise ValueError(f"{path.name}, line {number}: {e}") from e
@@ -233,6 +237,7 @@ def products(models_csv: Path, listings_tar: Path, named: Mapping[str, Choice] |
             continue
         row = rows[model_id]
         across, up, deep = standing(_sides(english), [float(row.get(f"extent_{axis}") or 0) for axis in "xyz"])
+        weight = _measure(english, "item_weight")
         yield Product(
             item_id=model_id,
             path=row["path"],
@@ -253,7 +258,7 @@ def products(models_csv: Path, listings_tar: Path, named: Mapping[str, Choice] |
             width_m=across,
             height_m=up,
             length_m=deep,
-            mass_kg=_measure(english, "item_weight"),
+            mass_kg=round(weight / choice.pieces, 4) if weight else None,
             listings=listings,
             model_facts={k: v for k, v in row.items() if k not in ("3dmodel_id", "path")},
         )

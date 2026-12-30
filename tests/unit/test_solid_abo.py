@@ -102,7 +102,18 @@ def test_a_list_names_what_it_chooses(tmp_path: Path):
     named = abo.choices(listed)
     [gift] = [p for p in abo.products(*dataset(tmp_path), named) if p.item_id in named]
     assert (gift.thing, gift.variant, gift.category) == ("sculpture", "small", "household")
-    assert len(abo.choices(abo.LOOKED_AT)) == 104
+    assert len(abo.choices(abo.LOOKED_AT)) == 153
+
+
+def test_a_weight_for_a_set_is_shared_out(tmp_path: Path):
+    listed = tmp_path / "ids.txt"
+    listed.write_text("B001,chair,classroom,furniture,4\n", encoding="utf-8")
+    [chair] = [p for p in abo.products(*dataset(tmp_path), abo.choices(listed)) if p.item_id == "B001"]
+    assert chair.mass_kg == 0.2268  # 2 lb for four
+    for pieces in ("0", "six"):
+        listed.write_text(f"B001,chair,,furniture,{pieces}\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="line 1"):
+            abo.choices(listed)
 
 
 def test_no_email_address_is_kept():

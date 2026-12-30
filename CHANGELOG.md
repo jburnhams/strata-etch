@@ -2,6 +2,19 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (More Amazon models: kinds of thing SimReady lacks)
+
+**`import-abo --looked-at` takes 49 more real products, of kinds NVIDIA's SimReady assets do not have.** The owner is
+loading SimReady apart and asked what Amazon Berkeley Objects can add to it. Each was drawn beside its shop photo and
+its size and weight compared with the listing. Where a side differs by more than a seventh the reason was seen: a
+wagon's handle is up, a footrest is tilted, a bench's feet are wider than its seat.
+
+- `src/etch/solid/abo_looked_at.txt`: the new products.
+- `src/etch/solid/abo.py`: a fifth field in a list, `pieces`, for a product sold as a set and modelled as one: the
+  shop's weight is for all of them (a classroom chair sold in sixes came out at 8.5 kg, and is 1.4 kg).
+- `tests/unit/test_solid_abo.py`: the shared weight, and a count that is no number.
+- `README.md`: how many are on the list.
+
 ## 2026-12-30 (Allow encoded hex colours in bundle requests)
 
 **Bundle requests carrying percent-encoded hex colour query params (such as `?colour=%23d32f2f`) returned HTTP 400.**
