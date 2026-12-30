@@ -256,6 +256,9 @@ def test_bundle_allows_encoded_hex_colour_query_params(client: TestClient) -> No
     assert resp.headers["content-type"] == BUNDLE_MEDIA_TYPE
     entries = unpack_bundle(resp.content)
     assert [e.path for e in entries] == paths
+    coloured, plain = entries
     assert all(e.status == 200 for e in entries)
     assert all(e.content_type == "model/gltf-binary" for e in entries)
     assert all(e.body[:4] == b"glTF" for e in entries)
+    assert coloured.headers["X-Etch-Colours"] == "body=#d32f2f"
+    assert coloured.body != plain.body
