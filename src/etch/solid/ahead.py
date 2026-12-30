@@ -43,7 +43,7 @@ BALL = "ball"  # a material's ball, drawn ahead for the materials and review pag
 MADE = 1  # raise it when what Etch puts in these files changes; strata-python's version is in the name already
 SHOWN = ("approved", "candidate")  # models made ahead; any other is made when it is first looked at
 SWEEP_S = 300.0  # how soon an added or changed model is noticed
-KEEP_S = 86400.0  # a replaced file stays this long, for a page that still holds its address
+KEEP_S = 6 * 3600.0  # a file nothing points to stays this long after its last use, for a page that holds its address
 FORGET_S = 7 * 86400.0  # finished jobs go after a week, and so a failed one is tried again then
 
 
@@ -217,25 +217,28 @@ def _targets(db: Session) -> Iterator[Target]:
 
 
 def sweep(engine: Engine) -> int:
-    """Hold the cache to its cap, queue what has changed since it was made (and, while there is room, what has not been
-    made yet), then tidy. How many were queued or already waiting."""
+    """Clear what is stale from the cache, queue what has not been made yet or has changed since, then tidy. What was
+    made and then removed to keep the cache to its size is not made again until it is looked at. How many were queued or
+    already waiting."""
     jobs = queue(engine)
     jobs.prune(older_than_s=FORGET_S)
     stale = 0
-    room = cache.has_room(cache.trim())
+    cache.trim()
     with Session(engine) as db:
         for target in _targets(db):
             for detail in DETAILS:
                 wanted = key(target.ask, detail)
                 made = current(target, detail)
-                # Scenes are few and every page shows them; a model not made waits to be looked at once it is full.
-                if made != wanted and (made or room or target.name.startswith("scene-")):
+                # A pointer whose files have gone says they were made once. Scenes are few and every page shows them.
+                dropped = made is None and os.path.isfile(_pointer(target, detail))
+                if made != wanted and (not dropped or target.name.startswith("scene-")):
                     _ask_for(jobs, target, detail, wanted)
                     stale += 1
         stale += _sweep_balls(db, jobs)
         known = {f"scene-{s.name}" for s in looks.scene_list(db).scenes}
         known |= {f"model-{sha}" for sha in db.scalars(select(Model.sha256).distinct()).all()}
-    tidy(known)
+        shown = {f"model-{sha}" for sha in db.scalars(select(Model.sha256).where(Model.status.in_(SHOWN))).all()}
+    tidy(known, {n for n in known if n.startswith("scene-")} | shown)
     return stale
 
 
@@ -263,8 +266,9 @@ def run_ball(job: Job) -> dict[str, Any]:
     return {"path": materials.draw_ball(of)}
 
 
-def tidy(known: set[str]) -> None:
-    """Remove what nothing points to any more, among the files made here and nowhere else."""
+def tidy(known: set[str], shown: set[str]) -> None:
+    """Remove what nothing points to any more, among the files made here and nowhere else. A pointer goes when its thing
+    has, or when it is a superseded or rejected model that nobody has looked at lately."""
     pointers = os.path.join(folder(), "current")
     used: set[str] = set()
     for one in os.scandir(pointers) if os.path.isdir(pointers) else ():
@@ -274,10 +278,10 @@ def tidy(known: set[str]) -> None:
             continue
         with open(one.path, encoding="ascii") as f:
             name = f.read().strip()
-        if _whole(name):
-            used.add(name)
-        else:  # removed to keep the cache to its size
+        if target not in shown and (not _whole(name) or os.stat(path(name, FILES[1])).st_mtime < time.time() - KEEP_S):
             os.unlink(one.path)
+            continue
+        used.add(name)
     old = time.time() - KEEP_S
     for one in os.scandir(folder()) if os.path.isdir(folder()) else ():
         if one.is_file() and one.name.split("-", 1)[0] not in used and one.stat().st_mtime < old:

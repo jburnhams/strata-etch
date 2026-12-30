@@ -16,6 +16,16 @@ embedded physics.
 - `tests/unit/test_solid_importer.py`: registered `simready` in `test_the_packs_in_the_repository_are_whole` and added
   `test_simready_pack_imports_khr_physics_and_webp_with_levels`.
 
+## 2026-12-30 (Stale cache files are cleared, new models always prepared)
+
+- `src/etch/cache.py`: files made by an older version of their maker, and files made on request and unused for a month,
+  are removed without waiting for the cache to fill.
+- A fifth of `cache_gb` is kept free: past four fifths, replaced prepared copies go first (whatever their age beyond 15
+  minutes), then the longest unused.
+- `src/etch/solid/ahead.py`: replaced prepared files go six hours after their last use, superseded and rejected models'
+  too. New and changed models are always prepared ahead (the 80% rule is gone); one removed to make room is made again
+  only when looked at.
+
 ## 2026-12-30 (The drawn files are held to a size)
 
 `~/.etch/stills`, now `~/.etch/cache`, had grown to 5 GB, as every model was made ready for the browser and nothing made on request was dropped.

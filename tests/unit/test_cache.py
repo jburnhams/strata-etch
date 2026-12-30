@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from etch import cache, settings
+from etch import cache, settings, textures
 
 
 def _file(name: str, age: float, size: int = 400) -> Path:
@@ -21,7 +21,7 @@ def _file(name: str, age: float, size: int = 400) -> Path:
 @pytest.fixture
 def small(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("ETCH_HOME", str(tmp_path))
-    monkeypatch.setattr(cache, "cap", lambda: 2000)
+    monkeypatch.setattr(cache, "cap", lambda: 2500)
 
 
 @pytest.mark.usefixtures("small")
@@ -29,7 +29,7 @@ def test_the_longest_unused_go_first_and_a_pair_goes_together() -> None:
     pair = [_file(f"looks/ahead/{'a' * 32}-scene.{end}", 9000) for end in ("bin", "json")]
     older = _file("one.glb", 8000)
     newer = [_file(f"{n}.png", 4000 - n) for n in range(3)]
-    kept = [_file("scans/abc", 99999), _file("swatches/s.png", 99999), _file("one.glb.lock", 99999)]
+    kept = [_file("scans/abc", 99999999), _file("swatches/s.png", 99999999), _file("one.glb.lock", 99999)]
 
     assert cache.trim() == 1600
     assert not any(p.exists() for p in pair)
@@ -70,3 +70,35 @@ def test_only_files_in_the_cache_are_touched(tmp_path: Path) -> None:
     os.utime(model, (1000, 1000))
     cache.used(str(model))
     assert model.stat().st_mtime == 1000
+
+
+@pytest.mark.usefixtures("small")
+def test_outdated_and_long_unused_files_go_though_there_is_room() -> None:
+    sha = "a" * 64
+    gone = [
+        _file(f"{sha}-baked1-128.glb", 0, 10),
+        _file(f"{sha}-detail1-low.glb", 0, 10),
+        _file("old.png", 40 * 86400, 10),
+    ]
+    stay = [
+        _file(f"{sha}-baked{textures.VERSION}-128.glb", 0, 10),
+        _file(f"looks/ahead/{'b' * 32}-scene.bin", 40 * 86400, 10),
+    ]
+
+    assert cache.trim() == 20
+    assert not any(p.exists() for p in gone)
+    assert all(p.exists() for p in stay)
+
+
+@pytest.mark.usefixtures("small")
+def test_replaced_prepared_copies_go_before_older_files() -> None:
+    served = _file(f"looks/ahead/{'c' * 32}-scene.bin", 9000, 900)
+    replaced = _file(f"looks/ahead/{'d' * 32}-scene.bin", 2000, 900)
+    other = _file("one.glb", 5000, 900)
+    pointer = _file("looks/ahead/current/scene-shop-medium", 0, 0)
+    pointer.write_text("c" * 32)
+
+    assert cache.trim() == 1800
+    assert not replaced.exists()
+    assert served.exists()
+    assert other.exists()
