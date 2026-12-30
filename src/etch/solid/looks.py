@@ -5,7 +5,7 @@ not there a job joins `render_jobs` and the answer says so. Two workers in the s
 low priority, so that a big render on request never holds up the small stills. All frames of a move are drawn in one job
 with room left for every one of them, so they line up. Files are named by everything that shapes them, the look's
 version and
-strata-python's included (a release can change the pictures), in the stills folder, which is a cache."""
+strata-python's included (a release can change the pictures), in the cache folder, which is a cache."""
 
 import functools
 import gc
@@ -319,7 +319,7 @@ def _named_scene(a: Ask, moves: bool = False) -> scenes_3d.Scene:
 
 
 def _folder() -> str:
-    return os.path.join(settings.stills(), "looks")
+    return os.path.join(settings.cache_dir(), "looks")
 
 
 def still_scene(a: Ask) -> scenes_3d.Scene:

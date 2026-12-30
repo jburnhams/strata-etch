@@ -24,7 +24,7 @@ from strata_python.model3d import gltf, realistic
 from strata_python.model3d import still as thumbs
 from strata_python.oslib import file_lock
 
-from etch import settings
+from etch import cache, settings
 from etch.generators import canopy
 from etch.models import Concept, Model, Pack, PictureDecision
 from etch.solid import health, sounds
@@ -441,10 +441,10 @@ def glb_path(sha256: str, level: levels.Level = "full") -> str:
         raise KeyError("The model's file is not in the library's folder; import its pack again.")
     if level == "full":
         return path
-    lighter = os.path.join(settings.stills(), f"{sha256}-detail{levels.VERSION}-{level}.glb")
+    lighter = os.path.join(settings.cache_dir(), f"{sha256}-detail{levels.VERSION}-{level}.glb")
     if not os.path.isfile(lighter):
         write_bytes_atomic(lighter, levels.lighten(_bytes(path), level))
-    return lighter
+    return cache.used(lighter)
 
 
 def web_glb_path(sha256: str, level: levels.Level | None) -> str:
@@ -471,14 +471,14 @@ def still_path(
     if level != "full":
         suffix += f"-detail{levels.VERSION}-{level}"
     suffix += "" if size == usual else f"-{size}"
-    path = os.path.join(settings.stills(), f"{sha256}-v{thumbs.VERSION}{suffix}.png")
+    path = os.path.join(settings.cache_dir(), f"{sha256}-v{thumbs.VERSION}{suffix}.png")
     if not os.path.isfile(path):
         source = glb_path(sha256, level)
         if look == "realistic":
             write_bytes_atomic(path, realistic.draw(source, settings.blender_python(), size))
         else:
             write_bytes_atomic(path, thumbs.draw(gltf.Glb(_bytes(source)), size, look=look))
-    return path
+    return cache.used(path)
 
 
 def canopy_path(shas: Sequence[str], cfg: canopy.Settings, normals: bool) -> str:
@@ -486,17 +486,17 @@ def canopy_path(shas: Sequence[str], cfg: canopy.Settings, normals: bool) -> str
     its maps at once, as one heap gives both."""
     cfg.check()
     asked = json.dumps([canopy.VERSION, list(shas), asdict(cfg)])
-    stem = os.path.join(settings.stills(), f"canopy-{hashlib.sha256(asked.encode()).hexdigest()[:32]}")
+    stem = os.path.join(settings.cache_dir(), f"canopy-{hashlib.sha256(asked.encode()).hexdigest()[:32]}")
     path = f"{stem}-{'normals' if normals else 'colour'}.png"
     if not os.path.isfile(path):
-        os.makedirs(settings.stills(), exist_ok=True)
+        os.makedirs(settings.cache_dir(), exist_ok=True)
         # Both maps are asked for together: the second waits for the first's heap instead of making its own.
         with open(f"{stem}.lock", "a+b") as lock, file_lock(lock):
             if not os.path.isfile(path):
                 colour, relief = canopy.render([_bytes(glb_path(sha)) for sha in shas], cfg)
                 write_bytes_atomic(f"{stem}-colour.png", colour)
                 write_bytes_atomic(f"{stem}-normals.png", relief)
-    return path
+    return cache.used(path)
 
 
 def sha_of(db: Session, model_id: int) -> str:

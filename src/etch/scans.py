@@ -50,7 +50,7 @@ def client() -> Http:
 
 
 def _fetch(url: str, sha256: str) -> bytes:
-    path = os.path.join(settings.stills(), "scans", sha256)
+    path = os.path.join(settings.cache_dir(), "scans", sha256)
     if os.path.isfile(path):
         return Path(path).read_bytes()
     reply = client().get(url)

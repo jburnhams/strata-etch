@@ -3,6 +3,8 @@
 ETCH_DEFAULT_LOOK overrides the file (handy for tests and one-off runs).
 
   default_look  the look a request is answered in when it names none and that look has the picture (default: 'noto').
+  cache_gb      how large the folder of drawn files (`~/.etch/cache`) may grow, in gigabytes (default: 5). Past it,
+                what has gone longest unused is removed, and made again if asked for.
   agent_url     the strata-agent service that draws (for example http://127.0.0.1:8373/strata-agent); empty means drawing is off.
                 The bearer token is never a setting: it is read from the ETCH_AGENT_TOKEN environment variable.
   agent_runs_url  where strata-agent's run pages are, as people reach them (for example https://host/strata-agent/runs); a drawn
@@ -19,10 +21,19 @@ import os
 from strata_python.files import BlobStore
 from strata_python.settings import Setting, Settings, absolute_path, non_empty
 
+
+def _gigabytes(value: str) -> str:
+    size = float(value)  # ValueError says what is wrong
+    if not 0 < size < 100_000:
+        raise ValueError(f"cache_gb is a number of gigabytes above 0; not {value}.")
+    return value.strip()
+
+
 SETTINGS = Settings(
     "etch",
     [
         Setting("default_look", default="noto", normalise=non_empty),
+        Setting("cache_gb", default="5", normalise=_gigabytes),
         Setting("agent_url", default="", normalise=lambda v: v.strip().rstrip("/")),
         Setting("agent_runs_url", default="", normalise=lambda v: v.strip().rstrip("/")),
         Setting("author_model", default="", normalise=lambda v: v.strip()),
@@ -51,9 +62,9 @@ def sound_files() -> BlobStore:
     return BlobStore(override) if override else model_files()
 
 
-def stills() -> str:
+def cache_dir() -> str:
     """The folder of drawn stills and lighter copies of models: a cache, remade whenever a file is missing."""
-    return os.path.join(SETTINGS.home(), "stills")
+    return os.path.join(SETTINGS.home(), "cache")
 
 
 def infinigen_python() -> str:

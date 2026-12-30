@@ -51,7 +51,7 @@ def test_mixed_procedural_and_infinigen_worker_bake(tmp_path: Path, monkeypatch:
     script.write_text(STAND_IN)
     monkeypatch.setattr(textures, "WORKER", script)
     monkeypatch.setenv("ETCH_INFINIGEN_PYTHON", sys.executable)
-    monkeypatch.setattr(settings, "stills", lambda: str(tmp_path / "stills"))
+    monkeypatch.setattr(settings, "cache_dir", lambda: str(tmp_path / "cache"))
     mixed_path = textures.bake(_box(), {"top": "procedural:brick", "side": LEATHER}, 128)
     assert Path(mixed_path).is_file()
     assert Path(f"{script}.log").read_text().splitlines() == [f"128 side={LEATHER}"]
