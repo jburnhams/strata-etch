@@ -36,7 +36,7 @@ def note(db: Session, p: Picture, decision: PictureDecision) -> None:
     What the person decided about this picture before, and nobody has sent yet, is no longer what they think, so it is
     replaced: strata-agent keeps the last verdict it was given. Being superseded is not that: it follows from approving
     another picture, and this one was still good enough to use."""
-    if decision.status == "superseded":
+    if decision.status == "superseded" or decision.actor == "auto":  # strata-agent is told what a person made of it
         return
     db.execute(
         update(DrawingVerdict)

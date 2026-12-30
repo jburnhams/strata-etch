@@ -1,18 +1,24 @@
 """The size of the drawn-files cache (`settings.cache_dir()`).
 
-Everything in it is made again when it is asked for, so it is held to the `cache_gb` setting: past that, what has gone
-longest unused is removed. A file's modification time says when it was last used (`used`; access times are off on most
+Everything in it is made again when it is asked for. What can never be used again (a file made by an older version of
+its maker) or has gone unused for a month is removed (prepared copies
+nothing points to go sooner, `ahead.tidy`). Room is kept for new things: past `ROOM` of the `cache_gb` setting,
+files go until it is under again, replaced prepared copies first and then whatever has gone longest unused, so that how
+long anything stays depends on how much else there is. A file's modification time says when it was last used (`used`; access times are off on most
 disks). Downloaded scans and material swatches are small, fixed sets and are neither counted nor removed."""
 
 import os
+import re
 import time
+
+from strata_python.model3d import detail, still
 
 from etch import settings
 
 KEPT_FOLDERS = ("scans", "swatches")  # downloads and pictures made ahead: they do not grow with use
 AHEAD = os.path.join("looks", "ahead")
-TRIM_TO = 0.9  # past the cap, remove down to this share of it, so that not every sweep removes something
-FILL_TO = 0.8  # below this share of the cap there is room to make things nobody has asked for yet
+ROOM = 0.8  # the share of the cap that is used at most after a trim; the rest is free for new things
+STALE_S = 30 * 86400.0  # unused this long, a file made on request goes; `ahead.tidy` looks after the prepared ones
 TOUCH_S = 3600.0  # a use this soon after the last one is not noted: the time is also the file's ETag
 RECENT_S = 900.0  # never removed this soon after being made or used: something may be about to send it
 
@@ -61,25 +67,61 @@ def _entries() -> dict[str, tuple[float, int, list[str]]]:
     return found
 
 
+def _outdated(path: str) -> bool:
+    """Whether the file's name says an older version of its maker made it, so that nothing asks for it any more."""
+    found = re.match(r"[0-9a-f]{64}-(baked|detail|shrunk|v)(\d+(?:\.\d+)?)", os.path.basename(path))
+    if not found:
+        return False
+    # Imported here, as textures.py itself uses this module.
+    from etch import textures
+    from etch.solid import shrink
+
+    versions = {
+        "baked": f"{textures.VERSION}",
+        "detail": f"{detail.VERSION}.{shrink.VERSION}",
+        "shrunk": f"{shrink.VERSION}",
+        "v": f"{still.VERSION}",
+    }
+    return found[2] != versions[found[1]]
+
+
+def _remove(paths: list[str]) -> None:
+    for path in paths:
+        try:
+            os.remove(path)
+        except OSError:  # gone already, or being sent to somebody (Windows): the next trim has it
+            continue
+
+
 def trim() -> int:
-    """Hold the cache to its cap. How many bytes it then takes."""
-    entries = sorted(_entries().values())
-    total = sum(n for _, n, _ in entries)
-    most = cap()
+    """Remove what is stale, then make room. How many bytes the cache then takes."""
+    now = time.time()
+    prepared = os.path.join(settings.cache_dir(), AHEAD) + os.sep
+    kept: list[tuple[float, int, list[str]]] = []
+    for key, entry in _entries().items():
+        last, _, paths = entry
+        if _outdated(key) or (last < now - STALE_S and not key.startswith(prepared)):
+            _remove(paths)
+        else:
+            kept.append(entry)
+    total = sum(n for _, n, _ in kept)
+    most = cap() * ROOM
     if total <= most:
         return total
-    old = time.time() - RECENT_S
-    for last, n, paths in entries:
-        if total <= most * TRIM_TO or last > old:
+    # Imported here, as ahead.py itself uses this module.
+    from etch.solid import ahead
+
+    used = ahead.pointed_names()
+
+    def order(entry: tuple[float, int, list[str]]) -> tuple[bool, float]:
+        last, _, paths = entry
+        replaced = paths[0].startswith(prepared) and os.path.basename(paths[0]).split("-", 1)[0] not in used
+        return (not replaced, last)
+
+    for last, n, paths in sorted(kept, key=order):
+        if total <= most:
             break
-        for path in paths:
-            try:
-                os.remove(path)
-            except OSError:  # gone already, or being sent to somebody (Windows): the next trim has it
-                continue
-        total -= n
+        if last <= now - RECENT_S:
+            _remove(paths)
+            total -= n
     return total
-
-
-def has_room(total: int) -> bool:
-    return total < cap() * FILL_TO

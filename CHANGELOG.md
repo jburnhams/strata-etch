@@ -22,8 +22,21 @@ largest size for what comes in. Measured on eight Amazon models, 0.5 to 44 MB as
 - `src/etch/solid/api.py`, `cli.py`: `?textures=webp|jpeg|png` on the four model routes, `--textures` on `etch models get`.
 - `tests/unit/test_shrink.py` (**new**), `test_server.py`; `web/openapi.json` and the types made
   from it; `README.md`, `AGENTS.md`; strata-python 1.13.1, whose `compress_textures` can convert.
+- `src/etch/cache.py`: a copy with textures of an older version is out of date too. `src/etch/autoapprove.py`: a real
+  product's model always waits for a person, as the owner asked.
 - `web/tests/integration/LooksScreen.test.tsx`: the WebGPU test looks at another scene than the one before it, whose last
   request it could count as its own (it failed CI once).
+
+## 2026-12-30 (Sound new assets are approved without a person)
+
+The server now approves, every quarter of an hour, a new picture, 3D model or material look whose concept has nothing
+approved yet and which passes its checks, and moving-part sets where nothing moves or only wheels turn cleanly. Nothing is
+rejected by a check: what does not pass waits for a person, as sounds and animations still do.
+
+- **new** `src/etch/autoapprove.py`, `etch auto-approve [--dry-run]`. Decisions are recorded as actor `auto` (moving-part sets have no actor: their note starts `auto:`), and are not
+  sent to strata-agent as a person's verdict.
+- **new** `src/etch/motion.py`: moving parts posed at the ends of their movement.
+- **new** `tools/motion_dataset.py`: past decisions as the dataset of strata-models' `part-motion` eval.
 
 ## 2026-12-30 (Amazon Berkeley Objects' products)
 
@@ -55,6 +68,16 @@ embedded physics.
   `KHR_physics_rigid_bodies` export and `ground_center`.
 - `tests/unit/test_solid_importer.py`: registered `simready` in `test_the_packs_in_the_repository_are_whole` and added
   `test_simready_pack_imports_khr_physics_and_webp_with_levels`.
+
+## 2026-12-30 (Stale cache files are cleared, new models always prepared)
+
+- `src/etch/cache.py`: files made by an older version of their maker, and other files unused for a month,
+  are removed without waiting for the cache to fill.
+- A fifth of `cache_gb` is kept free: past four fifths, replaced prepared copies go first (whatever their age beyond 15
+  minutes), then the longest unused.
+- `src/etch/solid/ahead.py`: replaced prepared files go six hours after their last use, superseded and rejected models'
+  too, and so do prepared copies made on request. New and changed models are always prepared ahead (the 80% rule is gone); one removed to make room is made again
+  only when looked at.
 
 ## 2026-12-30 (The drawn files are held to a size)
 
