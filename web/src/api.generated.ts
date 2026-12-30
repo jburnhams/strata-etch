@@ -1423,6 +1423,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Bundle */
+        post: operations["post_bundle_api_v1_bundle_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/canopy.png": {
         parameters: {
             query?: never;
@@ -2490,6 +2507,14 @@ export interface components {
             scene: components["schemas"]["Scene-Output"];
             /** Status */
             status: string;
+        };
+        /**
+         * BundleRequest
+         * @description Request body for bulk asset bundle endpoints.
+         */
+        BundleRequest: {
+            /** Paths */
+            paths: string[];
         };
         /**
          * Candidate
@@ -8796,6 +8821,39 @@ export interface operations {
                 };
                 content: {
                     "model/gltf-binary": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_bundle_api_v1_bundle_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BundleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-strata-bundle": string;
                 };
             };
             /** @description Validation Error */

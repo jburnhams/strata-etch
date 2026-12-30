@@ -80,6 +80,25 @@
     "title": "AnimationOut",
     "type": "object"
    },
+   "BundleRequest": {
+    "description": "Request body for bulk asset bundle endpoints.",
+    "properties": {
+     "paths": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Paths",
+      "type": "array"
+     }
+    },
+    "required": [
+     "paths"
+    ],
+    "title": "BundleRequest",
+    "type": "object"
+   },
    "Candidate": {
     "description": "One of the models of a thing, with what tells it from the others.",
     "properties": {
@@ -13754,6 +13773,45 @@
      }
     },
     "summary": "Get Building File"
+   }
+  },
+  "/api/v1/bundle": {
+   "post": {
+    "operationId": "post_bundle_api_v1_bundle_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BundleRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/x-strata-bundle": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Bundle"
    }
   },
   "/api/v1/canopy.png": {

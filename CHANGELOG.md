@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Bulk asset bundle and DB pool relief)
+
+**A caller can fetch up to 256 read-only binary assets in one request, and model/sound file routes no longer hold Postgres connections across disk or CPU work.** Cold loads issuing dozens of concurrent uncached asset requests previously risked exhausting the DB connection pool.
+
+- **new** `src/etch/bundle_api.py`, mounted in `src/etch/server/app.py`: `POST /api/v1/bundle` (`application/x-strata-bundle`, via `strata_python.bundle`), resolving all DB metadata in one short transaction, rolling back immediately, then materializing bytes with zero DB connections held.
+- `src/etch/solid/library.py`: DB-only `find_row`, `of_concept_row`, and `instance_row` helpers; per-path `file_lock` in `glb_path` (`level != "full"`), `shrunk_path`, and `still_path`.
+- `src/etch/materials.py`: split `paint_model` into DB-only `plan_paint` (skipping `listed(db)` when no material is requested) and pure-CPU/disk `apply_paint`.
+- `src/etch/solid/api.py`, `src/etch/sounds_api.py`: switched file/still/frame/sheet/export/canopy routes to the lightweight row lookups and released the DB transaction via `s.rollback()` before slow disk/CPU work.
+- `tests/unit/test_bundle_api.py` (**new**); bumped `strata-python>=1.15.0,<2`; regenerated `web/openapi.json` and `web/src/api.generated.ts`.
+
 ## 2026-12-30 (Houses in a row)
 
 **A building made to measure can stand against the next one.** In Market World's files the roofs of neighbouring houses ran

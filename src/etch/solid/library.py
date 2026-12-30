@@ -152,10 +152,15 @@ class ModelFacets(ApiModel):
     packs: list[PackOut]
 
 
+def find_row(db: Session, name: str, variant: str = "") -> Model:
+    """The model row an app gets for a name and optional variant, without loading detail metadata or files."""
+    return MODELS.find(db, name, [variant])
+
+
 def find(db: Session, name: str, variant: str = "") -> ModelDetail:
     """The model an app gets for a name, and for a variant of it when it asks for one. KeyError (a 404) when there is
     none, so the caller can use a picture instead."""
-    return detail(db, MODELS.find(db, name, [variant]).id)
+    return detail(db, find_row(db, name, variant).id)
 
 
 def match(db: Session, name: str, limit: int = 5) -> list[ModelMatch]:
@@ -186,24 +191,34 @@ def match(db: Session, name: str, limit: int = 5) -> list[ModelMatch]:
     return out
 
 
-def of_concept(db: Session, concept_id: int, variant: str = "") -> ModelDetail:
-    """The model an app gets for a concept, by strata-taxonomy's id (one since merged into another still works)."""
+def of_concept_row(db: Session, concept_id: int, variant: str = "") -> Model:
+    """The model row an app gets for a concept, without loading detail metadata or files."""
     said = VOCABULARY.get(concept_id)
     row = db.scalars(select(Concept).where(Concept.ref.in_([said.id, *said.merged])).order_by(Concept.id)).first()
     best = None if row is None else MODELS.best(db, row, parse_tags([variant]))
     if best is None:
         tagged = f" {variant!r}" if variant else ""
         raise KeyError(f"There is no approved model of{tagged} {said.name!r}.")
-    return detail(db, best.id)
+    return best
+
+
+def of_concept(db: Session, concept_id: int, variant: str = "") -> ModelDetail:
+    """The model an app gets for a concept, by strata-taxonomy's id (one since merged into another still works)."""
+    return detail(db, of_concept_row(db, concept_id, variant).id)
+
+
+def instance_row(db: Session, model_id: int) -> Model:
+    """One exact model row by its id, without loading detail metadata or files."""
+    row = _get(db, model_id)
+    if row.status not in ("approved", "superseded"):
+        raise KeyError(f"Model {model_id} is not approved.")
+    return row
 
 
 def instance(db: Session, model_id: int) -> ModelDetail:
     """One exact model by its id. It stays answerable once a newer one has replaced it; a candidate or a rejected model
     was never for use."""
-    out = detail(db, model_id)
-    if out.status not in ("approved", "superseded"):
-        raise KeyError(f"Model {model_id} is not approved.")
-    return out
+    return detail(db, instance_row(db, model_id).id)
 
 
 def variant_words(tags: str) -> str:
@@ -445,7 +460,10 @@ def glb_path(sha256: str, level: levels.Level = "full") -> str:
         return path
     lighter = os.path.join(settings.cache_dir(), f"{sha256}-detail{levels.VERSION}.{shrink.VERSION}-{level}.glb")
     if not os.path.isfile(lighter):
-        write_bytes_atomic(lighter, shrink.sent(levels.lighten(_bytes(path), level), level))
+        os.makedirs(settings.cache_dir(), exist_ok=True)
+        with open(f"{lighter}.lock", "a+b") as lock, file_lock(lock):
+            if not os.path.isfile(lighter):
+                write_bytes_atomic(lighter, shrink.sent(levels.lighten(_bytes(path), level), level))
     return cache.used(lighter)
 
 
@@ -457,7 +475,10 @@ def shrunk_path(sha256: str) -> str:
         return path
     smaller = os.path.join(settings.cache_dir(), f"{sha256}-shrunk{shrink.VERSION}.glb")
     if not os.path.isfile(smaller):
-        write_bytes_atomic(smaller, shrink.sent(_bytes(path)))
+        os.makedirs(settings.cache_dir(), exist_ok=True)
+        with open(f"{smaller}.lock", "a+b") as lock, file_lock(lock):
+            if not os.path.isfile(smaller):
+                write_bytes_atomic(smaller, shrink.sent(_bytes(path)))
     return cache.used(smaller)
 
 
@@ -493,11 +514,14 @@ def still_path(
     suffix += "" if size == usual else f"-{size}"
     path = os.path.join(settings.cache_dir(), f"{sha256}-v{thumbs.VERSION}{suffix}.png")
     if not os.path.isfile(path):
-        source = glb_path(sha256, level)
-        if look == "realistic":
-            write_bytes_atomic(path, realistic.draw(source, settings.blender_python(), size))
-        else:
-            write_bytes_atomic(path, thumbs.draw(gltf.Glb(_bytes(source)), size, look=look))
+        os.makedirs(settings.cache_dir(), exist_ok=True)
+        with open(f"{path}.lock", "a+b") as lock, file_lock(lock):
+            if not os.path.isfile(path):
+                source = glb_path(sha256, level)
+                if look == "realistic":
+                    write_bytes_atomic(path, realistic.draw(source, settings.blender_python(), size))
+                else:
+                    write_bytes_atomic(path, thumbs.draw(gltf.Glb(_bytes(source)), size, look=look))
     return cache.used(path)
 
 

@@ -188,13 +188,17 @@ def add_sounds(app: FastAPI) -> None:
         tag: Annotated[list[str], Query()] = [],  # noqa: B006
     ) -> FileResponse:
         chosen = sounds.best(s, name, action=action, asset_id=asset_id, clip=clip, tags=tag)
-        return _wav_response(sounds.path(s, chosen.id), chosen.sha256, BY_NAME, chosen.id)
+        wav_path, sha256, sound_id = sounds.path(s, chosen.id), chosen.sha256, chosen.id
+        s.rollback()
+        return _wav_response(wav_path, sha256, BY_NAME, sound_id)
 
     # Registered after /api/v1/sounds/best.wav so FastAPI never parses "best" as an int sound_id.
     @app.get("/api/sounds/{sound_id}.wav", response_class=FileResponse, responses=_binary(WAV))
     @app.get("/api/v1/sounds/{sound_id}.wav", response_class=FileResponse, responses=_binary(WAV))
     def get_sound_wav(sound_id: int, s: DbSession) -> FileResponse:
-        return _wav_response(sounds.path(s, sound_id), sounds.sha_of(s, sound_id), FOREVER, sound_id)
+        wav_path, sha256 = sounds.path(s, sound_id), sounds.sha_of(s, sound_id)
+        s.rollback()
+        return _wav_response(wav_path, sha256, FOREVER, sound_id)
 
     @app.get("/api/sounds/{sound_id}")
     def get_sound_detail(sound_id: int, s: DbSession) -> sounds.SoundDetail:

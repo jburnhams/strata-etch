@@ -106,6 +106,7 @@ from etch import (
     verdicts,
 )
 from etch import requests as asks
+from etch.bundle_api import add_bundle
 from etch.flags_api import add_flags
 from etch.maps_api import add_maps
 from etch.solid import ahead, looks
@@ -624,6 +625,7 @@ def create_app() -> FastAPI:
     add_flags(app)
     add_models(app)
     add_sounds(app)
+    add_bundle(app)
     add_legacy(app)
     # The render queue at /api/jobs: app-refresh asks what is running there before it restarts Etch. Work done inside a
     # request (ffmpeg, Blender, node) shows to it as a process of its own.
