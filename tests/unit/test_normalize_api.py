@@ -151,6 +151,9 @@ def test_model_glb_normalize_and_max_texture_across_routes(client: TestClient) -
         capped = client.get(route, params={"max_texture": 256})
         assert capped.status_code == 200, route
         assert capped.content[:4] == b"glTF"
+        capped_doc, _ = gltf.split_glb(capped.content)
+        assert {img["mimeType"] for img in capped_doc["images"]} == {"image/webp"}
+        assert "EXT_texture_webp" in capped_doc["extensionsRequired"]
         sizes = _image_sizes(capped.content)
         assert max(max(w, h) for w, h in sizes) <= 256
 
@@ -159,9 +162,14 @@ def test_model_glb_normalize_and_max_texture_across_routes(client: TestClient) -
         assert norm.headers["cache-control"] == "public, max-age=300"
         norm_doc, _ = gltf.split_glb(norm.content)
         assert len(norm_doc["images"]) == 1  # stone_tile_wall generalized away
+        assert norm_doc["images"][0]["mimeType"] == "image/webp"
+        assert "EXT_texture_webp" in norm_doc["extensionsRequired"]
 
         norm_cap = client.get(route, params={"normalize": "true", "max_texture": 128})
         assert norm_cap.status_code == 200, route
+        norm_cap_doc, _ = gltf.split_glb(norm_cap.content)
+        assert norm_cap_doc["images"][0]["mimeType"] == "image/webp"
+        assert "EXT_texture_webp" in norm_cap_doc["extensionsRequired"]
         cap_sizes = _image_sizes(norm_cap.content)
         assert len(cap_sizes) == 1
         assert max(cap_sizes[0]) <= 128
@@ -240,3 +248,132 @@ def test_cli_models_get_normalize_and_max_texture(client: TestClient, tmp_path: 
     with pytest.raises(SystemExit, match="must not overwrite"):
         cli.main(["models", "get", "poster", "--max-texture", "128", "-o", str(link_path)])
     assert src_path.read_bytes() == src_bytes
+
+
+def _indexed_textured_sphere_glb(*, with_skin: bool = False) -> bytes:
+    """Indexed textured sphere GLB (512x512 noisy PNG) for testing LODs and WebP normalization."""
+    import math
+
+    rng = np.random.default_rng(19)
+    tex_png = _png_bytes(rng.integers(0, 256, size=(512, 512, 3), dtype=np.uint8))
+    seg, rings = 48, 32
+    pts: list[list[float]] = []
+    uvs: list[list[float]] = []
+    faces: list[int] = []
+    for j in range(rings + 1):
+        phi = math.pi * j / rings
+        for i in range(seg + 1):
+            th = 2.0 * math.pi * i / seg
+            pts.append(
+                [
+                    0.5 * math.sin(phi) * math.cos(th),
+                    0.5 * math.cos(phi),
+                    0.5 * math.sin(phi) * math.sin(th),
+                ]
+            )
+            uvs.append([i / seg, j / rings])
+    stride = seg + 1
+    for j in range(rings):
+        for i in range(seg):
+            a = j * stride + i
+            b = a + 1
+            c = a + stride
+            d = c + 1
+            if j > 0:
+                faces.extend([a, b, c])
+            if j < rings - 1:
+                faces.extend([b, d, c])
+    pos = np.asarray(pts, dtype=np.float32)
+    uv = np.asarray(uvs, dtype=np.float32)
+    idx = np.asarray(faces, dtype=np.uint32)
+
+    chunks: list[bytes] = []
+    views: list[dict[str, int]] = []
+
+    def add_chunk(raw: bytes) -> int:
+        offset = sum(len(c) for c in chunks)
+        chunks.append(raw + b"\x00" * ((-len(raw)) % 4))
+        views.append({"buffer": 0, "byteOffset": offset, "byteLength": len(raw)})
+        return len(views) - 1
+
+    bv_pos = add_chunk(pos.tobytes())
+    bv_uv = add_chunk(uv.tobytes())
+    bv_idx = add_chunk(idx.tobytes())
+    bv_tex = add_chunk(tex_png)
+    attrs: dict[str, int] = {"POSITION": 0, "TEXCOORD_0": 1}
+    accessors: list[dict[str, Any]] = [
+        {
+            "bufferView": bv_pos,
+            "componentType": 5126,
+            "count": len(pos),
+            "type": "VEC3",
+            "min": pos.min(axis=0).tolist(),
+            "max": pos.max(axis=0).tolist(),
+        },
+        {"bufferView": bv_uv, "componentType": 5126, "count": len(uv), "type": "VEC2"},
+        {"bufferView": bv_idx, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
+    ]
+    nodes: list[dict[str, Any]] = [{"name": "sphere", "mesh": 0}]
+    scene_nodes = [0]
+    skins: list[dict[str, Any]] = []
+    if with_skin:
+        bv_j = add_chunk(np.zeros((len(pos), 4), dtype=np.uint8).tobytes())
+        bv_w = add_chunk(np.tile(np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32), (len(pos), 1)).tobytes())
+        bv_ibm = add_chunk(np.eye(4, dtype=np.float32).reshape(1, 16).tobytes())
+        attrs["JOINTS_0"] = len(accessors)
+        accessors.append({"bufferView": bv_j, "componentType": 5121, "count": len(pos), "type": "VEC4"})
+        attrs["WEIGHTS_0"] = len(accessors)
+        accessors.append({"bufferView": bv_w, "componentType": 5126, "count": len(pos), "type": "VEC4"})
+        ibm_acc = len(accessors)
+        accessors.append({"bufferView": bv_ibm, "componentType": 5126, "count": 1, "type": "MAT4"})
+        nodes.append({"name": "root"})
+        nodes[0]["skin"] = 0
+        scene_nodes = [0, 1]
+        skins = [{"joints": [1], "inverseBindMatrices": ibm_acc}]
+
+    blob = b"".join(chunks)
+    doc: dict[str, Any] = {
+        "asset": {"version": "2.0"},
+        "scene": 0,
+        "scenes": [{"nodes": scene_nodes}],
+        "nodes": nodes,
+        "meshes": [{"name": "sphere", "primitives": [{"attributes": attrs, "indices": 2, "material": 0}]}],
+        "materials": [{"name": "globe", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}}}],
+        "textures": [{"source": 0}],
+        "images": [{"bufferView": bv_tex, "mimeType": "image/png"}],
+        "accessors": accessors,
+        "bufferViews": views,
+        "buffers": [{"byteLength": len(blob)}],
+    }
+    if skins:
+        doc["skins"] = skins
+    return gltf.join_glb(doc, blob)
+
+
+def test_textured_model_exposes_levels_while_skinned_does_not(client: TestClient) -> None:
+    full_glb = _indexed_textured_sphere_glb()
+    meta = _submit_and_approve(client, full_glb, name="globe")
+    model_id = meta["id"]
+
+    info = client.get(f"/api/models/{model_id}")
+    assert info.status_code == 200
+    level_names = [entry["level"] for entry in info.json()["levels"]]
+    assert level_names == ["full", "medium", "low", "tiny", "speck"]
+
+    low = client.get(f"/api/models/{model_id}/model.glb", params={"detail": "low"})
+    assert low.status_code == 200
+    assert gltf.Glb(low.content).triangles < gltf.Glb(full_glb).triangles
+    assert len(low.content) <= len(full_glb)
+    assert "TEXCOORD_0" in gltf.split_glb(low.content)[0]["meshes"][0]["primitives"][0]["attributes"]
+
+    norm = client.get(f"/api/models/{model_id}/model.glb", params={"normalize": "true", "max_texture": 128})
+    assert norm.status_code == 200
+    norm_doc, _ = gltf.split_glb(norm.content)
+    assert norm_doc["images"][0]["mimeType"] == "image/webp"
+    assert "EXT_texture_webp" in norm_doc["extensionsRequired"]
+    assert max(_image_sizes(norm.content)[0]) <= 128
+
+    skinned_meta = _submit_and_approve(client, _indexed_textured_sphere_glb(with_skin=True), name="rigged")
+    skinned_info = client.get(f"/api/models/{skinned_meta['id']}")
+    assert skinned_info.status_code == 200
+    assert skinned_info.json()["levels"] == []
