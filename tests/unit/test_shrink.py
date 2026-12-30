@@ -59,9 +59,10 @@ def test_a_model_sent_again_after_the_settings_change_keeps_its_file(client: Tes
         m = s.get_one(Model, first)
         assert (m.status, m.came_as) == ("approved", hashlib.sha256(sent).hexdigest())
         Path(library.glb_path(m.sha256)).unlink()  # a lost file is made again, by the settings of now
-        remade = importer.submit(s, **args, glb=sent)
-    assert _stored(remade) != before
-    assert _image_sizes(_stored(remade)) == [(128, 128), (64, 64)]
+        assert importer.submit(s, **args, glb=sent) == first
+        assert (m.status, m.size_bytes) == ("approved", len(_stored(first)))
+    assert _stored(first) != before
+    assert _image_sizes(_stored(first)) == [(128, 128), (64, 64)]
 
 
 def test_a_model_from_before_keeps_its_file_and_number(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:

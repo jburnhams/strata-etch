@@ -14,13 +14,13 @@ largest size for what comes in. Measured on eight Amazon models, 0.5 to 44 MB as
   and 128) and `in_format`.
 - `src/etch/settings.py`: `texture_size`, 2048 pixels, and `texture_mb`, 8, unless set.
 - `src/etch/solid/importer.py`: every way in goes through `load`, so all of them shrink. A model already here keeps its file
-  and its number when its pack is imported again, also after the settings change. A run's model is found by its key, as its bytes are no longer the ones sent.
+  and its number when its pack is imported again, also after the settings change, and when its file was lost and is made again. A run's model is found by its key, as its bytes are no longer the ones sent.
 - `src/etch/models.py`, **new** `migrations/20261230_4b9ca5a4d786_models_came_as.py`: `came_as`, the hash of the file as it
   came, by which one sent again is known.
 - `src/etch/solid/library.py`: each level's file has pictures to match; `shrunk_path`, the whole mesh with smaller pictures,
   for a model with no levels, and for `kits.py`.
 - `src/etch/solid/api.py`, `cli.py`: `?textures=webp|jpeg|png` on the four model routes, `--textures` on `etch models get`.
-- `tests/unit/test_shrink.py` (**new**), `test_server.py`, `test_normalize_api.py`; `web/openapi.json` and the types made
+- `tests/unit/test_shrink.py` (**new**), `test_server.py`; `web/openapi.json` and the types made
   from it; `README.md`, `AGENTS.md`; strata-python 1.13.1, whose `compress_textures` can convert.
 - `web/tests/integration/LooksScreen.test.tsx`: the WebGPU test looks at another scene than the one before it, whose last
   request it could count as its own (it failed CI once).

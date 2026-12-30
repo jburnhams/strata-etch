@@ -195,6 +195,10 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read, *, commit: bool =
             facts = gltf.Glb(data)
             parts_json = validate_glb_parts(data, e.parts) or None
             sha = settings.model_files().put(data, ".glb")
+            if (
+                held is not None and held.sha256 != sha
+            ):  # lost, and made again otherwise: better than a number with no file
+                held.sha256, held.size_bytes = sha, len(data)
         except (ValueError, OSError, RuntimeError) as err:  # RuntimeError: strata-python's HttpError
             out.skipped.append(f"{e.file}: {err}")
             continue
