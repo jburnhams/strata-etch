@@ -479,7 +479,7 @@ def _own(kit: Kit, asked: Mapping[str, str], inside: int, have: Sequence[str], w
 def _painted(
     db: Session, m: Model, paint: Mapping[str, str], made_of: Mapping[str, str], texture: int | None
 ) -> tuple[bytes, str]:
-    glb = Path(library.glb_path(m.sha256)).read_bytes()
+    glb = Path(library.shrunk_path(m.sha256)).read_bytes()
     if not paint and not made_of:
         return glb, ""
     asked = ColourRequest(main=paint.get(""), parts={k: v for k, v in paint.items() if k})

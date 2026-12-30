@@ -8,8 +8,9 @@ from sqlalchemy import select
 from strata_python.model3d.builder import MaterialSpec, SceneBuilder
 
 from etch import autoapprove, cli, db, importer, motion, tags, verdicts
-from etch.models import Look, MaterialLook, PartTags, Picture, PictureCheck, PictureDecision
+from etch.models import Look, MaterialLook, ModelProduct, PartTags, Picture, PictureCheck, PictureDecision
 from etch.solid import health
+from etch.solid import importer as models
 from etch.solid import library as solid
 from etch.specs import put_picture
 from etch.tags import Part, Tags
@@ -133,3 +134,18 @@ def test_a_model_with_a_surface_inside_out_waits(monkeypatch: pytest.MonkeyPatch
         assert autoapprove._model_passes(s, model, True)
         monkeypatch.setattr(health, "inside_out", lambda doc, binary: [object()])
         assert autoapprove._model_passes(s, model, True) == ""
+
+
+def test_a_real_products_model_waits_for_a_person() -> None:
+    builder = SceneBuilder()
+    builder.define_material(MaterialSpec("m", "#888888"))
+    builder.mesh(builder.add_node("box"), "m").add_beveled_box((0.0, 0.5, 0.0), (1.0, 1.0, 1.0), 0.05)
+    glb = builder.to_glb(physics_static=False)
+    with db.session() as s:
+        made, bought = (
+            models.submit(s, name=name, variant="", category="object", source="test", key=name, glb=glb)
+            for name in ("lamp", "stool")
+        )
+        s.add(ModelProduct(asset_id=bought, source="abo", data={}))
+        s.commit()
+        assert [(p.kind, p.id) for p in autoapprove.sweep(s)] == [("model", made)]

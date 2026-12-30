@@ -212,6 +212,8 @@ class Model(Asset, kw_only=True):
     real_size: Mapped[bool] = mapped_column(Boolean, nullable=True)
     # The id strata-threedee gave it, so that a link or an app that holds the old number still finds it.
     legacy_id: Mapped[int | None] = mapped_column(Integer, default=None, nullable=True)
+    # The hash of the file as it came, before its pictures were made smaller; none for a file kept byte for byte.
+    came_as: Mapped[str | None] = mapped_column(String(64), default=None, nullable=True)
 
 
 class ModelProduct(Base):

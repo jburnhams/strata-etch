@@ -69,14 +69,20 @@ def _entries() -> dict[str, tuple[float, int, list[str]]]:
 
 def _outdated(path: str) -> bool:
     """Whether the file's name says an older version of its maker made it, so that nothing asks for it any more."""
-    found = re.match(r"[0-9a-f]{64}-(baked|detail|v)(\d+)", os.path.basename(path))
+    found = re.match(r"[0-9a-f]{64}-(baked|detail|shrunk|v)(\d+(?:\.\d+)?)", os.path.basename(path))
     if not found:
         return False
     # Imported here, as textures.py itself uses this module.
     from etch import textures
+    from etch.solid import shrink
 
-    versions = {"baked": textures.VERSION, "detail": detail.VERSION, "v": still.VERSION}
-    return int(found[2]) != versions[found[1]]
+    versions = {
+        "baked": f"{textures.VERSION}",
+        "detail": f"{detail.VERSION}.{shrink.VERSION}",
+        "shrunk": f"{shrink.VERSION}",
+        "v": f"{still.VERSION}",
+    }
+    return found[2] != versions[found[1]]
 
 
 def _remove(paths: list[str]) -> None:

@@ -1080,11 +1080,21 @@
      "quake2_palette": {
       "title": "Quake2 Palette",
       "type": "string"
+     },
+     "texture_mb": {
+      "title": "Texture Mb",
+      "type": "string"
+     },
+     "texture_size": {
+      "title": "Texture Size",
+      "type": "string"
      }
     },
     "required": [
      "default_look",
      "cache_gb",
+     "texture_size",
+     "texture_mb",
      "agent_url",
      "agent_runs_url",
      "author_model",
@@ -10447,6 +10457,27 @@
        ],
        "title": "Max Texture"
       }
+     },
+     {
+      "in": "query",
+      "name": "textures",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "webp",
+          "jpeg",
+          "png"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Textures"
+      }
      }
     ],
     "responses": {
@@ -14112,6 +14143,27 @@
        ],
        "title": "Max Texture"
       }
+     },
+     {
+      "in": "query",
+      "name": "textures",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "webp",
+          "jpeg",
+          "png"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Textures"
+      }
      }
     ],
     "responses": {
@@ -14784,6 +14836,27 @@
         }
        ],
        "title": "Max Texture"
+      }
+     },
+     {
+      "in": "query",
+      "name": "textures",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "webp",
+          "jpeg",
+          "png"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Textures"
       }
      }
     ],
@@ -16850,6 +16923,27 @@
         }
        ],
        "title": "Max Texture"
+      }
+     },
+     {
+      "in": "query",
+      "name": "textures",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "webp",
+          "jpeg",
+          "png"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Textures"
       }
      }
     ],

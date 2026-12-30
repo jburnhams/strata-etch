@@ -5,7 +5,8 @@ A new picture, 3D model or material look passes when nothing is approved yet for
 before, and its checks pass:
 
 - picture: it draws something, and the library check does not say it looks like another thing (no check yet: it waits);
-- model: its file is there and no surface is inside out (`solid.health.inside_out`);
+- model: its file is there and no surface is inside out (`solid.health.inside_out`). A real product's (`solid/abo.py`)
+  always waits: the owner chose to approve those in person;
 - material: its sample block draws.
 
 These are checks of soundness, not of taste. Sounds and animations are not approved here: nothing checks them yet.
@@ -27,7 +28,7 @@ from strata_python.contracts import ApiModel
 
 from etch import materials, motion, picmatch
 from etch.assets import PICTURES
-from etch.models import MaterialLook, Model, PartTags, Picture, PictureDecision
+from etch.models import MaterialLook, Model, ModelProduct, PartTags, Picture, PictureDecision
 from etch.solid import health
 from etch.solid import library as solid
 from etch.tags import Tags
@@ -112,7 +113,11 @@ def _new_assets[A: (Picture, Model)](
     kind = "picture" if table is Picture else "model"
     held = set(db.scalars(select(table.concept_id).where(table.status == "approved")))
     decided = select(PictureDecision.asset_id)
-    waiting = select(table).where(table.status == "candidate", table.id.not_in(decided)).order_by(table.id)
+    waiting = (
+        select(table)
+        .where(table.status == "candidate", table.id.not_in(decided), table.id.not_in(select(ModelProduct.asset_id)))
+        .order_by(table.id)
+    )
     passed: list[Passed] = []
     for row in db.scalars(waiting).all():
         found, concept = row.id, row.concept_id

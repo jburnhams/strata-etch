@@ -27,7 +27,7 @@ from strata_python.model3d import gltf
 
 from etch import __version__, settings
 from etch.models import Concept, Model, Pack, PictureDecision
-from etch.solid import real
+from etch.solid import real, shrink
 from etch.solid.library import MODELS
 from etch.words import VOCABULARY
 
@@ -176,9 +176,29 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read, *, commit: bool =
             data = gltf.pack(read(e.url or e.file + m.ext), _beside(e.url, read))
             if e.size:
                 data = real.fit(data, e.size)
+            arrived = hashlib.sha256(data).hexdigest()
+            # A file that came before keeps what was made of it, and so its number, whatever the texture settings say now.
+            held = db.scalar(
+                select(Model)
+                .where(Model.pack_id == pack.id, Model.source_ref == e.file)
+                .where((Model.sha256 == arrived) | (Model.came_as == arrived))
+                .order_by(Model.status == "superseded", Model.id.desc())
+                .limit(1)
+            )
+            file = settings.model_files().path(held.sha256, ".glb") if held and held.sha256 != arrived else None
+            if file and os.path.isfile(file):
+                with open(file, "rb") as f:
+                    data = f.read()
+            elif held is None or file:  # not here yet, or its file was lost and is made again
+                real_size = m.real_size or e.size is not None
+                data = shrink.kept(data, max(gltf.Glb(data).size) if real_size else None)
             facts = gltf.Glb(data)
             parts_json = validate_glb_parts(data, e.parts) or None
             sha = settings.model_files().put(data, ".glb")
+            if (
+                held is not None and held.sha256 != sha
+            ):  # lost, and made again otherwise: better than a number with no file
+                held.sha256, held.size_bytes = sha, len(data)
         except (ValueError, OSError, RuntimeError) as err:  # RuntimeError: strata-python's HttpError
             out.skipped.append(f"{e.file}: {err}")
             continue
@@ -245,6 +265,7 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read, *, commit: bool =
                     depth=depth,
                     real_size=m.real_size or e.size is not None,
                     parts=parts_json,
+                    came_as=arrived if arrived != sha else None,
                 )
             )
         db.flush()
@@ -278,9 +299,9 @@ def submit(db: Session, *, name: str, variant: str, category: str, source: str, 
     found = db.scalar(
         select(Model.id)
         .join(Pack, Pack.id == Model.pack_id)
-        .where(Pack.slug == AUTHORED, Model.source_ref == key, Model.sha256 == hashlib.sha256(glb).hexdigest())
+        .where(Pack.slug == AUTHORED, Model.source_ref == key, Model.status != "superseded")
     )
-    if found is None:
+    if found is None or done.skipped:
         raise ValueError(f"The model could not be kept: {' '.join(done.skipped) or 'it was not a GLB file'}")
     return found
 
