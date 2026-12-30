@@ -30,7 +30,7 @@ from strata_python.model3d.builder import (
 )
 from strata_python.model3d.params import SeededRNG
 
-from etch.generators.building_params import BuildingParams, roof_style_for
+from etch.generators.building_params import BuildingParams, porch_width, roof_style_for
 from etch.generators.taxonomy import TaxonomyWorldSource
 
 FIXED_BREAK = 5000.0
@@ -329,7 +329,8 @@ def _add_rect_floor_walls(
             )
 
         # Half-timbering, quoins, belt courses, pilasters, shop fascia.
-        if detail >= 4 and p.detail.timber_frame and not (is_ground and has_shopfront):
+        at_neighbour = joined and label in ("left", "right")
+        if detail >= 4 and p.detail.timber_frame and not (is_ground and has_shopfront) and not at_neighbour:
             kit.add_timber_frame(
                 scene,
                 part_name,
@@ -352,7 +353,7 @@ def _add_rect_floor_walls(
                 past = 0.0 if joined else 0.02
                 wall_box(qm, origin, facing, -past, qw, k * ch + 0.01, (k + 1) * ch - 0.01, -0.04, 0.045)
                 wall_box(qm, origin, facing, span - qw, span + past, k * ch + 0.01, (k + 1) * ch - 0.01, -0.04, 0.045)
-        if detail >= 3 and p.detail.belt_courses and not is_ground and not (joined and label in ("left", "right")):
+        if detail >= 3 and p.detail.belt_courses and not is_ground and not at_neighbour:
             past = 0.0 if joined else 0.05
             wall_box(
                 scene.mesh(part_name, "trim"),
@@ -1440,6 +1441,9 @@ def generate_building(
                 if n_chim == 1
                 else [-hw * 0.58 + (2.0 * hw * 0.58) * (i / (n_chim - 1)) for i in range(n_chim)]
             )
+            if params.massing.party_walls:
+                reach = hw - 0.47  # half the stack's cap
+                xs = [min(max(x, -reach), reach) for x in xs]
             for idx, cx in enumerate(xs):
                 if roof_parts:
                     cz = -hd * 0.22
@@ -1469,9 +1473,12 @@ def generate_building(
 
         # Entrance steps, porch, balcony, shop awning, hanging sign, theatre marquee, station canopy.
         if params.entrance.steps > 0 and fh > 0.05:
+            step_w = max(1.5, params.entrance.width_m + 0.5)
+            if params.massing.party_walls:
+                step_w = min(step_w, w - 2.0 * abs(door_anchor[0]))
             scene.mesh(root, "trim").add_stairs(
                 (door_anchor[0], 0.0, hd + 0.02),
-                max(1.5, params.entrance.width_m + 0.5),
+                step_w,
                 fh,
                 0.28 * params.entrance.steps,
                 params.entrance.steps,
@@ -1507,7 +1514,9 @@ def generate_building(
                     capital_mat="trim",
                     detail=detail,
                 )
-            scene.mesh(porch_node, "roof").add_box((px, fh + 2.44, hd + pd * 0.5), (pw + 0.3, 0.16, pd + 0.25))
+            scene.mesh(porch_node, "roof").add_box(
+                (px, fh + 2.44, hd + pd * 0.5), (porch_width(params.entrance.width_m), 0.16, pd + 0.25)
+            )
 
         if detail >= 4 and params.detail.balcony and params.massing.floors >= 2:
             by = fh + params.massing.ground_floor_height_m

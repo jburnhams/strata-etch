@@ -132,6 +132,11 @@ class MassingParams(ApiModel):
     party_walls: bool = False
 
 
+def porch_width(door_m: float) -> float:
+    """How wide a porch is at its widest, its roof."""
+    return door_m + 0.85 + 0.3
+
+
 class RoofParams(ApiModel):
     style: RoofChoice = "gable"
     pitch_deg: float = Field(default=35.0, ge=0.0, le=68.0)
@@ -459,6 +464,16 @@ def _apply_dependencies(
     e.width_m = round(min(e.width_m, max_door_w), 3)
     if e.arch_height_m >= e.height_m * 0.5:
         e.arch_height_m = round(e.height_m * 0.3, 2)
+
+    if m.party_walls:
+        # A rear wing, a cone and a dome all reach past the side walls, so none of them can stand in a row.
+        if m.footprint != "rectangle" or r.style in ("conical", "dome"):
+            raise ValueError(
+                f"A building with party walls needs a rectangular footprint and no conical or dome roof, not "
+                f"footprint={m.footprint!r} and roof={r.style!r}."
+            )
+        if e.porch and porch_width(e.width_m) > 2.0 * edge_clearance:
+            e.porch = False
 
     # Complexity 1 stays visually clean while preserving massing and entrance footprint.
     if params.complexity == 1:
