@@ -246,10 +246,46 @@ function ModelView({ m }: { m: ModelDetail }) {
               { term: 'Added', value: format.dateTime(m.created) },
             ]}
           />
+          {m.product && <TheProduct p={m.product} />}
           <Decisions m={m} />
         </div>
       </div>
     </div>
+  )
+}
+
+/** The real thing a model was made from, as the shop that sells it describes it. */
+function TheProduct({ p }: { p: NonNullable<ModelDetail['product']> }) {
+  const list = (words: string[]) => words.join(', ') || null
+  return (
+    <section aria-labelledby="product" className="grid gap-3">
+      <h2 id="product" className="type-heading">
+        The real one
+      </h2>
+      <p className="type-body-sm text-muted-foreground">{p.title}</p>
+      <PropertyList
+        label="About the real product"
+        items={[
+          { term: 'Brand', value: p.brand || null },
+          {
+            term: 'Wide, high, long',
+            value: [p.width_m, p.height_m, p.length_m].map(m => format.measure(m === null ? null : m * 100, 'cm')).join(' × '),
+          },
+          { term: 'Weight', value: format.measure(p.weight_kg, 'kg') },
+          { term: 'Made of', value: list([...p.materials, ...p.fabrics, ...p.finishes]) },
+          { term: 'Colour', value: list(p.colours) },
+          { term: 'Style', value: list([...p.styles, ...p.patterns, ...p.shapes]) },
+          { term: 'Sold as', value: list(p.keywords) },
+        ]}
+      />
+      {p.points.length > 0 && (
+        <ul className="grid list-disc gap-1 pl-5 type-body-sm">
+          {p.points.map(point => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 

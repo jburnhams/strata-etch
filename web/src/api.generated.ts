@@ -3873,6 +3873,7 @@ export interface components {
             physics: boolean;
             /** Preferred */
             preferred: boolean;
+            product: components["schemas"]["Product"] | null;
             /** Real Size */
             real_size: boolean;
             /** Sha256 */
@@ -4557,6 +4558,93 @@ export interface components {
         PlacesOut: {
             /** Items */
             items: components["schemas"]["PlaceOut"][];
+        };
+        /**
+         * Product
+         * @description One product. What the shop did not say is empty or null.
+         */
+        Product: {
+            /**
+             * Brand
+             * @default
+             */
+            brand: string;
+            /** Categories */
+            categories: string[];
+            /** Colour Codes */
+            colour_codes: string[];
+            /** Colours */
+            colours: string[];
+            /**
+             * Country
+             * @default
+             */
+            country: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Fabrics */
+            fabrics: string[];
+            /** Finishes */
+            finishes: string[];
+            /** Height M */
+            height_m: number | null;
+            /** Id */
+            id: string;
+            /** Images */
+            images: string[];
+            /** Keywords */
+            keywords: string[];
+            /**
+             * Kind
+             * @default
+             */
+            kind: string;
+            /** Length M */
+            length_m: number | null;
+            /** Materials */
+            materials: string[];
+            /**
+             * Model Name
+             * @default
+             */
+            model_name: string;
+            /**
+             * Model Number
+             * @default
+             */
+            model_number: string;
+            /** Model Year */
+            model_year: number | null;
+            /** Patterns */
+            patterns: string[];
+            /** Points */
+            points: string[];
+            /** Shapes */
+            shapes: string[];
+            /**
+             * Shop
+             * @default
+             */
+            shop: string;
+            /**
+             * Spin
+             * @default
+             */
+            spin: string;
+            /** Styles */
+            styles: string[];
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Weight Kg */
+            weight_kg: number | null;
+            /** Width M */
+            width_m: number | null;
         };
         /**
          * Progress

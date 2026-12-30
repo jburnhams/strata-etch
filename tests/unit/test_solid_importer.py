@@ -1,18 +1,23 @@
+import hashlib
 import os
+from typing import Any
 
 import pytest
 from shapes import ENTRIES, a_pack, box, pack_files, reader
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from strata_python.model3d import gltf
 
 from etch import settings
 from etch.models import Model
 from etch.solid import importer, library, real
+from etch.solid.product import Product
 
 
 def test_the_packs_in_the_repository_are_whole():
     packs = importer.packs()
     assert set(packs) == {
+        "amazon-berkeley",
         "animals",
         "buildings",
         "freight",
@@ -431,3 +436,52 @@ def test_theatre_pack_defaults_match_builder_palettes():
 
 def test_validate_glb_parts_returns_empty_without_parts():
     assert importer.validate_glb_parts(b"", []) == []
+
+
+CHAIR = Product(id="B0", kind="CHAIR", title="A chair", width_m=1.0, weight_kg=7.5, materials=["Wood"])
+
+
+def _published(http_server, sha256: str, **changes: Any) -> importer.Manifest:
+    """A collection of plain files with one product in it; its address skips the pattern, for the local server."""
+    entry = ENTRIES[0].model_copy(update={"sha256": sha256, "product": CHAIR} | changes)
+    m = a_pack(models=[entry], repo="", revision="", folder="", real_size=True, review=True)
+    return m.model_copy(update={"files": f"{http_server.url}/all"})
+
+
+def test_a_real_product_keeps_its_size_and_gets_its_weight_and_its_facts(http_server, db_session: Session):
+    files = pack_files()
+    for name, data in files.items():
+        http_server.route("GET", f"/all/{name}", data)
+    m = _published(http_server, hashlib.sha256(files["carrot.gltf"]).hexdigest())
+    r = importer.load(db_session, "products", m, importer.fetched(m))
+    assert (r.added, r.skipped) == (1, [])
+    before = gltf.Glb(gltf.pack(files["carrot.gltf"], files.__getitem__)).size
+    d = library.detail(db_session, 1)
+    assert (d.width, d.height, d.depth) == pytest.approx(before)
+    assert (d.status, d.real_size, d.physics, d.product) == ("candidate", True, True, CHAIR)
+    assert d.source == f"{http_server.url}/all/carrot.gltf"
+    doc = gltf.split_glb(open(library.glb_path(d.sha256), "rb").read())[0]  # noqa: SIM115
+    motions = [n["extensions"][real.PHYSICS].get("motion") for n in doc["nodes"] if "extensions" in n]
+    assert {"mass": 7.5} in motions
+    # What the shop says is put right without a new model.
+    heavier = CHAIR.model_copy(update={"title": "A better chair"})
+    m = _published(http_server, m.models[0].sha256, product=heavier)
+    assert importer.load(db_session, "products", m, importer.fetched(m)).already_there == 1
+    assert library.detail(db_session, 1).product == heavier
+
+
+def test_a_file_that_is_not_the_one_chosen_is_not_kept(http_server, db_session: Session):
+    http_server.route("GET", "/all/carrot.gltf", pack_files()["carrot.gltf"])
+    m = _published(http_server, "0" * 64)
+    r = importer.load(db_session, "products", m, importer.fetched(m))
+    assert (r.added, r.skipped) == (0, ["carrot: the file published there is not the one that was chosen."])
+
+
+def test_every_amazon_model_has_its_product_and_leaves_plain_names_alone():
+    packs = importer.packs(from_taxonomy=False)
+    m = packs.pop("amazon-berkeley")
+    assert (m.review, m.real_size, len(m.models)) == (True, True, 104)
+    assert all(e.product and e.product.weight_kg and e.sha256 and e.size is None for e in m.models)
+    assert len({(e.name, e.variant) for e in m.models}) == 104
+    before = {e.name for other in packs.values() for e in other.models}
+    assert [e.file for e in m.models if e.name in before and not e.variant] == []

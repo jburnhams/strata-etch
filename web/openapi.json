@@ -3473,6 +3473,16 @@
       "title": "Preferred",
       "type": "boolean"
      },
+     "product": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Product"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "real_size": {
       "title": "Real Size",
       "type": "boolean"
@@ -3561,6 +3571,7 @@
      "sounds",
      "levels",
      "health",
+     "product",
      "parts"
     ],
     "title": "ModelDetail",
@@ -5489,6 +5500,230 @@
      "items"
     ],
     "title": "PlacesOut",
+    "type": "object"
+   },
+   "Product": {
+    "description": "One product. What the shop did not say is empty or null.",
+    "properties": {
+     "brand": {
+      "default": "",
+      "title": "Brand",
+      "type": "string"
+     },
+     "categories": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "colour_codes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Colour Codes",
+      "type": "array"
+     },
+     "colours": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Colours",
+      "type": "array"
+     },
+     "country": {
+      "default": "",
+      "title": "Country",
+      "type": "string"
+     },
+     "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+     },
+     "fabrics": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fabrics",
+      "type": "array"
+     },
+     "finishes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Finishes",
+      "type": "array"
+     },
+     "height_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Height M"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "images": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Images",
+      "type": "array"
+     },
+     "keywords": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Keywords",
+      "type": "array"
+     },
+     "kind": {
+      "default": "",
+      "title": "Kind",
+      "type": "string"
+     },
+     "length_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Length M"
+     },
+     "materials": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "model_name": {
+      "default": "",
+      "title": "Model Name",
+      "type": "string"
+     },
+     "model_number": {
+      "default": "",
+      "title": "Model Number",
+      "type": "string"
+     },
+     "model_year": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Year"
+     },
+     "patterns": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Patterns",
+      "type": "array"
+     },
+     "points": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "shapes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shapes",
+      "type": "array"
+     },
+     "shop": {
+      "default": "",
+      "title": "Shop",
+      "type": "string"
+     },
+     "spin": {
+      "default": "",
+      "title": "Spin",
+      "type": "string"
+     },
+     "styles": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Styles",
+      "type": "array"
+     },
+     "title": {
+      "default": "",
+      "title": "Title",
+      "type": "string"
+     },
+     "weight_kg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weight Kg"
+     },
+     "width_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Width M"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "title",
+     "brand",
+     "model_name",
+     "model_number",
+     "model_year",
+     "width_m",
+     "height_m",
+     "length_m",
+     "weight_kg",
+     "colours",
+     "colour_codes",
+     "materials",
+     "fabrics",
+     "finishes",
+     "styles",
+     "patterns",
+     "shapes",
+     "keywords",
+     "points",
+     "description",
+     "categories",
+     "shop",
+     "country",
+     "images",
+     "spin"
+    ],
+    "title": "Product",
     "type": "object"
    },
    "Progress": {

@@ -84,6 +84,9 @@ def test_every_model_of_every_pack_has_a_size_and_no_size_is_left_over():
         if m.own_physics:  # made to size, with its own physics
             continue
         for e in m.models:
+            if e.product:  # measured itself
+                assert e.size is None
+                continue
             assert e.size is not None, (e.name, e.variant)
             used.add(("flag:*", "") if e.name.startswith("flag:") else (e.name, e.variant))
     assert set(table) == used

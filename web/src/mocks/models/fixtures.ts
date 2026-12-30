@@ -29,6 +29,7 @@ const shared = {
   levels: [] as ModelDetail['levels'],
   health: [] as ModelDetail['health'],
   parts: [] as ModelDetail['parts'],
+  product: null as ModelDetail['product'],
   sha256: '12a256a7ebbf4fe5541700540ee4ae251c427dabd98c72fe24c413f009af9d3b',
   licence: 'CC0-1.0',
   created: '2026-11-09T09:12:00Z',

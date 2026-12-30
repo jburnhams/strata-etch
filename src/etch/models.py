@@ -212,6 +212,8 @@ class Model(Asset, kw_only=True):
     real_size: Mapped[bool] = mapped_column(Boolean, nullable=True)
     # The id strata-threedee gave it, so that a link or an app that holds the old number still finds it.
     legacy_id: Mapped[int | None] = mapped_column(Integer, default=None, nullable=True)
+    # What its maker says of the real thing it is a model of (`solid.product.Product`); null when it is of no product.
+    product: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), default=None)
 
 
 class Pack(Base):

@@ -2,6 +2,23 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Real products from Amazon Berkeley Objects)
+
+**104 real household things, with everything their shop says of them.** Asked to use the 3D models of Amazon Berkeley
+Objects (CC BY 4.0), "full models with all their data". It has 7,953, nearly all furniture, lamps, rugs and pots; these are
+a first choice, each the size its shop says it is and drawn to check it. They wait for a person to approve them. A
+name Etch has a model for already gets only variants, so a plain request for a chair is answered as before.
+
+- **new** `src/etch/solid/packs/amazon-berkeley.toml` and `.json`: the choice, and each product's size, weight, materials,
+  colours, keywords and the rest, with the hash of its file (the collection's addresses promise nothing).
+- **new** `tools/amazon_products.py`: writes the JSON from the published listings.
+- **new** `src/etch/solid/product.py`; `src/etch/models.py`, **new** migration `5d0c7e19ab42`: a model keeps its product.
+- `src/etch/solid/importer.py`, `cli.py`: a pack may be plain published files (`files`), each checked against its hash.
+  A product keeps its own size and is given its own weight; `sizes.txt` and the word lists are not applied to it.
+- `src/etch/solid/library.py`, `web/openapi.json`, `web/src/api.generated.ts`: `product` in a model's details.
+- `web/src/screens/ModelScreen.tsx`: "The real one", for a model that has it.
+- `NOTICE`: the credit the licence asks for. `README.md`, tests.
+
 ## 2026-12-30 (Buildings made to measure)
 
 **A town building can be asked for at an exact width, depth and wall height.** Market World's OpenUSD files refer to Etch's

@@ -36,7 +36,7 @@ def cmd_packs(_args: argparse.Namespace) -> int:
 def cmd_import(args: argparse.Namespace) -> int:
     known = importer.packs(from_taxonomy=True)
     # With none named: every pack that can be fetched (one built here needs its build folder).
-    chosen: list[str] = args.pack or [slug for slug, m in known.items() if m.repo]
+    chosen: list[str] = args.pack or [slug for slug, m in known.items() if m.repo or m.files]
     unknown = [slug for slug in chosen if slug not in known]
     if unknown:
         sys.exit(f"There is no pack {unknown[0]!r}; the packs are {', '.join(known)}.")
@@ -46,7 +46,7 @@ def cmd_import(args: argparse.Namespace) -> int:
     with db.session() as s:
         for slug in chosen:
             m = known[slug]
-            read = importer.from_folder(m, args.folder) if args.folder else importer.from_github(m)
+            read = importer.from_folder(m, args.folder) if args.folder else importer.fetched(m)
             r = importer.load(s, slug, m, read)
             print(f"{slug}: {r.added} added, {r.replaced} replaced, {r.already_there} already there")
             for line in r.skipped:

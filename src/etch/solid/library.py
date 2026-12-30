@@ -28,6 +28,7 @@ from etch import settings
 from etch.generators import canopy
 from etch.models import Concept, Model, Pack, PictureDecision
 from etch.solid import health, sounds
+from etch.solid.product import Product
 from etch.words import VOCABULARY
 
 Action = Literal["approve", "reject", "reopen", "prefer"]
@@ -129,6 +130,7 @@ class ModelDetail(ModelSummary):
     sounds: list[sounds.SoundOut]
     levels: list[LevelOut]  # empty when there is only the model as it was made
     health: list[health.Finding]
+    product: Product | None  # the real thing it is a model of, as its shop describes it
     parts: list[Part]  # what can be recoloured in its file (`?colour=`); empty when nothing is declared
 
 
@@ -308,6 +310,7 @@ def detail(db: Session, model_id: int) -> ModelDetail:
         sounds=sounds.of_model(db, m.id, sounds.clip_names(settings.model_files().path(m.sha256, ".glb"))),
         levels=_levels(m),
         health=_health(m),
+        product=Product.model_validate(m.product) if m.product else None,
         parts=[Part.model_validate(p) for p in m.parts or []],
     )
 
