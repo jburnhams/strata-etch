@@ -94,8 +94,21 @@ def test_all_thirty_six_moves_produce_finite_motion(manner_kwargs: dict[str, obj
     assert set(clips) == EXPECTED_MOVES
 
     for name, spec in clips.items():
-        seconds, pose_fn = spec[0], spec[1]
+        seconds, pose_fn, loop = spec[0], spec[1], spec[2]
         assert seconds > 0, name
+        if loop:
+            p0 = pose_fn(0.0)
+            p1 = pose_fn(1.0)
+            assert set(p0) == set(p1), (name, set(p0) ^ set(p1))
+            for bone in p0:
+                assert all(
+                    math.isclose(float(a), float(b), abs_tol=1e-6) for a, b in zip(p0[bone], p1[bone], strict=True)
+                ), (
+                    name,
+                    bone,
+                    p0[bone],
+                    p1[bone],
+                )
         min_angle: dict[str, list[float]] = {}
         max_angle: dict[str, list[float]] = {}
         for i in range(25):

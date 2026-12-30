@@ -770,7 +770,7 @@ def moves(m: Manner) -> dict[str, tuple[object, ...]]:
 
     def count_rows(t: float) -> dict[str, tuple[float, ...]]:
         sweep = s(t, 2)
-        step_row = 0 if t < 0.5 else 1
+        step_row = bump(t, 0.45, 0.52, 0.93, 1.0)
         return pose(
             m,
             ((10, 10, 0), (54 + 8 * step_row, 8 - 18 * sweep, -20)),

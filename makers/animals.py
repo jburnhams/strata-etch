@@ -535,8 +535,9 @@ def toad(headgear: bool = False):
             detail=0.8,
         ),
         Part("brass", [egg("chest", v(0, -0.245, 0.505), (0.030, 0.015, 0.030))], 0.002, detail=0.4, rough=0.3),
-        Part("gem", [egg("chest", v(0, -0.258, 0.505), (0.018, 0.011, 0.018))], 0.001, detail=0.35, rough=0.15),
     ]
+    if headgear:
+        parts.append(Part("gem", [egg("chest", v(0, -0.258, 0.505), (0.018, 0.011, 0.018))], 0.001, detail=0.35, rough=0.15))
     palette = {
         **EYES,
         "white": "E9B54A",
@@ -1367,12 +1368,12 @@ def badger(headgear: bool = False):
                 0.006,
                 detail=0.9,
             ),
-            # Flour dusting on nose and paws (kept subtle; distinct from solid white face).
+            # Flour dusting on nose and front paws.
             Part(
                 "hat",
                 [
-                    egg("head", h + v(0, -0.232, 0.098), (0.020, 0.012, 0.014)),
-                    egg("head", h + v(0.068, -0.156, 0.150), (0.016, 0.010, 0.010)),
+                    egg("head", h + v(0, -0.242, 0.098), (0.020, 0.012, 0.014)),
+                    *both([egg("hand.L", at(b, "hand.L") + v(0.035, -0.036, -0.058), (0.044, 0.026, 0.046))]),
                 ],
                 0.002,
                 detail=0.45,
