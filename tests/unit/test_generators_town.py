@@ -63,10 +63,10 @@ def test_turn_the_day_town_document_and_street_furniture() -> None:
     mini_doc = reloaded.model_copy(
         update={
             "buildings": reloaded.buildings[:2],
-            "props": [p for p in reloaded.props if p.prop_type in ("street_lamp", "postbox")][:2]
+            "fixtures": [p for p in reloaded.fixtures if p.fixture_type in ("street_lamp", "postbox")][:2]
             + [
-                p.model_copy(update={"id": "owl_tree_prop", "prop_type": "tree", "size_m": (3.0, 5.0, 3.0)})
-                for p in reloaded.props[:1]
+                p.model_copy(update={"id": "owl_tree_prop", "fixture_type": "tree", "size_m": (3.0, 5.0, 3.0)})
+                for p in reloaded.fixtures[:1]
             ],
             "places": {},
         }
@@ -126,16 +126,16 @@ def test_coderabbit_town_regressions() -> None:
 
 def test_town_document_replay_preserves_geometry_layout_elevation_and_bridge() -> None:
     from strata_python.model3d import gltf
-    from strata_python.model3d.town import PlacedProp, TownDocument
+    from strata_python.model3d.town import PlacedFixture, TownDocument
 
     # 1. Resolved building complexity, trees, long kerb runs, and 33 m railway track survive round-trip.
     orig = generate_town(sample_town_params(seed=0, preset="turn_the_day", complexity=1))
     doc = TownDocument.from_json(orig.document.to_json())
     assert doc.sim["layout"] == "square"
     assert all(b.asset.params.get("complexity") == 1 for b in doc.buildings)
-    by_id = {p.id: p for p in doc.props}
+    by_id = {p.id: p for p in doc.fixtures}
     assert "tree_1" in by_id
-    assert by_id["tree_1"].prop_type == "tree"
+    assert by_id["tree_1"].fixture_type == "tree"
     assert by_id["tree_1"].size_m[1] > 4.0
     assert by_id["kerb_n_west"].asset is not None
     assert "start" in by_id["kerb_n_west"].asset.params
@@ -161,7 +161,7 @@ def test_town_document_replay_preserves_geometry_layout_elevation_and_bridge() -
     elev_doc = riv_bare.document.model_copy(
         update={
             "buildings": [],
-            "props": [PlacedProp(id="pb_hi", label="Postbox", prop_type="postbox", x=0.0, y=2.0, z=0.0)],
+            "fixtures": [PlacedFixture(id="pb_hi", label="Postbox", fixture_type="postbox", x=0.0, y=2.0, z=0.0)],
         }
     )
     elev = generate_town(document=elev_doc)

@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (The agreed words for a town)
+
+**The town maker writes strata-python's new names.** Asked: "use the new names", from the
+[`world` glossary](https://github.com/jburnhams/taxonomies/blob/main/domains/world/glossary.md). A generated town is the same
+model, byte for byte; its document says plots, links and fixtures where it said lots, edges and props.
+
+- `src/etch/generators/town.py`, `tests/unit/test_generators_town.py`: the renames, and only for strata-python's town format.
+  Etch's own `street_prop` generator, `prop_type` parameter and `PropPlacement` keep their names, and a plot's id still starts `lot_`.
+- `pyproject.toml`, `uv.lock`: strata-python 1.11.2, which has the names and still reads documents with the old ones.
+
 ## 2026-12-29 (On-demand GLB normalization and texture caps)
 
 **Expose `strata-python`'s two-pass GLB normalization and texture compression over HTTP and CLI.**
