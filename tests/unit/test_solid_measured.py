@@ -132,3 +132,24 @@ def test_a_building_nobody_has_approved_is_not_made(town: TestClient):
         s.commit()
     answer = town.get(URL.format("townhouse"), params={"width": 6.4, "depth": 7.6, "height": 7.2})
     assert answer.status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("name", "width", "height"), [("townhouse", 6.4, 7.2), ("house", 6.4, 7.2), ("terrace house", 5.4, 7.8)]
+)
+def test_a_house_of_a_row_keeps_between_its_side_walls(name: str, width: float, height: float):
+    """Two of them stand wall to wall, so a roof, a gutter or a window past the wall would be inside the next house."""
+    preset = measured._preset(name, "town" if name == "house" else "")
+    low, high = Glb(measured._made(preset.file, width, 7.6, height, joined=True)).bounds
+    assert [low[0], high[0]] == pytest.approx([-width / 2, width / 2], abs=0.02)
+    assert high[2] > 3.8 + 0.2  # its eaves still hang over the street
+
+
+def test_a_building_is_joined_when_that_is_asked(town: TestClient):
+    asked = {"width": 6.4, "depth": 7.6, "height": 7.2}
+    alone = town.get(URL.format("townhouse"), params=asked)
+    row = town.get(URL.format("townhouse"), params=asked | {"joined": True})
+    assert row.status_code == 200, row.text
+    across = [Glb(a.content).size[0] for a in (alone, row)]
+    assert across[0] > 6.8
+    assert across[1] == pytest.approx(6.4, abs=0.02)

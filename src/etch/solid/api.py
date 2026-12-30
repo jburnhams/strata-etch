@@ -36,8 +36,9 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
     GET  /api/models/{id}/render.png (same query)                           the finished picture, to keep
 
     Buildings to measure (`solid/measured.py`)
-    GET  /api/v1/buildings/{name}/model.glb?width=&depth=&height=&variant=&colour.<part>=&material.<part>=&texture=
-         an approved town building with walls that size in metres, to the centimetre; the roof is above them, and 0 is in their middle
+    GET  /api/v1/buildings/{name}/model.glb?width=&depth=&height=&variant=&joined=&colour.<part>=&material.<part>=&texture=
+         an approved town building with walls that size in metres, to the centimetre; the roof is above them, and 0 is in their middle.
+         `joined=true` for one in a row: no windows in its sides, and no eaves over them
 
     Kits (`solid/kits.py`): things made to measure out of pieces, with others inside
     GET  /api/v1/kits                                        the kits, and what may be asked of each
@@ -76,7 +77,9 @@ from etch.generators import canopy
 from etch.models import Model
 from etch.solid import ahead, export, importer, kits, library, looks, measured, shrink
 
-FOREVER = "public, max-age=31536000, immutable"  # a model's id never comes to mean other bytes
+# A model's id never comes to mean other bytes, but for a file that was lost and made again under other texture settings:
+# a copy kept from before is then the same model with the earlier pictures.
+FOREVER = "public, max-age=31536000, immutable"
 BY_NAME = "public, max-age=300"  # a name's answer can change when a person prefers another model
 # A prepared file's name is made from everything in it. Private: it is behind the same login as the pages.
 KEPT = "private, max-age=31536000, immutable"
@@ -481,11 +484,12 @@ def add_buildings(app: FastAPI) -> None:
         depth: Annotated[float, Query(ge=2, le=24, description="Metres from front to back.")],
         height: Annotated[float, Query(ge=2.3, le=20, description="Metres from the ground to the top of the walls.")],
         variant: str = "",
+        joined: Annotated[bool, Query(description="Another building stands against its side.")] = False,
         colour: str | None = None,
         material: str | None = None,
         texture: int | None = None,
     ) -> Response:
-        m, body = measured.building(s, name, variant, width, depth, height)
+        m, body = measured.building(s, name, variant, width, depth, height, joined)
         asked, wanted = _asked(http, colour), _made_of(http, material)
         headers = {"Cache-Control": BY_NAME}
         if asked.asked() or wanted or texture is not None:

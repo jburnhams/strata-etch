@@ -186,11 +186,13 @@ def _add_rect_floor_walls(
     detail = p.complexity
     wall_parts: list[str] = []
     door_anchor: Vec3 | None = None
+    joined = p.massing.party_walls
+    side_bays = 0 if joined else p.facade.side_bays
     sides: tuple[tuple[str, Facing, Vec3, float, int], ...] = (
         ("front", "pz", (-hw, y0, hd), width, p.facade.front_bays),
         ("back", "nz", (hw, y0, -hd), width, p.facade.front_bays),
-        ("right", "px", (hw, y0, hd), depth, p.facade.side_bays),
-        ("left", "nx", (-hw, y0, -hd), depth, p.facade.side_bays),
+        ("right", "px", (hw, y0, hd), depth, side_bays),
+        ("left", "nx", (-hw, y0, -hd), depth, side_bays),
     )
     for label, facing, origin, span, bays in sides:
         part_name = f"{prefix}_wall_{label}"
@@ -347,15 +349,17 @@ def _add_rect_floor_walls(
             ch = floor_h / courses
             for k in range(courses):
                 qw = 0.32 if k % 2 == 0 else 0.22
-                wall_box(qm, origin, facing, -0.02, qw, k * ch + 0.01, (k + 1) * ch - 0.01, -0.04, 0.045)
-                wall_box(qm, origin, facing, span - qw, span + 0.02, k * ch + 0.01, (k + 1) * ch - 0.01, -0.04, 0.045)
-        if detail >= 3 and p.detail.belt_courses and not is_ground:
+                past = 0.0 if joined else 0.02
+                wall_box(qm, origin, facing, -past, qw, k * ch + 0.01, (k + 1) * ch - 0.01, -0.04, 0.045)
+                wall_box(qm, origin, facing, span - qw, span + past, k * ch + 0.01, (k + 1) * ch - 0.01, -0.04, 0.045)
+        if detail >= 3 and p.detail.belt_courses and not is_ground and not (joined and label in ("left", "right")):
+            past = 0.0 if joined else 0.05
             wall_box(
                 scene.mesh(part_name, "trim"),
                 origin,
                 facing,
-                -0.05,
-                span + 0.05,
+                -past,
+                span + past,
                 -0.08,
                 0.08,
                 -0.02,
@@ -425,6 +429,8 @@ def _add_gable_walls_and_roof(
     span_half = hd if r.axis == "x" else hw
     ridge_h = 0.0 if r.style == "flat" else max(0.75, span_half * math.tan(math.radians(max(12.0, r.pitch_deg))))
     detail = p.complexity
+    joined = p.massing.party_walls
+    past = 0.0 if joined else r.overhang_m  # how far the roof reaches over each side wall
     roof_parts: list[str] = []
 
     fallback_style: RoofStyle = (
@@ -452,12 +458,14 @@ def _add_gable_walls_and_roof(
     roof_parts.append(roof_node)
 
     if r.style == "flat":
-        scene.mesh(roof_node, "roof").add_box((0.0, y_eave + 0.12, 0.0), (width + 0.18, 0.24, depth + 0.18))
+        scene.mesh(roof_node, "roof").add_box(
+            (0.0, y_eave + 0.12, 0.0), (width + (0.0 if joined else 0.18), 0.24, depth + 0.18)
+        )
         if r.parapet:
             ph = r.parapet_height_m
             tm = scene.mesh(roof_node, "trim")
-            tm.add_box((0.0, y_eave + 0.24 + ph * 0.5, hd - 0.12), (width + 0.2, ph, 0.24))
-            tm.add_box((0.0, y_eave + 0.24 + ph * 0.5, -hd + 0.12), (width + 0.2, ph, 0.24))
+            tm.add_box((0.0, y_eave + 0.24 + ph * 0.5, hd - 0.12), (width + (0.0 if joined else 0.2), ph, 0.24))
+            tm.add_box((0.0, y_eave + 0.24 + ph * 0.5, -hd + 0.12), (width + (0.0 if joined else 0.2), ph, 0.24))
             tm.add_box((hw - 0.12, y_eave + 0.24 + ph * 0.5, 0.0), (0.24, ph, depth + 0.2))
             tm.add_box((-hw + 0.12, y_eave + 0.24 + ph * 0.5, 0.0), (0.24, ph, depth + 0.2))
         return RoofGeometry(y_eave, y_eave + 0.24, hw, hd, 0.0, "gable", r.axis), roof_parts
@@ -489,7 +497,7 @@ def _add_gable_walls_and_roof(
         ridge_h,
         style=roof_style,
         axis=r.axis,
-        overhang_x=r.overhang_m,
+        overhang_x=past,
         overhang_z=r.overhang_m,
         thickness=r.thickness_m,
     )
@@ -557,11 +565,9 @@ def _add_gable_walls_and_roof(
             )
         )
         gm = scene.mesh(g_node, "metal")
+        gm.add_cylinder((0.0, y_eave - 0.03, hd + r.overhang_m), 0.055, 0.055, width + past * 2.0, axis="x", segments=8)
         gm.add_cylinder(
-            (0.0, y_eave - 0.03, hd + r.overhang_m), 0.055, 0.055, width + r.overhang_m * 2.0, axis="x", segments=8
-        )
-        gm.add_cylinder(
-            (0.0, y_eave - 0.03, -hd - r.overhang_m), 0.055, 0.055, width + r.overhang_m * 2.0, axis="x", segments=8
+            (0.0, y_eave - 0.03, -hd - r.overhang_m), 0.055, 0.055, width + past * 2.0, axis="x", segments=8
         )
         gm.add_tube(
             [
@@ -575,7 +581,7 @@ def _add_gable_walls_and_roof(
 
     if detail >= 4 and p.detail.cornice:
         cm = scene.mesh(parent, "trim")
-        cm.add_beveled_box((0.0, y_eave - 0.06, 0.0), (width + 0.36, 0.16, depth + 0.36), 0.025)
+        cm.add_beveled_box((0.0, y_eave - 0.06, 0.0), (width + (0.0 if joined else 0.36), 0.16, depth + 0.36), 0.025)
 
     return rg, roof_parts
 
@@ -1324,7 +1330,9 @@ def generate_building(
             raise ValueError(f"Footprint {params.massing.footprint!r} is not supported for building type {btype!r}.")
         if fh > 0.02:
             scene.mesh(root, "foundation").add_beveled_box(
-                (0.0, fh * 0.5, 0.0), (w + 0.36, fh, d + 0.36), 0.04 if detail >= 3 else 0.0
+                (0.0, fh * 0.5, 0.0),
+                (w + (0.0 if params.massing.party_walls else 0.36), fh, d + 0.36),
+                0.04 if detail >= 3 else 0.0,
             )
         door_u = w * (0.5 + params.entrance.offset_ratio)
         y_cur = fh

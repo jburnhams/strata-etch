@@ -128,6 +128,8 @@ class MassingParams(ApiModel):
     upper_floor_height_m: float = Field(default=2.7, ge=2.2, le=4.2)
     foundation_height_m: float = Field(default=0.45, ge=0.0, le=1.4)
     wall_thickness_m: float = Field(default=0.28, ge=0.14, le=0.6)
+    # Another building may stand against either side: no windows there, and nothing that sticks out past the walls.
+    party_walls: bool = False
 
 
 class RoofParams(ApiModel):
