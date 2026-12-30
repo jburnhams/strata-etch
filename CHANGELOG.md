@@ -12,7 +12,7 @@ about 70 cm into each other, as every building had eaves, a plinth and window su
   sides and nothing past them: a porch too wide for the front is left off, steps and chimneys stop at the walls, and a rear
   wing, cone or dome is refused. Without it every building is as it was.
 - `tests/unit/test_solid_measured.py`, `test_generators_building.py`.
-- `src/etch/solid/api.py`: the comment on what is cached for good names its one exception, from the change below.
+- `src/etch/solid/api.py`: the comment on what is cached for good says what may still change behind a model's number.
 
 ## 2026-12-30 (Smaller textures, kept as WebP)
 

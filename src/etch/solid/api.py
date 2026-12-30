@@ -77,8 +77,9 @@ from etch.generators import canopy
 from etch.models import Model
 from etch.solid import ahead, export, importer, kits, library, looks, measured, shrink
 
-# A model's id never comes to mean other bytes, but for a file that was lost and made again under other texture settings:
-# a copy kept from before is then the same model with the earlier pictures.
+# For a model asked for by its number: a browser keeps its copy and never asks again. The number always means the same
+# model. The file sent may still be made differently later (a lighter mesh, smaller textures, or one lost and made
+# again), and a copy kept from before stays good to use.
 FOREVER = "public, max-age=31536000, immutable"
 BY_NAME = "public, max-age=300"  # a name's answer can change when a person prefers another model
 # A prepared file's name is made from everything in it. Private: it is behind the same login as the pages.

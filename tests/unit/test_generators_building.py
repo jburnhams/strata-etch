@@ -277,3 +277,17 @@ def test_a_house_in_a_row_keeps_everything_between_its_side_walls(width: float, 
     )
     assert params.entrance.porch is porch
     assert Glb(generate_building(params).glb).size[0] == pytest.approx(width, abs=0.02)
+
+
+def test_a_flat_roof_in_a_row_keeps_between_its_side_walls():
+    params = sample_building_params(
+        "shop",
+        seed=1,
+        overrides={
+            "massing": {"footprint": "rectangle", "width_m": 6.0, "party_walls": True},
+            "roof": {"style": "flat", "parapet": True},
+        },
+    )
+    assert (params.roof.style, params.roof.parapet) == ("flat", True)
+    low, high = Glb(generate_building(params).glb).bounds
+    assert [low[0], high[0]] == pytest.approx([-3.0, 3.0], abs=0.02)

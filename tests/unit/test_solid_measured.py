@@ -140,9 +140,11 @@ def test_a_building_nobody_has_approved_is_not_made(town: TestClient):
 def test_a_house_of_a_row_keeps_between_its_side_walls(name: str, width: float, height: float):
     """Two of them stand wall to wall, so a roof, a gutter or a window past the wall would be inside the next house."""
     preset = measured._preset(name, "town" if name == "house" else "")
-    low, high = Glb(measured._made(preset.file, width, 7.6, height, joined=True)).bounds
+    made = Glb(measured._made(preset.file, width, 7.6, height, joined=True))
+    low, high = made.bounds
     assert [low[0], high[0]] == pytest.approx([-width / 2, width / 2], abs=0.02)
-    assert high[2] > 3.8 + 0.2  # its eaves still hang over the street
+    eaves = max(s.points[:, 2].max() for s in made.surfaces if s.material.get("name") == "roof")
+    assert eaves > 3.8 + 0.2  # they still hang over the street; the gutter would pass without them
 
 
 def test_a_building_is_joined_when_that_is_asked(town: TestClient):
