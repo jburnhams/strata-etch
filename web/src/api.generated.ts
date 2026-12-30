@@ -8775,6 +8775,8 @@ export interface operations {
                 /** @description Metres from the ground to the top of the walls. */
                 height: number;
                 variant?: string;
+                /** @description Another building stands against its side. */
+                joined?: boolean;
                 colour?: string | null;
                 material?: string | null;
                 texture?: number | null;

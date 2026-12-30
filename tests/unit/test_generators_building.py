@@ -5,6 +5,7 @@ from strata_python import colours, materials
 from strata_python.colours import read_glb
 from strata_python.materials import Look
 from strata_python.model3d import gltf
+from strata_python.model3d.gltf import Glb
 
 from etch.generators.building import generate_building
 from etch.generators.building_params import (
@@ -250,3 +251,43 @@ def test_curated_building_glb_bounds_match_reported_height() -> None:
         built = generate_building(params)
         parsed = gltf.Glb(built.glb)
         assert parsed.bounds[1][1] == pytest.approx(built.height_m, abs=0.05)
+
+
+@pytest.mark.parametrize("change", [{"footprint": "l_shape"}, {"style": "conical"}, {"style": "dome"}])
+def test_a_shape_that_reaches_past_its_side_walls_cannot_stand_in_a_row(change: dict[str, str]):
+    massing = {"footprint": change.get("footprint", "rectangle"), "party_walls": True}
+    with pytest.raises(ValueError, match="party walls needs a rectangular footprint"):
+        sample_building_params(
+            "house", seed=7, overrides={"massing": massing, "roof": {"style": change.get("style", "gable")}}
+        )
+
+
+@pytest.mark.parametrize("seed", [3, 4])  # half-timbered; two chimneys
+@pytest.mark.parametrize(("width", "porch"), [(2.0, False), (6.0, True)])
+def test_a_house_in_a_row_keeps_everything_between_its_side_walls(width: float, porch: bool, seed: int):
+    params = sample_building_params(
+        "house",
+        seed=seed,
+        complexity=4,
+        overrides={
+            "massing": {"footprint": "rectangle", "width_m": width, "party_walls": True},
+            "roof": {"style": "gable"},
+            "entrance": {"porch": True, "steps": 2, "offset_ratio": 0.0},
+        },
+    )
+    assert params.entrance.porch is porch
+    assert Glb(generate_building(params).glb).size[0] == pytest.approx(width, abs=0.02)
+
+
+def test_a_flat_roof_in_a_row_keeps_between_its_side_walls():
+    params = sample_building_params(
+        "shop",
+        seed=1,
+        overrides={
+            "massing": {"footprint": "rectangle", "width_m": 6.0, "party_walls": True},
+            "roof": {"style": "flat", "parapet": True},
+        },
+    )
+    assert (params.roof.style, params.roof.parapet) == ("flat", True)
+    low, high = Glb(generate_building(params).glb).bounds
+    assert [low[0], high[0]] == pytest.approx([-3.0, 3.0], abs=0.02)

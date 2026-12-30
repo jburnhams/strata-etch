@@ -2,6 +2,18 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Houses in a row)
+
+**A building made to measure can stand against the next one.** In Market World's files the roofs of neighbouring houses ran
+about 70 cm into each other, as every building had eaves, a plinth and window surrounds past its side walls.
+
+- `src/etch/solid/api.py`, `measured.py`: `joined=true`; `web/openapi.json`, `web/src/api.generated.ts`, `README.md`.
+- `src/etch/generators/building.py`, `building_params.py`: `party_walls`: no windows or half-timbering in the
+  sides and nothing past them: a porch too wide for the front is left off, steps and chimneys stop at the walls, and a rear
+  wing, cone or dome is refused. Without it every building is as it was.
+- `tests/unit/test_solid_measured.py`, `test_generators_building.py`.
+- `src/etch/solid/api.py`: the comment on what is cached for good says what may still change behind a model's number.
+
 ## 2026-12-30 (Smaller textures, kept as WebP)
 
 **A model's textures are shrunk and kept as WebP when it comes in, and sent in whatever format is asked for.** Asked: "all

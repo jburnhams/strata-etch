@@ -38,13 +38,13 @@ def _preset(name: str, variant: str) -> CuratedPreset:
     return found
 
 
-def _params(preset: CuratedPreset, width: float, depth: float, height: float) -> BuildingParams:
+def _params(preset: CuratedPreset, width: float, depth: float, height: float, joined: bool = False) -> BuildingParams:
     """The preset with walls of that size, in as many floors as come nearest to an ordinary height. The generator raises a
     floor that its door or shop window needs higher, so what it settled on is read back and the rest shared out again."""
 
     def sampled(**massing: float) -> BuildingParams:
         # One rectangle: a wing would stand outside the size asked.
-        sizes = {"width_m": width, "depth_m": depth, "footprint": "rectangle", **massing}
+        sizes = {"width_m": width, "depth_m": depth, "footprint": "rectangle", "party_walls": joined, **massing}
         more: dict[str, Any] = {"massing": sizes}
         if "foundation_height_m" in massing:
             more["entrance"] = {"steps": round(massing["foundation_height_m"] / STEP_M)}
@@ -80,15 +80,17 @@ def _params(preset: CuratedPreset, width: float, depth: float, height: float) ->
 
 
 @lru_cache(maxsize=32)
-def _made(preset_file: str, width: float, depth: float, height: float) -> bytes:
+def _made(preset_file: str, width: float, depth: float, height: float, joined: bool) -> bytes:
     preset = next(p for p in CURATED_BUILDINGS if p.file == preset_file)
-    params = _params(preset, width, depth, height)
+    params = _params(preset, width, depth, height, joined)
     return generate_building(params, include_move_clip=True, centre_on_walls=True).glb
 
 
-def building(db: Session, name: str, variant: str, width: float, depth: float, height: float) -> tuple[Model, bytes]:
+def building(
+    db: Session, name: str, variant: str, width: float, depth: float, height: float, joined: bool = False
+) -> tuple[Model, bytes]:
     """The approved model whose looks these are, and its building at that size, standing at 0 in the middle of its walls.
-    Sizes are to the centimetre."""
+    Sizes are to the centimetre. One that is `joined` has another against its side: it keeps between its side walls."""
     preset = _preset(name, variant)
     model = db.scalar(
         select(Model)
@@ -97,4 +99,4 @@ def building(db: Session, name: str, variant: str, width: float, depth: float, h
     )
     if model is None:
         raise KeyError(f"The {preset.name} is not approved yet, or the pack {PACK!r} is not imported.")
-    return model, _made(preset.file, round(width, 2), round(depth, 2), round(height, 2))
+    return model, _made(preset.file, round(width, 2), round(depth, 2), round(height, 2), joined)

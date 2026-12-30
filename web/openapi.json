@@ -13670,6 +13670,18 @@
       }
      },
      {
+      "description": "Another building stands against its side.",
+      "in": "query",
+      "name": "joined",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Another building stands against its side.",
+       "title": "Joined",
+       "type": "boolean"
+      }
+     },
+     {
       "in": "query",
       "name": "colour",
       "required": false,
