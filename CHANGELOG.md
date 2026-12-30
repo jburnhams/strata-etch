@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Sound new assets are approved without a person)
+
+The server now approves, every quarter of an hour, a new picture, 3D model or material look whose concept has nothing
+approved yet and which passes its checks, and moving-part sets where nothing moves or only wheels turn cleanly. Nothing is
+rejected by a check: what does not pass waits for a person, as sounds and animations still do.
+
+- **new** `src/etch/autoapprove.py`, `etch auto-approve [--dry-run]`. Decisions are recorded as actor `auto` (moving-part sets have no actor: their note starts `auto:`), and are not
+  sent to strata-agent as a person's verdict.
+- **new** `src/etch/motion.py`: moving parts posed at the ends of their movement.
+- **new** `tools/motion_dataset.py`: past decisions as the dataset of strata-models' `part-motion` eval.
+
 ## 2026-12-30 (Amazon Berkeley Objects' products)
 
 **Real products' 3D models, each with everything the dataset says of it.** The owner asked for the full models with all

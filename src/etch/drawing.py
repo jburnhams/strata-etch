@@ -23,7 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
 
-from etch import coded, picmatch, settings, tags
+from etch import autoapprove, coded, picmatch, settings, tags
 from etch.assets import resolve_concept
 from etch.iconsets import refuse_icon_set
 from etch.models import Concept, DrawingJob, Look, Picture, PictureSpecRecord
@@ -324,7 +324,8 @@ def _parts_drawn(db: Session, picture_id: int, svg: str) -> None:
     try:
         found = tags.declared(svg)
         if found:
-            tags.propose(db, picture_id, tags.TagsIn(tags=found, source="drawing agent"))
+            saved = tags.propose(db, picture_id, tags.TagsIn(tags=found, source="drawing agent"))
+            autoapprove.moving_parts(db, only=saved.id)
     except Exception:
         logging.getLogger(__name__).warning("could not read the parts of picture %s", picture_id, exc_info=True)
         db.rollback()
