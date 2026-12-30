@@ -230,6 +230,7 @@ def search(
     after: int | None = None,
     limit: int = 40,
     having: Mapping[str, features.Answer | None] | None = None,
+    concepts: set[int] | None = None,
 ) -> Page[PictureSummary]:
     """One page of pictures, oldest id first (the order they were added, which for an import is the catalogue's own).
     Every word of `q` must appear in the name, plural, category or tags (the start of a word counts: "ele" finds
@@ -244,6 +245,8 @@ def search(
         stmt = stmt.where(Look.name == look)
     if category:
         stmt = stmt.where(Concept.id.in_([c.id for c in db.scalars(select(Concept)) if c.category == category]))
+    if concepts is not None:
+        stmt = stmt.where(Concept.id.in_(sorted(concepts)))
     stmt = features.narrow(db, stmt, having or {})
     return PICTURES.page(db, stmt, make=lambda row: _summary(*row), after=after, limit=limit)
 

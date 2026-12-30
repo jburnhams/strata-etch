@@ -7,6 +7,7 @@
 // and anything a person would link to (sort, tab, page) lives in the URL's search.
 import type { RouteObject } from 'react-router'
 import { RouteError } from 'strata-react'
+import { BrowseScreen } from './screens/BrowseScreen'
 import { CompareScreen } from './screens/CompareScreen'
 import { ContestedScreen } from './screens/ContestedScreen'
 import { ModelScreen } from './screens/ModelScreen'
@@ -37,6 +38,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { index: true, element: <LibraryScreen /> },
+      { path: 'browse', element: <BrowseScreen /> },
       { path: 'pictures/:id', element: <PictureScreen /> },
       { path: 'pictures/:id/parts', element: <PartsScreen /> },
       { path: 'review', element: <ReviewScreen /> },

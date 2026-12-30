@@ -7,6 +7,8 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
 
     GET    /api/pictures?q=&status=&look=&category=&after=&limit=   one page of the library (a Page of PictureSummary)
     GET    /api/pictures/facets                                      what the library holds, for its filters
+    GET    /api/browse?node=&fold=&status=&look=                      the library as a tree (`browse.py`)
+    GET    /api/pictures?node=&fold=                                  the pictures under a node, or (fold) only those in no branch
     GET    /api/pictures?moving|recolour|animated|sound|physics=yes|no  the library narrowed by what a picture has
     GET    /api/review[/{kind}]                                      what waits for approval, by kind (`review.py`)
     POST   /api/review/{kind}/{id} {action, note?, reason?}          approve or reject one of them
@@ -88,6 +90,7 @@ from etch import (
     animation,
     animation_media,
     autoapprove,
+    browse,
     coded,
     coded_saved,
     colours,
@@ -218,6 +221,8 @@ def create_app() -> FastAPI:
         animated: features.Answer | None = None,
         sound: features.Answer | None = None,
         physics: features.Answer | None = None,
+        node: str | None = None,
+        fold: Annotated[int, Query(ge=0)] = 0,
     ) -> Page[library.PictureSummary]:
         asked: dict[str, features.Answer | None] = {
             "moving": moving,
@@ -226,7 +231,18 @@ def create_app() -> FastAPI:
             "sound": sound,
             "physics": physics,
         }
-        return library.search(s, q, status, look, category, after, limit, asked)
+        at = None if node is None else browse.concepts_at(s, node, fold, status, look)
+        return library.search(s, q, status, look, category, after, limit, asked, at)
+
+    @app.get("/api/browse")
+    def get_browse(
+        s: DbSession,
+        node: str = "",
+        fold: Annotated[int, Query(ge=1)] = browse.FOLD,
+        status: str | None = None,
+        look: str | None = None,
+    ) -> browse.BrowseView:
+        return browse.view(s, node, fold, status, look)
 
     @app.get("/api/pictures/facets")
     def get_facets(s: DbSession) -> library.Facets:

@@ -80,6 +80,76 @@
     "title": "AnimationOut",
     "type": "object"
    },
+   "Branch": {
+    "properties": {
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "pictures": {
+      "title": "Pictures",
+      "type": "integer"
+     },
+     "previews": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Previews",
+      "type": "array"
+     }
+    },
+    "required": [
+     "key",
+     "label",
+     "pictures",
+     "previews"
+    ],
+    "title": "Branch",
+    "type": "object"
+   },
+   "BrowseView": {
+    "properties": {
+     "branches": {
+      "items": {
+       "$ref": "#/components/schemas/Branch"
+      },
+      "title": "Branches",
+      "type": "array"
+     },
+     "loose": {
+      "title": "Loose",
+      "type": "integer"
+     },
+     "node": {
+      "title": "Node",
+      "type": "string"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     },
+     "trail": {
+      "items": {
+       "$ref": "#/components/schemas/Crumb"
+      },
+      "title": "Trail",
+      "type": "array"
+     }
+    },
+    "required": [
+     "node",
+     "trail",
+     "branches",
+     "total",
+     "loose"
+    ],
+    "title": "BrowseView",
+    "type": "object"
+   },
    "BundleRequest": {
     "description": "Request body for bulk asset bundle endpoints.",
     "properties": {
@@ -714,6 +784,24 @@
      "source"
     ],
     "title": "CreditInfo",
+    "type": "object"
+   },
+   "Crumb": {
+    "properties": {
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "label"
+    ],
+    "title": "Crumb",
     "type": "object"
    },
    "DecisionOut": {
@@ -8887,6 +8975,89 @@
     "summary": "Put Physics"
    }
   },
+  "/api/browse": {
+   "get": {
+    "operationId": "get_browse_api_browse_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "node",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Node",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fold",
+      "required": false,
+      "schema": {
+       "default": 24,
+       "minimum": 1,
+       "title": "Fold",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "look",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Look"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BrowseView"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Browse"
+   }
+  },
   "/api/compare": {
    "get": {
     "operationId": "get_compare_api_compare_get",
@@ -11400,6 +11571,33 @@
         }
        ],
        "title": "Physics"
+      }
+     },
+     {
+      "in": "query",
+      "name": "node",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Node"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fold",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Fold",
+       "type": "integer"
       }
      }
     ],

@@ -17,6 +17,18 @@ wagon's handle is up, a footrest is tilted, a bench's feet are wider than its se
 - `tests/unit/test_solid_abo.py`: the shared weight, and a count that is no number.
 - `README.md`: how many are on the list.
 
+## 2026-12-30 (Browse by category)
+
+**The library can be browsed as a tree.** The owner asked to browse it by strata-taxonomy's hierarchy, with branches too
+small to be worth a step folded into the one above.
+
+- **new** `src/etch/browse.py`, `src/etch/server/app.py`: `GET /api/browse` counts pictures into the taxonomy's
+  categories; a category with fewer than `fold` pictures (24) is no branch, and its pictures show with its parent's.
+  `GET /api/pictures?node=&fold=` lists them; `src/etch/library.py` takes the concepts.
+- **new** `web/src/screens/BrowseScreen.tsx` at `/browse`, in the menu; `routes.tsx`, `Layout.tsx`, mocks, `openapi.json`
+  and `api.generated.ts` follow.
+- **new** `tests/unit/test_browse.py`, `web/tests/integration/BrowseScreen.test.tsx`.
+
 ## 2026-12-30 (Allow encoded hex colours in bundle requests)
 
 **Bundle requests carrying percent-encoded hex colour query params (such as `?colour=%23d32f2f`) returned HTTP 400.**
