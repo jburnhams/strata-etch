@@ -1,0 +1,106 @@
+# Models looked at one at a time (`etch models import-abo --looked-at`): where the model is the size the shop says, the
+# weight is known and believable, and the drawing of it is right. One a line: id, thing, variant, category.
+B07B83KVGK,chair,wooden,furniture
+B075YMN1KY,chair,padded,furniture
+B07B7B244W,chair,leather,furniture
+B07GZY7JFV,chair,plastic,furniture
+B07124WCSF,armchair,blue,furniture
+B07124WCZY,armchair,curved,furniture
+B071J7Q9WN,armchair,leather,furniture
+B071J7Q9X4,armchair,wooden arms,furniture
+B00IIFW2L4,office chair,black,furniture
+B01D7P5JW8,office chair,green,furniture
+B0748MS1RV,office chair,leather,furniture
+B071ZLY1BR,sofa,blue,furniture
+B072Q1BNCD,sofa,buttoned,furniture
+B075X2WN11,sofa,leather,furniture
+B07124WMX5,sofa,grey,furniture
+B075YNL272,stool,bar,furniture
+B075YMN19P,stool,bar yellow,furniture
+B075YQ478W,stool,bar leather,furniture
+B0719WQHLX,footstool,,furniture
+B0714QGLVP,footstool,round,furniture
+B071J7Q343,footstool,leather,furniture
+B075YMXWZC,dining table,,furniture
+B07B78LZQC,dining table,round,furniture
+B075Z8629N,dining table,pedestal,furniture
+B076NNYB3P,dining table,dark,furniture
+B074KLN3HW,coffee table,wooden,furniture
+B075Z8KXDT,coffee table,round,furniture
+B074KLRCPW,coffee table,glass,furniture
+B075YZ16V4,bedside table,,furniture
+B075QMHYVD,bedside table,patterned,furniture
+B074L4976T,desk,grey,furniture
+B075Z7HQHY,desk,white,furniture
+B06XZV3F8F,desk,folding,furniture
+B07B4SC9RP,bench,padded,furniture
+B073G7BVBP,bench,red,furniture
+B073G82HBV,bench,blue,furniture
+B0719SNKSY,bed,wooden,furniture
+B075QDV397,bed,metal,furniture
+B075QDGZX7,bed,padded,furniture
+B07SY34LPN,mattress,white,furniture
+B01MG6BPC6,chest of drawers,pine,furniture
+B071FJR3SR,chest of drawers,tall,furniture
+B075YZPG5Y,chest of drawers,wide,furniture
+B074KLJQKV,cabinet,wooden,furniture
+B072ZK8897,cabinet,white,furniture
+B007IHF36E,sideboard,,furniture
+B07B78RCT5,sideboard,grey,furniture
+B075Z6YS1Z,bookcase,,furniture
+B075ZF4S39,bookcase,white,furniture
+B07B7DL32H,bookcase,with cupboard,furniture
+B075Z7SQND,bookcase,ladder,furniture
+B00NUS53CY,shelving unit,,furniture
+B071DZHLXH,shelving unit,on wheels,furniture
+B0714MJDXC,rug,red,furniture
+B0719STF8C,rug,blue,furniture
+B0719STM8K,rug,patterned,furniture
+B0719STKS9,rug,jute,furniture
+B0718ZKL8B,mirror,tall,furniture
+B0722L1N3X,mirror,round,furniture
+B07255WMBH,mirror,gold,furniture
+B073755HVV,table lamp,stone,furniture
+B07B4W2GY1,table lamp,blue,furniture
+B07374VCVN,table lamp,copper,furniture
+B082XLFFCG,table lamp,globe,furniture
+B07374K536,floor lamp,reading,furniture
+B0742F7GT8,floor lamp,tripod,furniture
+B07374SBFN,floor lamp,column,furniture
+B071HSMXBT,pendant light,,furniture
+B08B8TV5PR,pendant light,drum,furniture
+B07374K537,chandelier,,furniture
+B07JKJP7Q9,cushion,blue,furniture
+B07M6PJ4LX,cushion,flowers,furniture
+B07BMQXWX1,cushion,checked,furniture
+B07JLGCLV3,cushion,yellow,furniture
+B075HR4ZDB,vase,,household
+B075HWX46N,vase,blue,household
+B075HWX45W,vase,tall,household
+B075HWK9QT,vase,white,household
+B075HWDS6P,plant pot,,household
+B078JH73F4,plant pot,red,household
+B075HX7JFC,plant pot,patterned,household
+B075HWR58K,plant pot,on legs,household
+B078JLC1L8,plant pot,grey,household
+B07B8TGC99,wall clock,,household
+B07B8NZQF3,wall clock,wooden,household
+B07B8PXJJW,wall clock,blue,household
+B075YLWP9X,picture frame,sheep,household
+B082XLMW6G,ceiling fan,,household
+B078JJG79V,ladder,white,tools
+B07WTFJGRG,stepladder,tall,tools
+B07WRBHP7W,stepladder,small,tools
+B075HWBL9Q,jar,ceramic,kitchen
+B075HXHKVF,jar,green,kitchen
+B075HWDSDK,bowl,striped,kitchen
+B07FFSKHK4,soap dispenser,,household
+B075HR7LD2,candle holder,,household
+B01MRT550V,coat rack,,furniture
+B075NHVPPN,noticeboard,cork,household
+B07YPRSX86,wastepaper basket,,household
+B07YPLBD42,trolley,,tools
+B07B8PXMTK,sculpture,,household
+B07B8K1DL3,wine rack,,kitchen
+B078J9MF2W,beanbag,,furniture
+B07Q16JDH5,keyboard stand,,music

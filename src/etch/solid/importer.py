@@ -160,7 +160,7 @@ def validate_glb_parts(data: bytes, raw_parts: Sequence[dict[str, Any]]) -> list
     return [part.model_dump(mode="json", exclude_defaults=True) for part in parts]
 
 
-def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
+def load(db: Session, slug: str, m: Manifest, read: gltf.Read, *, commit: bool = True) -> ImportResult:
     """Import a pack. A file that cannot be read or kept is skipped with the reason; the rest go in."""
     if m.licence not in LICENCES:
         raise ValueError(f"{slug} is {m.licence}; the library only keeps {' and '.join(sorted(LICENCES))}.")
@@ -178,11 +178,11 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
                 data = real.fit(data, e.size)
             facts = gltf.Glb(data)
             parts_json = validate_glb_parts(data, e.parts) or None
+            sha = settings.model_files().put(data, ".glb")
         except (ValueError, OSError, RuntimeError) as err:  # RuntimeError: strata-python's HttpError
             out.skipped.append(f"{e.file}: {err}")
             continue
         concept, meant = _concept(db, e, out)
-        sha = settings.model_files().put(data, ".glb")
         old = list(db.scalars(select(Model).where(Model.pack_id == pack.id, Model.source_ref == e.file)))
         live = [o for o in old if o.status != "superseded"]
         same = next((o for o in live if o.sha256 == sha), None)
@@ -252,7 +252,8 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
             out.replaced += 1
         else:
             out.added += 1
-    db.commit()
+    if commit:  # not when the caller writes more that must go in with them
+        db.commit()
     return out
 
 

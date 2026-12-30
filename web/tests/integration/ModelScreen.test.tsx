@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw'
 import { expectOneFilledButton } from 'strata-react/testing'
 import { describe, expect, it, vi } from 'vite-plus/test'
-import { choices, decisionFails, modelError } from '../../src/mocks/models/handlers'
+import { choices, decisionFails, modelError, ofAProduct, productOf } from '../../src/mocks/models/handlers'
 import { openApp, screen, waitFor, within } from '../utils/render'
 import { server } from '../utils/server'
 import { modelMock as mock } from '../../src/mocks/models/handlers'
@@ -39,6 +39,33 @@ describe('Model', () => {
     const row = (term: string) => within(about).getByText(term).parentElement
     expect(row('Also called')).toHaveTextContent('–')
     expect(row('Width, height, depth')).toHaveTextContent('–')
+  })
+
+  it('says what the shop says of the real product, and nothing for a model of none', async () => {
+    server.use(ofAProduct)
+    const page = openApp('/models/3')
+    const about = await screen.findByLabelText('About the real product')
+    const row = (term: string) => within(about).getByText(term).parentElement
+    expect(row('Weight')).toHaveTextContent(/640\sg/)
+    expect(row('Made of')).toHaveTextContent('Velvet, Feathers')
+    expect(screen.getByText('Filled with feathers.')).toBeInTheDocument()
+    page.unmount()
+    server.resetHandlers()
+    openApp('/models/4')
+    expect(await screen.findByLabelText('About this model')).toBeInTheDocument()
+    expect(screen.queryByLabelText('About the real product')).toBeNull()
+  })
+
+  it('marks what the shop did not say of a product', async () => {
+    const bare = { brand: '', colour: '', width_m: null, mass_kg: null, materials: [], fabrics: [], finishes: [], points: [] }
+    server.use(productOf(bare))
+    openApp('/models/3')
+    const about = await screen.findByLabelText('About the real product')
+    const row = (term: string) => within(about).getByText(term).parentElement
+    expect(row('Brand')).toHaveTextContent('–')
+    expect(row('Wide, high, long')).toHaveTextContent('– ×')
+    expect(row('Made of')).toHaveTextContent('–')
+    expect(screen.queryByText('Filled with feathers.')).toBeNull()
   })
 
   it('gives a big thing its size in metres', async () => {

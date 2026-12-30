@@ -3875,6 +3875,7 @@ export interface components {
             physics: boolean;
             /** Preferred */
             preferred: boolean;
+            product: components["schemas"]["Product"] | null;
             /** Real Size */
             real_size: boolean;
             /** Sha256 */
@@ -4559,6 +4560,63 @@ export interface components {
         PlacesOut: {
             /** Items */
             items: components["schemas"]["PlaceOut"][];
+        };
+        /**
+         * Product
+         * @description One product: its model's file and everything the dataset says of it.
+         */
+        Product: {
+            /** Brand */
+            brand: string;
+            /** Category */
+            category: string;
+            /** Colour */
+            colour: string;
+            /** Fabrics */
+            fabrics: string[];
+            /** Finishes */
+            finishes: string[];
+            /** Height M */
+            height_m: number | null;
+            /** Item Id */
+            item_id: string;
+            /** Keywords */
+            keywords: string[];
+            /** Length M */
+            length_m: number | null;
+            /** Listings */
+            listings: {
+                [key: string]: unknown;
+            }[];
+            /** Mass Kg */
+            mass_kg: number | null;
+            /** Materials */
+            materials: string[];
+            /** Model Facts */
+            model_facts: {
+                [key: string]: string;
+            };
+            /** Name */
+            name: string;
+            /** Path */
+            path: string;
+            /** Patterns */
+            patterns: string[];
+            /** Points */
+            points: string[];
+            /** Shapes */
+            shapes: string[];
+            /** Styles */
+            styles: string[];
+            /** Thing */
+            thing: string;
+            /**
+             * Variant
+             * @default
+             */
+            variant: string;
+            /** Width M */
+            width_m: number | null;
         };
         /**
          * Progress
