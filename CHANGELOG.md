@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Allow encoded hex colours in bundle requests)
+
+**Bundle requests carrying percent-encoded hex colour query params (such as `?colour=%23d32f2f`) returned HTTP 400.**
+
+- `pyproject.toml`, `uv.lock`: bumped `strata-python[db,svg,model3d,looks]>=1.15.1,<2`.
+- `tests/unit/test_bundle_api.py`: added a regression test bundling a `%23` hex-colour recolour URL alongside an
+  ordinary model request.
+
 ## 2026-12-30 (Bulk asset bundle and DB pool relief)
 
 **A caller can fetch up to 256 read-only binary assets in one request, and model/sound file routes no longer hold Postgres connections across disk or CPU work.** Cold loads issuing dozens of concurrent uncached asset requests previously risked exhausting the DB connection pool.
