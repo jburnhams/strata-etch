@@ -74,8 +74,8 @@ def cmd_import_abo(args: argparse.Namespace) -> int:
     if named is not None and (missing := sorted(named.keys() - known)):
         print(f"Not found, or with nothing to say what they are: {', '.join(missing)}", file=sys.stderr)
     if args.dry_run:
-        with db.session() as s:
-            there = abo.held(s)
+        with db.peek() as s:
+            there = abo.held(s) if s else {}
         new = [p for p in found if p.item_id not in there]
         for thing, n in Counter(p.thing for p in new).most_common():
             print(f"{thing}: {n}")
@@ -176,7 +176,7 @@ def cmd_get(args: argparse.Namespace) -> int:
         sys.exit(f"--max-texture must be between 64 and 2048; got {max_texture}.")
     with db.session() as s:
         try:
-            m = library.find(s, args.name, args.variant)
+            m = library.described(s, library.find(s, args.name, args.variant))
             if args.out:
                 src = library.glb_path(m.sha256)
                 if args.normalize or max_texture is not None:

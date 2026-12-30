@@ -310,7 +310,10 @@ def _describe(db: Session, ids: Mapping[str, list[int]], found: Mapping[str, Pro
     for item_id, models in ids.items():
         if p := found.get(item_id):
             for model_id in models:
-                db.merge(ModelProduct(asset_id=model_id, source="abo", data=p.model_dump(mode="json")))
+                data = p.model_dump(mode="json")
+                if row := db.get(ModelProduct, model_id):  # what it was filed as stays, whatever this run would call it
+                    data |= {key: row.data[key] for key in ("thing", "category", "variant")}
+                db.merge(ModelProduct(asset_id=model_id, source="abo", data=data))
 
 
 def load(db: Session, found: Sequence[Product], read: Callable[[str], bytes], *, approve: bool = False) -> Imported:

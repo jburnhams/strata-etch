@@ -133,3 +133,61 @@ def test_a_variant_that_cannot_be_a_tag_is_named_at_once(tmp_path: Path):
     (tmp_path / "ids.txt").write_text("B001,chair,blue/green\n", encoding="utf-8")
     with pytest.raises(ValueError, match="line 1"):
         abo.choices(tmp_path / "ids.txt")
+
+
+def test_the_sides_come_from_one_listings_measurements(tmp_path: Path):
+    def inches(n: float) -> dict[str, object]:
+        return {"normalized_value": {"unit": "inches", "value": n}}
+
+    models, tar = dataset(tmp_path)
+    lines = [
+        listing("B001", "CHAIR", "Oak Chair", item_dimensions={"width": inches(1), "length": inches(60)}),
+        listing(
+            "B001",
+            "CHAIR",
+            "Oak Chair",
+            country="DE",
+            item_dimensions={"width": inches(24), "height": inches(1), "length": inches(60)},
+        ),
+    ]
+    packed = gzip.compress("\n".join(json.dumps(d) for d in lines).encode())
+    with tarfile.open(tar, "w") as out:
+        info = tarfile.TarInfo("listings/metadata/listings_0.json.gz")
+        info.size = len(packed)
+        out.addfile(info, io.BytesIO(packed))
+    [mirror] = abo.products(models, tar)
+    assert sorted(n for n in (mirror.width_m, mirror.height_m, mirror.length_m) if n) == [0.0254, 0.6096, 1.524]
+
+
+def test_a_later_run_does_not_refile_what_is_held(client: TestClient, tmp_path: Path):
+    found = abo.chosen(abo.products(*dataset(tmp_path)), things=["chair"])
+    curated = found[0].model_copy(update={"thing": "office chair", "variant": "black"})
+    with db.session() as s:
+        abo.load(s, [curated], lambda _path: cube())
+        abo.load(s, found, lambda _path: cube())
+    [held] = client.get("/api/models", params={"status": "candidate"}).json()["items"]
+    product = client.get(f"/api/models/{held['id']}").json()["product"]
+    assert (product["thing"], product["variant"]) == ("office chair", "black")
+
+
+def test_a_model_is_not_kept_without_its_listings(client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    found = abo.chosen(abo.products(*dataset(tmp_path)), things=["chair"])
+
+    def refuse(_db: object, _ids: object, batch: object) -> None:
+        if _ids:
+            raise RuntimeError("stopped before the listings were written")
+
+    monkeypatch.setattr(abo, "_describe", refuse)
+    with db.session() as s, pytest.raises(RuntimeError):
+        abo.load(s, found, lambda _path: cube())
+    assert client.get("/api/models", params={"status": "candidate"}).json()["items"] == []
+
+
+def test_a_dry_run_makes_no_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("STRATA_DB_URL", raising=False)
+    monkeypatch.delenv("ETCH_DATABASE_URL", raising=False)
+    monkeypatch.setenv("ETCH_HOME", str(tmp_path / "home"))
+    dataset(tmp_path)
+    assert cli.main(["models", "import-abo", "--data", str(tmp_path), "--dry-run"]) == 0
+    assert not (tmp_path / "home" / "etch.db").exists()
+    assert cli.main(["models", "import-abo", "--data", str(tmp_path), "--looked-at", "--dry-run"]) == 0
