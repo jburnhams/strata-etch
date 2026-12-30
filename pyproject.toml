@@ -12,7 +12,7 @@ dependencies = [
     # The shared server code (settings, web serving, CLI commands, contracts, the database, the test plugin and the gate).
     # It brings FastAPI, uvicorn and pydantic at the versions it was tested with; [db] adds SQLAlchemy, Alembic and psycopg.
     # From 1.0 on only a major release may break, so cap below the next major; dependabot moves the lock inside the range.
-    "strata-python[db,svg,model3d,looks]>=1.12.1,<2",
+    "strata-python[db,svg,model3d,looks]>=1.13.1,<2",
     "tzdata; sys_platform == 'win32'",   # IANA timezone database, needed on Windows for zoneinfo
 ]
 
@@ -81,9 +81,6 @@ file = "src/etch/strata-db.toml"
 
 [tool.ty.environment]
 extra-paths = ["tests/utils"]
-
-[tool.uv.sources]  # until the release that has it is out: jburnhams/strata-python#478
-strata-python = { git = "https://github.com/jburnhams/strata-python", rev = "64d7360579fffa826a57e3fbec93a8841b1526f6" }
 
 [tool.uv]
 # Third-party releases must be 48 hours old before we take them (a hijacked release is usually pulled within that).
