@@ -123,6 +123,8 @@ def test_the_command_brings_in_only_what_a_list_names(
     [only] = client.get("/api/models").json()["items"]
     detail = client.get(f"/api/models/{only['id']}").json()
     assert (detail["name"], detail["variant"], detail["status"]) == ("sculpture", "small", "approved")
+    meta = client.get(f"/api/v1/instances/{only['id']}/model/meta").json()
+    assert meta["product"]["item_id"] == "B003"
     assert cli.main([*command, "--dry-run"]) == 0
     assert "0 products to bring in, 1 already there" in capsys.readouterr().out
 
