@@ -13,6 +13,8 @@ import json
 import os
 import shutil
 import sys
+from collections import Counter
+from pathlib import Path
 from typing import Any, get_args
 
 from strata_python.client import Rejected, Unavailable
@@ -24,7 +26,7 @@ from strata_python.model3d.normalize import compress_textures, normalize_glb
 from strata_python.model3d.quake2 import KINDS
 
 from etch import db
-from etch.solid import adopt, export, health, importer, library, real, sounds, taxonomy
+from etch.solid import abo, adopt, export, health, importer, library, real, sounds, taxonomy
 
 
 def cmd_packs(_args: argparse.Namespace) -> int:
@@ -53,6 +55,24 @@ def cmd_import(args: argparse.Namespace) -> int:
                 print(f"  skipped {line}", file=sys.stderr)
             skipped += len(r.skipped)
     return 1 if skipped else 0
+
+
+def cmd_import_abo(args: argparse.Namespace) -> int:
+    folder = Path(args.data) if args.data else abo.cache()
+    found = abo.chosen(
+        abo.products(*abo.metadata(folder)), things=args.thing or (), per_thing=args.per_thing, limit=args.limit
+    )
+    if args.dry_run:
+        for thing, n in Counter(p.thing for p in found).most_common():
+            print(f"{thing}: {n}")
+        print(f"{len(found)} products")
+        return 0
+    with db.session() as s:
+        r = abo.load(s, found, abo.fetch(), approve=args.approve)
+    print(f"{abo.PACK}: {r.added} added, {r.already_there} already there")
+    for line in r.skipped:
+        print(f"  skipped {line}", file=sys.stderr)
+    return 1 if r.skipped else 0
 
 
 def cmd_adopt(args: argparse.Namespace) -> int:
@@ -262,6 +282,14 @@ def add_commands(commands: Any) -> None:
     i.add_argument("pack", nargs="*")
     i.add_argument("--folder", help="read from a checkout of the pack's repository instead of GitHub")
     i.set_defaults(fn=cmd_import)
+    b = sub.add_parser("import-abo", help="bring in Amazon Berkeley Objects' products: full 3D models and listings")
+    b.add_argument("--thing", action="append", help="only this thing (chair, sofa ...); may be given again")
+    b.add_argument("--per-thing", type=int, default=0, help="at most this many of each thing")
+    b.add_argument("--limit", type=int, default=0, help="at most this many in all (a model is about 20 MB)")
+    b.add_argument("--approve", action="store_true", help="serve them at once instead of waiting for a person")
+    b.add_argument("--data", help="folder for the dataset's metadata (default: in Etch's home)")
+    b.add_argument("--dry-run", action="store_true", help="count what would be brought in")
+    b.set_defaults(fn=cmd_import_abo)
     a = sub.add_parser("adopt", help="bring strata-threedee's library across; safe to run again")
     a.add_argument("--from", dest="source", help="its database URL (default: from its environment or home)")
     a.add_argument("--files", help="its folder of model files (default: models in its home)")

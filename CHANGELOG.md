@@ -2,6 +2,20 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Amazon Berkeley Objects' products)
+
+**Real products' 3D models, each with everything the dataset says of it.** The owner asked for the full models with all
+their data. 7,953 products have a model (glTF, metres, CC BY 4.0), about 155 GB in all; 7,475 can be told what they are.
+
+- **new** `src/etch/solid/abo.py`, `src/etch/solid/cli.py`: `etch models import-abo` (`--thing`, `--per-thing`, `--limit`,
+  `--approve`, `--data`, `--dry-run`). Models go in unchanged, as candidates unless `--approve` is given.
+- **new** `src/etch/solid/products.py`, `src/etch/models.py`, **new** `migrations/20261230_cf50e9a5a1b2_model_products.py`:
+  `model_products` keeps every marketplace's listing and the model's own figures.
+- `src/etch/solid/library.py`, `web/openapi.json`, `web/src/api.generated.ts`, `web/src/mocks/models/fixtures.ts`:
+  `product` on a model's detail.
+- **new** `tests/unit/test_solid_abo.py`.
+- Not done: the catalogue photographs and turntable images, and the part labels; the web app does not show `product` yet.
+
 ## 2026-12-30 (Buildings made to measure)
 
 **A town building can be asked for at an exact width, depth and wall height.** Market World's OpenUSD files refer to Etch's

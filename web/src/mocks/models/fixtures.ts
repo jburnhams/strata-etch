@@ -17,6 +17,7 @@ const lowPoly = {
   vehicle: '',
 }
 const shared = {
+  product: null,
   variant: '',
   status: 'approved' as const,
   aliases: [] as string[],
