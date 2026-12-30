@@ -1369,14 +1369,12 @@ def badger(headgear: bool = False):
                 detail=0.9,
             ),
             # Flour dusting on nose and front paws (own material so recolouring the hat leaves flour white).
+            Part("flour", [egg("head", h + v(0, -0.242, 0.098), (0.022, 0.015, 0.016))], 0.002, detail=0.7),
             Part(
                 "flour",
-                [
-                    egg("head", h + v(0, -0.242, 0.098), (0.020, 0.012, 0.014)),
-                    *both([egg("hand.L", at(b, "hand.L") + v(0.035, -0.036, -0.058), (0.044, 0.026, 0.046))]),
-                ],
+                both([egg("hand.L", at(b, "hand.L") + v(0.035, -0.038, -0.058), (0.046, 0.028, 0.048))]),
                 0.002,
-                detail=0.45,
+                detail=0.7,
             ),
         ]
     palette = {
