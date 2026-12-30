@@ -1,5 +1,6 @@
 # Models looked at one at a time (`etch models import-abo --looked-at`): where the model is the size the shop says, the
-# weight is known and believable, and the drawing of it is right. One a line: id, thing, variant, category.
+# weight is known and believable, and the drawing of it is right. One a line: id, thing, variant, category,
+# and how many the shop's weight is for, where it sells a set and the model is one of them.
 B07B83KVGK,chair,wooden,furniture
 B075YMN1KY,chair,padded,furniture
 B07B7B244W,chair,leather,furniture
@@ -105,8 +106,7 @@ B07B8K1DL3,wine rack,,kitchen
 B078J9MF2W,beanbag,,furniture
 B07Q16JDH5,keyboard stand,,music
 
-# Kinds of thing NVIDIA's SimReady assets do not have (checked against its 3,285 folders). A fifth field says how many the shop's
-# weight is for, where it sells a set and the model is one of them.
+# Kinds of thing NVIDIA's SimReady assets do not have (checked against its 3,285 folders).
 B07DMGM9T6,trolley,kitchen,kitchen
 B07HSJVTHP,trolley,drinks,kitchen
 B075YP3BCY,trolley,drinks wooden,kitchen

@@ -4631,6 +4631,8 @@ export interface components {
             path: string;
             /** Patterns */
             patterns: string[];
+            /** Pieces */
+            pieces: number | null;
             /** Points */
             points: string[];
             /** Shapes */

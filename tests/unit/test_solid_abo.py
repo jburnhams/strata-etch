@@ -116,6 +116,23 @@ def test_a_weight_for_a_set_is_shared_out(tmp_path: Path):
             abo.choices(listed)
 
 
+def test_a_shared_weight_outlives_a_run_without_the_list(client: TestClient, tmp_path: Path):
+    files = dataset(tmp_path)
+
+    def bring(line: str) -> tuple[float, int]:
+        (tmp_path / "ids.txt").write_text(line, encoding="utf-8")
+        found = abo.chosen(abo.products(*files, abo.choices(tmp_path / "ids.txt")), things=["chair"])
+        with db.session() as s:
+            abo.load(s, found, lambda _path: cube())
+        [chair] = client.get("/api/models", params={"status": "candidate"}).json()["items"]
+        product = client.get(f"/api/models/{chair['id']}").json()["product"]
+        return product["mass_kg"], product["pieces"]
+
+    assert bring("B001,chair,,furniture,4\n") == (0.2268, 4)
+    assert bring("") == (0.2268, 4)
+    assert bring("B001,chair,,furniture,3\n") == (0.3024, 3)
+
+
 def test_no_email_address_is_kept():
     at = "@"  # joined here, so this file holds no address for the public-detail check to find
     listing = {"bullet_point": [{"value": f"ask a{at}shop.example"}, {"value": "oak"}], "note": f"b{at}c.de", "id": "1"}

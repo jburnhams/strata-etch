@@ -210,6 +210,7 @@ export const productOf = (told: Partial<NonNullable<ModelDetail['product']>> = {
       height_m: 0.45,
       length_m: 0.15,
       mass_kg: 0.64,
+      pieces: null,
       listings: [],
       model_facts: {},
       ...told,

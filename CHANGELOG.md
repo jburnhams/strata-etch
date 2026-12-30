@@ -11,7 +11,9 @@ wagon's handle is up, a footrest is tilted, a bench's feet are wider than its se
 
 - `src/etch/solid/abo_looked_at.txt`: the new products.
 - `src/etch/solid/abo.py`: a fifth field in a list, `pieces`, for a product sold as a set and modelled as one: the
-  shop's weight is for all of them (a classroom chair sold in sixes came out at 8.5 kg, and is 1.4 kg).
+  shop's weight is for all of them (a classroom chair sold in sixes came out at 8.5 kg, and is 1.4 kg). A later run without the list keeps it.
+- `src/etch/solid/products.py`, `web/openapi.json`, `web/src/api.generated.ts`, `web/src/mocks/models/handlers.ts`: a product says its `pieces`.
+- `src/etch/solid/cli.py`: the help names the field.
 - `tests/unit/test_solid_abo.py`: the shared weight, and a count that is no number.
 - `README.md`: how many are on the list.
 

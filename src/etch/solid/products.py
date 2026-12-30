@@ -34,7 +34,8 @@ class Product(ApiModel):
     width_m: float | None
     height_m: float | None
     length_m: float | None
-    mass_kg: float | None
+    mass_kg: float | None  # of one piece
+    pieces: int | None = None  # how many the shop's weight is for, where a list said
     listings: list[dict[str, Any]]  # every marketplace's listing, as published
     model_facts: dict[str, str]  # its row of 3dmodels.csv: meshes, textures, vertices, extent
 
