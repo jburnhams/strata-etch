@@ -2,6 +2,23 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Amazon Berkeley Objects' products)
+
+**Real products' 3D models, each with everything the dataset says of it.** The owner asked for the full models with all
+their data. 7,953 products have a model (glTF, metres, CC BY 4.0), about 155 GB in all; 7,475 can be told what they are.
+
+- **new** `src/etch/solid/abo.py`, `src/etch/solid/cli.py`: `etch models import-abo` (`--thing`, `--per-thing`, `--limit`,
+  `--approve`, `--data`, `--dry-run`). Models go in unchanged, as candidates unless `--approve` is given.
+- **new** `src/etch/solid/products.py`, `src/etch/models.py`, **new** `migrations/20261230_cf50e9a5a1b2_model_products.py`:
+  `model_products` keeps every marketplace's listing and the model's own figures.
+- `src/etch/solid/library.py`, `web/openapi.json`, `web/src/api.generated.ts`, `web/src/mocks/models/fixtures.ts`:
+  `product` on a model's detail.
+- **new** `tests/unit/test_solid_abo.py`.
+- **new** `src/etch/solid/abo_looked_at.txt` (`--looked-at`, or `--ids FILE`): 104 models each looked at. `NOTICE` credits.
+- A shop's width, height and length are put in the order that fits the model; listing text holding an email address is left out.
+- `web/src/screens/ModelScreen.tsx`: **The real one** on a model's page, with its mock, story, test and baselines.
+- Not done: the catalogue photographs and turntable images, and the part labels.
+
 ## 2026-12-30 (NVIDIA SimReady Assets pack)
 
 **Added the `simready` model pack for `nvidia/simready-assets` (CC-BY-4.0) and bumped `strata-python` to `>=1.13.0,<2`.**

@@ -13,6 +13,8 @@ import json
 import os
 import shutil
 import sys
+from collections import Counter
+from pathlib import Path
 from typing import Any, get_args
 
 from strata_python.client import Rejected, Unavailable
@@ -24,7 +26,7 @@ from strata_python.model3d.normalize import compress_textures, normalize_glb
 from strata_python.model3d.quake2 import KINDS
 
 from etch import db
-from etch.solid import adopt, export, health, importer, library, real, sounds, taxonomy
+from etch.solid import abo, adopt, export, health, importer, library, real, sounds, taxonomy
 
 
 def cmd_packs(_args: argparse.Namespace) -> int:
@@ -53,6 +55,38 @@ def cmd_import(args: argparse.Namespace) -> int:
                 print(f"  skipped {line}", file=sys.stderr)
             skipped += len(r.skipped)
     return 1 if skipped else 0
+
+
+def _count(text: str) -> int:
+    if (n := int(text)) < 0:
+        raise argparse.ArgumentTypeError("a count cannot be negative")
+    return n
+
+
+def cmd_import_abo(args: argparse.Namespace) -> int:
+    folder = Path(args.data) if args.data else abo.cache()
+    ids = abo.LOOKED_AT if args.looked_at else Path(args.ids) if args.ids else None
+    named = abo.choices(ids) if ids else None
+    every = abo.products(*abo.metadata(folder), named)
+    listed = [p for p in every if named is None or p.item_id in named]
+    known = {p.item_id for p in listed}
+    found = abo.chosen(listed, things=args.thing or (), per_thing=args.per_thing, limit=args.limit)
+    if named is not None and (missing := sorted(named.keys() - known)):
+        print(f"Not found, or with nothing to say what they are: {', '.join(missing)}", file=sys.stderr)
+    if args.dry_run:
+        with db.peek() as s:
+            there = abo.held(s) if s else {}
+        new = [p for p in found if p.item_id not in there]
+        for thing, n in Counter(p.thing for p in new).most_common():
+            print(f"{thing}: {n}")
+        print(f"{len(new)} products to bring in, {len(found) - len(new)} already there")
+        return 0
+    with db.session() as s:
+        r = abo.load(s, found, abo.fetch(), approve=args.approve)
+    print(f"{abo.PACK}: {r.added} added, {r.already_there} already there")
+    for line in r.skipped:
+        print(f"  skipped {line}", file=sys.stderr)
+    return 1 if r.skipped else 0
 
 
 def cmd_adopt(args: argparse.Namespace) -> int:
@@ -142,7 +176,7 @@ def cmd_get(args: argparse.Namespace) -> int:
         sys.exit(f"--max-texture must be between 64 and 2048; got {max_texture}.")
     with db.session() as s:
         try:
-            m = library.find(s, args.name, args.variant)
+            m = library.described(s, library.find(s, args.name, args.variant))
             if args.out:
                 src = library.glb_path(m.sha256)
                 if args.normalize or max_texture is not None:
@@ -262,6 +296,17 @@ def add_commands(commands: Any) -> None:
     i.add_argument("pack", nargs="*")
     i.add_argument("--folder", help="read from a checkout of the pack's repository instead of GitHub")
     i.set_defaults(fn=cmd_import)
+    b = sub.add_parser("import-abo", help="bring in Amazon Berkeley Objects' products: full 3D models and listings")
+    b.add_argument("--thing", action="append", help="only this thing (chair, sofa ...); may be given again")
+    b.add_argument("--per-thing", type=_count, default=0, help="at most this many of each thing")
+    b.add_argument("--limit", type=_count, default=0, help="at most this many in all (a model is about 20 MB)")
+    only = b.add_mutually_exclusive_group()
+    only.add_argument("--ids", help="only these: a file of `id[,thing[,variant[,category]]]` lines")
+    only.add_argument("--looked-at", action="store_true", help="only the models looked at one at a time")
+    b.add_argument("--approve", action="store_true", help="serve them at once instead of waiting for a person")
+    b.add_argument("--data", help="folder for the dataset's metadata (default: in Etch's home)")
+    b.add_argument("--dry-run", action="store_true", help="count what would be brought in")
+    b.set_defaults(fn=cmd_import_abo)
     a = sub.add_parser("adopt", help="bring strata-threedee's library across; safe to run again")
     a.add_argument("--from", dest="source", help="its database URL (default: from its environment or home)")
     a.add_argument("--files", help="its folder of model files (default: models in its home)")
