@@ -102,18 +102,23 @@ def _pointer(target: Target, detail: Detail) -> str:
     return os.path.join(folder(), "current", f"{target.name}-{detail}")
 
 
+def _pointed(target: Target, detail: Detail) -> str | None:
+    """What `target`'s pointer says, whether or not those files are still there."""
+    try:
+        with open(_pointer(target, detail), encoding="ascii") as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        return None
+
+
 def _whole(name: str) -> bool:
     return all(os.path.isfile(path(name, f)) for f in FILES)
 
 
 def current(target: Target, detail: Detail) -> str | None:
     """The name serving `target` now, which may be an older one than `key` says; None when nothing is made yet."""
-    try:
-        with open(_pointer(target, detail), encoding="ascii") as f:
-            name = f.read().strip()
-    except FileNotFoundError:
-        return None
-    return name if _whole(name) else None
+    name = _pointed(target, detail)
+    return name if name and _whole(name) else None
 
 
 def make(a: looks.Ask, detail: Detail) -> str:
@@ -129,12 +134,14 @@ def _write(name: str, detail: Detail, whole: Callable[[], scenes_3d.Scene]) -> s
                 # The gzipped copy first: once the plain file is there the pair counts as whole.
                 write_bytes_atomic(path(name, file) + ".gz", gzip.compress(data, 6, mtime=0))
                 write_bytes_atomic(path(name, file), data)
+    for file in FILES:  # asked for again: not the next to go
+        cache.used(path(name, file))
     return name
 
 
 def painted(glb: bytes) -> Viewed:
     """Where to read a repainted file from. There are too many choices to make ahead, so it is made as it is asked
-    for, named by what it is made from; `tidy` drops it a day after it was made."""
+    for, named by what it is made from; `tidy` drops it `KEEP_S` after its last use."""
     of = {"glb": hashlib.sha256(glb).hexdigest(), "library": looks.LIBRARY, "made": MADE, "light": light.VERSION}
     urls: dict[Detail, tuple[str, str]] = {}
     for detail in DETAILS:
@@ -229,8 +236,9 @@ def sweep(engine: Engine) -> int:
             for detail in DETAILS:
                 wanted = key(target.ask, detail)
                 made = current(target, detail)
-                # A pointer whose files have gone says they were made once. Scenes are few and every page shows them.
-                dropped = made is None and os.path.isfile(_pointer(target, detail))
+                # A pointer to files that have gone says they were made and removed for room; nothing is new about them
+                # unless what they would be made from has changed. Scenes are few and every page shows them.
+                dropped = made is None and _pointed(target, detail) == wanted
                 if made != wanted and (not dropped or target.name.startswith("scene-")):
                     _ask_for(jobs, target, detail, wanted)
                     stale += 1

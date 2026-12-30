@@ -120,10 +120,11 @@ def trim() -> int:
 def _pointed_to() -> set[str]:
     """The names of the prepared files that serve something now (`solid/ahead.py`'s pointers)."""
     names: set[str] = set()
-    try:
-        for one in os.scandir(os.path.join(settings.cache_dir(), AHEAD, "current")):
+    folder = os.path.join(settings.cache_dir(), AHEAD, "current")
+    for one in os.scandir(folder) if os.path.isdir(folder) else ():
+        try:
             with open(one.path, encoding="ascii") as f:
                 names.add(f.read().strip())
-    except FileNotFoundError:  # nothing prepared yet, or a pointer dropped meanwhile
-        pass
+        except FileNotFoundError:  # replaced or dropped meanwhile: the others still count
+            continue
     return names
