@@ -154,12 +154,108 @@ def test_how_large_is_by_the_things_own_size(client: TestClient) -> None:
     assert [shrink.side_for(m) for m in (0.1, 0.5, 3.0, None)] == [512, 600, 600, 600]
 
 
-def test_the_importer_goes_by_real_metres(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(shrink, "BY_SIZE", ((2.0, 128),))
-    kept = _stored(
-        _submit_and_approve(client, _textured_glb())["id"]
-    )  # a metre across, and an authored one is in metres
-    assert _image_sizes(kept) == [(128, 128), (64, 64)]
+def _single_tex_glb(
+    verts: np.ndarray,
+    uvs: np.ndarray,
+    indices: np.ndarray,
+    tex_size: int = 1024,
+) -> bytes:
+    noisy = np.random.default_rng(19).integers(0, 256, size=(tex_size, tex_size, 3), dtype=np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(noisy, mode="RGB").save(buf, format="PNG")
+    png = buf.getvalue()
+
+    chunks: list[bytes] = []
+    views: list[dict[str, int]] = []
+
+    def add_chunk(raw: bytes) -> int:
+        offset = sum(len(c) for c in chunks)
+        chunks.append(raw + b"\x00" * ((-len(raw)) % 4))
+        views.append({"buffer": 0, "byteOffset": offset, "byteLength": len(raw)})
+        return len(views) - 1
+
+    bv_pos = add_chunk(verts.astype(np.float32).tobytes())
+    bv_uv = add_chunk(uvs.astype(np.float32).tobytes())
+    bv_idx = add_chunk(indices.astype(np.uint16).tobytes())
+    bv_img = add_chunk(png)
+    blob = b"".join(chunks)
+
+    doc = {
+        "asset": {"version": "2.0"},
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"name": "root", "mesh": 0}],
+        "meshes": [
+            {
+                "name": "mesh",
+                "primitives": [
+                    {"attributes": {"POSITION": 0, "TEXCOORD_0": 1}, "indices": 2, "material": 0},
+                ],
+            }
+        ],
+        "materials": [{"name": "mat", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}}}],
+        "textures": [{"source": 0}],
+        "images": [{"bufferView": bv_img, "mimeType": "image/png"}],
+        "accessors": [
+            {
+                "bufferView": bv_pos,
+                "componentType": 5126,
+                "count": len(verts),
+                "type": "VEC3",
+                "min": [float(x) for x in verts.min(axis=0)],
+                "max": [float(x) for x in verts.max(axis=0)],
+            },
+            {"bufferView": bv_uv, "componentType": 5126, "count": len(uvs), "type": "VEC2"},
+            {"bufferView": bv_idx, "componentType": 5123, "count": len(indices), "type": "SCALAR"},
+        ],
+        "bufferViews": views,
+        "buffers": [{"byteLength": len(blob)}],
+    }
+    return gltf.join_glb(doc, blob)
+
+
+def _quad_glb(side_m: float, uv_scale: float = 1.0) -> bytes:
+    verts = np.array([[0.0, 0.0, 0.0], [side_m, 0.0, 0.0], [side_m, side_m, 0.0], [0.0, side_m, 0.0]], dtype=np.float32)
+    uvs = np.array([[0.0, 0.0], [uv_scale, 0.0], [uv_scale, uv_scale], [0.0, uv_scale]], dtype=np.float32)
+    idx = np.array([0, 1, 2, 0, 2, 3], dtype=np.uint16)
+    return _single_tex_glb(verts, uvs, idx)
+
+
+def _wrapped_box_glb(width: float, height: float, depth: float, uv_area_total: float = 0.8) -> bytes:
+    hx, hy, hz = width * 0.5, height * 0.5, depth * 0.5
+    quads = [
+        [[-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz]],
+        [[hx, -hy, -hz], [-hx, -hy, -hz], [-hx, hy, -hz], [hx, hy, -hz]],
+        [[-hx, -hy, -hz], [-hx, -hy, hz], [-hx, hy, hz], [-hx, hy, -hz]],
+        [[hx, -hy, hz], [hx, -hy, -hz], [hx, hy, -hz], [hx, hy, hz]],
+        [[-hx, hy, hz], [hx, hy, hz], [hx, hy, -hz], [-hx, hy, -hz]],
+        [[-hx, -hy, -hz], [hx, -hy, -hz], [hx, -hy, hz], [-hx, -hy, hz]],
+    ]
+    verts_list: list[list[float]] = []
+    uv_list: list[list[float]] = []
+    idx_list: list[int] = []
+    tile_w = 1.0 / 3.0
+    tile_h = (uv_area_total / 6.0) / tile_w
+    for fi, q in enumerate(quads):
+        base = len(verts_list)
+        verts_list.extend(q)
+        u0, v0 = (fi % 3) * tile_w, (fi // 3) * tile_h
+        uv_list.extend([[u0, v0], [u0 + tile_w, v0], [u0 + tile_w, v0 + tile_h], [u0, v0 + tile_h]])
+        idx_list.extend([base, base + 1, base + 2, base, base + 2, base + 3])
+    return _single_tex_glb(np.array(verts_list), np.array(uv_list), np.array(idx_list))
+
+
+def test_the_importer_goes_by_real_metres(client: TestClient) -> None:
+    small_quad = _stored(_submit_and_approve(client, _quad_glb(0.20), name="badge")["id"])
+    assert _image_sizes(small_quad) == [(512, 512)]
+
+    # A 0.24 m 6-sided wrapped book atlas spans ~0.62 m unwrapped, so it keeps 1024px instead of 512px.
+    wrapped_book = _stored(_submit_and_approve(client, _wrapped_box_glb(0.24, 0.24, 0.20), name="book")["id"])
+    assert _image_sizes(wrapped_book) == [(1024, 1024)]
+
+    # A 1.0 m panel tiled 5x5 spans 0.20 m per repeat, so it caps at 512px instead of 2048px.
+    tiled_panel = _stored(_submit_and_approve(client, _quad_glb(1.0, uv_scale=5.0), name="fabric")["id"])
+    assert _image_sizes(tiled_panel) == [(512, 512)]
 
 
 def test_a_model_over_the_megabytes_has_its_largest_pictures_halved(client: TestClient) -> None:
