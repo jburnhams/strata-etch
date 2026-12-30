@@ -11,17 +11,17 @@ from strata_python.model3d.builder import MaterialSpec, MeshBuilder, SceneBuilde
 from strata_python.model3d.params import SeededRNG
 from strata_python.model3d.town import (
     AssetRef,
-    NetworkEdge,
+    GroundPatch,
+    NetworkLink,
     NetworkNode,
     PlacedBuilding,
-    PlacedProp,
-    TerrainPatch,
+    PlacedFixture,
     TownDocument,
     TownEnvironment,
     TownGrid,
-    TownLot,
     TownNetwork,
     TownPlace,
+    TownPlot,
     ZoneKind,
 )
 
@@ -169,7 +169,7 @@ def _define_town_materials(scene: SceneBuilder) -> None:
 
 
 def _populate_turn_the_day_furniture(
-    scene: SceneBuilder, props: list[PropPlacement], prop_docs: list[PlacedProp]
+    scene: SceneBuilder, props: list[PropPlacement], fixtures: list[PlacedFixture]
 ) -> None:
     root = scene.add_node("street_furniture")
 
@@ -180,7 +180,7 @@ def _populate_turn_the_day_furniture(
         x: float,
         z: float,
         yaw: float = 0.0,
-        edge_id: str | None = None,
+        link_id: str | None = None,
         *,
         y: float = 0.0,
         size_m: Vec3 = (1.0, 1.0, 1.0),
@@ -188,12 +188,12 @@ def _populate_turn_the_day_furniture(
     ) -> None:
         props.append(PropPlacement(id=pid, label=label, prop_type=ptype, x=x, z=z, yaw_deg=yaw, y=y))
         asset = AssetRef(generator_kind="street_prop", generator_type=ptype, params=params or {})
-        prop_docs.append(
-            PlacedProp(
+        fixtures.append(
+            PlacedFixture(
                 id=pid,
                 label=label,
-                prop_type=ptype,
-                edge_id=edge_id,
+                fixture_type=ptype,
+                link_id=link_id,
                 x=x,
                 y=y,
                 z=z,
@@ -229,7 +229,7 @@ def _populate_turn_the_day_furniture(
             "kerb_dropped" if dropped else "kerb_straight",
             (s[0] + e[0]) * 0.5,
             s[2],
-            edge_id="high_street",
+            link_id="high_street",
             y=s[1],
             size_m=(round(run_len, 3), 0.14, 0.18),
             params={"start": list(s), "end": list(e), "dropped": dropped},
@@ -258,7 +258,7 @@ def _populate_turn_the_day_furniture(
         "zebra_crossing",
         0.0,
         -10.0,
-        edge_id="high_street",
+        link_id="high_street",
         y=0.03,
         size_m=(2.8, 2.5, 4.6),
         params={"road_width": 4.6, "crossing_width": 2.8, "facing": "pz"},
@@ -276,7 +276,7 @@ def _populate_turn_the_day_furniture(
         detail=3,
         physics=False,
     )
-    rec("postbox_main", "Postbox", "postbox", 10.6, -12.0, edge_id="high_street", y=0.03)
+    rec("postbox_main", "Postbox", "postbox", 10.6, -12.0, link_id="high_street", y=0.03)
 
     kit.add_phone_box(
         scene,
@@ -346,7 +346,7 @@ def _populate_turn_the_day_furniture(
         detail=3,
         physics=False,
     )
-    rec("a_frame_bakery", "Bakery A-Frame", "a_frame_sign", -10.2, -11.9, edge_id="high_street", y=0.03)
+    rec("a_frame_bakery", "Bakery A-Frame", "a_frame_sign", -10.2, -11.9, link_id="high_street", y=0.03)
 
     kit.add_handcart(
         scene,
@@ -422,8 +422,8 @@ def _populate_turn_the_day_furniture(
         detail=3,
         physics=False,
     )
-    rec("drain_1", "Road Drain", "road_drain", -5.0, -11.9, edge_id="high_street")
-    rec("manhole_1", "Manhole Cover", "manhole_cover", 4.5, -10.0, edge_id="high_street")
+    rec("drain_1", "Road Drain", "road_drain", -5.0, -11.9, link_id="high_street")
+    rec("manhole_1", "Manhole Cover", "manhole_cover", 4.5, -10.0, link_id="high_street")
 
     # Park furniture, duck pond, football goals, fences, hedges & village pump.
     kit.add_duck_pond(
@@ -565,7 +565,7 @@ def _populate_turn_the_day_furniture(
         23.5,
         19.6,
         yaw=90.0,
-        edge_id="rail_main",
+        link_id="rail_main",
         size_m=(33.0, 0.36, 2.99),
         params={"start": [7.0, 0.0, 19.6], "end": [40.0, 0.0, 19.6]},
     )
@@ -606,7 +606,7 @@ def _populate_turn_the_day_furniture(
         "stone_bridge",
         0.0,
         26.0,
-        edge_id="bridge_river",
+        link_id="bridge_river",
         y=-0.35,
         size_m=(5.8, 1.8, 8.4),
         params={"span": 8.4, "width": 5.8, "arch_rise": 1.1},
@@ -617,7 +617,7 @@ def _populate_turn_the_day_furniture(
         "river_jetty",
         -10.5,
         22.0,
-        edge_id="river_main",
+        link_id="river_main",
         y=-0.05,
         size_m=(2.4, 1.8, 4.2),
         params={"length": 4.2, "width": 2.4, "facing": "pz"},
@@ -655,38 +655,38 @@ def _build_turn_the_day_network() -> TownNetwork:
         NetworkNode(id="door_potion", x=-11.5, z=9.2, kind="door"),
         NetworkNode(id="door_inn", x=9.8, z=9.2, kind="door"),
     ]
-    edges = [
-        NetworkEdge(id="high_street", start="hs_w", end="door_bakery", kind="road", width_m=4.6, kerb=True),
-        NetworkEdge(id="hs_mid_w", start="door_bakery", end="cross_n", kind="road", width_m=4.6, kerb=True),
-        NetworkEdge(id="hs_mid_e", start="cross_n", end="door_post", kind="road", width_m=4.6, kerb=True),
-        NetworkEdge(id="hs_far_e", start="door_post", end="hs_e", kind="road", width_m=4.6, kerb=True),
-        NetworkEdge(id="cross_walk", start="cross_n", end="cross_s", kind="footpath", width_m=2.8),
-        NetworkEdge(id="school_walk", start="cross_n", end="door_school", kind="footpath", width_m=2.4),
-        NetworkEdge(id="sq_path_w", start="cross_s", end="sq_nw", kind="footpath", width_m=2.4),
-        NetworkEdge(id="sq_path_e", start="cross_s", end="sq_ne", kind="footpath", width_m=2.4),
-        NetworkEdge(id="sq_west", start="sq_nw", end="door_library", kind="footpath", width_m=2.4),
-        NetworkEdge(id="sq_east", start="sq_ne", end="door_theatre", kind="footpath", width_m=2.4),
-        NetworkEdge(id="sq_sw", start="door_library", end="door_potion", kind="footpath", width_m=2.4),
-        NetworkEdge(id="sq_se", start="door_theatre", end="door_inn", kind="footpath", width_m=2.4),
-        NetworkEdge(id="sq_c_w", start="door_potion", end="sq_center", kind="footpath", width_m=2.4),
-        NetworkEdge(id="sq_c_e", start="door_inn", end="sq_center", kind="footpath", width_m=2.4),
-        NetworkEdge(id="sq_south", start="sq_center", end="south_n", kind="footpath", width_m=2.4),
-        NetworkEdge(id="station_walk", start="door_inn", end="station_door", kind="footpath", width_m=2.4),
-        NetworkEdge(id="south_road", start="south_n", end="bridge_n", kind="road", width_m=5.4, kerb=True),
-        NetworkEdge(id="bridge_river", start="bridge_n", end="bridge_s", kind="bridge", width_m=5.8),
-        NetworkEdge(id="jetty_path", start="door_potion", end="landing", kind="footpath", width_m=2.2),
-        NetworkEdge(id="park_entry", start="door_library", end="park_gate", kind="footpath", width_m=2.2),
-        NetworkEdge(id="park_to_band", start="park_gate", end="park_band", kind="footpath", width_m=2.0),
-        NetworkEdge(id="band_to_pond", start="park_band", end="park_pond", kind="footpath", width_m=1.8),
-        NetworkEdge(id="band_to_pitch", start="park_band", end="park_pitch", kind="footpath", width_m=1.8),
-        NetworkEdge(id="pitch_to_owl", start="park_pitch", end="owl_perch", kind="footpath", width_m=1.5),
-        NetworkEdge(id="rail_main", start="rail_w", end="rail_e", kind="rail", width_m=1.435),
-        NetworkEdge(id="river_main", start="river_w", end="river_e", kind="water", width_m=7.5),
+    links = [
+        NetworkLink(id="high_street", start="hs_w", end="door_bakery", kind="road", width_m=4.6, kerb=True),
+        NetworkLink(id="hs_mid_w", start="door_bakery", end="cross_n", kind="road", width_m=4.6, kerb=True),
+        NetworkLink(id="hs_mid_e", start="cross_n", end="door_post", kind="road", width_m=4.6, kerb=True),
+        NetworkLink(id="hs_far_e", start="door_post", end="hs_e", kind="road", width_m=4.6, kerb=True),
+        NetworkLink(id="cross_walk", start="cross_n", end="cross_s", kind="footpath", width_m=2.8),
+        NetworkLink(id="school_walk", start="cross_n", end="door_school", kind="footpath", width_m=2.4),
+        NetworkLink(id="sq_path_w", start="cross_s", end="sq_nw", kind="footpath", width_m=2.4),
+        NetworkLink(id="sq_path_e", start="cross_s", end="sq_ne", kind="footpath", width_m=2.4),
+        NetworkLink(id="sq_west", start="sq_nw", end="door_library", kind="footpath", width_m=2.4),
+        NetworkLink(id="sq_east", start="sq_ne", end="door_theatre", kind="footpath", width_m=2.4),
+        NetworkLink(id="sq_sw", start="door_library", end="door_potion", kind="footpath", width_m=2.4),
+        NetworkLink(id="sq_se", start="door_theatre", end="door_inn", kind="footpath", width_m=2.4),
+        NetworkLink(id="sq_c_w", start="door_potion", end="sq_center", kind="footpath", width_m=2.4),
+        NetworkLink(id="sq_c_e", start="door_inn", end="sq_center", kind="footpath", width_m=2.4),
+        NetworkLink(id="sq_south", start="sq_center", end="south_n", kind="footpath", width_m=2.4),
+        NetworkLink(id="station_walk", start="door_inn", end="station_door", kind="footpath", width_m=2.4),
+        NetworkLink(id="south_road", start="south_n", end="bridge_n", kind="road", width_m=5.4, kerb=True),
+        NetworkLink(id="bridge_river", start="bridge_n", end="bridge_s", kind="bridge", width_m=5.8),
+        NetworkLink(id="jetty_path", start="door_potion", end="landing", kind="footpath", width_m=2.2),
+        NetworkLink(id="park_entry", start="door_library", end="park_gate", kind="footpath", width_m=2.2),
+        NetworkLink(id="park_to_band", start="park_gate", end="park_band", kind="footpath", width_m=2.0),
+        NetworkLink(id="band_to_pond", start="park_band", end="park_pond", kind="footpath", width_m=1.8),
+        NetworkLink(id="band_to_pitch", start="park_band", end="park_pitch", kind="footpath", width_m=1.8),
+        NetworkLink(id="pitch_to_owl", start="park_pitch", end="owl_perch", kind="footpath", width_m=1.5),
+        NetworkLink(id="rail_main", start="rail_w", end="rail_e", kind="rail", width_m=1.435),
+        NetworkLink(id="river_main", start="river_w", end="river_e", kind="water", width_m=7.5),
     ]
-    return TownNetwork(nodes=nodes, edges=edges)
+    return TownNetwork(nodes=nodes, links=links)
 
 
-def _turn_the_day_places(placements: list[BuildingPlacement], lot_by_bldg: dict[str, str]) -> dict[str, TownPlace]:
+def _turn_the_day_places(placements: list[BuildingPlacement], plot_by_bldg: dict[str, str]) -> dict[str, TownPlace]:
     approach = {
         "clock_tower": "sq_center",
         "bakery": "door_bakery",
@@ -711,7 +711,7 @@ def _turn_the_day_places(placements: list[BuildingPlacement], lot_by_bldg: dict[
             id=p.id,
             label=p.label,
             target_id=p.id,
-            lot_id=lot_by_bldg.get(p.id),
+            plot_id=plot_by_bldg.get(p.id),
             approach_node_id=approach.get(p.id),
             stand_spots=(p.stand_spot,),
             camera_spot=p.camera_spot,
@@ -804,7 +804,7 @@ def _render_town_from_document(document: TownDocument, *, world: TaxonomyWorldSo
             )
         )
 
-    bridge_props = [pr for pr in document.props if pr.prop_type == "stone_bridge"]
+    bridge_props = [pr for pr in document.fixtures if pr.fixture_type == "stone_bridge"]
     ground_node = scene.add_node("ground_zones")
     for z in zones:
         if z.kind == "bridge" and any(
@@ -847,37 +847,37 @@ def _render_town_from_document(document: TownDocument, *, world: TaxonomyWorldSo
     from etch.generators.street import generate_street_prop
     from etch.generators.street_params import StreetPropType, sample_street_prop_params
 
-    for prop in document.props:
+    for fixture in document.fixtures:
         props.append(
             PropPlacement(
-                id=prop.id,
-                label=prop.label,
-                prop_type=prop.prop_type,
-                x=prop.x,
-                z=prop.z,
-                yaw_deg=prop.yaw_deg,
-                y=prop.y,
+                id=fixture.id,
+                label=fixture.label,
+                prop_type=fixture.fixture_type,
+                x=fixture.x,
+                z=fixture.z,
+                yaw_deg=fixture.yaw_deg,
+                y=fixture.y,
             )
         )
-        ap: dict[str, Any] = prop.asset.params if prop.asset else {}
-        if prop.prop_type == "street_lamp":
+        ap: dict[str, Any] = fixture.asset.params if fixture.asset else {}
+        if fixture.fixture_type == "street_lamp":
             kit.add_street_lamp(
                 scene,
                 parent=prop_node,
-                name=prop.id,
-                base_center=(prop.x, prop.y, prop.z),
-                height=float(ap.get("height", prop.size_m[1] if prop.size_m[1] > 1.2 else 3.3)),
+                name=fixture.id,
+                base_center=(fixture.x, fixture.y, fixture.z),
+                height=float(ap.get("height", fixture.size_m[1] if fixture.size_m[1] > 1.2 else 3.3)),
                 post_mat="lamp_iron",
                 glow_mat="lamp_glow",
                 physics=False,
             )
-        elif prop.prop_type == "tree":
+        elif fixture.fixture_type == "tree":
             kit.add_tree(
                 scene,
                 parent=prop_node,
-                name=prop.id,
-                base_center=(prop.x, prop.y, prop.z),
-                height=prop.size_m[1],
+                name=fixture.id,
+                base_center=(fixture.x, fixture.y, fixture.z),
+                height=fixture.size_m[1],
                 trunk_mat="trunk",
                 foliage_mat="foliage",
                 style=str(ap.get("style", "round")),
@@ -888,23 +888,23 @@ def _render_town_from_document(document: TownDocument, *, world: TaxonomyWorldSo
             s_raw, e_raw = ap["start"], ap["end"]
             start_pt: Vec3 = (float(s_raw[0]), float(s_raw[1]), float(s_raw[2]))
             end_pt: Vec3 = (float(e_raw[0]), float(e_raw[1]), float(e_raw[2]))
-            if prop.prop_type in ("kerb_straight", "kerb_dropped", "kerb_corner"):
+            if fixture.fixture_type in ("kerb_straight", "kerb_dropped", "kerb_corner"):
                 kit.add_kerb_run(
                     scene,
                     parent=prop_node,
-                    name=prop.id,
+                    name=fixture.id,
                     start=start_pt,
                     end=end_pt,
                     kerb_mat="kerb_stone",
-                    dropped=bool(ap.get("dropped", prop.prop_type == "kerb_dropped")),
+                    dropped=bool(ap.get("dropped", fixture.fixture_type == "kerb_dropped")),
                     detail=3,
                     physics=False,
                 )
-            elif prop.prop_type == "railway_track":
+            elif fixture.fixture_type == "railway_track":
                 kit.add_railway_track(
                     scene,
                     parent=prop_node,
-                    name=prop.id,
+                    name=fixture.id,
                     start=start_pt,
                     end=end_pt,
                     ballast_mat="gravel",
@@ -915,28 +915,28 @@ def _render_town_from_document(document: TownDocument, *, world: TaxonomyWorldSo
                 )
             else:
                 default_style = {"hedgerow": "hedge", "iron_railing": "iron_railing", "stone_wall": "stone_wall"}.get(
-                    prop.prop_type, "picket"
+                    fixture.fixture_type, "picket"
                 )
                 f_style = str(ap.get("style", default_style))
                 kit.add_fence_section(
                     scene,
                     parent=prop_node,
-                    name=prop.id,
+                    name=fixture.id,
                     start=start_pt,
                     end=end_pt,
-                    height=float(ap.get("height", prop.size_m[1] if prop.size_m[1] > 0.3 else 1.05)),
+                    height=float(ap.get("height", fixture.size_m[1] if fixture.size_m[1] > 0.3 else 1.05)),
                     style=f_style,
                     mat="foliage" if f_style == "hedge" else "picket_white",
                     post_mat="enamel_white",
                     detail=3,
                     physics=False,
                 )
-        elif prop.prop_type == "stone_bridge" and "span" in ap:
+        elif fixture.fixture_type == "stone_bridge" and "span" in ap:
             kit.add_stone_bridge(
                 scene,
                 parent=prop_node,
-                name=prop.id,
-                center=(prop.x, prop.y, prop.z),
+                name=fixture.id,
+                center=(fixture.x, fixture.y, fixture.z),
                 span=float(ap["span"]),
                 width=float(ap.get("width", 5.8)),
                 arch_rise=float(ap.get("arch_rise", 1.1)),
@@ -946,12 +946,12 @@ def _render_town_from_document(document: TownDocument, *, world: TaxonomyWorldSo
                 detail=3,
                 physics=False,
             )
-        elif prop.prop_type == "river_jetty" and "length" in ap:
+        elif fixture.fixture_type == "river_jetty" and "length" in ap:
             kit.add_river_jetty(
                 scene,
                 parent=prop_node,
-                name=prop.id,
-                base_center=(prop.x, prop.y, prop.z),
+                name=fixture.id,
+                base_center=(fixture.x, fixture.y, fixture.z),
                 length=float(ap["length"]),
                 width=float(ap.get("width", 2.4)),
                 facing=cast("Literal['px', 'nx', 'pz', 'nz']", ap.get("facing", "pz")),
@@ -962,12 +962,12 @@ def _render_town_from_document(document: TownDocument, *, world: TaxonomyWorldSo
                 detail=3,
                 physics=False,
             )
-        elif prop.prop_type == "zebra_crossing" and "road_width" in ap:
+        elif fixture.fixture_type == "zebra_crossing" and "road_width" in ap:
             kit.add_zebra_crossing(
                 scene,
                 parent=prop_node,
-                name=prop.id,
-                center=(prop.x, prop.y, prop.z),
+                name=fixture.id,
+                center=(fixture.x, fixture.y, fixture.z),
                 road_width=float(ap["road_width"]),
                 crossing_width=float(ap.get("crossing_width", 2.8)),
                 facing=cast("Literal['px', 'nx', 'pz', 'nz']", ap.get("facing", "pz")),
@@ -979,12 +979,12 @@ def _render_town_from_document(document: TownDocument, *, world: TaxonomyWorldSo
                 detail=3,
                 physics=False,
             )
-        elif prop.prop_type == "fountain" and "radius" in ap:
+        elif fixture.fixture_type == "fountain" and "radius" in ap:
             kit.add_fountain(
                 scene,
                 parent=prop_node,
-                name=prop.id,
-                base_center=(prop.x, prop.y, prop.z),
+                name=fixture.id,
+                base_center=(fixture.x, fixture.y, fixture.z),
                 radius=float(ap["radius"]),
                 stone_mat="bridge",
                 trim_mat="bridge_trim",
@@ -992,12 +992,12 @@ def _render_town_from_document(document: TownDocument, *, world: TaxonomyWorldSo
                 detail=3,
                 physics=False,
             )
-        elif prop.prop_type == "duck_pond" and "radius_x" in ap:
+        elif fixture.fixture_type == "duck_pond" and "radius_x" in ap:
             kit.add_duck_pond(
                 scene,
                 parent=prop_node,
-                name=prop.id,
-                center=(prop.x, prop.y, prop.z),
+                name=fixture.id,
+                center=(fixture.x, fixture.y, fixture.z),
                 radius_x=float(ap["radius_x"]),
                 radius_z=float(ap.get("radius_z", 2.0)),
                 water_mat="water",
@@ -1011,13 +1011,15 @@ def _render_town_from_document(document: TownDocument, *, world: TaxonomyWorldSo
                 k: v for k, v in ap.items() if k in {"length_m", "width_m", "height_m", "style_variant", "count", "lit"}
             }
             sp = sample_street_prop_params(
-                cast("StreetPropType", prop.prop_type),
-                seed=prop.asset.seed if prop.asset else 0,
+                cast("StreetPropType", fixture.fixture_type),
+                seed=fixture.asset.seed if fixture.asset else 0,
                 style_region=cast("StyleRegion", document.style_region),
                 overrides=overrides or None,
             )
             built_p = generate_street_prop(sp, world=src)
-            _append_glb_transformed(scene, prop_node, built_p.glb, prop.x, prop.z, prop.yaw_deg, prop.id, ty=prop.y)
+            _append_glb_transformed(
+                scene, prop_node, built_p.glb, fixture.x, fixture.z, fixture.yaw_deg, fixture.id, ty=fixture.y
+            )
 
     raw_layout = document.sim.get("layout", "square")
     layout_kind: TownLayoutKind = (
@@ -1051,11 +1053,11 @@ def generate_town(
     rng = SeededRNG(p.seed)
     placements: list[BuildingPlacement] = []
     building_docs: list[PlacedBuilding] = []
-    lots: list[TownLot] = []
-    lot_by_bldg: dict[str, str] = {}
+    plots: list[TownPlot] = []
+    plot_by_bldg: dict[str, str] = {}
     zones: list[GroundZone] = []
     props: list[PropPlacement] = []
-    prop_docs: list[PlacedProp] = []
+    fixtures: list[PlacedFixture] = []
 
     is_turn_the_day_square = p.preset == "turn_the_day" and p.layout == "square"
     raw_slots: list[tuple[str, str, BuildingType, float, float, float, ZoneKind, int]] = []
@@ -1156,11 +1158,11 @@ def generate_town(
         cam_w = to_world(
             (built.anchors.door[0], built.height_m * 0.65, built.anchors.door[2] + max(10.0, built.height_m * 1.1))
         )
-        lot_id = f"lot_{pid}"
-        lot_by_bldg[pid] = lot_id
-        lots.append(
-            TownLot(
-                id=lot_id,
+        plot_id = f"lot_{pid}"
+        plot_by_bldg[pid] = plot_id
+        plots.append(
+            TownPlot(
+                id=plot_id,
                 x=x,
                 z=z,
                 width_m=round(built.width_m + 1.5, 2),
@@ -1192,7 +1194,7 @@ def generate_town(
                 id=pid,
                 label=label,
                 building_type=btype,
-                lot_id=lot_id,
+                plot_id=plot_id,
                 x=x,
                 z=z,
                 yaw_deg=yaw_deg,
@@ -1281,7 +1283,7 @@ def generate_town(
 
     if p.include_street_furniture:
         if is_turn_the_day_square:
-            _populate_turn_the_day_furniture(scene, props, prop_docs)
+            _populate_turn_the_day_furniture(scene, props, fixtures)
         else:
             fn = scene.add_node("street_furniture")
             kn_start: Vec3 = (-size_x * 0.4, 0.03, -2.6)
@@ -1317,12 +1319,12 @@ def generate_town(
                     PropPlacement(id="kerb_south", label="Kerb South", prop_type="kerb_straight", x=0.0, z=2.6, y=0.03),
                 ]
             )
-            prop_docs.extend(
+            fixtures.extend(
                 [
-                    PlacedProp(
+                    PlacedFixture(
                         id="kerb_north",
                         label="Kerb North",
-                        prop_type="kerb_straight",
+                        fixture_type="kerb_straight",
                         x=0.0,
                         y=0.03,
                         z=-2.6,
@@ -1333,10 +1335,10 @@ def generate_town(
                             params={"start": list(kn_start), "end": list(kn_end), "dropped": False},
                         ),
                     ),
-                    PlacedProp(
+                    PlacedFixture(
                         id="kerb_south",
                         label="Kerb South",
-                        prop_type="kerb_straight",
+                        fixture_type="kerb_straight",
                         x=0.0,
                         y=0.03,
                         z=2.6,
@@ -1399,12 +1401,12 @@ def generate_town(
                     ),
                 ]
             )
-            prop_docs.extend(
+            fixtures.extend(
                 [
-                    PlacedProp(
+                    PlacedFixture(
                         id="zebra_main",
                         label="Zebra Crossing",
-                        prop_type="zebra_crossing",
+                        fixture_type="zebra_crossing",
                         x=0.0,
                         y=0.03,
                         z=0.0,
@@ -1415,8 +1417,10 @@ def generate_town(
                             params={"road_width": 5.0, "crossing_width": 2.8, "facing": "pz"},
                         ),
                     ),
-                    PlacedProp(id="bin_main", label="Litter Bin", prop_type="litter_bin", x=3.6, y=0.03, z=3.2),
-                    PlacedProp(id="planter_main", label="Planter Box", prop_type="planter_box", x=-3.8, y=0.03, z=3.4),
+                    PlacedFixture(id="bin_main", label="Litter Bin", fixture_type="litter_bin", x=3.6, y=0.03, z=3.2),
+                    PlacedFixture(
+                        id="planter_main", label="Planter Box", fixture_type="planter_box", x=-3.8, y=0.03, z=3.4
+                    ),
                 ]
             )
             if has_river:
@@ -1459,12 +1463,12 @@ def generate_town(
                         ),
                     ]
                 )
-                prop_docs.extend(
+                fixtures.extend(
                     [
-                        PlacedProp(
+                        PlacedFixture(
                             id="bridge_river",
                             label="Stone Bridge",
-                            prop_type="stone_bridge",
+                            fixture_type="stone_bridge",
                             x=0.0,
                             y=-0.35,
                             z=z_river,
@@ -1475,10 +1479,10 @@ def generate_town(
                                 params={"span": 7.6, "width": 5.6, "arch_rise": 1.05},
                             ),
                         ),
-                        PlacedProp(
+                        PlacedFixture(
                             id="river_jetty",
                             label="River Jetty",
-                            prop_type="river_jetty",
+                            fixture_type="river_jetty",
                             x=-9.0,
                             y=-0.05,
                             z=z_river - 3.6,
@@ -1506,7 +1510,9 @@ def generate_town(
                 physics=False,
             )
             props.append(PropPlacement(id=f"lamp_{i + 1}", label="Street Lamp", prop_type="street_lamp", x=lx, z=lz))
-            prop_docs.append(PlacedProp(id=f"lamp_{i + 1}", label="Street Lamp", prop_type="street_lamp", x=lx, z=lz))
+            fixtures.append(
+                PlacedFixture(id=f"lamp_{i + 1}", label="Street Lamp", fixture_type="street_lamp", x=lx, z=lz)
+            )
         kit.add_bench(
             scene,
             parent=lamp_node,
@@ -1533,10 +1539,10 @@ def generate_town(
                 PropPlacement(id="bench_square_2", label="Park Bench", prop_type="park_bench", x=4.5, z=5.2),
             ]
         )
-        prop_docs.extend(
+        fixtures.extend(
             [
-                PlacedProp(id="bench_square_1", label="Park Bench", prop_type="park_bench", x=-4.5, z=5.2),
-                PlacedProp(id="bench_square_2", label="Park Bench", prop_type="park_bench", x=4.5, z=5.2),
+                PlacedFixture(id="bench_square_1", label="Park Bench", fixture_type="park_bench", x=-4.5, z=5.2),
+                PlacedFixture(id="bench_square_2", label="Park Bench", fixture_type="park_bench", x=4.5, z=5.2),
             ]
         )
 
@@ -1565,11 +1571,11 @@ def generate_town(
                 physics=False,
             )
             props.append(PropPlacement(id=tname, label="Tree", prop_type="tree", x=tx, z=tz))
-            prop_docs.append(
-                PlacedProp(
+            fixtures.append(
+                PlacedFixture(
                     id=tname,
                     label="Owl Tree" if i == 0 and is_turn_the_day_square else "Tree",
-                    prop_type="tree",
+                    fixture_type="tree",
                     x=tx,
                     z=tz,
                     size_m=(2.4, th, 2.4),
@@ -1579,14 +1585,14 @@ def generate_town(
 
     network = _build_turn_the_day_network() if is_turn_the_day_square else TownNetwork()
     places = (
-        _turn_the_day_places(placements, lot_by_bldg)
+        _turn_the_day_places(placements, plot_by_bldg)
         if is_turn_the_day_square
         else {
             pl.id: TownPlace(
                 id=pl.id,
                 label=pl.label,
                 target_id=pl.id,
-                lot_id=lot_by_bldg.get(pl.id),
+                plot_id=plot_by_bldg.get(pl.id),
                 stand_spots=(pl.stand_spot,),
                 camera_spot=pl.camera_spot,
                 camera_look_at=(pl.x, pl.height_m * 0.4, pl.z),
@@ -1595,7 +1601,7 @@ def generate_town(
         }
     )
     patches = [
-        TerrainPatch(
+        GroundPatch(
             name=z.name,
             surface=z.kind,
             x=z.x,
@@ -1619,9 +1625,9 @@ def generate_town(
             patches=patches,
         ),
         network=network,
-        lots=lots,
+        plots=plots,
         buildings=building_docs,
-        props=prop_docs,
+        fixtures=fixtures,
         places=places,
         environment=TownEnvironment(default_look="lamplit"),
         sim={"layout": p.layout},
