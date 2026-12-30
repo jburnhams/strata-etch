@@ -55,7 +55,7 @@ def kept(glb: bytes, across: float | None = None) -> bytes:
     side = side_for(across)
     out = _pictures(glb, side, quality=KEPT_QUALITY)
     while pictures_bytes(out) > settings.texture_mb() * 1e6 and side > settings.SMALLEST_TEXTURE:
-        side //= 2
+        side = max(settings.SMALLEST_TEXTURE, side // 2)
         out = _pictures(glb, side, quality=KEPT_QUALITY)  # from the one that came, so nothing is encoded twice
     return out
 

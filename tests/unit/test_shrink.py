@@ -48,6 +48,22 @@ def test_sending_a_model_again_finds_the_one_kept(client: TestClient) -> None:
     assert _submit_and_approve(client, _textured_glb())["id"] == first
 
 
+def test_a_model_sent_again_after_the_settings_change_keeps_its_file(client: TestClient) -> None:
+    first = _submit_and_approve(client, _textured_glb())["id"]
+    before = _stored(first)
+    assert client.put("/api/settings", json={"texture_size": "128"}).status_code == 200
+    with db.session() as s:
+        sent = _textured_glb()
+        args = {"name": "poster", "variant": "", "category": "object", "source": "unit test", "key": "test-poster"}
+        assert importer.submit(s, **args, glb=sent) == first
+        m = s.get_one(Model, first)
+        assert (m.status, m.came_as) == ("approved", hashlib.sha256(sent).hexdigest())
+        Path(library.glb_path(m.sha256)).unlink()  # a lost file is made again, by the settings of now
+        remade = importer.submit(s, **args, glb=sent)
+    assert _stored(remade) != before
+    assert _image_sizes(_stored(remade)) == [(128, 128), (64, 64)]
+
+
 def test_a_model_from_before_keeps_its_file_and_number(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     glb = _textured_glb()
     with monkeypatch.context() as m:
@@ -154,3 +170,5 @@ def test_a_model_over_the_megabytes_has_its_largest_pictures_halved(client: Test
     assert shrink.pictures_bytes(out) <= limit * 1e6
     assert client.put("/api/settings", json={"texture_mb": "0.0000001"}).status_code == 200
     assert _image_sizes(shrink.kept(_textured_glb())) == [(64, 64), (64, 64)]  # and it stops
+    assert client.put("/api/settings", json={"texture_size": "300"}).status_code == 200
+    assert _image_sizes(shrink.kept(_textured_glb())) == [(64, 64), (64, 64)]  # there, from any size

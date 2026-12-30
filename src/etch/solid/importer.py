@@ -176,13 +176,20 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read, *, commit: bool =
             data = gltf.pack(read(e.url or e.file + m.ext), _beside(e.url, read))
             if e.size:
                 data = real.fit(data, e.size)
-            # A model imported before pictures were made smaller keeps its file, and so its number, when imported again.
-            known = select(Model.id).where(
-                Model.pack_id == pack.id,
-                Model.source_ref == e.file,
-                Model.sha256 == hashlib.sha256(data).hexdigest(),
+            arrived = hashlib.sha256(data).hexdigest()
+            # A file that came before keeps what was made of it, and so its number, whatever the texture settings say now.
+            held = db.scalar(
+                select(Model)
+                .where(Model.pack_id == pack.id, Model.source_ref == e.file)
+                .where((Model.sha256 == arrived) | (Model.came_as == arrived))
+                .order_by(Model.status == "superseded", Model.id.desc())
+                .limit(1)
             )
-            if db.scalar(known.limit(1)) is None:
+            file = settings.model_files().path(held.sha256, ".glb") if held and held.sha256 != arrived else None
+            if file and os.path.isfile(file):
+                with open(file, "rb") as f:
+                    data = f.read()
+            elif held is None or file:  # not here yet, or its file was lost and is made again
                 real_size = m.real_size or e.size is not None
                 data = shrink.kept(data, max(gltf.Glb(data).size) if real_size else None)
             facts = gltf.Glb(data)
@@ -254,6 +261,7 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read, *, commit: bool =
                     depth=depth,
                     real_size=m.real_size or e.size is not None,
                     parts=parts_json,
+                    came_as=arrived if arrived != sha else None,
                 )
             )
         db.flush()
