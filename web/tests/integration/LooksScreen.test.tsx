@@ -38,6 +38,8 @@ describe('Looks', () => {
     await waitFor(() => expect(pictures()).toContain('/api/v1/scenes/shop/still.png?look=lamplit&size=1024'), { timeout: 5000 })
     expect((await screen.findAllByText('Drawing…')).length).toBeGreaterThan(0)
     expect((await screen.findAllByText(/no card/, {}, { timeout: 5000 })).length).toBeGreaterThan(0)
+    // None still waiting, or one asks again as this test ends and the next test counts it.
+    await waitFor(() => expect(screen.queryByText('Drawing…')).not.toBeInTheDocument(), { timeout: 5000 })
   })
 })
 
@@ -54,7 +56,6 @@ describe('A browser with WebGPU', () => {
       openApp('/looks')
       expect(await screen.findByRole('link', { name: 'Pencil' })).toBeInTheDocument()
       expect((await screen.findAllByText('No picture', {}, { timeout: 5000 })).length).toBeGreaterThan(0)
-      console.log('STILLS', stills)
       expect(stills).toEqual([])
       expect(pictures().filter(src => src?.includes('still.png'))).toEqual([])
     } finally {
