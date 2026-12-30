@@ -1,0 +1,21 @@
+# Chosen assets from NVIDIA's SimReady Assets dataset (CC-BY-4.0).
+# Build hero GLBs (0.2% error, WebP textures, embedded KHR_physics_rigid_bodies, grounded) with
+# `strata_python.model3d.usd.ingest_usd_hero`, then run `etch models import simready --folder <build>`.
+# They wait for a person (`review`), and keep the metre scale, colliders and joints they came with (`own_physics`).
+title = "NVIDIA SimReady Assets"
+author = "NVIDIA"
+licence = "CC-BY-4.0"
+home = "https://huggingface.co/datasets/nvidia/simready-assets"
+ext = ".glb"
+review = true
+own_physics = true
+real_size = true
+
+models = [
+    { name = "file cabinet", file = "cabinet-file-a01", category = "furniture", variant = "detailed", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/cabinet_file_a01" },
+    { name = "office chair", file = "chair-office-fabric-manager-a01", category = "furniture", variant = "detailed", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/chair_office_fabric_manager_a01" },
+    { name = "book", file = "decor-book-b02", category = "office", variant = "detailed", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/decor_book_b02" },
+    { name = "fork", file = "dishware-cutlery-fork-a01", category = "home", variant = "detailed", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/dishware_cutlery_fork_a01" },
+    { name = "croissant", file = "grocery-bakery-croissant-a01", category = "food", variant = "detailed", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/grocery_bakery_croissant_a01" },
+    { name = "soy sauce", file = "grocery-soysauce-bottled-a01", category = "food", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/grocery_soySauce_bottled_a01" },
+]
