@@ -16,6 +16,8 @@ describe('Settings', () => {
     expect(mock.settings).toEqual({
       default_look: 'lucide',
       cache_gb: '5',
+      texture_size: '2048',
+      texture_mb: '8',
       agent_url: '',
       agent_runs_url: '',
       author_model: '',

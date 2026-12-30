@@ -45,7 +45,7 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
          ?<parameter>=&inside=<name>[/<variant>]&colour.<part>=&material.<part>=&texture=
          (the parameters are the kit's own, as /api/v1/kits lists them; `colour.2.fur` is a part of the second thing inside)
 
-A model's file, still and export also take `detail=full`, `medium` or `low`. Every `model.glb` route also takes `?colour=red&colour.<part>=green` (`etch.colours`), and `?texture=N` bakes procedural material textures at size `N`. The four model routes (`/api/models/{id}/model.glb`, `/api/v1/models/{name}/model.glb`, `/api/v1/concepts/{id}/model.glb`, and `/api/v1/instances/{id}/model.glb`, not `/api/v1/kits/{name}/model.glb`) also accept `?normalize=true` and `?max_texture=N` (`64..2048`, downsampling/compressing embedded textures via `strata_python.model3d.normalize`). Stills and exports are as made.
+A model's file, still and export also take `detail=full`, `medium` or `low`. Every `model.glb` route also takes `?colour=red&colour.<part>=green` (`etch.colours`), and `?texture=N` bakes procedural material textures at size `N`. The four model routes (`/api/models/{id}/model.glb`, `/api/v1/models/{name}/model.glb`, `/api/v1/concepts/{id}/model.glb`, and `/api/v1/instances/{id}/model.glb`, not `/api/v1/kits/{name}/model.glb`) also accept `?normalize=true` and `?max_texture=N` (`64..2048`, downsampling/compressing embedded textures via `strata_python.model3d.normalize`) and `?textures=webp`, `jpeg` or `png`, the format of every texture in the file (`solid/shrink.py`; they are WebP unless asked otherwise, 1024 pixels at medium and half that at each level below). Stills and exports are as made.
 With none asked for, a file is sent medium
 (it is for a web viewer), and a still or an export is made from the full model."""
 
@@ -74,7 +74,7 @@ from etch import cache as cached
 from etch import colours, materials
 from etch.generators import canopy
 from etch.models import Model
-from etch.solid import ahead, export, importer, kits, library, looks, measured
+from etch.solid import ahead, export, importer, kits, library, looks, measured, shrink
 
 FOREVER = "public, max-age=31536000, immutable"  # a model's id never comes to mean other bytes
 BY_NAME = "public, max-age=300"  # a name's answer can change when a person prefers another model
@@ -135,11 +135,12 @@ def _glb(
     texture: int | None = None,
     normalize: bool = False,
     max_texture: int | None = None,
+    textures: shrink.Format | None = None,
 ) -> Response:
     """The model's file, painted and/or normalized as asked. A painted one is never kept for good: its parts can be declared again."""
     m = s.get_one(Model, model_id)
     path = library.web_glb_path(m.sha256, detail)
-    if not asked.asked() and not wanted and texture is None and not normalize and max_texture is None:
+    if not asked.asked() and not wanted and texture is None and not normalize and max_texture is None and not textures:
         return FileResponse(path, media_type=GLB, headers={"Cache-Control": cache})
     with open(path, "rb") as f:
         body = f.read()
@@ -151,6 +152,8 @@ def _glb(
         body = normalize_glb(body, max_texture_size=max_texture or 512).glb
     elif max_texture is not None:
         body = compress_textures(body, max_texture_size=max_texture).glb
+    if textures:
+        body = shrink.in_format(body, textures)
     return Response(body, media_type=GLB, headers=headers)
 
 
@@ -163,10 +166,11 @@ def _named_glb(
     texture: int | None = None,
     normalize: bool = False,
     max_texture: int | None = None,
+    textures: shrink.Format | None = None,
 ) -> Response:
     if asked.asked():
         model_id = colours.model_that_can(s, model_id, asked).id
-    return _glb(s, model_id, detail, BY_NAME, asked, wanted, texture, normalize, max_texture)
+    return _glb(s, model_id, detail, BY_NAME, asked, wanted, texture, normalize, max_texture, textures)
 
 
 def _still(sha256: str, look: thumbs.Look, size: int | None, detail: Level, cache: str) -> FileResponse:
@@ -580,6 +584,7 @@ def add_models(app: FastAPI) -> None:
         texture: int | None = None,
         normalize: bool = False,
         max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
+        textures: shrink.Format | None = None,
     ) -> Response:
         library.sha_of(s, model_id)  # a 404 before anything else
         return _glb(
@@ -592,6 +597,7 @@ def add_models(app: FastAPI) -> None:
             texture,
             normalize,
             max_texture,
+            textures,
         )
 
     @app.put("/api/models/{model_id}/parts")
@@ -713,6 +719,7 @@ def add_models(app: FastAPI) -> None:
         texture: int | None = None,
         normalize: bool = False,
         max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
+        textures: shrink.Format | None = None,
     ) -> Response:
         return _named_glb(
             s,
@@ -723,6 +730,7 @@ def add_models(app: FastAPI) -> None:
             texture,
             normalize,
             max_texture,
+            textures,
         )
 
     @app.get("/api/v1/models/{name}/still.png", response_class=FileResponse, responses=_binary(PNG))
@@ -815,10 +823,19 @@ def add_models(app: FastAPI) -> None:
         texture: int | None = None,
         normalize: bool = False,
         max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
+        textures: shrink.Format | None = None,
     ) -> Response:
         model_id = library.of_concept(s, concept_id, variant).id
         return _named_glb(
-            s, model_id, detail, _asked(http, colour), _made_of(http, material), texture, normalize, max_texture
+            s,
+            model_id,
+            detail,
+            _asked(http, colour),
+            _made_of(http, material),
+            texture,
+            normalize,
+            max_texture,
+            textures,
         )
 
     @app.get("/api/v1/concepts/{concept_id}/still.png", response_class=FileResponse, responses=_binary(PNG))
@@ -847,6 +864,7 @@ def add_models(app: FastAPI) -> None:
         texture: int | None = None,
         normalize: bool = False,
         max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
+        textures: shrink.Format | None = None,
     ) -> Response:
         library.instance(s, model_id)
         return _glb(
@@ -859,6 +877,7 @@ def add_models(app: FastAPI) -> None:
             texture,
             normalize,
             max_texture,
+            textures,
         )
 
     @app.get("/api/v1/instances/{model_id}/still.png", response_class=FileResponse, responses=_binary(PNG))

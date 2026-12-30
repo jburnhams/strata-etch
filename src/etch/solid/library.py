@@ -8,6 +8,7 @@ import os
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import asdict
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal, cast
 
@@ -27,7 +28,7 @@ from strata_python.oslib import file_lock
 from etch import cache, settings
 from etch.generators import canopy
 from etch.models import Concept, Model, Pack, PictureDecision
-from etch.solid import health, sounds
+from etch.solid import health, shrink, sounds
 from etch.words import VOCABULARY
 
 Action = Literal["approve", "reject", "reopen", "prefer"]
@@ -441,21 +442,39 @@ def glb_path(sha256: str, level: levels.Level = "full") -> str:
         raise KeyError("The model's file is not in the library's folder; import its pack again.")
     if level == "full":
         return path
-    lighter = os.path.join(settings.cache_dir(), f"{sha256}-detail{levels.VERSION}-{level}.glb")
+    lighter = os.path.join(settings.cache_dir(), f"{sha256}-detail{levels.VERSION}.{shrink.VERSION}-{level}.glb")
     if not os.path.isfile(lighter):
-        write_bytes_atomic(lighter, levels.lighten(_bytes(path), level))
+        write_bytes_atomic(lighter, shrink.sent(levels.lighten(_bytes(path), level), level))
     return cache.used(lighter)
+
+
+def shrunk_path(sha256: str) -> str:
+    """The model with every triangle it has and its pictures at the size a viewer is sent; the file itself when it has
+    none. For what has no lighter mesh, and for things put together out of whole models."""
+    path = glb_path(sha256)
+    if not _has_pictures(path):
+        return path
+    smaller = os.path.join(settings.cache_dir(), f"{sha256}-shrunk{shrink.VERSION}.glb")
+    if not os.path.isfile(smaller):
+        write_bytes_atomic(smaller, shrink.sent(_bytes(path)))
+    return cache.used(smaller)
+
+
+@lru_cache(maxsize=4096)
+def _has_pictures(path: str) -> bool:  # a file is named by its bytes, so the answer never changes
+    return shrink.has_pictures(_bytes(path))
 
 
 def web_glb_path(sha256: str, level: levels.Level | None) -> str:
     """The file a viewer is sent. With no level asked for it is the medium copy, which looks the same at screen sizes and
-    is far smaller, or the file itself for a model with no levels. Rendering here and exports take the full one."""
+    is far smaller, or for a model with no levels the whole mesh with smaller pictures. Rendering here and exports take the
+    full one."""
     if level:
         return glb_path(sha256, level)
     try:
         return glb_path(sha256, "medium")
     except (ValueError, gltf.ModelError):
-        return glb_path(sha256)
+        return shrunk_path(sha256)
 
 
 def still_path(

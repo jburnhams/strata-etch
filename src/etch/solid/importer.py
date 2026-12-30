@@ -27,7 +27,7 @@ from strata_python.model3d import gltf
 
 from etch import __version__, settings
 from etch.models import Concept, Model, Pack, PictureDecision
-from etch.solid import real
+from etch.solid import real, shrink
 from etch.solid.library import MODELS
 from etch.words import VOCABULARY
 
@@ -176,6 +176,15 @@ def load(db: Session, slug: str, m: Manifest, read: gltf.Read) -> ImportResult:
             data = gltf.pack(read(e.url or e.file + m.ext), _beside(e.url, read))
             if e.size:
                 data = real.fit(data, e.size)
+            # A model imported before pictures were made smaller keeps its file, and so its number, when imported again.
+            known = select(Model.id).where(
+                Model.pack_id == pack.id,
+                Model.source_ref == e.file,
+                Model.sha256 == hashlib.sha256(data).hexdigest(),
+            )
+            if db.scalar(known.limit(1)) is None:
+                real_size = m.real_size or e.size is not None
+                data = shrink.kept(data, max(gltf.Glb(data).size) if real_size else None)
             facts = gltf.Glb(data)
             parts_json = validate_glb_parts(data, e.parts) or None
         except (ValueError, OSError, RuntimeError) as err:  # RuntimeError: strata-python's HttpError
@@ -277,9 +286,9 @@ def submit(db: Session, *, name: str, variant: str, category: str, source: str, 
     found = db.scalar(
         select(Model.id)
         .join(Pack, Pack.id == Model.pack_id)
-        .where(Pack.slug == AUTHORED, Model.source_ref == key, Model.sha256 == hashlib.sha256(glb).hexdigest())
+        .where(Pack.slug == AUTHORED, Model.source_ref == key, Model.status != "superseded")
     )
-    if found is None:
+    if found is None or done.skipped:
         raise ValueError(f"The model could not be kept: {' '.join(done.skipped) or 'it was not a GLB file'}")
     return found
 

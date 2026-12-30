@@ -168,6 +168,8 @@ def test_the_system_page_counts_pictures_and_requests_and_settings_roundtrip(loa
     assert loaded.get("/api/settings").json() == {
         "default_look": "noto",
         "cache_gb": "5",
+        "texture_size": "2048",
+        "texture_mb": "8",
         "agent_url": "",
         "agent_runs_url": "",
         "author_model": "",
@@ -178,6 +180,8 @@ def test_the_system_page_counts_pictures_and_requests_and_settings_roundtrip(loa
     assert loaded.put("/api/settings", json={"default_look": "lucide"}).json() == {
         "default_look": "lucide",
         "cache_gb": "5",
+        "texture_size": "2048",
+        "texture_mb": "8",
         "agent_url": "",
         "agent_runs_url": "",
         "author_model": "",

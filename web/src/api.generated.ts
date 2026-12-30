@@ -2870,6 +2870,10 @@ export interface components {
             judge_model: string;
             /** Quake2 Palette */
             quake2_palette: string;
+            /** Texture Mb */
+            texture_mb: string;
+            /** Texture Size */
+            texture_size: string;
         };
         /** EtchSystemInfo */
         EtchSystemInfo: {
@@ -6884,6 +6888,7 @@ export interface operations {
                 texture?: number | null;
                 normalize?: boolean;
                 max_texture?: number | null;
+                textures?: ("webp" | "jpeg" | "png") | null;
             };
             header?: never;
             path: {
@@ -8861,6 +8866,7 @@ export interface operations {
                 texture?: number | null;
                 normalize?: boolean;
                 max_texture?: number | null;
+                textures?: ("webp" | "jpeg" | "png") | null;
             };
             header?: never;
             path: {
@@ -9163,6 +9169,7 @@ export interface operations {
                 texture?: number | null;
                 normalize?: boolean;
                 max_texture?: number | null;
+                textures?: ("webp" | "jpeg" | "png") | null;
             };
             header?: never;
             path: {
@@ -10104,6 +10111,7 @@ export interface operations {
                 texture?: number | null;
                 normalize?: boolean;
                 max_texture?: number | null;
+                textures?: ("webp" | "jpeg" | "png") | null;
             };
             header?: never;
             path: {

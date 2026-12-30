@@ -2,6 +2,25 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Smaller textures, kept as WebP)
+
+**A model's textures are shrunk and kept as WebP when it comes in, and sent in whatever format is asked for.** Asked: "all
+textures should be shrunk to sensible amount and webp", "store as webp and serve as whatever format they want", with a
+largest size for what comes in. Measured on eight Amazon models, 0.5 to 44 MB as they came: 0.3 to 7 MB kept, and at most
+1.4 MB sent to a viewer, where a lighter mesh alone had left a 41 MB file at 41 MB.
+
+- **new** `src/etch/solid/shrink.py`: `kept` (512 pixels for a thing under 25 cm, 1024 under a metre, else
+  `texture_size`; the largest halved while a model's pictures are over `texture_mb`), `sent` (1024 pixels at medium, then 512, 256
+  and 128) and `in_format`.
+- `src/etch/settings.py`: `texture_size`, 2048 pixels, and `texture_mb`, 8, unless set.
+- `src/etch/solid/importer.py`: every way in goes through `load`, so all of them shrink. A model already here keeps its file
+  and its number when its pack is imported again. A run's model is found by its key, as its bytes are no longer the ones sent.
+- `src/etch/solid/library.py`: each level's file has pictures to match; `shrunk_path`, the whole mesh with smaller pictures,
+  for a model with no levels, and for `kits.py`.
+- `src/etch/solid/api.py`, `cli.py`: `?textures=webp|jpeg|png` on the four model routes, `--textures` on `etch models get`.
+- `tests/unit/test_shrink.py` (**new**), `test_server.py`, `test_normalize_api.py`; `web/openapi.json` and the types made
+  from it; `README.md`, `AGENTS.md`; strata-python 1.13.1, whose `compress_textures` can convert.
+
 ## 2026-12-30 (The drawn files are held to a size)
 
 `~/.etch/stills`, now `~/.etch/cache`, had grown to 5 GB, as every model was made ready for the browser and nothing made on request was dropped.

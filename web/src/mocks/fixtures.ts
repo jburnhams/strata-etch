@@ -7,6 +7,8 @@ import type { Facets, PictureDetail, PictureSummary, RequestOut, Settings, Syste
 export const defaultSettings: Settings = {
   default_look: 'noto',
   cache_gb: '5',
+  texture_size: '2048',
+  texture_mb: '8',
   agent_url: '',
   agent_runs_url: '',
   author_model: '',

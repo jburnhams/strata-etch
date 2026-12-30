@@ -5,6 +5,11 @@ ETCH_DEFAULT_LOOK overrides the file (handy for tests and one-off runs).
   default_look  the look a request is answered in when it names none and that look has the picture (default: 'noto').
   cache_gb      how large the folder of drawn files (`~/.etch/cache`) may grow, in gigabytes (default: 5). Past it,
                 what has gone longest unused is removed, and made again if asked for.
+  texture_size  the longest side of a picture inside a model that comes in, in pixels (default: 2048, at most 8192). A
+                larger one is made smaller, smaller still on a thing under a metre, and all are kept as WebP; models
+                already here are left as they are (`solid/shrink.py`).
+  texture_mb    how much all the pictures in one such model may come to, in megabytes (default: 8). Past it the largest
+                are halved until they fit.
   agent_url     the strata-agent service that draws (for example http://127.0.0.1:8373/strata-agent); empty means drawing is off.
                 The bearer token is never a setting: it is read from the ETCH_AGENT_TOKEN environment variable.
   agent_runs_url  where strata-agent's run pages are, as people reach them (for example https://host/strata-agent/runs); a drawn
@@ -29,11 +34,31 @@ def _gigabytes(value: str) -> str:
     return value.strip()
 
 
+def _megabytes(value: str) -> str:
+    if not 0 < float(value) <= 1000:
+        raise ValueError(f"texture_mb is a number of megabytes above 0, at most 1000; not {value}.")
+    return value.strip()
+
+
+SMALLEST_TEXTURE, LARGEST_TEXTURE = 64, 8192
+
+
+def _pixels(value: str) -> str:
+    side = int(value)  # ValueError says what is wrong
+    if not SMALLEST_TEXTURE <= side <= LARGEST_TEXTURE:
+        raise ValueError(
+            f"texture_size is a number of pixels from {SMALLEST_TEXTURE} to {LARGEST_TEXTURE}; not {value}."
+        )
+    return str(side)
+
+
 SETTINGS = Settings(
     "etch",
     [
         Setting("default_look", default="noto", normalise=non_empty),
         Setting("cache_gb", default="5", normalise=_gigabytes),
+        Setting("texture_size", default="2048", normalise=_pixels),
+        Setting("texture_mb", default="8", normalise=_megabytes),
         Setting("agent_url", default="", normalise=lambda v: v.strip().rstrip("/")),
         Setting("agent_runs_url", default="", normalise=lambda v: v.strip().rstrip("/")),
         Setting("author_model", default="", normalise=lambda v: v.strip()),
@@ -47,6 +72,15 @@ SETTINGS = Settings(
 def default_look() -> str:
     """The look a request is answered in when it names none."""
     return SETTINGS.get("default_look")
+
+
+def texture_size() -> int:
+    """The longest side a picture inside a model is kept at."""
+    return int(SETTINGS.get("texture_size"))
+
+
+def texture_mb() -> float:
+    return float(SETTINGS.get("texture_mb"))
 
 
 def model_files() -> BlobStore:
