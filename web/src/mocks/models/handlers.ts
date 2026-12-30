@@ -186,35 +186,38 @@ export const decisionFails = http.post(at(paths.decision), down)
 /** A server installed from a wheel (no source commit) whose home folder's disk could not be read. */
 
 /** The cushion as a model of a real product, with what its shop says of it. */
-export const ofAProduct = http.get(at(paths.model), () => {
-  const product: ModelDetail['product'] = {
-    id: 'B000000001',
-    kind: 'PILLOW',
-    title: 'Velvet cushion with a hidden zip, 45 cm, blue',
-    brand: 'A Brand',
-    model_name: '',
-    model_number: 'V-45',
-    model_year: null,
-    width_m: 0.45,
-    height_m: 0.45,
-    length_m: 0.15,
-    weight_kg: 0.64,
-    colours: ['Blue'],
-    colour_codes: ['#1f3f5b'],
-    materials: ['Velvet', 'Feathers'],
-    fabrics: [],
-    finishes: [],
-    styles: ['Modern'],
-    patterns: [],
-    shapes: ['Square'],
-    keywords: ['cushion', 'throw pillow'],
-    points: ['The cover comes off to be washed.', 'Filled with feathers.'],
-    description: '',
-    categories: [],
-    shop: 'example.org',
-    country: 'GB',
-    images: [],
-    spin: '',
-  }
-  return HttpResponse.json({ ...library[2], real_size: true, product })
-})
+export const productOf = (told: Partial<NonNullable<ModelDetail['product']>> = {}) =>
+  http.get(at(paths.model), () => {
+    const product: ModelDetail['product'] = {
+      id: 'B000000001',
+      kind: 'PILLOW',
+      title: 'Velvet cushion with a hidden zip, 45 cm, blue',
+      brand: 'A Brand',
+      model_name: '',
+      model_number: 'V-45',
+      model_year: null,
+      width_m: 0.45,
+      height_m: 0.45,
+      length_m: 0.15,
+      weight_kg: 0.64,
+      colours: ['Blue'],
+      colour_codes: ['#1f3f5b'],
+      materials: ['Velvet', 'Feathers'],
+      fabrics: [],
+      finishes: [],
+      styles: ['Modern'],
+      patterns: [],
+      shapes: ['Square'],
+      keywords: ['cushion', 'throw pillow'],
+      points: ['The cover comes off to be washed.', 'Filled with feathers.'],
+      description: '',
+      categories: [],
+      shop: 'example.org',
+      country: 'GB',
+      images: [],
+      spin: '',
+      ...told,
+    }
+    return HttpResponse.json({ ...library[2], real_size: true, product })
+  })
+export const ofAProduct = productOf()
