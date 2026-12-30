@@ -242,3 +242,23 @@ def test_bundle_query_validation_and_drawn_picture_and_locks(stocked: TestClient
     still_file = solid_library.still_path(sha, size=64)
     assert os.path.isfile(still_file)
     assert Path(f"{still_file}.lock").exists()
+
+
+def test_bundle_allows_encoded_hex_colour_query_params(client: TestClient) -> None:
+    _flat_cars(client)
+    assert client.put("/api/models/3/parts", json=BODY).status_code == 200
+    paths = [
+        "/api/v1/models/car/model.glb?colour.body=%23d32f2f",
+        "/api/v1/models/car/model.glb",
+    ]
+    resp = client.post("/api/v1/bundle", json={"paths": paths})
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == BUNDLE_MEDIA_TYPE
+    entries = unpack_bundle(resp.content)
+    assert [e.path for e in entries] == paths
+    coloured, plain = entries
+    assert all(e.status == 200 for e in entries)
+    assert all(e.content_type == "model/gltf-binary" for e in entries)
+    assert all(e.body[:4] == b"glTF" for e in entries)
+    assert coloured.headers["X-Etch-Colours"] == "body=#d32f2f"
+    assert coloured.body != plain.body
