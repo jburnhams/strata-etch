@@ -13381,6 +13381,143 @@
     "summary": "Get V1 Asset Sounds"
    }
   },
+  "/api/v1/buildings/{name}/model.glb": {
+   "get": {
+    "operationId": "get_building_file_api_v1_buildings__name__model_glb_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Metres across the front, wall to wall.",
+      "in": "query",
+      "name": "width",
+      "required": true,
+      "schema": {
+       "description": "Metres across the front, wall to wall.",
+       "maximum": 28,
+       "minimum": 2,
+       "title": "Width",
+       "type": "number"
+      }
+     },
+     {
+      "description": "Metres from front to back.",
+      "in": "query",
+      "name": "depth",
+      "required": true,
+      "schema": {
+       "description": "Metres from front to back.",
+       "maximum": 24,
+       "minimum": 2,
+       "title": "Depth",
+       "type": "number"
+      }
+     },
+     {
+      "description": "Metres from the ground to the top of the walls.",
+      "in": "query",
+      "name": "height",
+      "required": true,
+      "schema": {
+       "description": "Metres from the ground to the top of the walls.",
+       "maximum": 20,
+       "minimum": 2.3,
+       "title": "Height",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "variant",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Variant",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "colour",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Colour"
+      }
+     },
+     {
+      "in": "query",
+      "name": "material",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Material"
+      }
+     },
+     {
+      "in": "query",
+      "name": "texture",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Texture"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "model/gltf-binary": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Building File"
+   }
+  },
   "/api/v1/canopy.png": {
    "get": {
     "description": "A tileable picture of dense foliage heaped from these approved models, or its normal map.",

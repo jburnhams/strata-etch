@@ -1406,6 +1406,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/buildings/{name}/model.glb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Building File */
+        get: operations["get_building_file_api_v1_buildings__name__model_glb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/canopy.png": {
         parameters: {
             query?: never;
@@ -8670,6 +8687,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SoundSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_building_file_api_v1_buildings__name__model_glb_get: {
+        parameters: {
+            query: {
+                /** @description Metres across the front, wall to wall. */
+                width: number;
+                /** @description Metres from front to back. */
+                depth: number;
+                /** @description Metres from the ground to the top of the walls. */
+                height: number;
+                variant?: string;
+                colour?: string | null;
+                material?: string | null;
+                texture?: number | null;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "model/gltf-binary": string;
                 };
             };
             /** @description Validation Error */

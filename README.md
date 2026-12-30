@@ -92,6 +92,10 @@ uv run etch models export chair --format obj -o out/
 
 The HTTP routes are listed in `src/etch/solid/api.py`. Realistic stills need Blender: `ETCH_BLENDER_PYTHON` names a Python that has `bpy`.
 
+### Buildings to measure
+
+`/api/v1/buildings/{name}/model.glb?width=6.4&depth=7.6&height=7.2` is an approved town building (the `buildings` pack; `&variant=town` where it has one) made again with walls exactly that size in metres, so that a room of a made-up world fits inside. `height` is to the top of the walls, with the roof above; 0 is in the middle of the walls, on the ground. Doors and windows stay their own size, and colours and materials are asked for by part as for any model. Clock towers, churches and the other fixed shapes are a 400: scale their models instead.
+
 ### Kits
 
 A kit is a thing made to measure out of approved pieces, as one GLB: `flatbed-lorry`, `box-van`, `cage` and `glass-case`. `GET /api/v1/kits` lists them with every parameter; `/api/v1/kits/{name}/model.glb` is the file, and `/api/v1/kits/{name}/meta` with the same query says its size, parts, moves, room and pieces.
