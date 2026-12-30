@@ -28,6 +28,7 @@ small to be worth a step folded into the one above.
 - **new** `web/src/screens/BrowseScreen.tsx` at `/browse`, in the menu; `routes.tsx`, `Layout.tsx`, mocks, `openapi.json`
   and `api.generated.ts` follow.
 - **new** `tests/unit/test_browse.py`, `web/tests/integration/BrowseScreen.test.tsx`.
+- `pyproject.toml`, `uv.lock`: strata-python 1.16.1, whose client reads the tree.
 
 ## 2026-12-30 (Allow encoded hex colours in bundle requests)
 
