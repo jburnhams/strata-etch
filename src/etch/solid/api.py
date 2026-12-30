@@ -35,6 +35,10 @@ For the other apps, by name (404 when there is none, so the caller can use a pic
     GET | POST /api/models/{id}/render?look=&size=&yaw=&pitch=&action=&at=  a render on request, up to 4096
     GET  /api/models/{id}/render.png (same query)                           the finished picture, to keep
 
+    Buildings to measure (`solid/measured.py`)
+    GET  /api/v1/buildings/{name}/model.glb?width=&depth=&height=&variant=&colour.<part>=&material.<part>=&texture=
+         an approved town building with walls that size in metres, to the centimetre; the roof is above them, and 0 is in their middle
+
     Kits (`solid/kits.py`): things made to measure out of pieces, with others inside
     GET  /api/v1/kits                                        the kits, and what may be asked of each
     GET  /api/v1/kits/{name}/meta | model.glb                a lorry, van, cage or glass case as asked: one GLB, one answer
@@ -69,7 +73,7 @@ from strata_python.model3d.quake2 import Kind
 from etch import colours, materials
 from etch.generators import canopy
 from etch.models import Model
-from etch.solid import ahead, export, importer, kits, library, looks
+from etch.solid import ahead, export, importer, kits, library, looks, measured
 
 FOREVER = "public, max-age=31536000, immutable"  # a model's id never comes to mean other bytes
 BY_NAME = "public, max-age=300"  # a name's answer can change when a person prefers another model
@@ -457,9 +461,32 @@ def add_kits(app: FastAPI) -> None:
         return FileResponse(out.path, media_type=GLB, headers=headers)
 
 
+def add_buildings(app: FastAPI) -> None:
+    @app.get("/api/v1/buildings/{name}/model.glb", response_class=Response, responses=_binary(GLB))
+    def get_building_file(
+        name: str,
+        http: Request,
+        s: DbSession,
+        width: Annotated[float, Query(ge=2, le=28, description="Metres across the front, wall to wall.")],
+        depth: Annotated[float, Query(ge=2, le=24, description="Metres from front to back.")],
+        height: Annotated[float, Query(ge=2.3, le=20, description="Metres from the ground to the top of the walls.")],
+        variant: str = "",
+        colour: str | None = None,
+        material: str | None = None,
+        texture: int | None = None,
+    ) -> Response:
+        m, body = measured.building(s, name, variant, width, depth, height)
+        asked, wanted = _asked(http, colour), _made_of(http, material)
+        headers = {"Cache-Control": BY_NAME}
+        if asked.asked() or wanted or texture is not None:
+            body, headers["X-Etch-Colours"] = materials.paint_model(s, m, body, asked, wanted, texture)
+        return Response(body, media_type=GLB, headers=headers)
+
+
 def add_models(app: FastAPI) -> None:
     add_looks(app)
     add_kits(app)
+    add_buildings(app)
 
     @app.get("/api/models")
     def get_models(

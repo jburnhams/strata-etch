@@ -1282,8 +1282,12 @@ def generate_building(
     world: TaxonomyWorldSource | None = None,
     include_move_clip: bool = False,
     texture_size: int | None = None,
+    centre_on_walls: bool = False,
 ) -> GeneratedBuilding:
-    """Generate a complete multi-part, physics-enabled procedural 3D building GLB + manifest."""
+    """Generate a complete multi-part, physics-enabled procedural 3D building GLB + manifest.
+
+    It stands with the middle of all it has at 0, steps and barrels included; with `centre_on_walls`, the middle of its
+    walls, for a building that must sit exactly over rooms."""
     src = world or TaxonomyWorldSource()
     scene = SceneBuilder()
     _define_materials(scene, params, src)
@@ -1698,7 +1702,8 @@ def generate_building(
                     trim_mat="door",
                 )
 
-    dx, dy, dz = scene.ground_and_center()
+    # Everything above is laid out from the middle of the walls, so that is where 0 is already.
+    dx, dy, dz = scene.ground_and_center(center_x=not centre_on_walls, center_z=not centre_on_walls)
 
     def shift(v: Vec3) -> Vec3:
         return (round(v[0] + dx, 4), round(v[1] + dy, 4), round(v[2] + dz, 4))

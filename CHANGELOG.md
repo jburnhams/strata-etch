@@ -2,6 +2,18 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Buildings made to measure)
+
+**A town building can be asked for at an exact width, depth and wall height.** Market World's OpenUSD files refer to Etch's
+buildings, and a finished model scaled to fit was narrower than the rooms inside it (a house 5.3 m wide for one of 6.4 m).
+
+- **new** `src/etch/solid/measured.py`: generates the approved preset again at the size asked, sharing the height out between
+  its floors. Fixed and round shapes (clock tower, bandstand, church, ...) are refused, and so is one nobody has approved.
+- `src/etch/solid/api.py`, `web/openapi.json`, `web/src/api.generated.ts`: `GET /api/v1/buildings/{name}/model.glb`.
+- `src/etch/generators/building.py`: `centre_on_walls`, as steps and barrels in front put the middle of the whole model
+  somewhere else. Without it every building is as it was.
+- **new** `tests/unit/test_solid_measured.py`; `README.md`: how to ask.
+
 ## 2026-12-30 (Upgraded animals, Batch & Captain Edd, 36 moves, procedural sounds)
 
 **Richer town cast across all shared animal rigs.** Asked to upgrade existing animals with more animations, sounds, and
