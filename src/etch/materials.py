@@ -471,21 +471,32 @@ def has_surface(db: Session, words: Collection[str]) -> bool:
     return any(o.textured for o in named)
 
 
-def paint_model(
+@dataclass(frozen=True)
+class PaintPlan:
+    """Resolved colours, materials, and bake recipes for one model, decoupled from the DB session."""
+
+    parts: list[colours.Part]
+    chosen: dict[str, str]
+    looks: dict[str, materials.Look]
+    whole: materials.Look | None
+    recipes: dict[str, str]
+    texture: int | None
+    key: str
+
+
+def plan_paint(
     db: Session,
     m: Model,
-    glb: bytes,
     colour: colours.ColourRequest,
     wanted: Mapping[str | None, str],
     texture: int | None = None,
-) -> tuple[bytes, str]:
-    """A model's file in the colours and materials asked, and one spelling of the choice. A part given both is drawn in
-    the material, in that colour. With `texture` (a size in pixels) the materials that have a surface are baked on."""
+) -> PaintPlan:
+    """Resolve parts, colours, materials, and texture bake recipes using the DB session (no CPU/disk work)."""
     parts = parts_of(m)
     values = colour.asked()
     chosen = colours.resolve(parts, values, names_for(values.values()))
     main = next((p for p in parts if p.main), parts[0] if len(parts) == 1 and not parts[0].shaded else None)
-    offers = listed(db)
+    offers = listed(db) if wanted else []
     looks: dict[str, materials.Look] = {}
     whole: materials.Look | None = None
     recipes: dict[str, str] = {}
@@ -513,17 +524,49 @@ def paint_model(
             whole = look
     if texture is not None and not recipes:
         raise ValueError("None of those materials has a texture; ask without `texture`.")
-    body = colours.recolour_glb(glb, parts, {k: v for k, v in chosen.items() if k not in looks})
-    body = materials.with_material(body, whole) if whole else materials.with_materials(body, parts, looks)
-    if texture is not None:
-        # A bake takes seconds to minutes, and Postgres drops a connection left idle in a transaction.
-        db.commit()
-        with open(textures.bake(body, recipes, texture), "rb") as f:
-            body = f.read()
     words = [colours.key(parts, chosen), *(f"{PART_PREFIX}{part}={name}" for part, name in sorted(said.items()))]
     if texture is not None:
         words.append(f"texture={texture}")
-    return body, ";".join(w for w in words if w)
+    return PaintPlan(
+        parts=parts,
+        chosen=chosen,
+        looks=looks,
+        whole=whole,
+        recipes=recipes,
+        texture=texture,
+        key=";".join(w for w in words if w),
+    )
+
+
+def apply_paint(glb: bytes, plan: PaintPlan) -> tuple[bytes, str]:
+    """Apply a resolved `PaintPlan` to GLB bytes with no DB session held."""
+    body = colours.recolour_glb(glb, plan.parts, {k: v for k, v in plan.chosen.items() if k not in plan.looks})
+    body = (
+        materials.with_material(body, plan.whole)
+        if plan.whole
+        else materials.with_materials(body, plan.parts, plan.looks)
+    )
+    if plan.texture is not None:
+        with open(textures.bake(body, plan.recipes, plan.texture), "rb") as f:
+            body = f.read()
+    return body, plan.key
+
+
+def paint_model(
+    db: Session,
+    m: Model,
+    glb: bytes,
+    colour: colours.ColourRequest,
+    wanted: Mapping[str | None, str],
+    texture: int | None = None,
+) -> tuple[bytes, str]:
+    """A model's file in the colours and materials asked, and one spelling of the choice. A part given both is drawn in
+    the material, in that colour. With `texture` (a size in pixels) the materials that have a surface are baked on."""
+    plan = plan_paint(db, m, colour, wanted, texture)
+    if texture is not None:
+        # A bake takes seconds to minutes, and Postgres drops a connection left idle in a transaction.
+        db.commit()
+    return apply_paint(glb, plan)
 
 
 def bake_ahead(

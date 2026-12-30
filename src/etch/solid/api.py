@@ -143,15 +143,22 @@ def _glb(
 ) -> Response:
     """The model's file, painted and/or normalized as asked. A painted one is never kept for good: its parts can be declared again."""
     m = s.get_one(Model, model_id)
-    path = library.web_glb_path(m.sha256, detail)
-    if not asked.asked() and not wanted and texture is None and not normalize and max_texture is None and not textures:
+    sha256 = m.sha256
+    plan = (
+        materials.plan_paint(s, m, asked, wanted or {}, texture)
+        if (asked.asked() or wanted or texture is not None)
+        else None
+    )
+    # Release the pooled DB connection before any disk I/O, mesh simplification, painting, or texture work.
+    s.rollback()
+    path = library.web_glb_path(sha256, detail)
+    if plan is None and not normalize and max_texture is None and not textures:
         return FileResponse(path, media_type=GLB, headers={"Cache-Control": cache})
     with open(path, "rb") as f:
         body = f.read()
     headers = {"Cache-Control": BY_NAME}
-    if asked.asked() or wanted or texture is not None:
-        body, key = materials.paint_model(s, m, body, asked, wanted or {}, texture)
-        headers["X-Etch-Colours"] = key
+    if plan is not None:
+        body, headers["X-Etch-Colours"] = materials.apply_paint(body, plan)
     if normalize:
         body = normalize_glb(body, max_texture_size=max_texture or 512).glb
     elif max_texture is not None:
@@ -292,7 +299,8 @@ def add_looks(app: FastAPI) -> None:
         seed: int = 1,
     ) -> FileResponse:
         """A tileable picture of dense foliage heaped from these approved models, or its normal map."""
-        shas = [library.find(s, name, variant).sha256 for name, _, variant in (x.partition(":") for x in leaf)]
+        shas = [library.find_row(s, name, variant).sha256 for name, _, variant in (x.partition(":") for x in leaf)]
+        s.rollback()
         cfg = canopy.Settings(size=size, across=across, layers=layers, light=light, seed=seed)
         return _png(library.canopy_path(shas, cfg, normals), BY_NAME)
 
@@ -331,8 +339,10 @@ def add_looks(app: FastAPI) -> None:
         sha = library.sha_of(s, model_id)
         asked, wanted = _asked(request, colour), _made_of(request, material)
         if asked.asked() or wanted or texture is not None:
+            plan = materials.plan_paint(s, s.get_one(Model, model_id), asked, wanted, texture)
+            s.rollback()
             with open(library.web_glb_path(sha, None), "rb") as f:
-                body, _ = materials.paint_model(s, s.get_one(Model, model_id), f.read(), asked, wanted, texture)
+                body, _ = materials.apply_paint(f.read(), plan)
             return _asked_again(request, ahead.painted(body))
         target = ahead.of_model(sha)
         return _asked_again(request, ahead.viewed(cast("Engine", s.get_bind()), target, f"/api/v1/models/{model_id}"))
@@ -624,6 +634,7 @@ def add_models(app: FastAPI) -> None:
         ground: bool = False,
     ) -> Response:
         sha = library.sha_of(s, model_id)
+        s.rollback()
         return _a_still(s, sha, look, size, detail, FOREVER, yaw, pitch, action, at, ground)
 
     @app.get("/api/models/{model_id}/frames", response_model=looks.Sheet, responses=waiting)
@@ -639,6 +650,7 @@ def add_models(app: FastAPI) -> None:
         look: str = "lamplit",
     ) -> Response:
         a = _move(library.sha_of(s, model_id), look, size, yaw, pitch, action, frames, detail)
+        s.rollback()
         return _or_wait(s, a, lambda: JSONResponse(looks.sheet(a).model_dump(mode="json")))
 
     @app.get("/api/models/{model_id}/sheet.png", response_class=Response, responses={**_binary(PNG), **waiting})
@@ -654,6 +666,7 @@ def add_models(app: FastAPI) -> None:
         look: str = "lamplit",
     ) -> Response:
         a = _move(library.sha_of(s, model_id), look, size, yaw, pitch, action, frames, detail)
+        s.rollback()
         return _or_wait(s, a, lambda: _png(looks.sheet_path(a), FOREVER))
 
     @app.get("/api/models/{model_id}/frames/{n}.png", response_class=Response, responses={**_binary(PNG), **waiting})
@@ -670,6 +683,7 @@ def add_models(app: FastAPI) -> None:
         look: str = "lamplit",
     ) -> Response:
         a = _move(library.sha_of(s, model_id), look, size, yaw, pitch, action, frames, detail)
+        s.rollback()
         return _frame(s, a, n, FOREVER)
 
     @app.post("/api/v1/models")
@@ -705,7 +719,7 @@ def add_models(app: FastAPI) -> None:
         height: float | None = None,
         detail: Level = "full",
     ) -> Response:
-        m = library.find(s, name, variant)
+        m = library.find_row(s, name, variant)
         return _zipped(s, m.id, format, Options(name="", kind=kind, skin=skin, height=height), detail)
 
     @app.get("/api/v1/models/{name}/meta")
@@ -728,7 +742,7 @@ def add_models(app: FastAPI) -> None:
     ) -> Response:
         return _named_glb(
             s,
-            library.find(s, name, variant).id,
+            library.find_row(s, name, variant).id,
             detail,
             _asked(http, colour),
             _made_of(http, material),
@@ -752,7 +766,8 @@ def add_models(app: FastAPI) -> None:
         at: float = 0.0,
         ground: bool = False,
     ) -> Response:
-        sha = library.find(s, name, variant).sha256
+        sha = library.find_row(s, name, variant).sha256
+        s.rollback()
         return _a_still(s, sha, look, size, detail, BY_NAME, yaw, pitch, action, at, ground)
 
     @app.get("/api/v1/models/{name}/frames", response_model=looks.Sheet, responses=waiting)
@@ -768,7 +783,8 @@ def add_models(app: FastAPI) -> None:
         detail: Level = "full",
         look: str = "lamplit",
     ) -> Response:
-        a = _move(library.find(s, name, variant).sha256, look, size, yaw, pitch, action, frames, detail)
+        a = _move(library.find_row(s, name, variant).sha256, look, size, yaw, pitch, action, frames, detail)
+        s.rollback()
         return _or_wait(s, a, lambda: JSONResponse(looks.sheet(a).model_dump(mode="json")))
 
     @app.get("/api/v1/models/{name}/sheet.png", response_class=Response, responses={**_binary(PNG), **waiting})
@@ -784,7 +800,8 @@ def add_models(app: FastAPI) -> None:
         detail: Level = "full",
         look: str = "lamplit",
     ) -> Response:
-        a = _move(library.find(s, name, variant).sha256, look, size, yaw, pitch, action, frames, detail)
+        a = _move(library.find_row(s, name, variant).sha256, look, size, yaw, pitch, action, frames, detail)
+        s.rollback()
         return _or_wait(s, a, lambda: _png(looks.sheet_path(a), BY_NAME))
 
     @app.get("/api/v1/models/{name}/frames/{n}.png", response_class=Response, responses={**_binary(PNG), **waiting})
@@ -801,7 +818,8 @@ def add_models(app: FastAPI) -> None:
         detail: Level = "full",
         look: str = "lamplit",
     ) -> Response:
-        a = _move(library.find(s, name, variant).sha256, look, size, yaw, pitch, action, frames, detail)
+        a = _move(library.find_row(s, name, variant).sha256, look, size, yaw, pitch, action, frames, detail)
+        s.rollback()
         return _frame(s, a, n, BY_NAME)
 
     @app.get("/api/v1/match")
@@ -830,7 +848,7 @@ def add_models(app: FastAPI) -> None:
         max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
         textures: shrink.Format | None = None,
     ) -> Response:
-        model_id = library.of_concept(s, concept_id, variant).id
+        model_id = library.of_concept_row(s, concept_id, variant).id
         return _named_glb(
             s,
             model_id,
@@ -852,7 +870,9 @@ def add_models(app: FastAPI) -> None:
         size: int | None = None,
         detail: Level = "full",
     ) -> FileResponse:
-        return _still(library.of_concept(s, concept_id, variant).sha256, look, size, detail, BY_NAME)
+        sha = library.of_concept_row(s, concept_id, variant).sha256
+        s.rollback()
+        return _still(sha, look, size, detail, BY_NAME)
 
     @app.get("/api/v1/instances/{model_id}/model/meta")
     def get_model_instance_meta(model_id: int, s: DbSession) -> library.ModelDetail:
@@ -871,7 +891,7 @@ def add_models(app: FastAPI) -> None:
         max_texture: Annotated[int | None, Query(ge=64, le=2048)] = None,
         textures: shrink.Format | None = None,
     ) -> Response:
-        library.instance(s, model_id)
+        library.instance_row(s, model_id)
         return _glb(
             s,
             model_id,
@@ -893,4 +913,6 @@ def add_models(app: FastAPI) -> None:
         size: int | None = None,
         detail: Level = "full",
     ) -> FileResponse:
-        return _still(library.instance(s, model_id).sha256, look, size, detail, FOREVER)
+        sha = library.instance_row(s, model_id).sha256
+        s.rollback()
+        return _still(sha, look, size, detail, FOREVER)
