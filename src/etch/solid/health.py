@@ -60,15 +60,18 @@ def _surface_stats(doc: dict[str, Any], binary: bytes) -> tuple[int, float, dict
         cross = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
         norms = np.linalg.norm(cross, axis=1)
         areas = norms * 0.5
-        unit = cross / np.maximum(norms[:, None], 1e-12)
         s_tris = len(s.faces)
         s_area = float(areas.sum())
         total_tris += s_tris
         total_area += s_area
         per_surface.append((s_tris, s_area))
-        for axis, pos_name, neg_name in _DIRECTIONS:
-            dirs[pos_name] += float(areas[unit[:, axis] > 0.7].sum())
-            dirs[neg_name] += float(areas[unit[:, axis] < -0.7].sum())
+        nz = norms > 0.0
+        if nz.any():
+            unit = cross[nz] / norms[nz, None]
+            nz_areas = areas[nz]
+            for axis, pos_name, neg_name in _DIRECTIONS:
+                dirs[pos_name] += float(nz_areas[unit[:, axis] > 0.7].sum())
+                dirs[neg_name] += float(nz_areas[unit[:, axis] < -0.7].sum())
     return total_tris, total_area, dirs, per_surface
 
 
@@ -145,33 +148,41 @@ def bloat(doc: dict[str, Any], binary: bytes) -> list[Finding]:
 
 
 def coplanar_sheets(doc: dict[str, Any], binary: bytes) -> list[Finding]:
-    """Faces sharing the same three rounded positions back-to-back, which can pinch or tear when simplified."""
-    dup = total = 0
-    for mesh in doc.get("meshes", []):
-        for p in mesh.get("primitives", []):
-            if p.get("mode", 4) != 4 or "indices" not in p or "POSITION" not in p.get("attributes", {}):
-                continue
-            pos = detail._read(doc, binary, p["attributes"]["POSITION"]).astype(np.float32)
-            faces = detail._read(doc, binary, p["indices"]).reshape(-1, 3).astype(np.uint32)
-            if len(faces) == 0:
-                continue
-            _, inv = np.unique(np.round(pos, 5), axis=0, return_inverse=True)
-            wf = inv.reshape(-1)[faces].astype(np.uint32)
-            keep = (wf[:, 0] != wf[:, 1]) & (wf[:, 1] != wf[:, 2]) & (wf[:, 2] != wf[:, 0])
-            wf = wf[keep]
-            total += len(wf)
-            if len(wf) == 0:
-                continue
-            sf = np.ascontiguousarray(np.sort(wf, axis=1), dtype=np.uint32)
-            _, cnts = np.unique(sf.view(np.dtype((np.void, 12))), return_counts=True)
-            dup += int((cnts > 1).sum())
-    if total == 0 or dup < COPLANAR_MIN or dup / total < COPLANAR_SHARE:
+    """Opposite-wound faces sharing the same three rounded positions, which can pinch or tear when simplified."""
+    try:
+        model = gltf.Glb.from_parts(doc, binary)
+    except gltf.ModelError:
+        return []
+    opposing = total = 0
+    for s in model.surfaces:
+        if len(s.faces) == 0:
+            continue
+        pos = s.points.astype(np.float32)
+        faces = s.faces.astype(np.uint32)
+        _, inv = np.unique(np.round(pos, 5), axis=0, return_inverse=True)
+        wf = inv.reshape(-1)[faces].astype(np.uint32)
+        keep = (wf[:, 0] != wf[:, 1]) & (wf[:, 1] != wf[:, 2]) & (wf[:, 2] != wf[:, 0])
+        wf = wf[keep]
+        total += len(wf)
+        if len(wf) == 0:
+            continue
+        # Cyclic-rotation parity distinguishes CCW vs CW winding on the same three vertices.
+        a, b, c = wf[:, 0], wf[:, 1], wf[:, 2]
+        is_fwd = ((a < b) & (b < c)) | ((b < c) & (c < a)) | ((c < a) & (a < b))
+        sf = np.ascontiguousarray(np.sort(wf, axis=1), dtype=np.uint32)
+        _, group = np.unique(sf.view(np.dtype((np.void, 12))), return_inverse=True)
+        group = group.reshape(-1)
+        n_groups = int(group.max()) + 1
+        fwd_cnt = np.bincount(group, weights=is_fwd.astype(np.int64), minlength=n_groups).astype(np.int64)
+        rev_cnt = np.bincount(group, weights=(~is_fwd).astype(np.int64), minlength=n_groups).astype(np.int64)
+        opposing += int((2 * np.minimum(fwd_cnt, rev_cnt)).sum())
+    if total == 0 or opposing < COPLANAR_MIN or opposing / total < COPLANAR_SHARE:
         return []
     return [
         Finding(
             check="pinched sheets",
             severity="warn",
-            message=f"{dup:,} of {total:,} triangles share vertices back-to-back and may tear when simplified.",
+            message=f"{opposing:,} of {total:,} triangles share vertices back-to-back and may tear when simplified.",
         )
     ]
 
@@ -249,13 +260,17 @@ def check_level(full_data: bytes, lighter_data: bytes, level: str = "medium") ->
 
 
 def check_looks(data: bytes) -> list[Finding]:
-    """Verify the derived WebGPU light preview stays smaller than medium."""
+    """Verify the derived WebGPU light preview stays smaller than the browser's medium scene."""
     from strata_python.model3d.looks import light as looks_light
     from strata_python.model3d.looks import scene as scenes_3d
 
-    whole = scenes_3d.prepare([scenes_3d.Thing(data)])
-    med = looks_light.detailed(whole, "medium")
-    lit = looks_light.detailed(whole, "light")
+    light_scene = scenes_3d.prepare([scenes_3d.Thing(data)])
+    try:
+        med_scene = scenes_3d.prepare([scenes_3d.Thing(data)], moves=True)
+    except ValueError:
+        med_scene = light_scene
+    med = looks_light.detailed(med_scene, "medium")
+    lit = looks_light.detailed(light_scene, "light")
     if lit.facts["corners"] > med.facts["corners"] or len(lit.data) > len(med.data):
         return [
             Finding(

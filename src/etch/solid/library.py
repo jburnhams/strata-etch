@@ -1,6 +1,7 @@
 """The 3D models in the library. Finding models: by name for an app that wants one, by search for a person looking through them; and what a person
 decides about one. Functions take the caller's `Session` and answer `ApiModel`s, which the routes declare."""
 
+import contextlib
 import datetime
 import hashlib
 import json
@@ -347,16 +348,17 @@ def _levels(m: Model) -> list[LevelOut]:
 
 def _health(m: Model) -> list[health.Finding]:
     """The quick checks, run as the page is asked for: milliseconds, so nothing is kept. Includes derived `medium` LOD
-    checks when its cached file is available. Empty for a missing or unreadable file."""
+    checks when its cached file is available. Empty for a missing or unreadable full file."""
     try:
         full_data = _bytes(glb_path(m.sha256))
         findings = health.check(full_data)
-        med_path = _level_path(m.sha256, "medium")
-        if os.path.isfile(med_path):
-            findings.extend(health.check_level(full_data, _bytes(med_path)))
-        return findings
     except (KeyError, gltf.ModelError):
         return []
+    med_path = _level_path(m.sha256, "medium")
+    if os.path.isfile(med_path):
+        with contextlib.suppress(OSError, gltf.ModelError):
+            findings.extend(health.check_level(full_data, _bytes(med_path)))
+    return findings
 
 
 def _bytes(path: str) -> bytes:
@@ -461,6 +463,10 @@ def _level_path(sha256: str, level: levels.Lighter) -> str:
     return os.path.join(settings.cache_dir(), f"{sha256}-detail{levels.VERSION}.{shrink.VERSION}-{level}.glb")
 
 
+def _levels_lock_path(sha256: str) -> str:
+    return os.path.join(settings.cache_dir(), f"{sha256}-detail{levels.VERSION}.{shrink.VERSION}.all.lock")
+
+
 def _ensure_all_levels(sha256: str) -> dict[levels.Lighter, str]:
     """Return paths for every lighter level of `sha256`, generating missing ones together in a single pass."""
     path = glb_path(sha256)
@@ -468,8 +474,7 @@ def _ensure_all_levels(sha256: str) -> dict[levels.Lighter, str]:
     if all(os.path.isfile(p) for p in paths.values()):
         return {lvl: cache.used(p) for lvl, p in paths.items()}
     os.makedirs(settings.cache_dir(), exist_ok=True)
-    lock_path = os.path.join(settings.cache_dir(), f"{sha256}-detail{levels.VERSION}.{shrink.VERSION}.all.lock")
-    with open(lock_path, "a+b") as lock, file_lock(lock):
+    with open(_levels_lock_path(sha256), "a+b") as lock, file_lock(lock):
         missing: list[levels.Lighter] = [lvl for lvl, p in paths.items() if not os.path.isfile(p)]
         if missing:
             built = levels.lighten_all(_bytes(path))
@@ -489,7 +494,7 @@ def glb_path(sha256: str, level: levels.Level = "full") -> str:
     lighter = _level_path(sha256, level)
     if not os.path.isfile(lighter):
         os.makedirs(settings.cache_dir(), exist_ok=True)
-        with open(f"{lighter}.lock", "a+b") as lock, file_lock(lock):
+        with open(_levels_lock_path(sha256), "a+b") as lock, file_lock(lock):
             if not os.path.isfile(lighter):
                 write_bytes_atomic(lighter, shrink.sent(levels.lighten(_bytes(path), level), level))
     return cache.used(lighter)

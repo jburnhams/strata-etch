@@ -159,32 +159,48 @@ def test_bloat_flags_heavy_counts_and_micro_detail(monkeypatch: pytest.MonkeyPat
 
 
 def test_coplanar_sheets_warns_on_back_to_back_triangles() -> None:
-    # Build 55 opposing back-to-back triangle pairs sharing positions (>= COPLANAR_MIN=50).
-    pos_b = bytearray()
-    idx_b = bytearray()
-    for i in range(55):
-        x = float(i)
-        pos_b.extend(struct.pack("<3f3f3f", x, 0.0, 0.0, x + 0.5, 0.0, 0.0, x, 1.0, 0.0))
-        b = i * 3
-        idx_b.extend(struct.pack("<6H", b, b + 1, b + 2, b, b + 2, b + 1))
-    binary = bytes(pos_b + idx_b)
-    doc: dict[str, object] = {
-        "asset": {"version": "2.0"},
-        "scenes": [{"nodes": [0]}],
-        "nodes": [{"name": "sheet", "mesh": 0}],
-        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": 1}]}],
-        "accessors": [
-            {"bufferView": 0, "componentType": 5126, "count": 165, "type": "VEC3"},
-            {"bufferView": 1, "componentType": 5123, "count": 330, "type": "SCALAR"},
-        ],
-        "bufferViews": [
-            {"buffer": 0, "byteOffset": 0, "byteLength": len(pos_b)},
-            {"buffer": 0, "byteOffset": len(pos_b), "byteLength": len(idx_b)},
-        ],
-        "buffers": [{"byteLength": len(binary)}],
-    }
-    assert found(gltf.join_glb(doc, binary)) == [("pinched sheets", "warn")]
+    # 30 opposing pairs = 60 opposing triangles (>= COPLANAR_MIN=50) warns; same-winding duplicates do not.
+    def build_pairs(*, opposing: bool, pairs: int) -> bytes:
+        pos_b = bytearray()
+        idx_b = bytearray()
+        for i in range(pairs):
+            x = float(i)
+            pos_b.extend(struct.pack("<3f3f3f", x, 0.0, 0.0, x + 0.5, 0.0, 0.0, x, 1.0, 0.0))
+            b = i * 3
+            second = (b, b + 2, b + 1) if opposing else (b, b + 1, b + 2)
+            idx_b.extend(struct.pack("<6H", b, b + 1, b + 2, *second))
+        binary = bytes(pos_b + idx_b)
+        doc: dict[str, object] = {
+            "asset": {"version": "2.0"},
+            "scenes": [{"nodes": [0]}],
+            "nodes": [{"name": "sheet", "mesh": 0}],
+            "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": 1}]}],
+            "accessors": [
+                {"bufferView": 0, "componentType": 5126, "count": pairs * 3, "type": "VEC3"},
+                {"bufferView": 1, "componentType": 5123, "count": pairs * 6, "type": "SCALAR"},
+            ],
+            "bufferViews": [
+                {"buffer": 0, "byteOffset": 0, "byteLength": len(pos_b)},
+                {"buffer": 0, "byteOffset": len(pos_b), "byteLength": len(idx_b)},
+            ],
+            "buffers": [{"byteLength": len(binary)}],
+        }
+        return gltf.join_glb(doc, binary)
+
+    assert found(build_pairs(opposing=True, pairs=30)) == [("pinched sheets", "warn")]
+    assert found(build_pairs(opposing=False, pairs=55)) == []
     assert found(_box_glb()) == []
+
+    # Inactive scene with a sparse accessor omitting bufferView must not crash health.check.
+    doc, binary = gltf.split_glb(_box_glb())
+    assert isinstance(doc["meshes"], list)
+    assert isinstance(doc["nodes"], list)
+    assert isinstance(doc["accessors"], list)
+    doc["accessors"].append({"componentType": 5126, "count": 3, "type": "VEC3", "sparse": {"count": 0}})
+    doc["meshes"].append({"primitives": [{"attributes": {"POSITION": len(doc["accessors"]) - 1}}]})
+    doc["nodes"].append({"mesh": len(doc["meshes"]) - 1})
+    doc["scenes"].append({"nodes": [len(doc["nodes"]) - 1]})  # type: ignore[union-attr]
+    assert found(gltf.join_glb(doc, binary)) == []
 
 
 def test_check_level_catches_missing_side_and_flipped_normals(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -208,6 +224,19 @@ def test_check_level_catches_missing_side_and_flipped_normals(monkeypatch: pytes
     res_side = health.check_level(full, full)
     assert [(f.check, f.severity) for f in res_side] == [("broken medium level", "fail")]
     assert "-X side" in res_side[0].message
+
+    # Tiny scale (1e-7) must still normalize nonzero cross products into cardinal buckets.
+    monkeypatch.undo()
+    tiny_full_doc, tiny_full_bin = gltf.split_glb(full)
+    tiny_miss_doc, tiny_miss_bin = gltf.split_glb(missing_back)
+    for d in (tiny_full_doc, tiny_miss_doc):
+        assert isinstance(d["nodes"], list)
+        d["nodes"][0]["scale"] = [4e-7, 1e-7, 1e-7]
+    tiny_res = health.check_level(
+        gltf.join_glb(tiny_full_doc, tiny_full_bin), gltf.join_glb(tiny_miss_doc, tiny_miss_bin)
+    )
+    assert [(f.check, f.severity) for f in tiny_res] == [("broken medium level", "fail")]
+    assert "-X side" in tiny_res[0].message
 
 
 def test_check_looks_warns_when_light_preview_is_heavier_than_medium(monkeypatch: pytest.MonkeyPatch) -> None:

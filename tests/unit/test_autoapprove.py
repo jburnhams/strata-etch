@@ -145,6 +145,12 @@ def test_a_model_with_bloat_or_broken_medium_waits(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(solid, "glb_path", lambda sha256: str(file))
     model = SimpleNamespace(sha256="x")
     with db.session() as s:
+        # Cold-cache dry run must not write any cached medium GLB or lock file.
+        cache_dir = tmp_path / "cache"
+        cache_dir.mkdir()
+        monkeypatch.setattr(solid.settings, "cache_dir", lambda: str(cache_dir))
+        assert autoapprove._model_passes(s, model, False)
+        assert list(cache_dir.iterdir()) == []
         assert autoapprove._model_passes(s, model, True)
         monkeypatch.setattr(
             health,
