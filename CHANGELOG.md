@@ -2,6 +2,20 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (NVIDIA SimReady Assets pack)
+
+**Added the `simready` model pack for `nvidia/simready-assets` (CC-BY-4.0) and bumped `strata-python` to `>=1.13.0,<2`.**
+Asked to deploy the upgraded Etch build and import the SimReady assets with `0.2%` hero reduction, WebP textures, and
+embedded physics.
+
+- **new** `src/etch/solid/packs/simready.toml`: 6 SimReady assets (`file cabinet`, `office chair`, `book`, `fork`,
+  `croissant`, `soy sauce`) with `review = true`, `own_physics = true`, and `real_size = true`. `soy sauce` omits
+  `variant` so the concept has a plain entry across packs.
+- `pyproject.toml`, `uv.lock`: bumped `strata-python[db,svg,model3d,looks]` to `>=1.13.0,<2` for USD
+  `KHR_physics_rigid_bodies` export and `ground_center`.
+- `tests/unit/test_solid_importer.py`: registered `simready` in `test_the_packs_in_the_repository_are_whole` and added
+  `test_simready_pack_imports_khr_physics_and_webp_with_levels`.
+
 ## 2026-12-30 (The drawn files are held to a size)
 
 `~/.etch/stills`, now `~/.etch/cache`, had grown to 5 GB, as every model was made ready for the browser and nothing made on request was dropped.

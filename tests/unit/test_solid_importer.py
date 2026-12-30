@@ -24,6 +24,7 @@ def test_the_packs_in_the_repository_are_whole():
         "low-poly",
         "made",
         "movers",
+        "simready",
         "streetscape",
         "theatre",
         "treats",
@@ -431,3 +432,108 @@ def test_theatre_pack_defaults_match_builder_palettes():
 
 def test_validate_glb_parts_returns_empty_without_parts():
     assert importer.validate_glb_parts(b"", []) == []
+
+
+def test_simready_pack_imports_khr_physics_and_webp_with_levels(db_session: Session):
+    import io
+    import math
+
+    import numpy as np
+    from PIL import Image
+    from strata_python.model3d import gltf
+
+    manifest = importer.packs(from_taxonomy=False)["simready"]
+    assert manifest.review is True
+    assert manifest.own_physics is True
+    assert manifest.real_size is True
+    assert manifest.licence == "CC-BY-4.0"
+
+    # Build a 24x16 textured UV sphere with an embedded WebP texture + KHR_physics_rigid_bodies.
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (180, 120, 60)).save(buf, format="WEBP", quality=82)
+    webp = buf.getvalue()
+    segs, rings = 24, 16
+    verts: list[list[float]] = []
+    uvs: list[list[float]] = []
+    idxs: list[int] = []
+    for r in range(rings + 1):
+        v = r / rings
+        phi = math.pi * v
+        for s in range(segs + 1):
+            u = s / segs
+            th = 2.0 * math.pi * u
+            verts.append([0.2 * math.sin(phi) * math.cos(th), 0.2 * math.cos(phi), 0.2 * math.sin(phi) * math.sin(th)])
+            uvs.append([u, v])
+    for r in range(rings):
+        for s in range(segs):
+            a = r * (segs + 1) + s
+            b = a + segs + 1
+            idxs.extend([a, b, a + 1, a + 1, b, b + 1])
+    va = np.asarray(verts, dtype=np.float32).tobytes()
+    ua = np.asarray(uvs, dtype=np.float32).tobytes()
+    ia = np.asarray(idxs, dtype=np.uint16).tobytes()
+    pad_ia = ia + b"\x00" * (-len(ia) % 4)
+    data = va + ua + pad_ia + webp
+    doc = {
+        "asset": {"version": "2.0"},
+        "scene": 0,
+        "scenes": [{"nodes": [1]}],
+        "nodes": [
+            {
+                "name": "mesh",
+                "mesh": 0,
+                "extensions": {
+                    "KHR_physics_rigid_bodies": {
+                        "collider": {"geometry": {"node": 0, "convexHull": True}, "physicsMaterial": 0}
+                    }
+                },
+            },
+            {
+                "name": "body",
+                "children": [0],
+                "extensions": {"KHR_physics_rigid_bodies": {"motion": {"mass": 0.46}}},
+            },
+        ],
+        "meshes": [
+            {
+                "name": "mesh",
+                "primitives": [{"attributes": {"POSITION": 0, "TEXCOORD_0": 1}, "indices": 2, "material": 0}],
+            }
+        ],
+        "materials": [
+            {"name": "mat", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "roughnessFactor": 0.5}}
+        ],
+        "textures": [{"extensions": {"EXT_texture_webp": {"source": 0}}}],
+        "images": [{"bufferView": 3, "mimeType": "image/webp"}],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": len(verts), "type": "VEC3"},
+            {"bufferView": 1, "componentType": 5126, "count": len(uvs), "type": "VEC2"},
+            {"bufferView": 2, "componentType": 5123, "count": len(idxs), "type": "SCALAR"},
+        ],
+        "bufferViews": [
+            {"buffer": 0, "byteOffset": 0, "byteLength": len(va), "target": 34962},
+            {"buffer": 0, "byteOffset": len(va), "byteLength": len(ua), "target": 34962},
+            {"buffer": 0, "byteOffset": len(va) + len(ua), "byteLength": len(ia), "target": 34963},
+            {"buffer": 0, "byteOffset": len(va) + len(ua) + len(pad_ia), "byteLength": len(webp)},
+        ],
+        "buffers": [{"byteLength": len(data)}],
+        "extensionsUsed": ["EXT_texture_webp", "KHR_physics_rigid_bodies"],
+        "extensionsRequired": ["EXT_texture_webp"],
+        "extensions": {
+            "KHR_physics_rigid_bodies": {
+                "physicsMaterials": [{"staticFriction": 0.4, "dynamicFriction": 0.4, "restitution": 0.2}]
+            }
+        },
+    }
+    glb = gltf.join_glb(doc, data)
+    entry = next(e for e in manifest.models if e.name == "soy sauce")
+    res = importer.load(db_session, "simready", manifest.model_copy(update={"models": [entry]}), lambda _p: glb)
+    assert (res.added, res.replaced, res.already_there, res.skipped) == (1, 0, 0, [])
+    row = db_session.scalar(select(Model).where(Model.source_ref == entry.file))
+    assert row is not None
+    d = library.detail(db_session, row.id)
+    assert d.status == "candidate"
+    assert d.real_size is True
+    assert d.physics is True
+    assert d.licence == "CC-BY-4.0"
+    assert len(d.levels) > 0
