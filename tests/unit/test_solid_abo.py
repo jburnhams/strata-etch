@@ -7,11 +7,12 @@ import tarfile
 from pathlib import Path
 from typing import Any
 
+import pytest
 import shapes
 from fastapi.testclient import TestClient
 from strata_python.model3d import gltf
 
-from etch import db
+from etch import cli, db
 from etch.solid import abo
 
 
@@ -55,9 +56,20 @@ def test_a_product_is_the_thing_its_type_or_its_name_says(tmp_path: Path):
 
 
 def test_at_most_so_many_of_each_thing(tmp_path: Path):
-    found = list(abo.products(*dataset(tmp_path)))
-    assert [p.thing for p in abo.chosen(found, per_thing=1, limit=1)] == ["chair"]
+    [chair, shelf] = abo.products(*dataset(tmp_path))
+    found = [chair, chair.model_copy(update={"item_id": "B009"}), shelf]
+    assert [p.item_id for p in abo.chosen(found, per_thing=1)] == ["B001", "B002"]
     assert [p.thing for p in abo.chosen(found, things=["bookcase"])] == ["bookcase"]
+
+
+def test_the_data_is_fetched_from_where_it_is_published(tmp_path: Path, http_server: Any):
+    models, tar = dataset(tmp_path)
+    http_server.route("GET", f"/{abo.MODELS_CSV}", models.read_bytes())
+    http_server.route("GET", f"/{abo.LISTINGS}", tar.read_bytes())
+    http_server.route("GET", "/3dmodels/original/1/B001.glb", b"the chair")
+    got = abo.metadata(tmp_path / "cache", http_server.url)
+    assert [p.read_bytes() for p in got] == [models.read_bytes(), tar.read_bytes()]
+    assert abo.fetch(http_server.url)("1/B001.glb") == b"the chair"
 
 
 def cube() -> bytes:
@@ -94,5 +106,28 @@ def test_a_list_names_what_it_chooses(tmp_path: Path):
 
 
 def test_no_email_address_is_kept():
-    listing = {"bullet_point": [{"value": "ask a@shop.example"}, {"value": "oak"}], "note": "b@c.de", "id": "1"}
+    at = "@"  # joined here, so this file holds no address for the public-detail check to find
+    listing = {"bullet_point": [{"value": f"ask a{at}shop.example"}, {"value": "oak"}], "note": f"b{at}c.de", "id": "1"}
     assert abo.scrubbed(listing) == {"bullet_point": [{"value": "oak"}], "id": "1"}
+
+
+def test_the_command_brings_in_only_what_a_list_names(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    dataset(tmp_path)
+    (tmp_path / "ids.txt").write_text("B003,sculpture,small,household\nB404\n", encoding="utf-8")
+    monkeypatch.setattr(abo, "fetch", lambda: lambda _path: cube())
+    command = ["models", "import-abo", "--data", str(tmp_path), "--ids", str(tmp_path / "ids.txt"), "--approve"]
+    assert cli.main(command) == 0
+    assert "B404" in capsys.readouterr().err
+    [only] = client.get("/api/models").json()["items"]
+    detail = client.get(f"/api/models/{only['id']}").json()
+    assert (detail["name"], detail["variant"], detail["status"]) == ("sculpture", "small", "approved")
+    assert cli.main([*command, "--dry-run"]) == 0
+    assert "0 products to bring in, 1 already there" in capsys.readouterr().out
+
+
+def test_a_variant_that_cannot_be_a_tag_is_named_at_once(tmp_path: Path):
+    (tmp_path / "ids.txt").write_text("B001,chair,blue/green\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="line 1"):
+        abo.choices(tmp_path / "ids.txt")

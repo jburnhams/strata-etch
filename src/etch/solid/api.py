@@ -561,7 +561,7 @@ def add_models(app: FastAPI) -> None:
 
     @app.get("/api/models/{model_id}")
     def get_model(model_id: int, s: DbSession) -> library.ModelDetail:
-        return library.detail(s, model_id)
+        return library.described(s, library.detail(s, model_id))
 
     @app.get("/api/models/{model_id}/model.glb", response_class=FileResponse, responses=_binary(GLB))
     def get_model_glb(

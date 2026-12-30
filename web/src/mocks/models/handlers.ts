@@ -187,7 +187,8 @@ export const decisionFails = http.post(at(paths.decision), down)
 
 /** The cushion as a model of a real product, with what its shop says of it. */
 export const productOf = (told: Partial<NonNullable<ModelDetail['product']>> = {}) =>
-  http.get(at(paths.model), () => {
+  http.get(at(paths.model), ({ params }) => {
+    if (params.id !== '3') return undefined // every other model is the usual mock's
     const product: ModelDetail['product'] = {
       item_id: 'B000000001',
       path: '1/B000000001.glb',

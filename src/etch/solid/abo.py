@@ -19,9 +19,11 @@ from typing import Any, NamedTuple, cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from strata_python.assets.names import parse_tags
 from strata_python.contracts import ApiModel
 from strata_python.files import write_bytes_atomic
 from strata_python.http import Http
+from strata_python.oslib import file_lock
 
 from etch import __version__, settings
 from etch.models import Model, ModelProduct, Pack
@@ -32,6 +34,7 @@ BASE = "https://amazon-berkeley-objects.s3.amazonaws.com"
 PACK = "amazon-berkeley-objects"
 LISTINGS = "archives/abo-listings.tar"  # 87 MB, every product's listings
 MODELS_CSV = "3dmodels/metadata/3dmodels.csv.gz"
+FILE_BYTES = 300_000_000  # the listings are 87 MB and a model with 4K pictures up to some 100 MB
 BATCH = 20  # products per commit: a model is some 20 MB, and a long run that stops keeps what it has
 LOOKED_AT = Path(__file__).parent / "abo_looked_at.txt"
 SURE = 0.1  # how much better, in summed log ratios, another order of the sides must fit before it is taken
@@ -100,10 +103,15 @@ class Choice(NamedTuple):
 def choices(path: Path) -> dict[str, Choice]:
     """A list of products by id, one a line: `id[,thing[,variant[,category]]]`. `#` starts a comment."""
     out: dict[str, Choice] = {}
-    for line in path.read_text("utf-8").splitlines():
+    for number, line in enumerate(path.read_text("utf-8").splitlines(), 1):
         fields = [f.strip() for f in line.split("#")[0].split(",")]
         if fields[0]:
-            out[fields[0]] = Choice(*fields[1:4])
+            choice = Choice(*fields[1:4])
+            try:
+                parse_tags([choice.variant])
+            except ValueError as e:
+                raise ValueError(f"{path.name}, line {number}: {e}") from e
+            out[fields[0]] = choice
     return out
 
 
@@ -173,6 +181,12 @@ def _measure(listings: Sequence[dict[str, Any]], *keys: str) -> float | None:
     return None
 
 
+def _sides(listings: Sequence[dict[str, Any]]) -> list[float | None]:
+    """Width, height and length from one listing, the one that says most: two listings may name a side differently."""
+    said = [[_measure([d], "item_dimensions", side) for side in ("width", "height", "length")] for d in listings]
+    return max(said, key=lambda sides: sum(side is not None for side in sides))
+
+
 def kind_of(listings: Sequence[dict[str, Any]]) -> tuple[str, str] | None:
     """The thing a product is and its category, or None when neither its type nor its name says."""
     for d in listings:
@@ -181,15 +195,14 @@ def kind_of(listings: Sequence[dict[str, Any]]) -> tuple[str, str] | None:
             if found := KINDS.get(t.get("value", "")):
                 return found
     english = [t.lower() for t in _texts(listings, "item_name", english_only=True)]
-    if not english:
-        return None
-    # "Wood Bookshelf with Basket, White" is a bookshelf: what comes after these says what it has, not what it is.
-    head = re.split(r",| with | for | - | \| ", english[0])[0]
-    words: list[str] = re.findall(r"[a-z]+", head)
-    for i in range(len(words) - 1, -1, -1):
-        for start in (i - 1, i):
-            if start >= 0 and (found := _NOUNS.get(" ".join(words[start : i + 1]).removesuffix("s"))):
-                return found
+    for title in english:
+        # "Wood Bookshelf with Basket, White" is a bookshelf: what comes after these says what it has, not what it is.
+        head = re.split(r",| with | for | - | \| ", title)[0]
+        words: list[str] = re.findall(r"[a-z]+", head)
+        for i in range(len(words) - 1, -1, -1):
+            for start in (i - 1, i):
+                if start >= 0 and (found := _NOUNS.get(" ".join(words[start : i + 1]).removesuffix("s"))):
+                    return found
     return None
 
 
@@ -210,8 +223,8 @@ def products(models_csv: Path, listings_tar: Path, named: Mapping[str, Choice] |
                     if d.get("3dmodel_id") in rows:
                         listed.setdefault(d["3dmodel_id"], []).append(scrubbed(d))
     for model_id in sorted(listed):
-        # An English listing first: the facts read from one listing are then in English.
-        listings = sorted(listed[model_id], key=lambda d: not _texts([d], "item_name", english_only=True))
+        listings = listed[model_id]
+        english = sorted(listings, key=lambda d: not _texts([d], "item_name", english_only=True))
         choice = (named or {}).get(model_id, Choice())
         said = kind_of(listings)
         thing = choice.thing or (said[0] if said else "")
@@ -219,29 +232,28 @@ def products(models_csv: Path, listings_tar: Path, named: Mapping[str, Choice] |
         if not thing or not category:
             continue
         row = rows[model_id]
-        sides = [_measure(listings, "item_dimensions", side) for side in ("width", "height", "length")]
-        across, up, deep = standing(sides, [float(row.get(f"extent_{axis}") or 0) for axis in "xyz"])
+        across, up, deep = standing(_sides(english), [float(row.get(f"extent_{axis}") or 0) for axis in "xyz"])
         yield Product(
             item_id=model_id,
             path=row["path"],
             thing=thing,
             variant=choice.variant,
             category=category,
-            name=next(iter(_texts(listings, "item_name")), model_id),
-            brand=next(iter(_texts(listings, "brand")), ""),
-            materials=_texts(listings[:1], "material"),
-            colour=next(iter(_texts(listings, "color")), ""),
-            fabrics=_texts(listings[:1], "fabric_type"),
-            finishes=_texts(listings[:1], "finish_type"),
-            styles=_texts(listings[:1], "style"),
-            patterns=_texts(listings[:1], "pattern"),
-            shapes=_texts(listings[:1], "item_shape"),
-            keywords=_texts(listings[:1], "item_keywords"),
-            points=_texts(listings[:1], "bullet_point", english_only=True),
+            name=next(iter(_texts(english, "item_name")), model_id),
+            brand=next(iter(_texts(english, "brand")), ""),
+            materials=_texts(english, "material"),
+            colour=next(iter(_texts(english, "color")), ""),
+            fabrics=_texts(english, "fabric_type"),
+            finishes=_texts(english, "finish_type"),
+            styles=_texts(english, "style"),
+            patterns=_texts(english, "pattern"),
+            shapes=_texts(english, "item_shape"),
+            keywords=_texts(english, "item_keywords"),
+            points=_texts(english, "bullet_point", english_only=True),
             width_m=across,
             height_m=up,
             length_m=deep,
-            mass_kg=_measure(listings, "item_weight"),
+            mass_kg=_measure(english, "item_weight"),
             listings=listings,
             model_facts={k: v for k, v in row.items() if k not in ("3dmodel_id", "path")},
         )
@@ -265,7 +277,7 @@ def chosen(
 
 
 def _http() -> Http:
-    return Http(f"strata-etch/{__version__}", min_interval=0.02)
+    return Http(f"strata-etch/{__version__}", min_interval=0.02, timeout=600.0, max_bytes=FILE_BYTES)
 
 
 def metadata(folder: Path, base: str = BASE) -> tuple[Path, Path]:
@@ -285,50 +297,67 @@ def fetch(base: str = BASE) -> Callable[[str], bytes]:
     return lambda path: http.get(f"{base}/3dmodels/original/{path}").raise_for_status().body
 
 
-def load(db: Session, found: Sequence[Product], read: Callable[[str], bytes], *, approve: bool = False) -> Imported:
-    """File each product not already held, with its listings. One that cannot be fetched or kept is skipped."""
-    out = Imported(added=0, already_there=0, skipped=[])
-    held = set(db.scalars(select(Model.source_ref).join(Pack, Pack.id == Model.pack_id).where(Pack.slug == PACK)))
-    new = [p for p in found if p.item_id not in held]
-    out.already_there = len(found) - len(new)
-    for start in range(0, len(new), BATCH):
-        batch = {p.item_id: p for p in new[start : start + BATCH]}
-        manifest = importer.Manifest(
-            title="Amazon Berkeley Objects",
-            author="Amazon.com",
-            licence="CC-BY-4.0",
-            home=f"{BASE}/index.html",
-            ext=".glb",
-            real_size=True,
-            review=not approve,
-            own_physics=True,  # in metres already: never resized
-            models=[
-                importer.Entry(
-                    name=p.thing,
-                    file=p.item_id,
-                    category=p.category,
-                    variant=p.variant or p.item_id.lower(),
-                    source=f"{BASE}/3dmodels/original/{p.path}",
-                )
-                for p in batch.values()
-            ],
-        )
-
-        def read_entry(file: str, paths: dict[str, Product] = batch) -> bytes:
-            return read(paths[file.removesuffix(".glb")].path)
-
-        done = importer.load(db, PACK, manifest, read_entry)
-        out.added += done.added
-        out.skipped += done.skipped
-        rows = db.execute(
-            select(Model.id, Model.source_ref)
-            .join(Pack, Pack.id == Model.pack_id)
-            .where(Pack.slug == PACK, Model.source_ref.in_(batch))
-        )
-        for model_id, item_id in rows:
-            db.merge(ModelProduct(asset_id=model_id, source="abo", data=batch[item_id].model_dump(mode="json")))
-        db.commit()
+def held(db: Session) -> dict[str, list[int]]:
+    """The products already filed, by id, with the models of each."""
+    rows = db.execute(select(Model.source_ref, Model.id).join(Pack, Pack.id == Model.pack_id).where(Pack.slug == PACK))
+    out: dict[str, list[int]] = {}
+    for item_id, model_id in rows:
+        out.setdefault(item_id, []).append(model_id)
     return out
+
+
+def _describe(db: Session, ids: Mapping[str, list[int]], found: Mapping[str, Product]) -> None:
+    for item_id, models in ids.items():
+        if p := found.get(item_id):
+            for model_id in models:
+                db.merge(ModelProduct(asset_id=model_id, source="abo", data=p.model_dump(mode="json")))
+
+
+def load(db: Session, found: Sequence[Product], read: Callable[[str], bytes], *, approve: bool = False) -> Imported:
+    """File each product not already held, with its listings; a held one has its listings written again. One that cannot
+    be fetched or kept is skipped. One import runs at a time."""
+    home = Path(settings.SETTINGS.home())
+    home.mkdir(parents=True, exist_ok=True)
+    with open(Path(settings.SETTINGS.home()) / "abo-import.lock", "ab") as lock, file_lock(lock):
+        out = Imported(added=0, already_there=0, skipped=[])
+        by_id = {p.item_id: p for p in found}
+        before = held(db)
+        _describe(db, before, by_id)
+        db.commit()
+        new = [p for p in found if p.item_id not in before]
+        out.already_there = len(found) - len(new)
+        for start in range(0, len(new), BATCH):
+            batch = {p.item_id: p for p in new[start : start + BATCH]}
+            manifest = importer.Manifest(
+                title="Amazon Berkeley Objects",
+                author="Amazon.com",
+                licence="CC-BY-4.0",
+                home=f"{BASE}/index.html",
+                ext=".glb",
+                real_size=True,
+                review=not approve,
+                own_physics=True,  # in metres already: never resized
+                models=[
+                    importer.Entry(
+                        name=p.thing,
+                        file=p.item_id,
+                        category=p.category,
+                        variant=p.variant or p.item_id.lower(),
+                        source=f"{BASE}/3dmodels/original/{p.path}",
+                    )
+                    for p in batch.values()
+                ],
+            )
+
+            def read_entry(file: str, paths: dict[str, Product] = batch) -> bytes:
+                return read(paths[file.removesuffix(".glb")].path)
+
+            done = importer.load(db, PACK, manifest, read_entry, commit=False)
+            out.added += done.added
+            out.skipped += done.skipped
+            _describe(db, held(db), batch)
+            db.commit()
+        return out
 
 
 def cache() -> Path:

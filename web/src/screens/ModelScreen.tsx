@@ -271,7 +271,10 @@ function TheProduct({ p }: { p: NonNullable<ModelDetail['product']> }) {
             term: 'Wide, high, long',
             value: [p.width_m, p.height_m, p.length_m].map(m => format.measure(m === null ? null : m * 100, 'cm')).join(' × '),
           },
-          { term: 'Weight', value: format.measure(p.mass_kg, 'kg') },
+          {
+            term: 'Weight',
+            value: p.mass_kg !== null && p.mass_kg < 1 ? format.measure(p.mass_kg * 1000, 'g') : format.measure(p.mass_kg, 'kg'),
+          },
           { term: 'Made of', value: list([...p.materials, ...p.fabrics, ...p.finishes]) },
           { term: 'Colour', value: p.colour || null },
           { term: 'Style', value: list([...p.styles, ...p.patterns, ...p.shapes]) },

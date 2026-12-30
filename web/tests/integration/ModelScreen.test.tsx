@@ -46,7 +46,7 @@ describe('Model', () => {
     const page = openApp('/models/3')
     const about = await screen.findByLabelText('About the real product')
     const row = (term: string) => within(about).getByText(term).parentElement
-    expect(row('Weight')).toHaveTextContent(/0\.6\skg/)
+    expect(row('Weight')).toHaveTextContent(/640\sg/)
     expect(row('Made of')).toHaveTextContent('Velvet, Feathers')
     expect(screen.getByText('Filled with feathers.')).toBeInTheDocument()
     page.unmount()

@@ -130,7 +130,7 @@ class ModelDetail(ModelSummary):
     levels: list[LevelOut]  # empty when there is only the model as it was made
     health: list[health.Finding]
     parts: list[Part]  # what can be recoloured in its file (`?colour=`); empty when nothing is declared
-    product: products.Product | None = None  # the real product it is a model of, with every listing
+    product: products.Product | None = None  # the real product it is a model of; only where a model is described
 
 
 class PackOut(ApiModel):
@@ -300,7 +300,6 @@ def detail(db: Session, model_id: int) -> ModelDetail:
         real_size=m.real_size,
         physics=physics,
         vehicle=vehicle,
-        product=products.of_model(db, m.id),
         author=m.author,
         source=m.source,
         pack_title=p.title,
@@ -503,3 +502,8 @@ def canopy_path(shas: Sequence[str], cfg: canopy.Settings, normals: bool) -> str
 
 def sha_of(db: Session, model_id: int) -> str:
     return _get(db, model_id).sha256
+
+
+def described(db: Session, one: ModelDetail) -> ModelDetail:
+    """With its product's listings, which are long: for the answers that describe a model, not those that send its file."""
+    return one.model_copy(update={"product": products.of_model(db, one.id)})

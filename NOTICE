@@ -5,6 +5,7 @@ Amazon Berkeley Objects (https://amazon-berkeley-objects.s3.amazonaws.com/index.
 (https://creativecommons.org/licenses/by/4.0/). Models and data: Amazon.com. Data set, archives and benchmarks: Matthieu
 Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora (Amazon.com), Jasmine Collins and Jitendra Malik (UC Berkeley).
 Changed here: the models are kept as published; listing text holding an email address is left out, and sizes are also
-given in metres and weights in kilograms, the sides in the order that fits the model.
+given in metres and weights in kilograms, the sides in the order that fits the model. Listings are otherwise kept as
+published, in the archive's order.
 
 Structure, build configuration, test harness and conventions extracted from strata-360 and strata-stills.
