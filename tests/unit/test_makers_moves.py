@@ -51,6 +51,16 @@ EXPECTED_MOVES = {
     "impatient",
     "peer",
     "serve",
+    "knead",
+    "nudge",
+    "doze",
+    "count_rows",
+    "stir",
+    "wave",
+    "yawn",
+    "clap",
+    "read",
+    "cheer",
 }
 
 
@@ -77,23 +87,36 @@ def test_frame_has_30_bones_with_carry_sockets() -> None:
         {"girth": 35},
     ],
 )
-def test_all_twenty_six_moves_produce_finite_motion(manner_kwargs: dict[str, object]):
+def test_all_thirty_six_moves_produce_finite_motion(manner_kwargs: dict[str, object]):
     manner = moves_mod.Manner(**manner_kwargs)
+    valid_bones = set(rig_mod.frame())
     clips = moves_mod.moves(manner)
     assert set(clips) == EXPECTED_MOVES
 
     for name, spec in clips.items():
-        seconds, pose_fn = spec[0], spec[1]
+        seconds, pose_fn, loop = spec[0], spec[1], spec[2]
         assert seconds > 0, name
+        if loop:
+            p0 = pose_fn(0.0)
+            p1 = pose_fn(1.0)
+            assert set(p0) == set(p1), (name, set(p0) ^ set(p1))
+            for bone in p0:
+                assert all(
+                    math.isclose(float(a), float(b), abs_tol=1e-6) for a, b in zip(p0[bone], p1[bone], strict=True)
+                ), (
+                    name,
+                    bone,
+                    p0[bone],
+                    p1[bone],
+                )
         min_angle: dict[str, list[float]] = {}
         max_angle: dict[str, list[float]] = {}
-        for i in range(17):
-            t = i / 16
+        for i in range(25):
+            t = i / 24
             pose = pose_fn(t)
             for bone, values in pose.items():
+                assert bone in valid_bones, (name, bone)
                 assert all(math.isfinite(float(v)) for v in values), (name, bone, values)
-                if bone.endswith("*"):
-                    continue
                 angles = [float(v) for v in values[:3]]
                 if bone not in min_angle:
                     min_angle[bone] = list(angles)
@@ -103,4 +126,9 @@ def test_all_twenty_six_moves_produce_finite_motion(manner_kwargs: dict[str, obj
                         min_angle[bone][j] = min(min_angle[bone][j], val)
                         max_angle[bone][j] = max(max_angle[bone][j], val)
         max_span = max(abs(max_angle[b][j] - min_angle[b][j]) for b in min_angle for j in range(3))
-        assert max_span >= 5.0, (name, max_span)
+        floor = (
+            9.0
+            if name in {"knead", "nudge", "doze", "count_rows", "stir", "wave", "yawn", "clap", "read", "cheer"}
+            else 5.0
+        )
+        assert max_span >= floor, (name, max_span)

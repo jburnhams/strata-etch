@@ -1,4 +1,4 @@
-"""The shared 26 skeletal moves every standing animal knows. Pure Python (`math` + `dataclasses` only, zero `bpy`).
+"""The shared 36 skeletal moves every standing animal knows. Pure Python (`math` + `dataclasses` only, zero `bpy`).
 
 Each move is a function of normalized time `t` in `[0, 1]` returning `{bone: (nod, lean, turn, ...)}`; an animal's
 `Manner` scales stride, bounce, sway, wings, hopping, and girth clearance.
@@ -83,7 +83,7 @@ def blink(t: float, *at: float) -> float:
 
 
 def moves(m: Manner) -> dict[str, tuple[object, ...]]:
-    """All 26 skeletal moves: 10 shared Potion Shop moves, 10 theatre/action moves, and 6 carry/shop moves."""
+    """All 36 skeletal moves: 10 shared Potion Shop moves, 10 theatre/action moves, 6 carry/shop moves, and 10 expressive resident moves."""
 
     # --- 10 original Potion Shop moves ---
     def idle(t: float) -> dict[str, tuple[float, ...]]:
@@ -301,7 +301,11 @@ def moves(m: Manner) -> dict[str, tuple[object, ...]]:
             **{
                 f"{b}.{side}": n
                 for side, sign in (("L", 1), ("R", -1))
-                for b, n in (("thigh", (-13, 5 * sign, 0)), ("shin", (26 + 2 * q * sign, 0, 0)), ("foot", (-13, -5 * sign, 0)))
+                for b, n in (
+                    ("thigh", (-13, 5 * sign, 0)),
+                    ("shin", (26 + 2 * q * sign, 0, 0)),
+                    ("foot", (-13, -5 * sign, 0)),
+                )
             },
             **tail(m, 5 * q),
             **ears(m, t, 5, 8),
@@ -420,7 +424,11 @@ def moves(m: Manner) -> dict[str, tuple[object, ...]]:
             **{
                 f"{b_name}.{side}": n
                 for side in "LR"
-                for b_name, n in (("thigh", (-78, 8 if side == "L" else -8, 0)), ("shin", (76, 0, 0)), ("foot", (4, 0, 0)))
+                for b_name, n in (
+                    ("thigh", (-78, 8 if side == "L" else -8, 0)),
+                    ("shin", (76, 0, 0)),
+                    ("foot", (4, 0, 0)),
+                )
             },
             **tail(m, 14 * b),
             **ears(m, t, 8, 2),
@@ -706,6 +714,182 @@ def moves(m: Manner) -> dict[str, tuple[object, ...]]:
             **ears(m, t, 10, 2),
         )
 
+    # --- 10 expressive resident moves (Batch, Bramble, Wick, and town cast) ---
+    def knead(t: float) -> dict[str, tuple[float, ...]]:
+        press = 0.5 - 0.5 * math.cos(TAU * 2 * t)
+        shift = s(t, 1)
+        return pose(
+            m,
+            ((52 + 20 * press, 10 - 6 * shift, -16), (52 + 20 * press, 10 + 6 * shift, -16)),
+            (46 - 24 * press, 46 - 24 * press),
+            12 + blink(t, 0.5),
+            -6,
+            4,
+            hips=(4 * press, 2.5 * shift, 0, 0, 0, -0.015 * press),
+            spine=(12 + 8 * press, 0, 4 * shift),
+            chest=(10 + 6 * press, 0, 6 * shift),
+            head=(14 - 4 * press, 3 * shift * m.head, 4 * shift * m.head),
+            **tail(m, 10 * shift),
+            **ears(m, t, 6, 2),
+        )
+
+    def nudge(t: float) -> dict[str, tuple[float, ...]]:
+        reach = bump(t, 0.12, 0.28, 0.48, 0.62)
+        nod = bump(t, 0.68, 0.78, 0.88, 0.96)
+        return pose(
+            m,
+            ((12, 10, 0), (54 * reach + 12, 10, -18 * reach)),
+            (22, 34 * (1 - reach) + 14),
+            blink(t, 0.82),
+            6 * reach,
+            0,
+            spine=(6 * reach, 0, -4 * reach),
+            chest=(6 * reach, 0, -6 * reach),
+            head=((10 * nod + 4 * reach) * m.head, -4 * reach * m.head, -6 * reach * m.head),
+            **tail(m, 10 * s(t, 2)),
+            **ears(m, t, 8 * reach, 2),
+        )
+
+    def doze(t: float) -> dict[str, tuple[float, ...]]:
+        # Asleep on their feet: slowly tips forward, then snaps upright and blinks.
+        dip = (t / 0.72) ** 2 if t < 0.72 else max(0.0, 1.0 - (t - 0.72) / 0.10)
+        snort = bump(t, 0.72, 0.78, 0.84, 0.92)
+        return pose(
+            m,
+            ((12 + 10 * dip, 6, 0), (12 + 10 * dip, 6, 0)),
+            (22, 22),
+            68 * (1 - snort) + 10,
+            -10 * (1 - snort) + 14 * snort,
+            10 * dip,
+            spine=(12 * dip - 4 * snort, 0, 0),
+            chest=(10 * dip - 4 * snort, 0, 0),
+            head=(24 * dip - 14 * snort, 4 * s(t, 1) * m.head, 0),
+            **tail(m, 4 * s(t, 1)),
+            **ears(m, t, 5 + 12 * snort, 2),
+        )
+
+    def count_rows(t: float) -> dict[str, tuple[float, ...]]:
+        sweep = s(t, 2)
+        step_row = bump(t, 0.45, 0.52, 0.93, 1.0)
+        return pose(
+            m,
+            ((10, 10, 0), (54 + 8 * step_row, 8 - 18 * sweep, -20)),
+            (20, 32 - 10 * step_row),
+            blink(t, 0.48),
+            -4,
+            8 * abs(sweep),
+            chest=(4, 0, -10 * sweep),
+            head=(12 * m.head, 3 * sweep * m.head, -14 * sweep * m.head),
+            **tail(m, 10 * sweep),
+            **ears(m, t, 8, 2),
+        )
+
+    def stir(t: float) -> dict[str, tuple[float, ...]]:
+        a = s(t, 2)
+        b = math.cos(TAU * 2 * t)
+        return pose(
+            m,
+            ((38, 12, -20), (58 + 12 * b, 14 + 14 * a, -22 + 10 * a)),
+            (62, 52 + 16 * b),
+            blink(t, 0.35),
+            -4,
+            6,
+            spine=(8, 2.5 * a, 6 * a),
+            chest=(8, 2.0 * a, 10 * a),
+            head=(10 * m.head, 3 * a * m.head, 8 * a * m.head),
+            **tail(m, 14 * a),
+            **ears(m, t, 7, 2),
+        )
+
+    def wave(t: float) -> dict[str, tuple[float, ...]]:
+        raise_ = bump(t, 0.05, 0.18, 0.82, 0.95)
+        wag = s(t, 4) * raise_
+        return pose(
+            m,
+            ((8, 8, 0), (128 * raise_, 28 * raise_ + 22 * wag, -14 * raise_)),
+            (18, 26 + 22 * abs(wag)),
+            blink(t, 0.55),
+            -12 * raise_,
+            16 * raise_,
+            hips=(0, 3 * wag, 0),
+            chest=(-4 * raise_, -4 * wag, 6 * raise_),
+            head=(-4 * raise_, 8 * wag * m.head, 6 * raise_ * m.head),
+            **tail(m, 20 * s(t, 3)),
+            **ears(m, t, 12 * raise_, 3),
+        )
+
+    def yawn(t: float) -> dict[str, tuple[float, ...]]:
+        open_ = bump(t, 0.18, 0.36, 0.66, 0.84)
+        return pose(
+            m,
+            ((118 * open_ + 8, 24 * open_, -10 * open_), (118 * open_ + 8, 24 * open_, -10 * open_)),
+            (16, 16),
+            74 * open_ + 10,
+            -10 * open_,
+            38 * open_,
+            spine=(-12 * open_, 0, 0),
+            chest=(-10 * open_, 0, 0),
+            head=(-18 * open_, 0, 0),
+            **tail(m, -10 * open_),
+            **ears(m, t, 14 * open_, 1),
+        )
+
+    def clap(t: float) -> dict[str, tuple[float, ...]]:
+        beat = 0.5 - 0.5 * math.cos(TAU * 4 * t)
+        return pose(
+            m,
+            ((58, 24 - 22 * beat, -24 * beat), (58, 24 - 22 * beat, -24 * beat)),
+            (58 + 14 * beat, 58 + 14 * beat),
+            blink(t, 0.5),
+            -12,
+            18,
+            hips=(0, 0, 0, 0, 0, 0.015 * beat),
+            chest=(-4 * beat, 0, 0),
+            head=(-3 * beat, 5 * s(t, 2) * m.head, 0),
+            **tail(m, 22 * s(t, 4)),
+            **ears(m, t, 12, 4),
+        )
+
+    def read(t: float) -> dict[str, tuple[float, ...]]:
+        scan = s(t, 2)
+        flip = bump(t, 0.72, 0.80, 0.86, 0.94)
+        return pose(
+            m,
+            ((48, 12, -20), (48 + 10 * flip, 12 + 12 * flip, -20)),
+            (66, 66 - 14 * flip),
+            10 + blink(t, 0.42),
+            6,
+            0,
+            chest=(6, 0, 0),
+            head=(18 * m.head, 2 * scan * m.head, 12 * scan * m.head),
+            **tail(m, 6 * s(t, 1)),
+            **ears(m, t, 6, 2),
+        )
+
+    def cheer(t: float) -> dict[str, tuple[float, ...]]:
+        pump = 0.5 + 0.5 * s(t, 3)
+        hop = abs(s(t, 3))
+        return pose(
+            m,
+            ((138 + 18 * pump, 26, -8), (138 + 18 * pump, 26, -8)),
+            (14, 14),
+            blink(t, 0.65),
+            -16,
+            26,
+            hips=(0, 0, 0, 0, 0, 0.05 * hop),
+            spine=(-6 * pump, 0, 0),
+            chest=(-8 * pump, 0, 0),
+            head=(-10 * pump, 5 * s(t, 2) * m.head, 0),
+            **{
+                "thigh.L": (-14 * hop, 0, 0),
+                "thigh.R": (-14 * hop, 0, 0),
+                "shin.L": (22 * hop, 0, 0),
+                "shin.R": (22 * hop, 0, 0),
+            },
+            **tail(m, 26 * s(t, 3)),
+            **ears(m, t, 16, 3),
+        )
+
     p = m.pace
     return {
         "idle": (4 / p, idle, True),
@@ -734,4 +918,14 @@ def moves(m: Manner) -> dict[str, tuple[object, ...]]:
         "impatient": (2.2 / p, impatient, True),
         "peer": (2.8 / p, peer, True),
         "serve": (2.0 / p, serve, True),
+        "knead": (1.8 / p, knead, True),
+        "nudge": (1.8 / p, nudge, False),
+        "doze": (3.4 / p, doze, True),
+        "count_rows": (2.4 / p, count_rows, True),
+        "stir": (2.0 / p, stir, True),
+        "wave": (1.8 / p, wave, False),
+        "yawn": (2.6 / p, yawn, False),
+        "clap": (1.6 / p, clap, True),
+        "read": (3.2 / p, read, True),
+        "cheer": (1.8 / p, cheer, True),
     }

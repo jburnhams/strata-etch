@@ -2,6 +2,22 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (Upgraded animals, Batch & Captain Edd, 36 moves, procedural sounds)
+
+**Richer town cast across all shared animal rigs.** Asked to upgrade existing animals with more animations, sounds, and
+sculptural detail, add signature residents for the bakery and town places, and give every shopper the full carry rig.
+
+- `makers/moves.py`: expanded shared skeletal animations from 26 to 36 (`knead`, `nudge`, `doze`, `count_rows`, `stir`,
+  `wave`, `yawn`, `clap`, `read`, `cheer`).
+- `makers/animals.py`, `src/etch/solid/packs/animals.toml`: added specular eye catchlights across every animal, fringed
+  scarf tassels, brow ridges + scalloped shawl hem + violet brooch gem on `toad` (Bramble), `shopper` outfits for `duck`
+  (bonnet), `cat` (cape), and `rabbit` (Wick's peaked lamplighter cap), plus new `badger` (Batch: bold continuous face
+  stripes, tilted baker's hat, apron, wooden spoon, red tea towel, flour dusting) and `otter` (Captain Edd: Breton jersey,
+  yellow oilskin sou'wester) on the 30-bone carry rig.
+- **new** `makers/sounds.py`, `tests/unit/test_makers_sounds.py`: deterministic pure-NumPy CC0-1.0 32 kHz mono 16-bit PCM
+  WAV synthesizer for `badger`, `toad`, regulars, `bakery`, and `potion shop` Foley.
+- `tests/unit/test_makers_moves.py`: updated for all 36 moves and minimum swing coverage on the 10 new moves.
+
 ## 2026-12-30 (The agreed words for a town)
 
 **The town maker writes strata-python's new names.** Asked: "use the new names", from the

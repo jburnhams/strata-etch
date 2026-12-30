@@ -1,9 +1,9 @@
-"""Shared procedural standing animal rigs (10 Potion Shop animals + 4 Silly Theatre additions).
+"""Shared procedural standing animal rigs (10 Potion Shop animals + Batch, Captain Edd, and 5 town regulars).
 
 Every animal shares the same 30-bone skeleton (`makers/rig.py`, including `carry.L`, `carry.R`, and `carry.two` sockets)
-and 26 moves (`makers/moves.py`).
+and 36 moves (`makers/moves.py`).
 - `headgear=False` (default): bare-headed standing character (`variant="standing"`, or plain for `toad`).
-- `headgear=True`: Potion Shop headgear variant (`variant="shopper"`), matching the original customer cast.
+- `headgear=True`: town/shopper outfit variant (`variant="shopper"`).
 """
 
 from __future__ import annotations
@@ -14,11 +14,27 @@ from moves import Manner, moves
 from rig import frame as _rig_frame
 from sculpt import Part, both, build, chain, curve, disc, egg, grown, limb, surface, v
 
-EYES = {"white": "F6EFDC", "pupil": "17110D", "mouth": "4A1518", "tongue": "C4615A"}
+EYES = {"white": "F6EFDC", "pupil": "17110D", "spark": "FFFDF6", "mouth": "4A1518", "tongue": "C4615A"}
 
-HEADGEAR_ANIMALS = ("goat", "frog", "toad", "owl", "penguin", "hedgehog", "bear", "cow", "fox", "dragon")
-EXTRA_ANIMALS = ("duck", "cat", "elephant", "rabbit", "squirrel")
-ALL_ANIMALS = (*HEADGEAR_ANIMALS, *EXTRA_ANIMALS)
+HEADGEAR_ANIMALS = (
+    "goat",
+    "frog",
+    "toad",
+    "owl",
+    "penguin",
+    "hedgehog",
+    "bear",
+    "cow",
+    "fox",
+    "dragon",
+    "badger",
+    "otter",
+    "duck",
+    "cat",
+    "rabbit",
+)
+EXTRA_ANIMALS = ("duck", "cat", "elephant", "rabbit", "squirrel", "badger", "otter")
+ALL_ANIMALS = ("goat", "frog", "toad", "owl", "penguin", "hedgehog", "bear", "cow", "fox", "dragon", *EXTRA_ANIMALS)
 
 
 def frame(**kwargs):
@@ -33,11 +49,13 @@ def at(bones, name, end=False):
 def eyes(b, r, skin, look=(0.0, -0.1), brow=None, lid_open=52, flat=0.9):
     c = at(b, "lid.L")
     pupil = c + v(look[0] * r, -r * 0.72, look[1] * r)
+    spark = pupil + v(-r * 0.16, -r * 0.24, r * 0.18)
     tip = np.radians(lid_open)
     normal = v(0, np.sin(tip), np.cos(tip))
     parts = [
         Part("white", both([egg("head", c, (r, r * flat, r))]), 0.002, detail=0.6, rough=0.35),
         Part("pupil", both([egg("head", pupil, (r * 0.42, r * 0.3, r * 0.46))]), 0.002, detail=0.45, rough=0.2),
+        Part("spark", both([egg("head", spark, (r * 0.14, r * 0.10, r * 0.14))]), 0.001, detail=0.35, rough=0.1),
         Part(
             skin,
             [egg("lid.L", c, (r * 1.1, r * flat * 1.12, r * 1.1))],
@@ -233,13 +251,18 @@ def shoes(b, size):
 def scarf(b, wide, thick, z=0.0, long=0.24):
     n = at(b, "neck") + v(0, 0, z)
     front = n + v(wide * 0.35, -wide * 1.05, -0.01)
+    tip = front + v(0.03, -0.045, -long)
     return [
         Part("scarf", ring("chest", n, wide, wide, thick, tilt=0.02), 0.01, detail=1.2),
         Part(
             "scarf",
             [
                 limb("chest", front, front + v(0.02, -0.05, -long * 0.5), thick * 0.9, thick),
-                limb("chest", front + v(0.02, -0.05, -long * 0.5), front + v(0.03, -0.045, -long), thick, thick * 1.15),
+                limb("chest", front + v(0.02, -0.05, -long * 0.5), tip, thick, thick * 1.15),
+                *(
+                    limb("chest", tip + v(dx, 0, 0), tip + v(dx, -0.004, -0.035), thick * 0.22, thick * 0.14)
+                    for dx in (-thick * 0.65, 0.0, thick * 0.65)
+                ),
             ],
             0.01,
         ),
@@ -475,21 +498,57 @@ def toad(headgear: bool = False):
             0.03,
             detail=1.3,
         ),
-        Part("belly", [egg("jaw", h + v(0, -0.045, 0.03), (0.236, 0.185, 0.055)), egg("jaw", h + v(0, -0.07, -0.02), (0.17, 0.13, 0.06))], 0.04),
+        Part(
+            "belly",
+            [
+                egg("jaw", h + v(0, -0.045, 0.03), (0.236, 0.185, 0.055)),
+                egg("jaw", h + v(0, -0.07, -0.02), (0.17, 0.13, 0.06)),
+            ],
+            0.04,
+        ),
         Part("mouth", [egg("head", h + v(0, -0.045, 0.062), (0.237, 0.187, 0.020))], 0.002),
         Part("wart", warts, 0.003, detail=1.8),
-        *eyes(b, 0.056, "skin", (0.0, -0.15), None, 30),
+        *eyes(b, 0.056, "skin", (0.0, -0.15), "brow", 30),
         Part(
             "shawl",
-            [*body, *(limb("chest", at(b, "chest") + v(0, 0, 0.03), at(b, "upperarm.L") * v(x, 1, 1), 0.12, 0.085) for x in (1, -1))],
+            [
+                *body,
+                *(
+                    limb("chest", at(b, "chest") + v(0, 0, 0.03), at(b, "upperarm.L") * v(x, 1, 1), 0.12, 0.085)
+                    for x in (1, -1)
+                ),
+            ],
             0.05,
             0.03,
-            keep=lambda p: np.maximum(0.40 + 0.35 * np.abs(p[..., 0]) - 0.35 * np.clip(-p[..., 1], 0, 0.2) - p[..., 2], p[..., 2] - 0.60),
+            keep=lambda p: np.maximum(
+                0.40 + 0.35 * np.abs(p[..., 0]) - 0.35 * np.clip(-p[..., 1], 0, 0.2) - p[..., 2], p[..., 2] - 0.60
+            ),
             detail=1.4,
         ),
-        Part("brass", [egg("chest", v(0, -0.245, 0.505), (0.026, 0.014, 0.026))], 0.002, detail=0.4, rough=0.3),
+        Part(
+            "shawl",
+            [
+                egg("chest", v(x * 0.048, -0.228 + 0.04 * abs(x), 0.415 + 0.018 * abs(x)), (0.024, 0.018, 0.020))
+                for x in (-3, -2, -1, 0, 1, 2, 3)
+            ],
+            0.004,
+            detail=0.8,
+        ),
+        Part("brass", [egg("chest", v(0, -0.245, 0.505), (0.030, 0.015, 0.030))], 0.002, detail=0.4, rough=0.3),
     ]
-    palette = {**EYES, "white": "E9B54A", "skin": "7C6238", "belly": "CBB07A", "wart": "96723A", "shawl": "6B3550", "brass": "D2A24C"}
+    if headgear:
+        parts.append(Part("gem", [egg("chest", v(0, -0.258, 0.505), (0.018, 0.011, 0.018))], 0.001, detail=0.35, rough=0.15))
+    palette = {
+        **EYES,
+        "white": "E9B54A",
+        "skin": "7C6238",
+        "belly": "CBB07A",
+        "wart": "96723A",
+        "brow": "5C4626",
+        "shawl": "6B3550",
+        "brass": "D2A24C",
+        "gem": "B47CEB",
+    }
     return b, parts, palette, Manner(stride=20, bounce=0.02, sway=9, girth=38, arms=0.8, head=0.7, pace=0.8, hang=6)
 
 
@@ -882,7 +941,10 @@ def duck(headgear: bool = False):
         carry_depth=0.30,
     )
     h = at(b, "head")
-    body = [*torso(b, (0.185, 0.19, 0.18), (0.15, 0.15, 0.16), -0.01), limb("neck", at(b, "neck") - v(0, 0, 0.08), h + v(0, 0, 0.04), 0.085, 0.075)]
+    body = [
+        *torso(b, (0.185, 0.19, 0.18), (0.15, 0.15, 0.16), -0.01),
+        limb("neck", at(b, "neck") - v(0, 0, 0.08), h + v(0, 0, 0.04), 0.085, 0.075),
+    ]
     parts = [
         Part("feathers", body, 0.05, detail=1.2),
         Part("belly", body, 0.05, 0.005, keep=lambda p: np.maximum(p[..., 1] + 0.06, np.abs(p[..., 0]) - 0.13)),
@@ -897,9 +959,38 @@ def duck(headgear: bool = False):
         Part("mouth", [egg("head", h + v(0, -0.145, 0.068), (0.056, 0.072, 0.012))], 0.002, detail=0.5),
         *eyes(b, 0.033, "feathers", (0.05, 0.0), None, 62),
         Part("vest", body, 0.05, 0.018, keep=lambda p: np.maximum(0.36 - p[..., 2], p[..., 2] - 0.68), detail=1.3),
-        Part("buttons", [disc("chest", v(0, -0.185, z), 0.016, 0.008, (90, 0, 0), 0.004) for z in (0.58, 0.49)], 0.001, detail=0.4, rough=0.35),
+        Part(
+            "buttons",
+            [disc("chest", v(0, -0.185, z), 0.016, 0.008, (90, 0, 0), 0.004) for z in (0.58, 0.49)],
+            0.001,
+            detail=0.4,
+            rough=0.35,
+        ),
     ]
-    palette = {**EYES, "feathers": "FFD23F", "belly": "FFF2B2", "wing": "E5B320", "beak": "F07C24", "vest": "3A6D8C", "buttons": "D2A24C"}
+    if headgear:
+        # Mabel's ribboned pond bonnet.
+        parts += [
+            Part(
+                "bonnet",
+                [egg("head", h + v(0, 0.015, 0.195), (0.145, 0.125, 0.068))],
+                0.006,
+                keep=lambda p: h[2] + 0.18 - p[..., 2],
+                detail=1.1,
+            ),
+            Part("bonnet", [disc("head", h + v(0, -0.04, 0.192), 0.148, 0.009, (-18, 0, 0), 0.005)], 0.004, detail=0.9),
+            Part("ribbon", ring("head", h + v(0, 0.012, 0.205), 0.132, 0.118, 0.018), 0.004, detail=0.8),
+        ]
+    palette = {
+        **EYES,
+        "feathers": "FFD23F",
+        "belly": "FFF2B2",
+        "wing": "E5B320",
+        "beak": "F07C24",
+        "vest": "3A6D8C",
+        "buttons": "D2A24C",
+        "bonnet": "F4EFE2",
+        "ribbon": "B84B5B",
+    }
     return b, parts, palette, Manner(stride=18, bounce=0.025, sway=9, wings=True, hang=0, pace=1.1)
 
 
@@ -919,7 +1010,10 @@ def cat(headgear: bool = False):
         drop=0.76,
     )
     h = at(b, "head")
-    body = [*torso(b, (0.125, 0.11, 0.14), (0.115, 0.095, 0.13)), limb("neck", at(b, "neck") - v(0, 0, 0.06), h + v(0, 0, 0.04), 0.062, 0.06)]
+    body = [
+        *torso(b, (0.125, 0.11, 0.14), (0.115, 0.095, 0.13)),
+        limb("neck", at(b, "neck") - v(0, 0, 0.06), h + v(0, 0, 0.04), 0.062, 0.06),
+    ]
     t1, t2, t3 = at(b, "tail1"), at(b, "tail2"), at(b, "tail2", True)
     parts = [
         Part("fur", body, 0.035, detail=1.2),
@@ -927,19 +1021,73 @@ def cat(headgear: bool = False):
         Part("ruff", feet(b, 0.068, 3, 0.45, 0.55), 0.01),
         Part("fur", both(arm(b, 0.056, 0.044)), 0.02),
         Part("ruff", mitten(b, 0.042), 0.006, detail=1.2),
-        Part("fur", chain(["tail1", "tail2"], [t1, t2, t3, t3 + v(0, 0.08, 0.12)], [0.038, 0.034, 0.030, 0.024]), 0.015, detail=1.2),
-        Part("fur", [egg("head", h + v(0, -0.01, 0.105), (0.14, 0.125, 0.118)), egg("head", h + v(0, -0.115, 0.065), (0.068, 0.052, 0.042))], 0.025, detail=1.2),
+        Part(
+            "fur",
+            chain(["tail1", "tail2"], [t1, t2, t3, t3 + v(0, 0.08, 0.12)], [0.038, 0.034, 0.030, 0.024]),
+            0.015,
+            detail=1.2,
+        ),
+        Part(
+            "fur",
+            [
+                egg("head", h + v(0, -0.01, 0.105), (0.14, 0.125, 0.118)),
+                egg("head", h + v(0, -0.115, 0.065), (0.068, 0.052, 0.042)),
+            ],
+            0.025,
+            detail=1.2,
+        ),
         Part("ruff", [egg("head", h + v(0, -0.128, 0.058), (0.056, 0.042, 0.032))], 0.01),
         Part("ruff", [limb("jaw", h + v(0, -0.08, 0.025), h + v(0, -0.145, 0.024), 0.032, 0.018)], 0.006, detail=0.7),
-        Part("mouth", [limb("head", h + v(0, -0.085, 0.032), h + v(0, -0.145, 0.032), 0.024, 0.014)], 0.003, detail=0.5),
+        Part(
+            "mouth", [limb("head", h + v(0, -0.085, 0.032), h + v(0, -0.145, 0.032), 0.024, 0.014)], 0.003, detail=0.5
+        ),
         Part("nose", [egg("head", h + v(0, -0.168, 0.072), (0.022, 0.014, 0.016))], 0.002, detail=0.4, rough=0.35),
-        Part("fur", both([limb("ear.L", h + v(0.072, 0.01, 0.18), h + v(0.115, 0.01, 0.305), 0.048, 0.009)]), 0.005, detail=0.8),
-        Part("nose", both([limb("ear.L", h + v(0.074, -0.018, 0.19), h + v(0.108, -0.005, 0.275), 0.026, 0.006)]), 0.004, detail=0.6),
-        Part("stripe", body, 0.035, 0.006, keep=lambda p: np.maximum(np.abs((p[..., 2] % 0.09) - 0.045) - 0.014, -p[..., 1] - 0.02), detail=1.2),
+        Part(
+            "fur",
+            both([limb("ear.L", h + v(0.072, 0.01, 0.18), h + v(0.115, 0.01, 0.305), 0.048, 0.009)]),
+            0.005,
+            detail=0.8,
+        ),
+        Part(
+            "nose",
+            both([limb("ear.L", h + v(0.074, -0.018, 0.19), h + v(0.108, -0.005, 0.275), 0.026, 0.006)]),
+            0.004,
+            detail=0.6,
+        ),
+        Part(
+            "stripe",
+            body,
+            0.035,
+            0.006,
+            keep=lambda p: np.maximum(np.abs((p[..., 2] % 0.09) - 0.045) - 0.014, -p[..., 1] - 0.02),
+            detail=1.2,
+        ),
         *eyes(b, 0.034, "fur", (0.0, 0.0), "stripe", 56),
         Part("cardigan", body, 0.035, 0.018, keep=lambda p: np.maximum(0.46 - p[..., 2], p[..., 2] - 0.90), detail=1.3),
     ]
-    palette = {**EYES, "fur": "E5883E", "stripe": "B5561E", "ruff": "F7E2C0", "nose": "E28D8D", "cardigan": "5C4B78"}
+    if headgear:
+        # Velvet's theatrical plum cape with brass clasp.
+        parts += [
+            Part(
+                "cape",
+                [limb("chest", v(0, 0.04, 0.90), v(0, 0.14, 0.36), 0.165, 0.245)],
+                0.025,
+                keep=lambda p: -p[..., 1] - 0.02,
+                detail=1.3,
+            ),
+            Part("cape", ring("chest", at(b, "neck") + v(0, 0.0, -0.01), 0.112, 0.108, 0.020), 0.005, detail=0.9),
+            Part("brass", [egg("chest", v(0, -0.118, 0.895), (0.022, 0.012, 0.022))], 0.002, detail=0.4, rough=0.3),
+        ]
+    palette = {
+        **EYES,
+        "fur": "E5883E",
+        "stripe": "B5561E",
+        "ruff": "F7E2C0",
+        "nose": "E28D8D",
+        "cardigan": "5C4B78",
+        "cape": "6F233F",
+        "brass": "D2A24C",
+    }
     return b, parts, palette, Manner(stride=28, bounce=0.025, sway=5, arms=1.1, tail=1.5, pace=1.1)
 
 
@@ -1000,22 +1148,71 @@ def rabbit(headgear: bool = False):
     h = at(b, "head")
     body = torso(b, (0.14, 0.13, 0.15), (0.118, 0.105, 0.135))
     parts = [
-        Part("fur", [*body, limb("neck", at(b, "neck") - v(0, 0, 0.06), h + v(0, 0, 0.04), 0.065, 0.062)], 0.04, detail=1.2),
+        Part(
+            "fur",
+            [*body, limb("neck", at(b, "neck") - v(0, 0, 0.06), h + v(0, 0, 0.04), 0.065, 0.062)],
+            0.04,
+            detail=1.2,
+        ),
         Part("belly", body, 0.04, 0.005, keep=lambda p: np.maximum(p[..., 1] + 0.05, np.abs(p[..., 0]) - 0.10)),
         Part("fur", leg(b, 0.088, 0.056, 0.044), 0.025),
         Part("fur", feet(b, 0.095, 3, 1.35, 0.65), 0.014),
         Part("fur", both(arm(b, 0.052, 0.040)), 0.02),
         Part("fur", mitten(b, 0.038), 0.006, detail=1.2),
         Part("belly", [egg("tail1", at(b, "tail1") + v(0, 0.09, 0.03), (0.072, 0.072, 0.070))], 0.01, detail=0.6),
-        Part("fur", [egg("head", h + v(0, -0.01, 0.11), (0.132, 0.128, 0.122)), egg("head", h + v(0, -0.118, 0.068), (0.062, 0.052, 0.040))], 0.025, detail=1.2),
+        Part(
+            "fur",
+            [
+                egg("head", h + v(0, -0.01, 0.11), (0.132, 0.128, 0.122)),
+                egg("head", h + v(0, -0.118, 0.068), (0.062, 0.052, 0.040)),
+            ],
+            0.025,
+            detail=1.2,
+        ),
         Part("nose", [egg("head", h + v(0, -0.168, 0.078), (0.020, 0.014, 0.015))], 0.002, detail=0.4, rough=0.35),
         Part("mouth", [egg("jaw", h + v(0, -0.125, 0.034), (0.038, 0.032, 0.016))], 0.003, detail=0.5),
-        Part("fur", both([egg("ear.L", h + v(0.062, 0.01, 0.34), (0.038, 0.020, 0.165), (0, -8, 0))]), 0.008, detail=1.0),
-        Part("inner", both([egg("ear.L", h + v(0.062, -0.008, 0.335), (0.024, 0.010, 0.130), (0, -8, 0))]), 0.006, detail=0.7),
+        Part(
+            "fur", both([egg("ear.L", h + v(0.062, 0.01, 0.34), (0.038, 0.020, 0.165), (0, -8, 0))]), 0.008, detail=1.0
+        ),
+        Part(
+            "inner",
+            both([egg("ear.L", h + v(0.062, -0.008, 0.335), (0.024, 0.010, 0.130), (0, -8, 0))]),
+            0.006,
+            detail=0.7,
+        ),
         *eyes(b, 0.034, "fur", (0.0, 0.0), None, 58),
         *waistcoat(b, body, "waistcoat", "shirt", 0.45, 0.88, collar=0.085, k=0.8, vee=0.08),
     ]
-    palette = {**EYES, "fur": "E8DCD0", "inner": "D9A4A6", "belly": "FAF6F2", "nose": "D87A86", "waistcoat": "4A6B53", "shirt": "F0E6D2", "brass": "D2A24C"}
+    if headgear:
+        # Wick's peaked navy lamplighter cap with brass badge (tucked neatly between the ears).
+        parts += [
+            Part(
+                "cap",
+                [egg("head", h + v(0, 0.0, 0.215), (0.095, 0.118, 0.056))],
+                0.005,
+                keep=lambda p: h[2] + 0.205 - p[..., 2],
+                detail=1.1,
+            ),
+            Part("cap", [egg("head", h + v(0, -0.105, 0.205), (0.088, 0.058, 0.012), (10, 0, 0))], 0.004, detail=0.9),
+            Part(
+                "brass",
+                [disc("head", h + v(0, -0.108, 0.238), 0.018, 0.008, (90, 0, 0), 0.003)],
+                0.001,
+                detail=0.4,
+                rough=0.3,
+            ),
+        ]
+    palette = {
+        **EYES,
+        "fur": "E8DCD0",
+        "inner": "D9A4A6",
+        "belly": "FAF6F2",
+        "nose": "D87A86",
+        "waistcoat": "4A6B53",
+        "shirt": "F0E6D2",
+        "brass": "D2A24C",
+        "cap": "263B59",
+    }
     return b, parts, palette, Manner(stride=32, bounce=0.05, hop=True, arms=1.1, ear=1.5, pace=1.15)
 
 
@@ -1080,13 +1277,227 @@ def squirrel(headgear: bool = False):
     return b, parts, palette, Manner(stride=32, bounce=0.045, hop=True, arms=1.2, tail=1.5, ear=1.4, pace=1.2)
 
 
-ANIMALS = {f.__name__: f for f in (goat, frog, toad, owl, penguin, hedgehog, bear, cow, fox, dragon, duck, cat, elephant, rabbit, squirrel)}
+def badger(headgear: bool = False):
+    """Batch, the night-shift baker: broad low badger with white face stripes, soft hat, cream apron, spoon, and flour."""
+    b = frame(
+        hip=0.34,
+        hip_w=0.125,
+        chest=0.78,
+        shoulder_w=0.225,
+        neck=0.90,
+        head=0.96,
+        arm=0.38,
+        tail=(0, 0.14, -0.04),
+        ear=(0.12, 0.02, 0.21),
+        eye=(0.068, -0.156, 0.142),
+        jaw=(0, -0.11, 0.04),
+        drop=0.74,
+        carry_depth=0.28,
+    )
+    h = at(b, "head")
+    body = [
+        *torso(b, (0.215, 0.195, 0.19), (0.20, 0.175, 0.18), -0.02),
+        limb("neck", at(b, "neck") - v(0, 0, 0.08), h + v(0, 0, 0.05), 0.12, 0.11),
+    ]
+    skull = [
+        egg("head", h + v(0, -0.01, 0.125), (0.165, 0.155, 0.135)),
+        limb("head", h + v(0, -0.09, 0.095), h + v(0, -0.22, 0.065), 0.072, 0.048),
+    ]
+    parts = [
+        Part("coat", body, 0.05, detail=1.2),
+        Part("stripe", leg(b, 0.105, 0.080, 0.065), 0.025),
+        Part("stripe", feet(b, 0.105, 4, 0.55, 0.45), 0.015),
+        Part("coat", both(arm(b, 0.082, 0.066)), 0.022),
+        Part("stripe", mitten(b, 0.064), 0.010, detail=1.2),
+        Part("stripe", [limb("tail1", at(b, "tail1"), at(b, "tail2", True), 0.062, 0.032)], 0.014),
+        Part("face", skull, 0.03, detail=1.3),
+        # Signature two bold continuous black badger stripes curving from snout over eyes into ears.
+        Part(
+            "stripe",
+            both(
+                [
+                    limb("head", h + v(0.058, -0.150, 0.095), h + v(0.072, -0.118, 0.195), 0.030, 0.038),
+                    limb("head", h + v(0.072, -0.118, 0.195), h + v(0.102, -0.008, 0.238), 0.038, 0.042),
+                ]
+            ),
+            0.006,
+            detail=1.0,
+        ),
+        Part("face", [limb("jaw", h + v(0, -0.10, 0.035), h + v(0, -0.195, 0.038), 0.046, 0.028)], 0.008, detail=0.8),
+        Part("mouth", [limb("head", h + v(0, -0.105, 0.044), h + v(0, -0.20, 0.048), 0.038, 0.022)], 0.004, detail=0.5),
+        Part("pupil", [egg("head", h + v(0, -0.252, 0.082), (0.034, 0.026, 0.024))], 0.002, detail=0.45, rough=0.25),
+        Part("stripe", both([egg("ear.L", h + v(0.125, 0.02, 0.235), (0.044, 0.022, 0.044))]), 0.004, detail=0.6),
+        Part("face", both([egg("ear.L", h + v(0.130, 0.008, 0.256), (0.028, 0.016, 0.024))]), 0.003, detail=0.5),
+        *eyes(b, 0.036, "face", (0.0, 0.0), "stripe", 56),
+        Part(
+            "apron",
+            body,
+            0.05,
+            0.022,
+            keep=lambda p: np.max(
+                [
+                    p[..., 1] + 0.02,
+                    np.abs(p[..., 0]) - 0.145 - 0.25 * np.clip(0.75 - p[..., 2], 0, 0.25),
+                    0.34 - p[..., 2],
+                    p[..., 2] - 0.86,
+                ],
+                axis=0,
+            ),
+            detail=1.4,
+        ),
+        Part("apron", ring("hips", v(0, -0.02, 0.62), 0.236, 0.212, 0.018, 24), 0.004, detail=1.1),
+    ]
+    if headgear:
+        parts += [
+            # Soft tilted baker's hat.
+            Part("hat", [disc("head", h + v(0.01, 0.01, 0.255), 0.118, 0.036, (-6, 10, 0), 0.010)], 0.006, detail=1.0),
+            Part("hat", [egg("head", h + v(0.03, 0.01, 0.325), (0.148, 0.138, 0.075), (-6, 14, 0))], 0.010, detail=1.1),
+            # Wooden spoon tucked in apron pocket & striped tea towel over shoulder.
+            Part(
+                "spoon",
+                [
+                    limb("hips", v(0.085, -0.222, 0.50), v(0.098, -0.232, 0.66), 0.010, 0.009),
+                    egg("hips", v(0.102, -0.234, 0.69), (0.024, 0.010, 0.034)),
+                ],
+                0.003,
+                detail=0.6,
+            ),
+            Part(
+                "towel",
+                [limb("chest", v(-0.145, -0.02, 0.87), v(-0.165, -0.195, 0.65), 0.048, 0.040)],
+                0.006,
+                detail=0.9,
+            ),
+            # Flour dusting on nose and front paws (own material so recolouring the hat leaves flour white).
+            Part("flour", [egg("head", h + v(0, -0.242, 0.098), (0.022, 0.015, 0.016))], 0.002, detail=0.7),
+            Part(
+                "flour",
+                both([egg("hand.L", at(b, "hand.L") + v(0.035, -0.038, -0.058), (0.046, 0.028, 0.048))]),
+                0.002,
+                detail=0.7,
+            ),
+        ]
+    palette = {
+        **EYES,
+        "coat": "70757E",
+        "stripe": "26262B",
+        "face": "F7F3E9",
+        "apron": "F1E3C6",
+        "hat": "FBF6EC",
+        "flour": "FBF6EC",
+        "spoon": "A87342",
+        "towel": "B84B43",
+    }
+    return b, parts, palette, Manner(stride=20, bounce=0.02, sway=6, girth=34, arms=0.95, head=0.85, pace=0.9)
+
+
+def otter(headgear: bool = False):
+    """Captain Edd, the river ferry captain: sleek brown otter in Breton jersey and yellow oilskin sou'wester."""
+    b = frame(
+        hip=0.36,
+        hip_w=0.10,
+        chest=0.82,
+        shoulder_w=0.175,
+        neck=0.94,
+        head=1.01,
+        arm=0.36,
+        tail=(0, 0.44, -0.18),
+        ear=(0.11, 0.02, 0.17),
+        eye=(0.062, -0.122, 0.125),
+        jaw=(0, -0.10, 0.035),
+        drop=0.76,
+        carry_depth=0.25,
+    )
+    h = at(b, "head")
+    body = [
+        *torso(b, (0.16, 0.145, 0.16), (0.15, 0.13, 0.15)),
+        limb("neck", at(b, "neck") - v(0, 0, 0.07), h + v(0, 0, 0.04), 0.095, 0.088),
+    ]
+    t1, t2, t3 = at(b, "tail1"), at(b, "tail2"), at(b, "tail2", True)
+    parts = [
+        Part("fur", body, 0.04, detail=1.2),
+        Part("fur", leg(b, 0.082, 0.060, 0.048), 0.024),
+        Part("fur", feet(b, 0.095, 3, 1.2, 0.7), 0.014),
+        Part("fur", both(arm(b, 0.066, 0.052)), 0.02),
+        Part("fur", mitten(b, 0.048), 0.008, detail=1.2),
+        Part("fur", chain(["tail1", "tail2"], [t1, t2, t3], [0.095, 0.070, 0.032]), 0.025, detail=1.2),
+        Part("fur", [egg("head", h + v(0, -0.01, 0.105), (0.148, 0.132, 0.115))], 0.028, detail=1.2),
+        Part(
+            "belly",
+            [
+                egg("head", h + v(0, -0.118, 0.068), (0.092, 0.068, 0.052)),
+                egg("jaw", h + v(0, -0.108, 0.032), (0.066, 0.050, 0.026)),
+            ],
+            0.012,
+            detail=1.0,
+        ),
+        Part("mouth", [egg("head", h + v(0, -0.115, 0.044), (0.060, 0.048, 0.016))], 0.003, detail=0.5),
+        Part("pupil", [egg("head", h + v(0, -0.180, 0.082), (0.028, 0.018, 0.020))], 0.002, detail=0.45, rough=0.25),
+        Part("fur", both([egg("ear.L", h + v(0.118, 0.02, 0.185), (0.030, 0.018, 0.030))]), 0.004, detail=0.6),
+        *eyes(b, 0.031, "fur", (0.0, 0.0), None, 60),
+        Part("jersey", body, 0.04, 0.018, keep=lambda p: np.maximum(0.42 - p[..., 2], p[..., 2] - 0.88), detail=1.4),
+        Part(
+            "belly",
+            body,
+            0.04,
+            0.022,
+            keep=lambda p: np.maximum(
+                np.abs(((p[..., 2] - 0.46) % 0.12) - 0.06) - 0.018, np.maximum(0.44 - p[..., 2], p[..., 2] - 0.86)
+            ),
+            detail=1.3,
+        ),
+    ]
+    if headgear:
+        # Captain Edd's yellow oilskin sou'wester hat.
+        parts += [
+            Part(
+                "hat",
+                [disc("head", h + v(0, 0.035, 0.210), 0.175, 0.012, (-12, 0, 0), 0.008)],
+                0.006,
+                detail=1.2,
+                rough=0.35,
+            ),
+            Part(
+                "hat",
+                [egg("head", h + v(0, 0.010, 0.258), (0.128, 0.122, 0.068), (-10, 0, 0))],
+                0.008,
+                keep=lambda p: h[2] + 0.205 - p[..., 2],
+                detail=1.1,
+                rough=0.35,
+            ),
+        ]
+    palette = {**EYES, "fur": "6F4A2E", "belly": "E9D8B8", "jersey": "2A4763", "hat": "E5B02E"}
+    return b, parts, palette, Manner(stride=22, bounce=0.025, sway=7, arms=1.05, tail=1.4, pace=1.05)
+
+
+ANIMALS = {
+    f.__name__: f
+    for f in (
+        goat,
+        frog,
+        toad,
+        owl,
+        penguin,
+        hedgehog,
+        bear,
+        cow,
+        fox,
+        dragon,
+        duck,
+        cat,
+        elephant,
+        rabbit,
+        squirrel,
+        badger,
+        otter,
+    )
+}
 
 # Recolourable part declarations for each animal (`main` body + outfit + optional headgear).
 _PARTS: dict[str, tuple[str, str, str | None]] = {
     "goat": ("fur", "waistcoat", "hat"),
     "frog": ("skin", "waistcoat", None),
-    "toad": ("skin", "shawl", None),
+    "toad": ("skin", "shawl", "gem"),
     "owl": ("feather", "wing", "cap"),
     "penguin": ("coat", "scarf", "trim"),
     "hedgehog": ("fur", "jacket", None),
@@ -1094,11 +1505,13 @@ _PARTS: dict[str, tuple[str, str, str | None]] = {
     "cow": ("hide", "apron", "straw"),
     "fox": ("fur", "coat", None),
     "dragon": ("scale", "wing", None),
-    "duck": ("feathers", "vest", None),
-    "cat": ("fur", "cardigan", None),
+    "duck": ("feathers", "vest", "bonnet"),
+    "cat": ("fur", "cardigan", "cape"),
     "elephant": ("skin", "tunic", None),
-    "rabbit": ("fur", "waistcoat", None),
+    "rabbit": ("fur", "waistcoat", "cap"),
     "squirrel": ("fur", "scarf", None),
+    "badger": ("coat", "apron", "hat"),
+    "otter": ("fur", "jersey", "hat"),
 }
 
 
