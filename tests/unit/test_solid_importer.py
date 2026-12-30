@@ -537,3 +537,14 @@ def test_simready_pack_imports_khr_physics_and_webp_with_levels(db_session: Sess
     assert d.physics is True
     assert d.licence == "CC-BY-4.0"
     assert len(d.levels) > 0
+    with open(library.glb_path(d.sha256), "rb") as f:
+        stored_doc, _ = gltf.split_glb(f.read())
+    assert stored_doc["nodes"][0]["extensions"]["KHR_physics_rigid_bodies"]["collider"] == {
+        "geometry": {"node": 0, "convexHull": True},
+        "physicsMaterial": 0,
+    }
+    assert stored_doc["extensions"]["KHR_physics_rigid_bodies"]["physicsMaterials"] == [
+        {"staticFriction": 0.4, "dynamicFriction": 0.4, "restitution": 0.2}
+    ]
+    assert stored_doc["images"][0]["mimeType"] == "image/webp"
+    assert stored_doc["textures"][0]["extensions"]["EXT_texture_webp"] == {"source": 0}
