@@ -128,7 +128,7 @@
     "Light Grey"
    ],
    "country": "US",
-   "height_m": 0.1778,
+   "height_m": 0.508,
    "id": "B07BMQXWX1",
    "images": [
     "B10LS0CdOxS",
@@ -156,7 +156,7 @@
     "20\"x 20\""
    ],
    "kind": "PILLOW",
-   "length_m": 0.508,
+   "length_m": 0.1778,
    "model_number": "111133",
    "patterns": [
     "gingham"
@@ -192,7 +192,7 @@
     "White and Clay"
    ],
    "country": "US",
-   "height_m": 0.1079,
+   "height_m": 0.2383,
    "id": "B075HR7LD2",
    "images": [
     "81xmrMBMSzL",
@@ -237,7 +237,7 @@
    "spin": "17b7a4bf",
    "title": "Amazon Brand – Stone & Beam Rustic-Look Stoneware Decorative Candle Holder, 9.4 Inch Height, White and Clay",
    "weight_kg": 0.8074,
-   "width_m": 0.2383
+   "width_m": 0.1079
   },
   "sha256": "3df6bb934421ff623e23aa371561235d907a0681025f5f77d8a54b6de16384f4"
  },
@@ -445,7 +445,7 @@
     "sectional couch"
    ],
    "kind": "OTTOMAN",
-   "length_m": 0.77,
+   "length_m": 0.57,
    "materials": [
     "stone"
    ],
@@ -466,7 +466,7 @@
    "spin": "f3b72c42",
    "title": "Amazon Brand – Stone & Beam Bradbury Chesterfield Leather Ottoman, 30.3\"W, Cognac",
    "weight_kg": 13.4717,
-   "width_m": 0.57
+   "width_m": 0.77
   },
   "sha256": "e8f46de9808597f60bfe5be7a456b459cd422a35fd64ce0dd82ebba77a19ba82"
  },
@@ -539,7 +539,7 @@
     "Walnut"
    ],
    "country": "US",
-   "height_m": 0.0406,
+   "height_m": 0.3175,
    "id": "B07B8NZQF3",
    "images": [
     "A16ZIoKVaVL",
@@ -597,7 +597,7 @@
     "inch"
    ],
    "kind": "HOME",
-   "length_m": 0.3175,
+   "length_m": 0.0406,
    "model_number": "1011418-040-A60",
    "points": [
     "A wooden face in a natural finish lends a rustic touch to this modern metal-rimmed clock. Lines instead of numbers complement the minimalist design of this piece. Along with keeping you on time, it will blend well with modern decor.",
@@ -626,7 +626,7 @@
    "fabrics": [
     "Cover: 100% Cotton, Fill: 100% Polyester"
    ],
-   "height_m": 0.1905,
+   "height_m": 0.4318,
    "id": "B07JLGCLV3",
    "images": [
     "A1m4n4ActZL",
@@ -690,7 +690,7 @@
     "inch"
    ],
    "kind": "PILLOW",
-   "length_m": 0.4318,
+   "length_m": 0.1905,
    "model_number": "ADW-P17-Y",
    "points": [
     "Imported",
@@ -1007,7 +1007,7 @@
     "Black"
    ],
    "country": "GB",
-   "height_m": 0.1016,
+   "height_m": 0.1524,
    "id": "B07FFSKHK4",
    "images": [
     "71UJU3qvSRL",
@@ -1020,7 +1020,7 @@
     "sink caddy hand sanitizer dispenser automatic cutlery drainer kitchen organiser soap tidy"
    ],
    "kind": "PUMP_DISPENSER",
-   "length_m": 0.1524,
+   "length_m": 0.1041,
    "model_number": "023276-040-A60",
    "points": [
     "Refillable soap dispenser for bathroom, kitchen, and more",
@@ -1036,7 +1036,7 @@
    ],
    "title": "AmazonBasics Soap Pump - Foaming, Black",
    "weight_kg": 0.1905,
-   "width_m": 0.1041
+   "width_m": 0.1016
   },
   "sha256": "3fc176cd2f03f723765c69037a1bd945d42acfdec908c43c7ede0d0a29f28c36"
  },
@@ -1107,7 +1107,7 @@
     "lift"
    ],
    "kind": "SOFA",
-   "length_m": 1.9888,
+   "length_m": 0.9601,
    "materials": [
     "Hardwood Construction/ Polyester Fabric"
    ],
@@ -1128,7 +1128,7 @@
    ],
    "title": "Amazon Brand – Rivet North End Exposed Wood Modern Sofa, 78\"W, Grey Weave",
    "weight_kg": 50.7116,
-   "width_m": 0.9601
+   "width_m": 1.9888
   },
   "sha256": "5a8abc3090f139208e1589ed34ac7dba0796ea93b9bb5bbe629e553d1e579209"
  },
@@ -1175,7 +1175,7 @@
     "Buffet"
    ],
    "kind": "CABINET",
-   "length_m": 1.4224,
+   "length_m": 0.4826,
    "materials": [
     "Wood"
    ],
@@ -1196,7 +1196,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Creston Modern Wood Dining Buffet, Cabinet Credenza, Storage, 56\"W, Grey",
    "weight_kg": 63.5029,
-   "width_m": 0.4826
+   "width_m": 1.4224
   },
   "sha256": "1c29794869ae0ce95ced3aa95c6c6d51620a593a24498f86622b3309b065b67d"
  },
@@ -1356,7 +1356,7 @@
     "wooden drawer"
    ],
    "kind": "DRESSER",
-   "length_m": 0.8,
+   "length_m": 0.41,
    "materials": [
     "Pine"
    ],
@@ -1375,7 +1375,7 @@
    ],
    "title": "Vida Designs Corona Chest Of Drawers, 4 Drawer, Rustic, Solid Pine Wood.",
    "weight_kg": 17.5,
-   "width_m": 0.41
+   "width_m": 0.8
   },
   "sha256": "0d1308a3b2dac3520d704c982c2e6a770b0d3a4d4a0cc9df7cbb58c16f44e085"
  },
@@ -1515,7 +1515,7 @@
     "rubbermaid"
    ],
    "kind": "JANITORIAL_SUPPLY",
-   "length_m": 0.3937,
+   "length_m": 0.2873,
    "model_number": "TCIND10PALLETA",
    "points": [
     "10 gallon waste basket for commercial, industrial, or residential use",
@@ -1528,7 +1528,7 @@
    "spin": "236c1538",
    "title": "AmazonCommercial 10 Gallon Commercial Waste Basket, Black, 1-Pack",
    "weight_kg": 0.9072,
-   "width_m": 0.2873
+   "width_m": 0.3937
   },
   "sha256": "84ac1311036050b579f03a7995162e2e5aa0ecb5fdd7ec5c8a5d57b8858bbc83"
  },
@@ -1730,7 +1730,7 @@
     "metal bunk beds"
    ],
    "kind": "BED",
-   "length_m": 1.6764,
+   "length_m": 2.3401,
    "materials": [
     "Velvet"
    ],
@@ -1748,7 +1748,7 @@
    "spin": "39b189b7",
    "title": "Rivet Gwyneth Mid-Century Velvet Queen Bed with Headboard, 92.1\" L, Steel Grey",
    "weight_kg": 45.3592,
-   "width_m": 2.3401
+   "width_m": 1.6764
   },
   "sha256": "d0eb2db2f586809b9599e44873a15e524b64732e912999dd3509f5cf71a5b03b"
  },
@@ -1802,7 +1802,7 @@
     "metal bunk beds"
    ],
    "kind": "BED",
-   "length_m": 2.0193,
+   "length_m": 2.159,
    "materials": [
     "Metal"
    ],
@@ -1820,7 +1820,7 @@
    "spin": "56a8a827",
    "title": "Amazon Brand – Rivet Nova Modern King Bed Frame with Arched Headboard, 79.5\"W, Gold Finished Metal",
    "weight_kg": 47.8086,
-   "width_m": 2.159
+   "width_m": 2.0193
   },
   "sha256": "d45f7736585c78f1272c905fb9ba7e7179dc2c30f5da9c80199d5b88fb493f5f"
  },
@@ -2024,7 +2024,7 @@
     "wool carpet"
    ],
    "kind": "RUG",
-   "length_m": 2.4384,
+   "length_m": 0.8128,
    "materials": [
     "Jute"
    ],
@@ -2051,7 +2051,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Contemporary Border Jute Rug, 2'6\" x 8', Natural",
    "weight_kg": 5.4431,
-   "width_m": 0.8128
+   "width_m": 2.4384
   },
   "sha256": "ae01326be9c52d3c231e8d9a1ac8625253fb8501d3dcd438169b64a2ed87959d"
  },
@@ -2100,7 +2100,7 @@
     "40\" x 15\" x 74\""
    ],
    "kind": "SHELF",
-   "length_m": 1.016,
+   "length_m": 0.381,
    "materials": [
     "wood"
    ],
@@ -2120,7 +2120,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Barrett Reclaimed Wood 4-Shelf Bookcase, 40\"W, White and Sandstone Pine",
    "weight_kg": 38.1018,
-   "width_m": 0.381
+   "width_m": 1.016
   },
   "sha256": "4ceeb339876aa46bffaf7aef5888e8932619b9f76add818d3d7a0698f7df5fdc"
  },
@@ -2134,7 +2134,7 @@
     "Copper"
    ],
    "country": "US",
-   "height_m": 0.0406,
+   "height_m": 0.3175,
    "id": "B07B8TGC99",
    "images": [
     "914TKkPd-GL",
@@ -2188,7 +2188,7 @@
     "frame"
    ],
    "kind": "CLOCK",
-   "length_m": 0.3175,
+   "length_m": 0.0406,
    "materials": [
     "Metal"
    ],
@@ -2217,7 +2217,7 @@
    "fabrics": [
     "Front Cover: 100% Polyester; Back Cover: 100% Polyester; Insert: 100% Cotton; Stuffing: 100% Polyester"
    ],
-   "height_m": 0.1397,
+   "height_m": 0.4318,
    "id": "B07JKJP7Q9",
    "images": [
     "91FSyFS3olL",
@@ -2233,7 +2233,7 @@
     "Rivet throw pillows"
    ],
    "kind": "PILLOW",
-   "length_m": 0.4318,
+   "length_m": 0.1397,
    "model_number": "111674",
    "points": [
     "Made in USA and imported",
@@ -2264,7 +2264,7 @@
    "finishes": [
     "beige"
    ],
-   "height_m": 0.0254,
+   "height_m": 2.032,
    "id": "B0718ZKL8B",
    "images": [
     "81sUDX3wCML",
@@ -2292,7 +2292,7 @@
     "Medium"
    ],
    "kind": "HOME_MIRROR",
-   "length_m": 2.032,
+   "length_m": 0.0254,
    "materials": [
     "glass",
     "resin"
@@ -2329,7 +2329,7 @@
     "White"
    ],
    "country": "US",
-   "height_m": 0.1588,
+   "height_m": 0.1938,
    "id": "B075HR4ZDB",
    "images": [
     "91TV0aBktwL",
@@ -2376,7 +2376,7 @@
    "spin": "947cc657",
    "title": "Amazon Brand – Stone & Beam Modern Decorative Ceramic Vase Decor With Geometric Pattern, 7.7 Inch Height, White",
    "weight_kg": 0.8573,
-   "width_m": 0.1938
+   "width_m": 0.1588
   },
   "sha256": "b79eec1a20017bd0aa4363f3d8a0658ec61fbb3daa70ab2b0b72e701e7d9cf78"
  },
@@ -2419,7 +2419,7 @@
     "wool carpet"
    ],
    "kind": "RUG",
-   "length_m": 1.8288,
+   "length_m": 1.2192,
    "materials": [
     "wool"
    ],
@@ -2445,7 +2445,7 @@
    ],
    "title": "Amazon Brand – Rivet Modern Ombré Wool Rug, 4' x 6', Red",
    "weight_kg": 9.0718,
-   "width_m": 1.2192
+   "width_m": 1.8288
   },
   "sha256": "7ede3baaa97d0e4b52dfe34d2391d4715c1236f931f5f796ca1dbaf2252f5f49"
  },
@@ -2488,7 +2488,7 @@
     "wool carpet"
    ],
    "kind": "RUG",
-   "length_m": 1.8288,
+   "length_m": 1.2192,
    "materials": [
     "stone"
    ],
@@ -2514,7 +2514,7 @@
    ],
    "title": "Amazon Brand - Stone& Beam Vintage Area Rug, 4' x 6', Dark Blue",
    "weight_kg": 9.0718,
-   "width_m": 1.2192
+   "width_m": 1.8288
   },
   "sha256": "fc72f3547548b9619e56b3b1269cf60b166087f3f8f69239f60d2039ed476cab"
  },
@@ -2528,7 +2528,7 @@
     "Grey"
    ],
    "country": "US",
-   "height_m": 0.2603,
+   "height_m": 0.2192,
    "id": "B075HX7JFC",
    "images": [
     "A1HSGpY-Z3L",
@@ -2570,7 +2570,7 @@
    "spin": "efbd361b",
    "title": "Amazon Brand – Rivet Geometric Ceramic Planter, 8.7\"H, White and Grey",
    "weight_kg": 3.5607,
-   "width_m": 0.2192
+   "width_m": 0.2603
   },
   "sha256": "e728534ce08681b5209ef5f8cd537618c89df724b6a6a4bed4d259ef1a1d9819"
  },
@@ -2784,7 +2784,7 @@
     "living room furniture"
    ],
    "kind": "SOFA",
-   "length_m": 2.36,
+   "length_m": 0.99,
    "materials": [
     "Hardwoods/Polyester/Nylon Fabric"
    ],
@@ -2805,7 +2805,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Bradbury Chesterfield Tufted Sofa Couch, 92.9\"W, Navy",
    "weight_kg": 57.8784,
-   "width_m": 0.99
+   "width_m": 2.36
   },
   "sha256": "71392f93596fac0be91cfe0211eedf5544c71bdd395cb9f1f32e39eb269d3450"
  },
@@ -2919,7 +2919,7 @@
     "Brown"
    ],
    "kind": "SHELF",
-   "length_m": 1.8263,
+   "length_m": 0.5207,
    "materials": [
     "stone"
    ],
@@ -2937,7 +2937,7 @@
    "spin": "edd73c74",
    "title": "Amazon Brand – Stone & Beam Bryson A-Frame Bookcase Shelf Stand, 70.7\"W, Wood and Iron",
    "weight_kg": 27.6691,
-   "width_m": 0.5207
+   "width_m": 1.8263
   },
   "sha256": "9e79d16ed3913e7f8e65b52ea76a1c7815f65aac410bf287db8845efc8ea1858"
  },
@@ -2969,7 +2969,7 @@
     "sideboard drawers bedside table chest of sideboards for living room bedroom tables cabinets"
    ],
    "kind": "CABINET",
-   "length_m": 1.25,
+   "length_m": 0.4,
    "materials": [
     "Pine"
    ],
@@ -2990,7 +2990,7 @@
    ],
    "title": "Amazon Brand - Movian Corona Sideboard, 3 Door 3 Drawer, Solid Pine Wood ,Waxed, 76 x 125 x 40 cm",
    "weight_kg": 19.9989,
-   "width_m": 0.4
+   "width_m": 1.25
   },
   "sha256": "4e79ca15a0287220809e9aa3329faa937779b920ed90d375cd6f05f5b0817e0a"
  },
@@ -3026,7 +3026,7 @@
     "computer desk industrial writing desk for home office study laptop notebook dressing table brown vintage mid century modern simple student children dormitory balcony bedroom living room desk wooden metal easy assembly game desk Coavas espresso"
    ],
    "kind": "DESK",
-   "length_m": 1.0008,
+   "length_m": 0.5004,
    "materials": [
     "Engineered Wood"
    ],
@@ -3045,7 +3045,7 @@
    "spin": "78c8d376",
    "title": "UMI. by Amazon Computer Desk,Modern Simple Study Desk,Folding Laptop Table for Home Office,39.4 * 19.7 * 28.3 Inches",
    "weight_kg": 9.5,
-   "width_m": 0.5004
+   "width_m": 1.0008
   },
   "sha256": "f04abe030181ee8325b7840dabf390db59cff618bbd7df2dd09bf2949ebfbeed"
  },
@@ -3098,7 +3098,7 @@
     "living room furniture"
    ],
    "kind": "CHAIR",
-   "length_m": 0.7798,
+   "length_m": 0.8992,
    "materials": [
     "Hardwood Frame Covered In Polyester Fabric"
    ],
@@ -3119,7 +3119,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Cheyanne Modern Living Room Accent Arm Chair, 30.7\"W, Denim",
    "weight_kg": 20.4117,
-   "width_m": 0.8992
+   "width_m": 0.7798
   },
   "sha256": "a9b2bb818bbaec88c77fb051e25e663bf6916fe0ac687654ac32817a87918d9a"
  },
@@ -3136,7 +3136,7 @@
     "Brown and Green"
    ],
    "country": "US",
-   "height_m": 0.1206,
+   "height_m": 0.0953,
    "id": "B075HXHKVF",
    "images": [
     "91wXCZKaf8L",
@@ -3183,7 +3183,7 @@
    "spin": "a148dea8",
    "title": "Amazon Brand – Stone & Beam Stoneware Round Decorative Jewelry Box - 3.75 x 4.75 Inches, Sage",
    "weight_kg": 0.7167,
-   "width_m": 0.0953
+   "width_m": 0.1206
   },
   "sha256": "d1690d1db9f50e095e697a74a28f4a83288f2f0e9262b292b0dd97edd6a820d3"
  },
@@ -3208,7 +3208,7 @@
     "arbeitsplattform stehleiter hailo leiter trittleiter haushaltsleiter 5 stufen 3 klappbar"
    ],
    "kind": "TOOLS",
-   "length_m": 0.4448,
+   "length_m": 0.8418,
    "model_number": "WK3014T",
    "points": [
     "Conforms to EN14183 Supports up to 150kg",
@@ -3225,7 +3225,7 @@
    ],
    "title": "AmazonBasics 4 Step Aluminium Lightweight Folding Step Ladder Silver",
    "weight_kg": 4.4407,
-   "width_m": 0.8418
+   "width_m": 0.4448
   },
   "sha256": "1f8b5cec52a5adc81f6a5f9febb5dff13df12209d09fba8604b2cc61935ec946"
  },
@@ -3430,7 +3430,7 @@
     "shelving unit wardrobes for bedroom units storage wardrobe ladder desk garage racking metal"
    ],
    "kind": "SHELF",
-   "length_m": 0.762,
+   "length_m": 0.3556,
    "materials": [
     "Metal"
    ],
@@ -3458,7 +3458,7 @@
    ],
    "title": "AmazonBasics 5-Shelf Shelving Unit on 4'' Casters, Black",
    "weight_kg": 14.3381,
-   "width_m": 0.3556
+   "width_m": 0.762
   },
   "sha256": "14fb512d1edd87d6ec5f22ad9a245f12d735b082642a994ab6aa6d8b0bb81996"
  },
@@ -3472,7 +3472,7 @@
    "finishes": [
     "gold"
    ],
-   "height_m": 0.0254,
+   "height_m": 2.032,
    "id": "B07255WMBH",
    "images": [
     "81pxlDnW3XL",
@@ -3501,7 +3501,7 @@
     "Medium"
    ],
    "kind": "HOME_MIRROR",
-   "length_m": 2.032,
+   "length_m": 0.0254,
    "materials": [
     "resin"
    ],
@@ -3661,7 +3661,7 @@
     "slip"
    ],
    "kind": "RUG",
-   "length_m": 3.0582,
+   "length_m": 2.4486,
    "materials": [
     "stone"
    ],
@@ -3691,7 +3691,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Traditional Opulence Rug, 8' x 10', Burgundy",
    "weight_kg": 27.2155,
-   "width_m": 2.4486
+   "width_m": 3.0582
   },
   "sha256": "8e2f7bf48f0eb1c3dbf2087ed11a057d25f9cd99f37c2cd2cc85aab29275605e"
  },
@@ -3705,7 +3705,7 @@
     "Beige"
    ],
    "country": "US",
-   "height_m": 0.27,
+   "height_m": 0.124,
    "id": "B075HWDSDK",
    "images": [
     "81MzIFiLdXL",
@@ -3752,7 +3752,7 @@
    "spin": "10d7e58c",
    "title": "Amazon Brand – Stone & Beam Modern Stoneware Decorative Bowl Decor, 4.9 Inch Height, Beige",
    "weight_kg": 1.9641,
-   "width_m": 0.124
+   "width_m": 0.27
   },
   "sha256": "47459a62222ffebbc6c036f19ee7c05daadfeb1359112b3deee494c6b1fa8993"
  },
@@ -4164,7 +4164,7 @@
     "/Categories/Home Décor/Vases"
    ],
    "country": "US",
-   "height_m": 0.124,
+   "height_m": 0.2827,
    "id": "B075HWX46N",
    "images": [
     "915wL3M4wUL",
@@ -4207,7 +4207,7 @@
    "spin": "50ac927c",
    "title": "Amazon Brand – Stone & Beam Modern Crosshatch Home Decor Flower Vase - 11 Inch, Blue",
    "weight_kg": 1.5649,
-   "width_m": 0.2827
+   "width_m": 0.124
   },
   "sha256": "51c451484915f8f05180613b6324c1dc35d1b7d1610b699cc7a96ca8f9c24b87"
  },
@@ -4230,7 +4230,7 @@
     "notice board boards for home pin bedrooms vision cork large pinboard"
    ],
    "kind": "PINBOARD",
-   "length_m": 0.8999,
+   "length_m": 0.0102,
    "materials": [
     "Aluminium",
     "Cork"
@@ -4250,7 +4250,7 @@
    "spin": "605319d2",
    "title": "AmazonBasics Aluminum Frame Cork Notice Board 90cm x 60cm",
    "weight_kg": 0.84,
-   "width_m": 0.0102
+   "width_m": 0.8999
   },
   "sha256": "9e83ed91843ff701d36f2b4470dffc4647125fa6b3632025c9471d420e7a2ca3"
  },
@@ -4505,7 +4505,7 @@
     "foot ottoman"
    ],
    "kind": "BENCH",
-   "length_m": 0.9906,
+   "length_m": 0.4826,
    "materials": [
     "velvet"
    ],
@@ -4524,7 +4524,7 @@
    "spin": "96a9d40f",
    "title": "Amazon Brand – Rivet Martin Modern Storage Bench, 39\"W, Sundried Velvet",
    "weight_kg": 17.2365,
-   "width_m": 0.4826
+   "width_m": 0.9906
   },
   "sha256": "bf379edb482e8c1bfbfd0f8d3abdf3ace4734e4da89e4d452f850a1ffe05ab6c"
  },
@@ -4708,7 +4708,7 @@
     "Brown"
    ],
    "kind": "TABLE",
-   "length_m": 1.9812,
+   "length_m": 1.016,
    "materials": [
     "stone"
    ],
@@ -4728,7 +4728,7 @@
    "spin": "6e3aaf1e",
    "title": "Amazon Brand – Stone & Beam Dunbar Wood Dining Room Kitchen Table, 78\"L, Oak Finish",
    "weight_kg": 42.1841,
-   "width_m": 1.016
+   "width_m": 1.9812
   },
   "sha256": "da8bad4b84aa2fecf75172d27f753e1b7696c3c7d8eae8972a97b912cb115b80"
  },
@@ -4803,7 +4803,7 @@
     "benches"
    ],
    "kind": "BENCH",
-   "length_m": 1.4732,
+   "length_m": 0.4572,
    "materials": [
     "Metal"
    ],
@@ -4824,7 +4824,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Contemporary Metal Bedroom Bench with Cushion, 58\"W, Oatmeal",
    "weight_kg": 17.2819,
-   "width_m": 0.4572
+   "width_m": 1.4732
   },
   "sha256": "78cfeb6914b8acbf7d2fba70d2b6fe1b61c74e78f375cf2abc6d5ad8cc892837"
  },
@@ -4838,7 +4838,7 @@
     "Sand"
    ],
    "country": "US",
-   "height_m": 0.1524,
+   "height_m": 0.1206,
    "id": "B075HWBL9Q",
    "images": [
     "91dYpLwizdL",
@@ -4885,7 +4885,7 @@
    "spin": "849e5740",
    "title": "Amazon Brand – Stone & Beam Organic-Shape Stoneware Round Decorative Organizer Box, 4.75 Inch Height, Sand",
    "weight_kg": 1.1793,
-   "width_m": 0.1206
+   "width_m": 0.1524
   },
   "sha256": "40966b716416de56c07c8dfa08c2761a7e620ff7c48b6401e80e8cf347a2b02f"
  },
@@ -4934,7 +4934,7 @@
     "chest of drawers for bedroom"
    ],
    "kind": "DRESSER",
-   "length_m": 0.9652,
+   "length_m": 0.4826,
    "materials": [
     "metal"
    ],
@@ -4955,7 +4955,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Glenwood Industrial Metal Chest of Drawers, 52\"H, Oak",
    "weight_kg": 90.7185,
-   "width_m": 0.4826
+   "width_m": 0.9652
   },
   "sha256": "0bbda8ccaff4741c302496c57db1d7cfbbea1f0722af51d46cbbbef77bc9af33"
  },
@@ -4972,7 +4972,7 @@
     "Denim"
    ],
    "country": "US",
-   "height_m": 0.8992,
+   "height_m": 0.8788,
    "id": "B071ZLY1BR",
    "images": [
     "91q4Mb3lGiL",
@@ -5015,7 +5015,7 @@
     "contemporary sofa"
    ],
    "kind": "SOFA",
-   "length_m": 2.0295,
+   "length_m": 0.8992,
    "materials": [
     "Polyester fabric, sturdy hardwood frame and solid beech wood legs"
    ],
@@ -5035,7 +5035,7 @@
    ],
    "title": "Amazon Brand – Rivet Revolve Modern Upholstered Sofa Couch, 80\"W, Denim Blue",
    "weight_kg": 42.4109,
-   "width_m": 0.8788
+   "width_m": 2.0295
   },
   "sha256": "63d46d76bcb00b3e8f108d8c0c6ca86b8f6eb86c4d4abb8be12119d563efc6b6"
  },
@@ -5222,7 +5222,7 @@
     "/Categories/Home Décor/Vases"
    ],
    "country": "US",
-   "height_m": 0.1206,
+   "height_m": 0.3658,
    "id": "B075HWK9QT",
    "images": [
     "71Yz+wyAtVL",
@@ -5260,7 +5260,7 @@
    "spin": "7b59b69a",
    "title": "Amazon Brand – Rivet Modern Angled Stoneware Vase, 14.4\"H, White",
    "weight_kg": 1.2791,
-   "width_m": 0.3658
+   "width_m": 0.1206
   },
   "sha256": "0abea9135f55c081ed5d27b8647f501d1ed2ce367eb265dffd66e651766f74fd"
  },
@@ -5350,7 +5350,7 @@
     "Black"
    ],
    "country": "US",
-   "height_m": 0.0711,
+   "height_m": 0.1168,
    "id": "B01MRT550V",
    "images": [
     "71k638wyB6L",
@@ -5411,7 +5411,7 @@
     "towel hook"
    ],
    "kind": "STORAGE_HOOK",
-   "length_m": 0.5715,
+   "length_m": 0.0711,
    "materials": [
     "Metal"
    ],
@@ -5432,7 +5432,7 @@
    ],
    "title": "AmazonBasics Wall-Mounted Farmhouse Coat Rack, 5 Standard Hooks, Black",
    "weight_kg": 0.567,
-   "width_m": 0.1168
+   "width_m": 0.5715
   },
   "sha256": "7c2bfc531cd5c1ccbc9e91b636e8256750a2618bae1e585d33e8854e7efa187c"
  },
@@ -5785,7 +5785,7 @@
     "farmhouse"
    ],
    "kind": "HOME",
-   "length_m": 0.4508,
+   "length_m": 0.0508,
    "model_number": "JA175050-89",
    "points": [
     "This crisp white wooden ladder is perfect for displaying your collection of throw blankets or quilts in a living room, or for hanging towels in a bathroom or guest room. It will add a functional style touch that blends with most any decor.",
@@ -5798,7 +5798,7 @@
    "spin": "d59a59cb",
    "title": "Amazon Brand – Stone & Beam Distressed Decorative Wooden Blanket Ladder, 70.87\"H, White",
    "weight_kg": 2.9937,
-   "width_m": 0.0508
+   "width_m": 0.4508
   },
   "sha256": "fa59f54e851b0a303da79c718f1c0bd71aa1b4dbc388ea0544d8dea0c8f52299"
  },
@@ -6298,7 +6298,7 @@
     "Green"
    ],
    "country": "US",
-   "height_m": 0.0406,
+   "height_m": 0.3175,
    "id": "B07B8PXJJW",
    "images": [
     "919-8QVbvYL",
@@ -6356,7 +6356,7 @@
     "wall"
    ],
    "kind": "HOME",
-   "length_m": 0.3175,
+   "length_m": 0.0406,
    "materials": [
     "Metal"
    ],
@@ -6395,7 +6395,7 @@
     "folding access tools home improvement Global Store"
    ],
    "kind": "TOOLS",
-   "length_m": 0.4348,
+   "length_m": 0.6198,
    "model_number": "WK2273",
    "points": [
     "Meets standard EN14183; rated to support up to 150 kg",
@@ -6412,7 +6412,7 @@
    ],
    "title": "AmazonBasics Dual Side Step Stool - 3-Step, Aluminum, Silver",
    "weight_kg": 2.7352,
-   "width_m": 0.6198
+   "width_m": 0.4348
   },
   "sha256": "e5474c38c55fbbc95cd7a3a0c6f427dc85903b6a09998f62cabb74a1e38ac576"
  },
@@ -6495,7 +6495,7 @@
    "finishes": [
     "gold"
    ],
-   "height_m": 0.1016,
+   "height_m": 0.9144,
    "id": "B0722L1N3X",
    "images": [
     "91XfR9JSp4L",
@@ -6524,7 +6524,7 @@
     "Medium"
    ],
    "kind": "HOME_MIRROR",
-   "length_m": 0.9144,
+   "length_m": 0.1016,
    "materials": [
     "metal"
    ],
@@ -6558,7 +6558,7 @@
     "Multicolor"
    ],
    "country": "US",
-   "height_m": 0.0318,
+   "height_m": 0.4572,
    "id": "B075YLWP9X",
    "images": [
     "91iJ14jrzXL",
@@ -6584,7 +6584,7 @@
     "18\" x 22\""
    ],
    "kind": "PICTURE_FRAME",
-   "length_m": 0.5588,
+   "length_m": 0.0318,
    "materials": [
     "paper"
    ],
@@ -6603,7 +6603,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Modern Black and White Lamb Photo Wall Art Decor - 18 x 22 Inch Frame, Rustic Brown",
    "weight_kg": 3.3067,
-   "width_m": 0.4572
+   "width_m": 0.5588
   },
   "sha256": "13efd3a64ff5ff8ef6ec22a1d168ca3c03a03d62b01971270cc55df2bc72f102"
  },
@@ -6614,7 +6614,7 @@
     "Cream and Blue"
    ],
    "country": "US",
-   "height_m": 0.1524,
+   "height_m": 0.508,
    "id": "B07M6PJ4LX",
    "images": [
     "A1CmKIY2XgL",
@@ -6627,7 +6627,7 @@
     "Ravenna Home"
    ],
    "kind": "PILLOW",
-   "length_m": 0.508,
+   "length_m": 0.1524,
    "model_number": "111885",
    "patterns": [
     "floral"
@@ -6706,7 +6706,7 @@
     "amazon"
    ],
    "kind": "SHELF",
-   "length_m": 0.908,
+   "length_m": 0.352,
    "materials": [
     "合金鋼"
    ],
@@ -6728,7 +6728,7 @@
    ],
    "title": "Amazon Basics 4 Tier Assembled Shelf, Chrome",
    "weight_kg": 11.4895,
-   "width_m": 0.352
+   "width_m": 0.908
   },
   "sha256": "1731d25133bf2f01a1826c5b84a83c7d75e03ab1d705bc78cb844d6e18e983fc"
  },
@@ -6866,7 +6866,7 @@
     "metal bunk beds"
    ],
    "kind": "BED",
-   "length_m": 1.6129,
+   "length_m": 2.1844,
    "materials": [
     "Solid hardwood"
    ],
@@ -6887,7 +6887,7 @@
    ],
    "title": "Amazon Brand – Rivet West, Mid-Century, Oak Platform Bed With Inlays, Queen (86\"L), Dark Oak Finish",
    "weight_kg": 70.3068,
-   "width_m": 2.1844
+   "width_m": 1.6129
   },
   "sha256": "45043870eb6e48d926bcbd1682292c45caf2ddb228af02c6b9520b2c3588e118"
  },
@@ -7092,7 +7092,7 @@
     "71\" x 28\" x 30\""
    ],
    "kind": "DESK",
-   "length_m": 1.8034,
+   "length_m": 0.7112,
    "materials": [
     "Wood"
    ],
@@ -7115,7 +7115,7 @@
    ],
    "title": "Amazon Brand – Stone & Beam Barrett Reclaimed Wood 6-Drawer Desk, 71\"W, White and Sandstone Pine",
    "weight_kg": 57.1526,
-   "width_m": 0.7112
+   "width_m": 1.8034
   },
   "sha256": "483e26b9febb8bda83d925ae9fa254dbea0799719c0e585388c18a52028f1609"
  },

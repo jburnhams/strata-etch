@@ -11,7 +11,8 @@ name Etch has a model for already gets only variants, so a plain request for a c
 
 - **new** `src/etch/solid/packs/amazon-berkeley.toml` and `.json`: the choice, and each product's size, weight, materials,
   colours, keywords and the rest, with the hash of its file (the collection's addresses promise nothing).
-- **new** `tools/amazon_products.py`: writes the JSON from the published listings.
+- **new** `tools/amazon_products.py`: writes the JSON from the published listings. Shops name a thing's sides in any order
+  (a tall mirror was an inch high), so they are put in the order that fits the model.
 - **new** `src/etch/solid/product.py`; `src/etch/models.py`, **new** migration `5d0c7e19ab42`: a model keeps its product.
 - `src/etch/solid/importer.py`, `cli.py`: a pack may be plain published files (`files`), each checked against its hash.
   A product keeps its own size and is given its own weight; `sizes.txt` and the word lists are not applied to it.

@@ -18,7 +18,8 @@ class Product(ApiModel):
     model_name: str = ""
     model_number: str = ""
     model_year: int | None = None
-    # As it stands: how far it goes across, up and from front to back. Not always the model's axes.
+    # As it stands: how far it goes across, up and from front to back. A shop names its sides in any order, so
+    # these are put in the order that fits the model.
     width_m: float | None = None
     height_m: float | None = None
     length_m: float | None = None

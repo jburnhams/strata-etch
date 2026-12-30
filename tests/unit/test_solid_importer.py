@@ -485,3 +485,9 @@ def test_every_amazon_model_has_its_product_and_leaves_plain_names_alone():
     assert len({(e.name, e.variant) for e in m.models}) == 104
     before = {e.name for other in packs.values() for e in other.models}
     assert [e.file for e in m.models if e.name in before and not e.variant] == []
+
+
+def test_a_products_sides_are_named_as_it_stands():
+    known = importer.packs()["amazon-berkeley"].models
+    mirror = next(e.product for e in known if e.product and e.product.id == "B0718ZKL8B")
+    assert (mirror.width_m, mirror.height_m, mirror.length_m) == (0.8128, 2.032, 0.0254)  # listed as an inch high
