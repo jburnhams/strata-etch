@@ -205,6 +205,10 @@ def propose(db: Session, picture_id: int, ask: TagsIn) -> TagsOut:
     return _out(row)
 
 
+def get(db: Session, tags_id: int) -> TagsOut:
+    return _out(_row(db, tags_id))
+
+
 def declared(drawing: str) -> Tags | None:
     """The parts a drawing says it has, or None when it says nothing: how the drawing agent tags as it draws.
 

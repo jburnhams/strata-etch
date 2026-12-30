@@ -87,6 +87,7 @@ from etch import (
     __version__,
     animation,
     animation_media,
+    autoapprove,
     coded,
     coded_saved,
     colours,
@@ -162,6 +163,12 @@ def create_app() -> FastAPI:
     deliveries = app.state.deliveries = Ticker(
         verdicts.EVERY_S, verdicts.sender(lambda: Session(records.engine())), name="verdicts", immediately=True
     )
+
+    def approve_passing() -> None:
+        with Session(records.engine()) as s:
+            autoapprove.sweep(s)
+
+    app.state.approvals = Ticker(verdicts.EVERY_S, approve_passing, name="approvals", immediately=True)
 
     def tell_agent() -> None:
         deliveries.poke()  # on its own thread: the review never waits on strata-agent
@@ -553,7 +560,9 @@ def create_app() -> FastAPI:
 
     @app.post("/api/pictures/{picture_id}/tags")
     def post_tags(picture_id: int, b: tags.TagsIn, s: DbSession) -> tags.TagsOut:
-        return tags.propose(s, picture_id, b)
+        saved = tags.propose(s, picture_id, b)
+        autoapprove.moving_parts(s, only=saved.id)
+        return tags.get(s, saved.id)
 
     @app.get("/api/tags")
     def get_tags(s: DbSession, picture_id: int | None = None, status: str | None = None) -> list[tags.TagsOut]:
@@ -635,14 +644,15 @@ def create_app() -> FastAPI:
 
 def run_deliveries(app: FastAPI) -> FastAPI:
     """Send waiting verdicts to strata-agent while `app` serves (`verdicts.py`): at start, after each decision and every
-    quarter of an hour."""
+    quarter of an hour. New assets that pass the checks are approved (`autoapprove.py`) on the same clock."""
     inner = app.router.lifespan_context
     deliveries: Ticker = app.state.deliveries
+    approvals: Ticker = app.state.approvals
 
     @asynccontextmanager
     async def lifespan(a: Any) -> AsyncGenerator[Any]:
         async with inner(a) as state:
-            with deliveries:
+            with deliveries, approvals:
                 yield state
 
     app.router.lifespan_context = lifespan

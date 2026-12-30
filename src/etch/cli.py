@@ -16,6 +16,7 @@
     etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
     etch parts ID [FILE]                                                       show or set what can be recoloured
     etch regions ID [FILE | --clear]                                           show or set named 0..1 regions/anchors
+    etch auto-approve [--dry-run]                                             approve what passes the checks
     etch propose-parts [--sheet F] [--apply] [--only F] [--leave ID]                      propose parts by rule, for a person to check
     etch decisions ID [--json]                                               show the picture's review audit history
     etch requests                                                              list requests and their answers
@@ -56,6 +57,7 @@ from etch import (
     animation,
     animation_media,
     assets,
+    autoapprove,
     briefs,
     coded,
     coded_saved,
@@ -522,6 +524,16 @@ def cmd_elements(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_auto_approve(args: argparse.Namespace) -> int:
+    """Approve what waits for review and passes the automatic checks; the rest stays for a person."""
+    with db.session() as s:
+        passed = autoapprove.sweep(s, apply=not args.dry_run)
+    for p in passed:
+        print(f"{p.kind} {p.id}: {p.why}")
+    print(f"{len(passed)} {'would be approved' if args.dry_run else 'approved'}")
+    return 0
+
+
 def cmd_tags(args: argparse.Namespace) -> int:
     """List a picture's tags, propose a set from a file, or approve, reject or preview one set."""
     try:
@@ -530,7 +542,9 @@ def cmd_tags(args: argparse.Namespace) -> int:
                 ask = tags.TagsIn(
                     tags=tags.Tags.model_validate_json(Path(args.target).read_bytes()), source=args.source
                 )
-                print(tags.propose(s, args.picture, ask).model_dump_json(indent=1))
+                saved = tags.propose(s, args.picture, ask)
+                autoapprove.moving_parts(s, only=saved.id)
+                print(tags.get(s, saved.id).model_dump_json(indent=1))
             elif args.action == "list":
                 found = tags.every(s, args.picture)
                 print(json.dumps([t.model_dump(mode="json", exclude_defaults=True) for t in found], indent=1))
@@ -1029,6 +1043,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     el.add_argument("id", type=int)
     el.add_argument("--sheet", help="also write a PNG picking out each element")
     el.set_defaults(fn=cmd_elements)
+    aa = sub.add_parser("auto-approve", help="approve what passes the automatic checks")
+    aa.add_argument("--dry-run", action="store_true", help="only say what would be approved")
+    aa.set_defaults(fn=cmd_auto_approve)
     tg = sub.add_parser("tags", help="which elements of a drawing move, and how")
     tg.add_argument("action", choices=("list", "add", "approve", "reject", "svg"))
     tg.add_argument("target", nargs="?", default="", help="add: the tags' JSON file; approve, reject, svg: the tags id")
