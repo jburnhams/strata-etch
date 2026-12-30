@@ -18,12 +18,12 @@ embedded physics.
 
 ## 2026-12-30 (Stale cache files are cleared, new models always prepared)
 
-- `src/etch/cache.py`: files made by an older version of their maker, and files made on request and unused for a month,
+- `src/etch/cache.py`: files made by an older version of their maker, and other files unused for a month,
   are removed without waiting for the cache to fill.
 - A fifth of `cache_gb` is kept free: past four fifths, replaced prepared copies go first (whatever their age beyond 15
   minutes), then the longest unused.
 - `src/etch/solid/ahead.py`: replaced prepared files go six hours after their last use, superseded and rejected models'
-  too. New and changed models are always prepared ahead (the 80% rule is gone); one removed to make room is made again
+  too, and so do prepared copies made on request. New and changed models are always prepared ahead (the 80% rule is gone); one removed to make room is made again
   only when looked at.
 
 ## 2026-12-30 (The drawn files are held to a size)

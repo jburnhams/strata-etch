@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 import pytest
+from strata_python.model3d import detail, still
 
 from etch import cache, settings, textures
 
@@ -75,17 +76,15 @@ def test_only_files_in_the_cache_are_touched(tmp_path: Path) -> None:
 @pytest.mark.usefixtures("small")
 def test_outdated_and_long_unused_files_go_though_there_is_room() -> None:
     sha = "a" * 64
-    gone = [
-        _file(f"{sha}-baked1-128.glb", 0, 10),
-        _file(f"{sha}-detail1-low.glb", 0, 10),
-        _file("old.png", 40 * 86400, 10),
-    ]
+    old = [f"{sha}-baked1-128.glb", f"{sha}-detail1-low.glb", f"{sha}-v0.png"]
+    gone = [*(_file(n, 0, 10) for n in old), _file("old.png", 40 * 86400, 10)]
     stay = [
         _file(f"{sha}-baked{textures.VERSION}-128.glb", 0, 10),
+        _file(f"{sha}-v{still.VERSION}-detail{detail.VERSION}-low.png", 0, 10),
         _file(f"looks/ahead/{'b' * 32}-scene.bin", 40 * 86400, 10),
     ]
 
-    assert cache.trim() == 20
+    assert cache.trim() == 30
     assert not any(p.exists() for p in gone)
     assert all(p.exists() for p in stay)
 

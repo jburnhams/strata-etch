@@ -143,7 +143,7 @@ _RENDERING = threading.Lock()
 
 def video(db: Session, animation_id: int, fps: int = FPS) -> Path:
     """The animation as an MP4 at the stage's size (twice it takes four times as long to draw), with its thing's impact sound if it has one. Kept until
-    the drawing, the motion or the sound changes."""
+    the drawing, the motion or the sound changes, or it has gone unused for a month or its room is needed (`cache.py`)."""
     made = animation.get(db, animation_id)
     drawing = animation.drawing_of(db, made.picture_id)
     asset = db.get_one(Asset, made.picture_id)

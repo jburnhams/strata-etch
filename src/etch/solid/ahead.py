@@ -111,6 +111,19 @@ def _pointed(target: Target, detail: Detail) -> str | None:
         return None
 
 
+def pointed_names() -> set[str]:
+    """The names every pointer says: what serves something now, or did until it was removed for room."""
+    pointers = os.path.join(folder(), "current")
+    names: set[str] = set()
+    for one in os.scandir(pointers) if os.path.isdir(pointers) else ():
+        try:
+            with open(one.path, encoding="ascii") as f:
+                names.add(f.read().strip())
+        except FileNotFoundError:  # replaced or dropped meanwhile: the others still count
+            continue
+    return names
+
+
 def _whole(name: str) -> bool:
     return all(os.path.isfile(path(name, f)) for f in FILES)
 

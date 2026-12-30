@@ -156,3 +156,15 @@ def test_what_was_removed_for_room_waits_to_be_looked_at_and_a_new_model_does_no
         assert ahead.sweep(engine_of(client)) == 8  # the four scenes, not the model
     assert viewed(client, walker)["scene"] == f"/api/v1/models/{walker}/scene.json"
     assert client.get(viewed(client, walker)["scene"]).status_code == 200
+
+
+def test_a_full_cache_still_prepares_a_new_or_changed_model(
+    client: TestClient, walker: int, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(cache, "cap", lambda: 1)
+    monkeypatch.setattr(cache, "RECENT_S", -60.0)
+    assert ahead.sweep(engine_of(client)) == 10  # never made: the model too
+    work(client)
+    assert ahead.sweep(engine_of(client)) == 8  # removed for room
+    monkeypatch.setattr(ahead, "MADE", ahead.MADE + 1)
+    assert ahead.sweep(engine_of(client)) == 10  # what it would be made from has changed

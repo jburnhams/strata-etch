@@ -1,7 +1,8 @@
 """The size of the drawn-files cache (`settings.cache_dir()`).
 
 Everything in it is made again when it is asked for. What can never be used again (a file made by an older version of
-its maker) or has gone unused for a month is removed. Room is kept for new things: past `ROOM` of the `cache_gb` setting,
+its maker) or has gone unused for a month is removed (prepared copies
+nothing points to go sooner, `ahead.tidy`). Room is kept for new things: past `ROOM` of the `cache_gb` setting,
 files go until it is under again, replaced prepared copies first and then whatever has gone longest unused, so that how
 long anything stays depends on how much else there is. A file's modification time says when it was last used (`used`; access times are off on most
 disks). Downloaded scans and material swatches are small, fixed sets and are neither counted nor removed."""
@@ -101,7 +102,10 @@ def trim() -> int:
     most = cap() * ROOM
     if total <= most:
         return total
-    used = _pointed_to()
+    # Imported here, as ahead.py itself uses this module.
+    from etch.solid import ahead
+
+    used = ahead.pointed_names()
 
     def order(entry: tuple[float, int, list[str]]) -> tuple[bool, float]:
         last, _, paths = entry
@@ -115,16 +119,3 @@ def trim() -> int:
             _remove(paths)
             total -= n
     return total
-
-
-def _pointed_to() -> set[str]:
-    """The names of the prepared files that serve something now (`solid/ahead.py`'s pointers)."""
-    names: set[str] = set()
-    folder = os.path.join(settings.cache_dir(), AHEAD, "current")
-    for one in os.scandir(folder) if os.path.isdir(folder) else ():
-        try:
-            with open(one.path, encoding="ascii") as f:
-                names.add(f.read().strip())
-        except FileNotFoundError:  # replaced or dropped meanwhile: the others still count
-            continue
-    return names
