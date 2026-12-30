@@ -77,6 +77,6 @@ def test_an_id_takes_a_level_of_detail(stocked: TestClient) -> None:
     for path in (f"/api/v1/concepts/{meta['concept_id']}", f"/api/v1/instances/{meta['id']}"):
         for file in ("model.glb", "still.png"):
             assert stocked.get(f"{path}/{file}", params={"detail": "full"}).status_code == 200
-            # The stock models are textured, so they have no lighter copy and say so.
-            assert stocked.get(f"{path}/{file}", params={"detail": "low"}).status_code == 400
+            # Textured non-skinned models now have lighter levels via meshoptimizer.
+            assert stocked.get(f"{path}/{file}", params={"detail": "low"}).status_code == 200
             assert stocked.get(f"{path}/{file}", params={"detail": "huge"}).status_code == 422

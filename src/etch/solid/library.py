@@ -316,7 +316,7 @@ def _levels(m: Model) -> list[LevelOut]:
     """The levels a model can be had at, made now if they never were. Not an error when its file is missing or a
     simplifier cannot help: the page is then about the model as it is."""
     try:
-        if not levels.plain(gltf.split_glb(_bytes(glb_path(m.sha256)))[0]):
+        if not levels.supported(gltf.split_glb(_bytes(glb_path(m.sha256)))[0]):
             return []
         out = [LevelOut(level="full", triangles=m.triangles, size_bytes=m.size_bytes)]
         for level in levels.LEVELS:
