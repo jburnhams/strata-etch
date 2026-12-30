@@ -23,7 +23,7 @@ from strata_python.model3d import slim
 from strata_python.model3d.textures import PROCEDURAL_MATERIALS, PBRMaps, apply_pbr_textures, generate_pbr
 from strata_python.oslib import file_lock
 
-from etch import scans, settings
+from etch import cache, scans, settings
 
 WORKER = Path(__file__).with_name("bake_worker.py")
 AHEAD = (128, 256, 512)
@@ -127,9 +127,9 @@ def bake(glb: bytes, recipes: Mapping[str, str], size: int) -> str:
     validated = {name: check_recipe(recipe) for name, recipe in sorted(recipes.items())}
     said = [f"{name}={recipe}" for name, recipe in validated.items()]
     digest = hashlib.sha256(glb + "\n".join(said).encode()).hexdigest()
-    path = os.path.join(settings.stills(), f"{digest}-baked{VERSION}-{size}.glb")
+    path = os.path.join(settings.cache_dir(), f"{digest}-baked{VERSION}-{size}.glb")
     if os.path.isfile(path):
-        return path
+        return cache.used(path)
 
     proc_items: list[tuple[str, str]] = []
     inf_said: list[str] = []
@@ -146,7 +146,7 @@ def bake(glb: bytes, recipes: Mapping[str, str], size: int) -> str:
     if inf_said and not python:
         raise ValueError("Textured materials need Infinigen: set ETCH_INFINIGEN_PYTHON to a Python that has it.")
 
-    os.makedirs(settings.stills(), exist_ok=True)
+    os.makedirs(settings.cache_dir(), exist_ok=True)
     # One bake of a thing at a time: a second request waits and then finds the file.
     with open(f"{path}.lock", "a+b") as lock, file_lock(lock):
         if not os.path.isfile(path):

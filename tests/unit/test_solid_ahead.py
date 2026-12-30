@@ -11,6 +11,7 @@ from sqlalchemy.engine import Engine
 from strata_python.db.web import database
 from strata_python.model3d.looks import light
 
+from etch import cache
 from etch.solid import ahead, looks
 
 
@@ -142,3 +143,16 @@ def test_a_newer_lightening_is_a_new_name_and_full_detail_is_not_offered(
     assert work(client) == 2
     assert viewed(client, walker)["data"] != old["data"]
     assert client.get(f"/api/v1/models/{walker}/scene.json?detail=full").status_code == 422
+
+
+def test_a_full_cache_is_trimmed_and_only_scenes_are_made_again(
+    client: TestClient, walker: int, monkeypatch: pytest.MonkeyPatch
+):
+    ahead.sweep(engine_of(client))
+    work(client)
+    monkeypatch.setattr(cache, "cap", lambda: 1)
+    monkeypatch.setattr(cache, "RECENT_S", -60.0)
+    monkeypatch.setattr(cache, "has_room", lambda _: False)
+    assert ahead.sweep(engine_of(client)) == 8  # the four scenes, not the model
+    assert viewed(client, walker)["scene"] == f"/api/v1/models/{walker}/scene.json"
+    assert client.get(viewed(client, walker)["scene"]).status_code == 200

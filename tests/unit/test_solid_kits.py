@@ -266,7 +266,7 @@ def test_a_thing_can_be_asked_for_by_its_number(shop: TestClient):
 def test_a_file_is_made_once_and_the_longest_unasked_go(shop: TestClient, monkeypatch: pytest.MonkeyPatch):
     url = GLB.format("cage")
     first = shop.get(url)
-    folder = Path(settings.stills()) / "kits"
+    folder = Path(settings.cache_dir()) / "kits"
     [kept] = folder.iterdir()
     os.utime(kept, (1, 1))
     again = shop.get(url)

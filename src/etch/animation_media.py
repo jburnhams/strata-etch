@@ -24,7 +24,7 @@ from strata_python.contracts import ApiModel
 from strata_python.model3d import sound
 from strata_python.svg.render import render_svg_to_png
 
-from etch import animation, settings
+from etch import animation, cache, settings
 from etch import sounds as library
 from etch.library import FONTS
 from etch.models import Asset, Sound
@@ -149,12 +149,13 @@ def video(db: Session, animation_id: int, fps: int = FPS) -> Path:
     asset = db.get_one(Asset, made.picture_id)
     take = _latest(db, asset.concept_id)
     key = json.dumps([drawing, made.model_dump(mode="json", exclude={"status"}), take and take.sha256, fps])
-    folder = Path(settings.stills())
+    folder = Path(settings.cache_dir())
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"animation-{hashlib.sha256(key.encode()).hexdigest()[:24]}.mp4"
     with _RENDERING:
         if not out.is_file():
             _render(out, drawing, made, library.path(db, take.id) if take else None, fps)
+        cache.used(str(out))
     return out
 
 

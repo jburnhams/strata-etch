@@ -2862,6 +2862,8 @@ export interface components {
             agent_url: string;
             /** Author Model */
             author_model: string;
+            /** Cache Gb */
+            cache_gb: string;
             /** Default Look */
             default_look: string;
             /** Judge Model */

@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-30 (The drawn files are held to a size)
+
+`~/.etch/stills`, now `~/.etch/cache`, had grown to 5 GB, as every model was made ready for the browser and nothing made on request was dropped.
+
+- **new** `src/etch/cache.py`: past the `cache_gb` setting (default 5) what has gone longest unused is removed, down to
+  nine tenths of it, and made again when asked for. Downloaded scans and material swatches are outside it.
+- `src/etch/solid/ahead.py`: models not yet made are prepared ahead only while the cache is under 80% of its size; scenes
+  and changed models are remade as before.
+
 ## 2026-12-30 (Buildings made to measure)
 
 **A town building can be asked for at an exact width, depth and wall height.** Market World's OpenUSD files refer to Etch's

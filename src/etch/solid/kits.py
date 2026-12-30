@@ -588,7 +588,7 @@ def _worked_out(ask: _Ask) -> dict[str, int | str]:
 
 
 def _kept(key: str, whole: Callable[[], bytes]) -> str:
-    folder = os.path.join(settings.stills(), "kits")
+    folder = os.path.join(settings.cache_dir(), "kits")
     path = os.path.join(folder, f"{key}.glb")
     try:
         os.utime(path)  # asked for again: it is not the next to go
