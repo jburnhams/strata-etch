@@ -10,10 +10,13 @@ from typing import Any
 import pytest
 import shapes
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from strata_python.model3d import gltf
 
-from etch import cli, db
-from etch.solid import abo
+from etch import cli, db, settings
+from etch.models import Model
+from etch.solid import abo, health, mend
+from tests.unit.test_solid_health import _box_glb  # pyright: ignore[reportPrivateUsage]
 
 
 def listing(item: str, kind: str, name: str, **more: Any) -> dict[str, Any]:
@@ -225,3 +228,56 @@ def test_a_dry_run_makes_no_database(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert cli.main(["models", "import-abo", "--data", str(tmp_path), "--dry-run"]) == 0
     assert not (tmp_path / "home" / "etch.db").exists()
     assert cli.main(["models", "import-abo", "--data", str(tmp_path), "--looked-at", "--dry-run"]) == 0
+
+
+def test_a_waiting_model_with_a_fault_is_mended_in_place(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    found = abo.chosen(abo.products(*dataset(tmp_path)))
+    bad = _box_glb(flip_normals=True)
+    with monkeypatch.context() as m:  # as it came in before models were mended
+        m.setattr(mend, "mended", lambda glb: glb)
+        with db.session() as s:
+            abo.load(s, found, lambda _path: bad)
+    [chair, shelf] = sorted(
+        client.get("/api/models", params={"status": "candidate"}).json()["items"], key=lambda x: x["id"]
+    )
+    assert client.post(f"/api/models/{shelf['id']}/decision", json={"action": "approve"}).status_code == 200
+    with db.session() as s:
+        left = abo.load(s, found, lambda _path: bad)
+        done = abo.load(s, found, lambda _path: bad, again=True)
+        after = abo.load(s, found, lambda _path: bad, again=True)
+    assert (left.replaced, left.already_there) == (0, 2)
+    assert (done.added, done.replaced, done.already_there, done.skipped) == (0, 1, 1, [])
+    assert (after.replaced, after.already_there) == (0, 2)
+    [now] = client.get("/api/models", params={"status": "candidate"}).json()["items"]
+    assert now["id"] != chair["id"]
+    stored = client.get(f"/api/models/{now['id']}/model.glb?detail=full").content
+    assert not mend.needed(stored)
+    assert client.get(f"/api/models/{now['id']}").json()["product"]["name"] == "Oak Chair"
+
+
+def test_a_waiting_model_whose_file_is_lost_is_fetched_again(client: TestClient, tmp_path: Path):
+    found = abo.chosen(abo.products(*dataset(tmp_path)), things=["chair"])
+    with db.session() as s:
+        abo.load(s, found, lambda _path: cube())
+        [sha] = s.scalars(select(Model.sha256))
+        file = Path(settings.model_files().path(sha, ".glb"))
+        file.unlink()
+        done = abo.load(s, found, lambda _path: cube(), again=True)
+    assert (done.replaced, done.already_there, done.skipped) == (0, 1, [])
+    assert file.is_file()
+
+
+def test_a_fault_that_cannot_be_mended_is_said(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    monkeypatch.setattr(health, "HEAVY_WARN", 5)  # a box needs its 12
+    found = abo.chosen(abo.products(*dataset(tmp_path)), things=["chair"])
+    with db.session() as s:
+        assert abo.load(s, found, lambda _path: cube()).still_faulty == ["B001"]
+    models, tar = dataset(tmp_path)
+    monkeypatch.setattr(abo, "metadata", lambda _folder: (models, tar))
+    monkeypatch.setattr(abo, "fetch", lambda: lambda _path: cube())
+    assert cli.main(["models", "import-abo", "--thing", "chair", "--mend", "--data", str(tmp_path)]) == 0
+    assert "still with a fault: B001" in capsys.readouterr().err

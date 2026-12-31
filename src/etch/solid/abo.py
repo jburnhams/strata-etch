@@ -4,7 +4,8 @@ full 3D model each, in metres, standing on Y=0 and facing +Z, with their shop li
 `etch models import-abo` fetches the two metadata files once, then each chosen product's GLB as it is (nothing is
 resized or simplified), files it in the pack `amazon-berkeley-objects` under the thing it is, and keeps all of its
 listings beside it (`model_products`). A product waits for a person unless `--approve` is given: thousands of newly
-approved chairs would change which chair every app is given. Run again it fetches only what it does not have."""
+approved chairs would change which chair every app is given. Run again it fetches only what it does not have.
+What `health.check` finds wrong with a model and `mend` can put right is put right on the way in."""
 
 import csv
 import gzip
@@ -27,7 +28,7 @@ from strata_python.oslib import file_lock
 
 from etch import __version__, settings
 from etch.models import Model, ModelProduct, Pack
-from etch.solid import importer
+from etch.solid import importer, mend
 from etch.solid.products import Product
 
 BASE = "https://amazon-berkeley-objects.s3.amazonaws.com"
@@ -154,6 +155,8 @@ def standing(sides: Sequence[float | None], model: Sequence[float]) -> list[floa
 
 class Imported(ApiModel):
     added: int
+    replaced: int = 0  # waiting models given a new file, for a fault or a lost one
+    still_faulty: list[str]  # fetched and mended as far as `mend` can, and a fault is left
     already_there: int
     skipped: list[str]
 
@@ -311,6 +314,23 @@ def held(db: Session) -> dict[str, list[int]]:
     return out
 
 
+def _faulty(db: Session) -> set[str]:
+    """The products waiting for a person whose file has a fault `mend` knows, or is lost. One a person has decided about
+    is left."""
+    rows = db.execute(
+        select(Model.source_ref, Model.sha256)
+        .join(Pack, Pack.id == Model.pack_id)
+        .where(Pack.slug == PACK, Model.status == "candidate")
+    )
+    files = settings.model_files()
+    found: set[str] = set()
+    for item_id, sha in rows:
+        file = Path(files.path(sha, ".glb"))
+        if not file.is_file() or mend.needed(file.read_bytes()):
+            found.add(item_id)
+    return found
+
+
 def _describe(db: Session, ids: Mapping[str, list[int]], found: Mapping[str, Product]) -> None:
     for item_id, models in ids.items():
         if p := found.get(item_id):
@@ -323,18 +343,27 @@ def _describe(db: Session, ids: Mapping[str, list[int]], found: Mapping[str, Pro
                 db.merge(ModelProduct(asset_id=model_id, source="abo", data=data))
 
 
-def load(db: Session, found: Sequence[Product], read: Callable[[str], bytes], *, approve: bool = False) -> Imported:
+def load(
+    db: Session,
+    found: Sequence[Product],
+    read: Callable[[str], bytes],
+    *,
+    approve: bool = False,
+    again: bool = False,
+) -> Imported:
     """File each product not already held, with its listings; a held one has its listings written again. One that cannot
-    be fetched or kept is skipped. One import runs at a time."""
+    be fetched or kept is skipped. With `again`, a waiting model that has a fault, or whose file is lost, is fetched
+    and mended, and takes the old one's place, still waiting. One import runs at a time."""
     home = Path(settings.SETTINGS.home())
     home.mkdir(parents=True, exist_ok=True)
     with open(Path(settings.SETTINGS.home()) / "abo-import.lock", "ab") as lock, file_lock(lock):
-        out = Imported(added=0, already_there=0, skipped=[])
+        out = Imported(added=0, still_faulty=[], already_there=0, skipped=[])
         by_id = {p.item_id: p for p in found}
         before = held(db)
         _describe(db, before, by_id)
         db.commit()
-        new = [p for p in found if p.item_id not in before]
+        faulty = _faulty(db) if again else set[str]()
+        new = [p for p in found if p.item_id not in before or p.item_id in faulty]
         out.already_there = len(found) - len(new)
         for start in range(0, len(new), BATCH):
             batch = {p.item_id: p for p in new[start : start + BATCH]}
@@ -360,10 +389,16 @@ def load(db: Session, found: Sequence[Product], read: Callable[[str], bytes], *,
             )
 
             def read_entry(file: str, paths: dict[str, Product] = batch) -> bytes:
-                return read(paths[file.removesuffix(".glb")].path)
+                item_id = file.removesuffix(".glb")
+                glb = mend.mended(read(paths[item_id].path))
+                if mend.needed(glb):  # lighter is still better than as it came, but nobody should think it is sound
+                    out.still_faulty.append(item_id)
+                return glb
 
             done = importer.load(db, PACK, manifest, read_entry, commit=False)
             out.added += done.added
+            out.replaced += done.replaced
+            out.already_there += done.already_there
             out.skipped += done.skipped
             _describe(db, held(db), batch)
             db.commit()
