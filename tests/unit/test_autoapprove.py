@@ -206,11 +206,17 @@ def test_scale_and_semantic_checks_gate_auto_approve(monkeypatch: pytest.MonkeyP
         assert autoapprove._model_passes(s, model, True) == ""
         monkeypatch.setattr(health, "check_scale", lambda *a, **kw: [])
 
-        # Cached semantic failure blocks even when semantic=False.
+        # Cached semantic findings (fail or warn) block even when semantic=False, matching semantic=True.
         monkeypatch.setattr(
             health,
             "cached_semantic",
             lambda *a, **kw: [health.Finding(check="wrong object", severity="fail", message="not a lamp")],
+        )
+        assert autoapprove._model_passes(s, model, True, semantic=False) == ""
+        monkeypatch.setattr(
+            health,
+            "cached_semantic",
+            lambda *a, **kw: [health.Finding(check="wrong orientation", severity="warn", message="sideways")],
         )
         assert autoapprove._model_passes(s, model, True, semantic=False) == ""
         monkeypatch.setattr(health, "cached_semantic", lambda *a, **kw: None)

@@ -144,9 +144,7 @@ def _model_passes(db: Session, model: Model, apply: bool, *, semantic: bool = Fa
                 return ""
             if sem_findings:
                 return ""
-        elif (cached := health.cached_semantic(model.sha256, said.name, variant)) is not None and any(
-            f.severity == "fail" for f in cached
-        ):
+        elif health.cached_semantic(model.sha256, said.name, variant):
             return ""
     if semantic and said is not None:
         return "first for its concept; passed geometry, render, medium-level, and semantic checks"
