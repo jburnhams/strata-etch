@@ -90,8 +90,8 @@ def _plain(name: str) -> str:
     return name.removesuffix(" material")
 
 
-def _known() -> dict[int, Material]:
-    return {m.concept_id: m for m in VOCABULARY.client.materials()}
+def _known(materials: Sequence[Material] | None = None) -> dict[int, Material]:
+    return {m.concept_id: m for m in (VOCABULARY.client.materials() if materials is None else materials)}
 
 
 def _backend_of(recipe: str | None) -> Backend:
@@ -133,6 +133,7 @@ def page(
     after: int | None = None,
     limit: int = 48,
     concepts: set[int] | None = None,
+    listed_materials: Sequence[Material] | None = None,
 ) -> Page[Offer]:
     """One cursor-paged slice of material looks matching `status`, optional `family`, and all words in `q`."""
     query = select(MaterialLook).where(MaterialLook.status == status).order_by(MaterialLook.id)
@@ -141,7 +142,7 @@ def page(
     if concepts is not None:
         query = query.where(MaterialLook.concept_id.in_(sorted(concepts)))
     rows = db.scalars(query).all()
-    known = _known() if rows else {}
+    known = _known(listed_materials) if rows else {}
     words = q.lower().split()
     fam = family.strip().lower()
     found: list[Offer] = []

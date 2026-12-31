@@ -76,6 +76,7 @@ from etch import cache as cached
 from etch.generators import canopy
 from etch.models import Model
 from etch.solid import ahead, export, importer, kits, library, looks, measured, shrink
+from etch.words import VOCABULARY
 
 # For a model asked for by its number: a browser keeps its copy and never asks again. The number always means the same
 # model. The file sent may still be made differently later (a lighter mesh, smaller textures, or one lost and made
@@ -543,8 +544,11 @@ def add_models(app: FastAPI) -> None:
         node: str | None = None,
         fold: Annotated[int, Query(ge=0)] = 0,
     ) -> Page[materials.Offer]:
-        at = None if node is None else browse.concepts_at(s, node, fold, status, None, "materials")
-        return materials.page(s, q, family, status, after, limit, at)
+        if node is None:
+            return materials.page(s, q, family, status, after, limit)
+        known = VOCABULARY.client.materials()  # once, for the families and for the names
+        at = browse.concepts_at(s, node, fold, status, None, "materials", known)
+        return materials.page(s, q, family, status, after, limit, at, known)
 
     @app.get("/api/materials/facets")
     def get_material_facets(s: DbSession) -> materials.MaterialFacets:

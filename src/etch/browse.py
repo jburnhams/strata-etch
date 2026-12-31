@@ -5,12 +5,13 @@ offered, and its assets are shown with its parent's."""
 
 import time
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from typing import Literal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.assets.store import STATUSES
-from strata_python.clients.taxonomy import CategoryBook, CategoryNode, TaxonomyClient
+from strata_python.clients.taxonomy import CategoryBook, CategoryNode, Material, TaxonomyClient
 from strata_python.contracts import ApiModel
 
 from etch.models import Concept, Look, MaterialLook, Model, Picture, Sound
@@ -63,13 +64,16 @@ def _held(db: Session, kind: Kind, status: str | None, look: str | None) -> dict
     """Each concept's asset ids, of those asked for: Etch's concept ids, but strata-taxonomy's for materials, as their
     looks are filed. Pictures are of any status unless asked; the rest are the approved ones, as their own screens have
     them. A look is only a picture's."""
-    if status is not None and status not in STATUSES:
+    every = kind == "sounds" and status == ""  # as the sounds' own list takes it
+    if status is not None and not every and status not in STATUSES:
         raise ValueError(f"The status must be one of {', '.join(STATUSES)}; not {status!r}.")
     wanted = status or "approved"
     if kind == "models":
         stmt = select(Model.concept_id, Model.id).where(Model.status == wanted).order_by(Model.id)
     elif kind == "sounds":
-        stmt = select(Sound.concept_id, Sound.id).where(Sound.status == wanted).order_by(Sound.id)
+        stmt = select(Sound.concept_id, Sound.id).order_by(Sound.id)
+        if not every:
+            stmt = stmt.where(Sound.status == wanted)
     elif kind == "materials":
         stmt = select(MaterialLook.concept_id, MaterialLook.id).where(MaterialLook.status == wanted)
         stmt = stmt.order_by(MaterialLook.id)
@@ -92,19 +96,26 @@ def _placed(db: Session, concepts: list[int]) -> tuple[dict[str, CategoryNode], 
     return {n.key: n for n in book.nodes}, {c.id: book.concepts.get(c.said.id, "") for c in rows}
 
 
-def _families() -> tuple[dict[str, CategoryNode], dict[int, str]]:
+def _families(materials: Sequence[Material] | None) -> tuple[dict[str, CategoryNode], dict[int, str]]:
     """The materials' tree, one node a family. A concept that is no longer a material is left out."""
-    of = {m.concept_id: m.family for m in VOCABULARY.client.materials()}
+    of = {m.concept_id: m.family for m in (VOCABULARY.client.materials() if materials is None else materials)}
     return {f: CategoryNode(f, f.capitalize()) for f in set(of.values()) if f}, of
 
 
 class _Tree:
     """The assets asked for, filed: `under` each node, the concepts in it and below."""
 
-    def __init__(self, db: Session, kind: Kind, status: str | None, look: str | None) -> None:
+    def __init__(
+        self,
+        db: Session,
+        kind: Kind,
+        status: str | None,
+        look: str | None,
+        materials: Sequence[Material] | None = None,
+    ) -> None:
         self.held = _held(db, kind, status, look)
         if kind == "materials":
-            self.nodes, node_of = _families()
+            self.nodes, node_of = _families(materials)
             self.held = {c: assets for c, assets in self.held.items() if c in node_of}
         else:
             self.nodes, node_of = _placed(db, list(self.held))
@@ -170,10 +181,16 @@ def view(
 
 
 def concepts_at(
-    db: Session, node: str, fold: int, status: str | None, look: str | None, kind: Kind = "pictures"
+    db: Session,
+    node: str,
+    fold: int,
+    status: str | None,
+    look: str | None,
+    kind: Kind = "pictures",
+    materials: Sequence[Material] | None = None,
 ) -> set[int]:
     """The concepts whose assets are shown at `node` itself; `fold` 0 takes everything under it. Ids as `_held` has
     them."""
-    tree = _Tree(db, kind, status, look)
+    tree = _Tree(db, kind, status, look, materials)
     tree.check(node)
     return tree.own(node, fold) if fold else tree.under[node]

@@ -44,11 +44,14 @@ export function BrowseScreen() {
   const kind: Kind = Object.hasOwn(kinds, show) ? (show as Kind) : 'pictures'
   const { one, label, image } = kinds[kind]
   const view = useLoad({
-    queryKey: ['browse', kind, node, fold],
+    // Under the kind's own key, so approving one reads these counts again with its lists.
+    queryKey: [kinds[kind].label.toLowerCase(), 'browse-tree', node, fold],
     queryFn: () => api.get('/api/browse', { query: { kind, node, fold } }),
   })
   const to = (key: string, show: Kind = kind) =>
     `/browse?${new URLSearchParams({ ...(show !== 'pictures' && { show }), node: key, fold: String(fold) }).toString()}`
+  // Materials have a tree of their own (families), so a place in one tree means nothing in the other.
+  const across = (show: Kind) => to((show === 'materials') === (kind === 'materials') ? node : '', show)
   const data = view.status === 'ready' ? view.data : undefined
   const here = data?.trail.at(-1)?.label ?? 'Everything'
 
@@ -82,7 +85,7 @@ export function BrowseScreen() {
         {(Object.keys(kinds) as Kind[]).map(k => (
           <Link
             key={k}
-            to={to(node, k)}
+            to={across(k)}
             aria-current={k === kind ? 'page' : undefined}
             className={k === kind ? 'font-semibold underline' : ''}
           >
@@ -174,7 +177,7 @@ export function BrowseScreen() {
           empty={empty}
         />
       ) : (
-        <SoundsHere node={node} fold={fold} query={query} empty={empty} />
+        <SoundsHere node={node} fold={fold} query={(chosen, cursor) => ({ ...query(chosen, cursor), status: 'approved' })} empty={empty} />
       )}
     </>
   )
@@ -193,7 +196,7 @@ function SoundsHere({
   query: (
     chosen: Record<string, string>,
     cursor: string | undefined,
-  ) => { node: string; fold: number; q: string; after: number | null; limit: number }
+  ) => { node: string; fold: number; q: string; after: number | null; limit: number; status: string }
   empty: React.ReactElement
 }) {
   const [q, setQ] = useSearchParam<string>('q', { default: '' })

@@ -154,3 +154,4 @@ def test_sounds_are_filed_in_the_same_tree_as_pictures(client: TestClient, sampl
     assert [(b["key"], b["count"], b["previews"]) for b in top["branches"]] == [("animals", 1, [])]
     assert len(client.get("/api/sounds?node=animals&fold=0").json()["items"]) == 1
     assert client.get("/api/sounds?node=&fold=1").json()["items"] == []
+    assert len(client.get("/api/sounds?status=&node=animals").json()["items"]) == 1

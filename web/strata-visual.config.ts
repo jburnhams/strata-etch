@@ -46,7 +46,7 @@ export default defineVisualConfig({
           top: [],
           inside: { path: '/browse?node=living' },
           models: { path: '/browse?show=models&node=living' },
-          materials: { path: '/browse?show=materials&node=living' },
+          materials: { path: '/browse?show=materials&node=wood' },
           sounds: { path: '/browse?show=sounds&node=living' },
         },
       },
