@@ -224,6 +224,11 @@ SKINS: dict[str, Skin] = {
     "sky": Skin("#8cc3cf", 0.6),
     "brickwork": Skin("#d8694a", 0.65),
     "slate": Skin("#3f5066", 0.6),
+    # The old works' machines, stood along the warehouse wall.
+    "works green": Skin("#4f6b52", 0.55, 0.15, "plastic", size=128, more=PAINT, often=3),
+    "works yellow": Skin("#c79a2c", 0.55, 0.1, "plastic", size=128, more=PAINT, often=3),
+    "works iron": Skin("#3d4044", 0.6, 0.6, "brushed_metal", size=128),
+    "rust": Skin("#8a4b2d", 0.85, 0.2, "concrete", size=128),
 }
 
 
@@ -1195,6 +1200,97 @@ def _tag(stop: str) -> Callable[[Model], None]:
 # ---- what the loader uses --------------------------------------------------------------------------------------------
 
 
+# ---- the old works ---------------------------------------------------------------------------------------------------
+# Each stands on the floor at its own 0, with its back to +X, where the wall is, and reaches toward -X into the room.
+
+
+def _jib_crane(m: Model) -> None:
+    """A workshop jib crane: a post by the wall, an arm 2.2 m out at 3 m, a trolley, a chain and a hook."""
+    m.box("works iron", (-0.3, 0.0, -0.3), (0.3, 0.08, 0.3), 0.01)
+    m.mesh("works yellow").add_cylinder((0, 1.65, 0), 0.13, 0.13, 3.2, segments=16)
+    m.box("works yellow", (-2.25, 3.0, -0.07), (0.15, 3.2, 0.07), 0.02)
+    m.mesh("works yellow").add_tube([(-0.05, 2.1, 0.0), (-1.3, 3.0, 0.0)], 0.05, segments=8)
+    m.box("works iron", (-1.85, 2.84, -0.11), (-1.55, 3.0, 0.11), 0.02)
+    for link in range(18):
+        y = 2.8 - link * 0.085
+        across = (0.028, 0.0, 0.0) if link % 2 else (0.0, 0.0, 0.028)
+        ring = [(-1.7, y, 0.0), (-1.7 + across[0], y - 0.05, across[2]), (-1.7, y - 0.1, 0.0)]
+        ring += [(-1.7 - across[0], y - 0.05, -across[2]), (-1.7, y, 0.0)]
+        m.mesh("works iron").add_tube(ring, 0.009, segments=6)
+    m.box("rust", (-1.79, 1.14, -0.07), (-1.61, 1.3, 0.07), 0.02)
+    hook = [(-1.7, 1.14, 0.0), (-1.7, 1.02, 0.0), (-1.62, 0.95, 0.0), (-1.66, 0.86, 0.0), (-1.77, 0.9, 0.0)]
+    m.mesh("works iron").add_tube([*hook, (-1.79, 0.97, 0.0)], 0.025, segments=8)
+
+
+def _lathe(m: Model) -> None:
+    """An engine lathe 2.1 m long, along Z: two cast legs, the bed, headstock, chuck, tool post and tailstock."""
+    for z in (-0.85, 0.85):
+        m.box("works green", (-0.3, 0.0, z - 0.17), (0.3, 0.72, z + 0.17), 0.05)
+    m.box("works iron", (-0.2, 0.72, -1.05), (0.2, 0.86, 1.05), 0.02)
+    m.box("works green", (-0.27, 0.86, -1.05), (0.27, 1.32, -0.55), 0.08)
+    m.mesh("works iron").add_cylinder((0, 1.1, -0.48), 0.18, 0.18, 0.14, segments=24, axis="z")
+    m.mesh("rust").add_cylinder((0, 1.1, 0.05), 0.055, 0.055, 0.95, segments=14, axis="z")
+    m.box("works iron", (-0.3, 0.86, -0.02), (0.08, 0.98, 0.3), 0.02)
+    m.box("works green", (-0.14, 0.98, 0.05), (0.04, 1.12, 0.23), 0.02)
+    m.box("works green", (-0.17, 0.86, 0.55), (0.17, 1.2, 0.95), 0.06)
+    for x, y, z, r in ((-0.33, 0.72, 0.15, 0.11), (-0.06, 1.1, 1.04, 0.13), (-0.3, 1.1, -0.8, 0.09)):
+        axis = "z" if z > 1 else "x"
+        m.mesh("works iron").add_cylinder((x, y, z), r, r, 0.035, segments=20, axis=axis)
+    m.mesh("rust").add_cylinder((-0.23, 0.6, 0.0), 0.02, 0.02, 1.7, segments=8, axis="z")
+
+
+def _pillar_drill(m: Model) -> None:
+    """A pillar drill 2.1 m tall: foot, column, table with its crank, motor, belt cover and spindle."""
+    m.box("works iron", (-0.42, 0.0, -0.3), (0.28, 0.12, 0.3), 0.03)
+    m.mesh("works iron").add_cylinder((0.08, 1.02, 0), 0.075, 0.075, 1.8, segments=16)
+    m.mesh("works iron").add_cylinder((-0.24, 0.95, 0), 0.26, 0.26, 0.07, segments=28)
+    m.box("works green", (-0.24, 0.86, -0.08), (0.18, 0.93, 0.08), 0.02)
+    m.box("works green", (-0.45, 1.66, -0.17), (0.3, 2.08, 0.17), 0.09)
+    m.mesh("works green").add_cylinder((0.34, 1.84, 0), 0.15, 0.15, 0.3, segments=20)
+    m.mesh("rust").add_cylinder((-0.3, 1.52, 0), 0.06, 0.06, 0.3, segments=14)
+    m.mesh("works iron").add_cylinder((-0.3, 1.27, 0), 0.014, 0.014, 0.24, segments=8)
+    for turn in (0.0, 2.1, 4.2):
+        end = (-0.22, 1.78 + 0.22 * math.cos(turn), 0.19 + 0.12 * math.sin(turn))
+        m.mesh("works iron").add_tube([(-0.22, 1.78, 0.19), end], 0.012, segments=6)
+        m.mesh("rust").add_capsule(end, (end[0], end[1], end[2] + 0.03), 0.028, segments=8, rings=3)
+
+
+def _boiler(m: Model) -> None:
+    """A riveted upright boiler with a fire door, a gauge and a flue that goes up and into the wall."""
+    m.box("works iron", (-0.6, 0.0, -0.6), (0.6, 0.14, 0.6), 0.03)
+    dome = [(0.0, 0.14), (0.52, 0.14), (0.52, 1.75), (0.47, 1.9), (0.3, 2.02), (0.0, 2.08)]
+    m.mesh("rust").add_lathe(dome, segments=32)
+    for y in (0.3, 1.0, 1.7):
+        band = [(0.52, y - 0.04), (0.545, y - 0.04), (0.545, y + 0.04), (0.52, y + 0.04)]
+        m.mesh("works iron").add_lathe(band, segments=32)
+        for k in range(20):
+            a = math.tau * k / 20
+            at = (0.545 * math.cos(a), y, 0.545 * math.sin(a))
+            m.mesh("works iron").add_capsule(at, (at[0] * 1.02, y, at[2] * 1.02), 0.018, segments=6, rings=2)
+    m.box("works iron", (-0.6, 0.45, -0.2), (-0.48, 0.82, 0.2), 0.04)
+    m.mesh("brass").add_cylinder((-0.55, 1.35, 0.14), 0.11, 0.11, 0.06, segments=20, axis="x")
+    m.mesh("headlight").add_cylinder((-0.585, 1.35, 0.14), 0.085, 0.085, 0.012, segments=20, axis="x")
+    m.mesh("brass").add_tube([(-0.5, 0.9, -0.3), (-0.62, 0.9, -0.3), (-0.62, 1.6, -0.3), (-0.42, 1.6, -0.3)], 0.03)
+    m.mesh("works iron").add_tube([(0.0, 2.0, 0.0), (0.0, 2.75, 0.0), (0.12, 2.95, 0.0), (0.75, 2.95, 0.0)], 0.13)
+
+
+def _gears(m: Model) -> None:
+    """Old cogs taken off something big: two lying in a stack and one leaning, with their teeth."""
+    for at, radius, lean in (
+        ((0.0, 0.07, 0.0), 0.46, False),
+        ((0.05, 0.2, 0.06), 0.3, False),
+        ((0.3, 0.36, -0.55), 0.34, True),
+    ):
+        axis = "x" if lean else "y"
+        m.mesh("rust").add_cylinder(at, radius, radius, 0.1, segments=28, axis=axis)
+        m.mesh("works iron").add_cylinder(at, radius * 0.24, radius * 0.24, 0.16, segments=14, axis=axis)
+        for k in range(14):
+            a = math.tau * k / 14
+            u, w = (radius + 0.025) * math.cos(a), (radius + 0.025) * math.sin(a)
+            x, y, z = (at[0], at[1] + u, at[2] + w) if lean else (at[0] + u, at[1], at[2] + w)
+            m.box("rust", (x - 0.045, y - 0.045, z - 0.045), (x + 0.045, y + 0.045, z + 0.045), 0.01)
+
+
 def _trolley(m: Model) -> None:
     """A removal man's flat trolley, 0.92 by 0.64: carpet on its bed, a push bar at its -X end."""
     m.box("wood", (-0.46, 0.17, -0.32), (0.46, 0.215, 0.32), 0.01)
@@ -1277,6 +1373,11 @@ MODELS: dict[str, tuple[Maker, str, str]] = {
     "dispatch-button": (_dispatch, "tool device", "depot animated"),
     **{f"sign-{s}": (_sign(s), "tool device", f"depot sign {s}") for s in STOPS},
     **{f"tag-{s}": (_tag(s), "tool device", f"depot sign {s}") for s in STOPS},
+    "works-crane": (_jib_crane, "building", "depot"),
+    "works-lathe": (_lathe, "building", "depot"),
+    "works-drill": (_pillar_drill, "building", "depot"),
+    "works-boiler": (_boiler, "building", "depot"),
+    "works-gears": (_gears, "building", "depot"),
     "depot-trolley": (_trolley, "tool device", "depot animated"),
     "depot-hoist": (_hoist, "tool device", "depot animated"),
 }
@@ -1306,6 +1407,9 @@ PAINTED: dict[str, tuple[str, ...]] = {
     "wood": ("wood",),
     "apron": ("concrete",),
     "yard": ("asphalt",),
+    "machine": ("works green",),
+    "jib": ("works yellow",),
+    "rust": ("rust",),
 }
 
 
