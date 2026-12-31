@@ -1,6 +1,6 @@
 import base64
 import io
-import time
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -9,6 +9,7 @@ from PIL import Image
 from shapes import a_walker
 from strata_python.db.web import database
 from strata_python.model3d.looks import draw
+from strata_python.tasks.ticker import Ticker
 
 from etch.server import app as server_app
 from etch.solid import ahead, looks
@@ -246,17 +247,19 @@ def test_each_kind_has_a_worker_while_the_app_serves(db_env: str, monkeypatch: p
 
 
 def test_a_sweep_that_finds_nothing_still_waits_for_the_next(db_env: str, monkeypatch: pytest.MonkeyPatch):
-    swept: list[int] = []
+    given: dict[str, Callable[[], object]] = {}
 
-    def nothing_to_make(_engine: Any) -> int:
-        swept.append(0)
-        return 0
+    class Held(Ticker):
+        def start(self) -> "Held":  # keep what it would run, and run nothing on a thread
+            given[self.name] = self.fn
+            return self
 
-    monkeypatch.setattr(ahead, "sweep", nothing_to_make)
+    monkeypatch.setattr(server_app, "Ticker", Held)
+    monkeypatch.setattr(ahead, "sweep", lambda _engine: 0)
     monkeypatch.setattr(looks, "workers", lambda _engine: [])
     with TestClient(server_app.run_renders(server_app.create_app())):
-        time.sleep(0.5)
-    assert len(swept) == 1
+        pass
+    assert given["prepare"]() is None  # a returned 0 would be read as "run again now"
 
 
 def test_the_jobs_route_says_what_is_being_drawn(client: TestClient, walker: int):
