@@ -688,8 +688,12 @@ def run_renders(app: FastAPI) -> FastAPI:
         async with inner(a) as state:
             engine = database(app).engine()
             running = [w.start() for w in [*looks.workers(engine), ahead.worker(engine)]]
+
             # What viewers read is made ahead: at start, then whatever was added or changed since.
-            sweeper = Ticker(ahead.SWEEP_S, lambda: ahead.sweep(engine), name="prepare", immediately=True)
+            def prepare() -> None:  # a Ticker takes a returned number as its next wait, and `sweep` returns a count
+                ahead.sweep(engine)
+
+            sweeper = Ticker(ahead.SWEEP_S, prepare, name="prepare", immediately=True)
             try:
                 with sweeper:
                     yield state
