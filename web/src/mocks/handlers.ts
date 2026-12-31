@@ -33,9 +33,9 @@ import {
   systemNearlyFull as nearlyFull,
   systemStatus,
 } from './fixtures'
-import { materialHandlers, resetMaterialMock } from './materials/handlers'
+import { materialHandlers, materialMock, resetMaterialMock } from './materials/handlers'
 import { modelHandlers, modelMock, resetModelMock } from './models/handlers'
-import { resetSoundMock, soundHandlers } from './sounds/handlers'
+import { resetSoundMock, soundHandlers, soundMock } from './sounds/handlers'
 import { lookHandlers, resetLookMock } from './looks'
 
 /** What the mock server holds. Writes change it, so a test can approve a picture and see it listed. */
@@ -318,7 +318,16 @@ export const handlers = [
   http.get(at(paths.browse), ({ request }) => {
     const query = new URL(request.url).searchParams
     // The models' tree counts the models the grid under it can list: the approved ones.
-    const list = query.get('kind') === 'models' ? modelMock.models.filter(m => m.status === 'approved') : mock.pictures
+    const approved = <T extends { status: string }>(all: T[]) => all.filter(a => a.status === 'approved')
+    const kind = query.get('kind')
+    const list =
+      kind === 'models'
+        ? approved(modelMock.models)
+        : kind === 'materials'
+          ? approved(materialMock.items)
+          : kind === 'sounds'
+            ? approved(soundMock.sounds)
+            : mock.pictures
     return HttpResponse.json(browseOf(query, list))
   }),
   http.get(at(paths.reviewKinds), () =>

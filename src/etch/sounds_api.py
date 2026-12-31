@@ -35,7 +35,7 @@ from pydantic import BaseModel
 from strata_python.contracts import Page
 from strata_python.db.web import DbSession
 
-from etch import sounds, verdicts, words
+from etch import browse, sounds, verdicts, words
 
 WAV = "audio/wav"
 FOREVER = "public, max-age=31536000, immutable"
@@ -124,7 +124,10 @@ def add_sounds(app: FastAPI) -> None:
         asset_id: int | None = None,
         after: int | None = None,
         limit: Annotated[int, Query(ge=1, le=200)] = 60,
+        node: str | None = None,
+        fold: Annotated[int, Query(ge=0)] = 0,
     ) -> Page[sounds.SoundSummary]:
+        at = None if node is None else browse.concepts_at(s, node, fold, status, None, "sounds")
         return sounds.page(
             s,
             q,
@@ -135,6 +138,7 @@ def add_sounds(app: FastAPI) -> None:
             asset_id=asset_id,
             after=after,
             limit=limit,
+            concepts=at,
         )
 
     @app.post("/api/sounds")

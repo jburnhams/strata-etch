@@ -540,8 +540,11 @@ def add_models(app: FastAPI) -> None:
         status: materials.Status = "approved",
         after: int | None = None,
         limit: Annotated[int, Query(ge=1, le=200)] = 48,
+        node: str | None = None,
+        fold: Annotated[int, Query(ge=0)] = 0,
     ) -> Page[materials.Offer]:
-        return materials.page(s, q, family, status, after, limit)
+        at = None if node is None else browse.concepts_at(s, node, fold, status, None, "materials")
+        return materials.page(s, q, family, status, after, limit, at)
 
     @app.get("/api/materials/facets")
     def get_material_facets(s: DbSession) -> materials.MaterialFacets:

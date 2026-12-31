@@ -42,7 +42,13 @@ export default defineVisualConfig({
       {
         name: 'browse',
         path: '/browse',
-        states: { top: [], inside: { path: '/browse?node=living' }, models: { path: '/browse?show=models&node=living' } },
+        states: {
+          top: [],
+          inside: { path: '/browse?node=living' },
+          models: { path: '/browse?show=models&node=living' },
+          materials: { path: '/browse?show=materials&node=living' },
+          sounds: { path: '/browse?show=sounds&node=living' },
+        },
       },
       { name: 'picture', path: '/pictures/1' },
       { name: 'picture-waiting', path: '/pictures/5' },

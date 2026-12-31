@@ -132,11 +132,14 @@ def page(
     status: Status = "approved",
     after: int | None = None,
     limit: int = 48,
+    concepts: set[int] | None = None,
 ) -> Page[Offer]:
     """One cursor-paged slice of material looks matching `status`, optional `family`, and all words in `q`."""
     query = select(MaterialLook).where(MaterialLook.status == status).order_by(MaterialLook.id)
     if after is not None:
         query = query.where(MaterialLook.id > after)
+    if concepts is not None:
+        query = query.where(MaterialLook.concept_id.in_(sorted(concepts)))
     rows = db.scalars(query).all()
     known = _known() if rows else {}
     words = q.lower().split()

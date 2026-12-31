@@ -1,6 +1,7 @@
 """The library as a tree: strata-taxonomy says which node each concept is in (`GET /api/v1/categories`), and here the
-pictures, or the 3D models, are counted into it. A node with fewer of them than `fold` is not worth a step of its own:
-it is not offered, and its assets are shown with its parent's."""
+pictures, the 3D models or the sounds are counted into it. Materials are nearly all one node of that tree, so theirs is
+strata-taxonomy's families (wood, stone). A node with fewer assets than `fold` is not worth a step of its own: it is not
+offered, and its assets are shown with its parent's."""
 
 import time
 from collections import Counter, defaultdict
@@ -9,16 +10,16 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.assets.store import STATUSES
-from strata_python.clients.taxonomy import CategoryBook, TaxonomyClient
+from strata_python.clients.taxonomy import CategoryBook, CategoryNode, TaxonomyClient
 from strata_python.contracts import ApiModel
 
-from etch.models import Concept, Look, Model, Picture
+from etch.models import Concept, Look, MaterialLook, Model, Picture, Sound
 from etch.words import VOCABULARY
 
 FOLD = 24
 KEEP_S = 60.0  # the tree and who is where change hourly at most
 PREVIEWS = 4
-Kind = Literal["pictures", "models"]
+Kind = Literal["pictures", "models", "materials", "sounds"]
 
 _read: tuple[TaxonomyClient, float, CategoryBook] | None = None
 
@@ -32,7 +33,7 @@ class Branch(ApiModel):
     key: str
     label: str
     count: int
-    previews: list[int]  # picture ids, or model ids
+    previews: list[int]  # picture, model or material ids; sounds have nothing to show
 
 
 class BrowseView(ApiModel):
@@ -59,12 +60,19 @@ def forget() -> None:
 
 
 def _held(db: Session, kind: Kind, status: str | None, look: str | None) -> dict[int, list[int]]:
-    """Each Etch concept's picture or model ids, of those asked for. Models are the approved ones unless asked, as the
-    Models screen has them; a look is only a picture's."""
+    """Each concept's asset ids, of those asked for: Etch's concept ids, but strata-taxonomy's for materials, as their
+    looks are filed. Pictures are of any status unless asked; the rest are the approved ones, as their own screens have
+    them. A look is only a picture's."""
     if status is not None and status not in STATUSES:
         raise ValueError(f"The status must be one of {', '.join(STATUSES)}; not {status!r}.")
+    wanted = status or "approved"
     if kind == "models":
-        stmt = select(Model.concept_id, Model.id).where(Model.status == (status or "approved")).order_by(Model.id)
+        stmt = select(Model.concept_id, Model.id).where(Model.status == wanted).order_by(Model.id)
+    elif kind == "sounds":
+        stmt = select(Sound.concept_id, Sound.id).where(Sound.status == wanted).order_by(Sound.id)
+    elif kind == "materials":
+        stmt = select(MaterialLook.concept_id, MaterialLook.id).where(MaterialLook.status == wanted)
+        stmt = stmt.order_by(MaterialLook.id)
     else:
         stmt = select(Picture.concept_id, Picture.id).order_by(Picture.id)
         if status is not None:
@@ -77,22 +85,38 @@ def _held(db: Session, kind: Kind, status: str | None, look: str | None) -> dict
     return held
 
 
+def _placed(db: Session, concepts: list[int]) -> tuple[dict[str, CategoryNode], dict[int, str]]:
+    """The tree, and the node of each of Etch's concepts that has one."""
+    book = _categories()
+    rows = db.scalars(select(Concept).where(Concept.id.in_(concepts)))
+    return {n.key: n for n in book.nodes}, {c.id: book.concepts.get(c.said.id, "") for c in rows}
+
+
+def _families() -> tuple[dict[str, CategoryNode], dict[int, str]]:
+    """The materials' tree, one node a family. A concept that is no longer a material is left out."""
+    of = {m.concept_id: m.family for m in VOCABULARY.client.materials()}
+    return {f: CategoryNode(f, f.capitalize()) for f in set(of.values()) if f}, of
+
+
 class _Tree:
     """The assets asked for, filed: `under` each node, the concepts in it and below."""
 
     def __init__(self, db: Session, kind: Kind, status: str | None, look: str | None) -> None:
-        book = _categories()
-        self.nodes = {n.key: n for n in book.nodes}
         self.held = _held(db, kind, status, look)
+        if kind == "materials":
+            self.nodes, node_of = _families()
+            self.held = {c: assets for c, assets in self.held.items() if c in node_of}
+        else:
+            self.nodes, node_of = _placed(db, list(self.held))
         self.under: defaultdict[str, set[int]] = defaultdict(set)
         self.count: Counter[str] = Counter()
-        for c in db.scalars(select(Concept).where(Concept.id.in_(list(self.held)))):
-            key = book.concepts.get(c.said.id, "")
+        for concept, assets in self.held.items():
+            key = node_of.get(concept, "")
             if key not in self.nodes:
                 key = ""  # not placed yet, or in a node the tree no longer has: shown at the top
             while True:
-                self.under[key].add(c.id)
-                self.count[key] += len(self.held[c.id])
+                self.under[key].add(concept)
+                self.count[key] += len(assets)
                 if not key:
                     break
                 key = self.nodes[key].parent
@@ -129,9 +153,9 @@ def view(
             key=k,
             label=tree.nodes[k].label,
             count=tree.count[k],
-            previews=[
-                tree.held[c][-1] for c in sorted(tree.under[k], key=lambda c: (-len(tree.held[c]), c))[:PREVIEWS]
-            ],
+            previews=[]
+            if kind == "sounds"
+            else [tree.held[c][-1] for c in sorted(tree.under[k], key=lambda c: (-len(tree.held[c]), c))[:PREVIEWS]],
         )
         for k in tree.branches(node, fold)
     ]
@@ -148,7 +172,8 @@ def view(
 def concepts_at(
     db: Session, node: str, fold: int, status: str | None, look: str | None, kind: Kind = "pictures"
 ) -> set[int]:
-    """The concepts whose assets are shown at `node` itself; `fold` 0 takes everything under it."""
+    """The concepts whose assets are shown at `node` itself; `fold` 0 takes everything under it. Ids as `_held` has
+    them."""
     tree = _Tree(db, kind, status, look)
     tree.check(node)
     return tree.own(node, fold) if fold else tree.under[node]
