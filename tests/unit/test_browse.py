@@ -106,3 +106,22 @@ def test_models_are_filed_in_the_same_tree(library_db: Session, taxonomy: Memory
     assert len(model_page(library_db, concepts=at).items) == seen.total > 0
     assert model_page(library_db, concepts=set()).items == []
     assert browse.view(library_db, kind="models", status="rejected").total == 0
+
+
+def test_the_models_routes_answer_and_leave_a_branch_out_of_its_parents_list(
+    stocked: TestClient, taxonomy: MemoryTaxonomy
+):
+    with db.session() as s:
+        said = {c.name: c.said.id for c in s.scalars(select(Concept))}
+    taxonomy.category_nodes = NODES
+    taxonomy.category_of = {said["carrot"]: "mammals"}
+    browse.forget()
+
+    def listed(query: str) -> list[int]:
+        return [m["id"] for m in stocked.get(f"/api/models?{query}").json()["items"]]
+
+    top = stocked.get("/api/browse?kind=models&fold=1").json()
+    assert [(b["key"], b["count"], b["previews"]) for b in top["branches"]] == [("animals", 2, [2])]
+    assert listed("node=&fold=1") == [3, 4]
+    assert listed("node=animals&fold=0") == [1, 2]
+    assert listed("node=animals&fold=1") == []

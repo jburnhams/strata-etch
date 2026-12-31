@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { http, HttpResponse } from 'msw'
 import { picturesLong } from '../../src/mocks/handlers'
+import { modelMock } from '../../src/mocks/models/handlers'
 import { openApp, screen, waitFor, within } from '../utils/render'
 import { server } from '../utils/server'
 
@@ -33,7 +34,10 @@ describe('Browse', () => {
     await user.click(within(screen.getByRole('navigation', { name: 'What to browse' })).getByRole('link', { name: '3D models' }))
     await waitFor(() => expect(router.state.location.search).toBe('?show=models&node=living&fold=24'))
     const grid = await screen.findByRole('list', { name: 'Models' })
-    expect(within(grid).getAllByRole('link')[0]).toHaveAttribute('href', expect.stringMatching(/^\/models\//))
+    const found = within(grid).getAllByRole('link')
+    expect(found[0]).toHaveAttribute('href', expect.stringMatching(/^\/models\//))
+    const approved = modelMock.models.filter(m => m.status === 'approved').length
+    expect(screen.getByText(`${approved} models here.`)).toBeInTheDocument()
   })
 
   it('says when the categories cannot be read', async () => {

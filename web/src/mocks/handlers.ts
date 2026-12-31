@@ -34,7 +34,7 @@ import {
   systemStatus,
 } from './fixtures'
 import { materialHandlers, resetMaterialMock } from './materials/handlers'
-import { modelHandlers, resetModelMock } from './models/handlers'
+import { modelHandlers, modelMock, resetModelMock } from './models/handlers'
 import { resetSoundMock, soundHandlers } from './sounds/handlers'
 import { lookHandlers, resetLookMock } from './looks'
 
@@ -315,7 +315,12 @@ export const handlers = [
     return HttpResponse.json(mock.settings)
   }),
   http.get(at(paths.facets), () => HttpResponse.json(facetsOf(mock.pictures))),
-  http.get(at(paths.browse), ({ request }) => HttpResponse.json(browseOf(new URL(request.url).searchParams, mock.pictures))),
+  http.get(at(paths.browse), ({ request }) => {
+    const query = new URL(request.url).searchParams
+    // The models' tree counts the models the grid under it can list: the approved ones.
+    const list = query.get('kind') === 'models' ? modelMock.models.filter(m => m.status === 'approved') : mock.pictures
+    return HttpResponse.json(browseOf(query, list))
+  }),
   http.get(at(paths.reviewKinds), () =>
     HttpResponse.json([
       { kind: 'pictures', label: 'Pictures', waiting: mock.pictures.filter(p => p.status === 'candidate').length },
