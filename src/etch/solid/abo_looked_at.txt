@@ -1,6 +1,7 @@
 # Models looked at one at a time (`etch models import-abo --looked-at`): where the model is the size the shop says, the
 # weight is known and believable, and the drawing of it is right. One a line: id, thing, variant, category,
-# and how many the shop's weight is for, where it sells a set and the model is one of them.
+# and how many the shop's weight is for, where it sells a set and the model is one of them (1 undoes a count
+# given before; leaving it out keeps that count).
 B07B83KVGK,chair,wooden,furniture
 B075YMN1KY,chair,padded,furniture
 B07B7B244W,chair,leather,furniture

@@ -116,6 +116,11 @@ def test_a_weight_for_a_set_is_shared_out(tmp_path: Path):
             abo.choices(listed)
 
 
+def test_a_shared_weight_is_rounded_once():
+    pounds = [{"item_weight": [{"normalized_value": {"unit": "pounds", "value": 8}}]}]
+    assert abo._measure(pounds, "item_weight", pieces=2) == 1.8144  # pyright: ignore[reportPrivateUsage]
+
+
 def test_a_shared_weight_outlives_a_run_without_the_list(client: TestClient, tmp_path: Path):
     files = dataset(tmp_path)
 
@@ -131,6 +136,7 @@ def test_a_shared_weight_outlives_a_run_without_the_list(client: TestClient, tmp
     assert bring("B001,chair,,furniture,4\n") == (0.2268, 4)
     assert bring("") == (0.2268, 4)
     assert bring("B001,chair,,furniture,3\n") == (0.3024, 3)
+    assert bring("B001,chair,,furniture,1\n") == (0.9072, 1)  # how a wrong count is undone
 
 
 def test_no_email_address_is_kept():
