@@ -1,5 +1,6 @@
 import base64
 import io
+import time
 from typing import Any
 
 import pytest
@@ -10,7 +11,7 @@ from strata_python.db.web import database
 from strata_python.model3d.looks import draw
 
 from etch.server import app as server_app
-from etch.solid import looks
+from etch.solid import ahead, looks
 
 
 @pytest.fixture
@@ -242,6 +243,20 @@ def test_each_kind_has_a_worker_while_the_app_serves(db_env: str, monkeypatch: p
     with TestClient(server_app.run_renders(server_app.create_app())):
         pass
     assert ran == ["start", "start", "stop", "stop"]
+
+
+def test_a_sweep_that_finds_nothing_still_waits_for_the_next(db_env: str, monkeypatch: pytest.MonkeyPatch):
+    swept: list[int] = []
+
+    def nothing_to_make(_engine: Any) -> int:
+        swept.append(0)
+        return 0
+
+    monkeypatch.setattr(ahead, "sweep", nothing_to_make)
+    monkeypatch.setattr(looks, "workers", lambda _engine: [])
+    with TestClient(server_app.run_renders(server_app.create_app())):
+        time.sleep(0.5)
+    assert len(swept) == 1
 
 
 def test_the_jobs_route_says_what_is_being_drawn(client: TestClient, walker: int):
