@@ -2,6 +2,21 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-31 (Amazon models that failed the automatic checks)
+
+**A shop's model is mended as it comes in, and `import-abo --mend` does it for those already waiting.** The owner asked for
+the Amazon models to be checked against the new checks. Of 153, 13 failed: 8 with small parts inside out, 4 with over
+200,000 triangles, and a batting tee whose medium copy loses part of its underside. Another 4 had over 100,000 triangles.
+The first two kinds, and those 4, now pass, and drew the same as before beside each other. The tee is as it was: its own file is sound,
+and the fault is in the lighter copy.
+
+- **new** `src/etch/solid/mend.py`: triangles that do not show are taken out until 100,000 are left (the surface moves by
+  0.1% of its radius at most), closed pieces wound backward are turned, and faces lit from the wrong side get normals of
+  their own. A model without these faults keeps its bytes.
+- `src/etch/solid/abo.py`, `cli.py`: every product goes through it; `--mend` fetches the waiting ones that fail again. A
+  mended model takes the old one's place and still waits for a person; one somebody decided about is left alone.
+- `tests/unit/test_solid_mend.py` (**new**), `test_solid_abo.py`, `README.md`.
+
 ## 2026-12-30 (More Amazon models: kinds of thing SimReady lacks)
 
 **`import-abo --looked-at` takes 49 more real products, of kinds NVIDIA's SimReady assets do not have.** The owner is

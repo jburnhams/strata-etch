@@ -84,8 +84,8 @@ def cmd_import_abo(args: argparse.Namespace) -> int:
         print(f"{len(new)} products to bring in, {len(found) - len(new)} already there")
         return 0
     with db.session() as s:
-        r = abo.load(s, found, abo.fetch(), approve=args.approve)
-    print(f"{abo.PACK}: {r.added} added, {r.already_there} already there")
+        r = abo.load(s, found, abo.fetch(), approve=args.approve, again=args.mend)
+    print(f"{abo.PACK}: {r.added} added, {r.mended} mended, {r.already_there} already there")
     for line in r.skipped:
         print(f"  skipped {line}", file=sys.stderr)
     return 1 if r.skipped else 0
@@ -320,6 +320,9 @@ def add_commands(commands: Any) -> None:
     )
     only.add_argument("--looked-at", action="store_true", help="only the models looked at one at a time")
     b.add_argument("--approve", action="store_true", help="serve them at once instead of waiting for a person")
+    b.add_argument(
+        "--mend", action="store_true", help="also fetch again each waiting model that fails a check, and mend it"
+    )
     b.add_argument("--data", help="folder for the dataset's metadata (default: in Etch's home)")
     b.add_argument("--dry-run", action="store_true", help="count what would be brought in")
     b.set_defaults(fn=cmd_import_abo)

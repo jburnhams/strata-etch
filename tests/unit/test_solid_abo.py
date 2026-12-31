@@ -13,7 +13,8 @@ from fastapi.testclient import TestClient
 from strata_python.model3d import gltf
 
 from etch import cli, db
-from etch.solid import abo
+from etch.solid import abo, mend
+from tests.unit.test_solid_health import _box_glb  # pyright: ignore[reportPrivateUsage]
 
 
 def listing(item: str, kind: str, name: str, **more: Any) -> dict[str, Any]:
@@ -225,3 +226,28 @@ def test_a_dry_run_makes_no_database(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert cli.main(["models", "import-abo", "--data", str(tmp_path), "--dry-run"]) == 0
     assert not (tmp_path / "home" / "etch.db").exists()
     assert cli.main(["models", "import-abo", "--data", str(tmp_path), "--looked-at", "--dry-run"]) == 0
+
+
+def test_a_waiting_model_with_a_fault_is_mended_in_place(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    found = abo.chosen(abo.products(*dataset(tmp_path)))
+    bad = _box_glb(flip_normals=True)
+    with monkeypatch.context() as m:  # as it came in before models were mended
+        m.setattr(mend, "mended", lambda glb: glb)
+        with db.session() as s:
+            abo.load(s, found, lambda _path: bad)
+    [chair, shelf] = sorted(
+        client.get("/api/models", params={"status": "candidate"}).json()["items"], key=lambda x: x["id"]
+    )
+    assert client.post(f"/api/models/{shelf['id']}/decision", json={"action": "approve"}).status_code == 200
+    with db.session() as s:
+        left = abo.load(s, found, lambda _path: bad)
+        done = abo.load(s, found, lambda _path: bad, again=True)
+        after = abo.load(s, found, lambda _path: bad, again=True)
+    assert (left.mended, left.already_there) == (0, 2)
+    assert (done.added, done.mended, done.already_there, done.skipped) == (0, 1, 1, [])
+    assert (after.mended, after.already_there) == (0, 2)
+    [now] = client.get("/api/models", params={"status": "candidate"}).json()["items"]
+    assert now["id"] != chair["id"]
+    assert client.get(f"/api/models/{now['id']}").json()["product"]["name"] == "Oak Chair"
