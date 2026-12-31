@@ -85,7 +85,9 @@ def cmd_import_abo(args: argparse.Namespace) -> int:
         return 0
     with db.session() as s:
         r = abo.load(s, found, abo.fetch(), approve=args.approve, again=args.mend)
-    print(f"{abo.PACK}: {r.added} added, {r.mended} mended, {r.already_there} already there")
+    print(f"{abo.PACK}: {r.added} added, {r.replaced} replaced, {r.already_there} already there")
+    if r.still_faulty:
+        print(f"  still with a fault: {', '.join(r.still_faulty)}", file=sys.stderr)
     for line in r.skipped:
         print(f"  skipped {line}", file=sys.stderr)
     return 1 if r.skipped else 0

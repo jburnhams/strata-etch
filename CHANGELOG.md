@@ -14,7 +14,7 @@ and the fault is in the lighter copy.
   0.1% of its radius at most), closed pieces wound backward are turned, and faces lit from the wrong side get normals of
   their own. A model without these faults keeps its bytes.
 - `src/etch/solid/abo.py`, `cli.py`: every product goes through it; `--mend` fetches the waiting ones that fail again. A
-  mended model takes the old one's place and still waits for a person; one somebody decided about is left alone.
+  mended model takes the old one's place and still waits for a person; a lost file is made again, and a fault that is left is said; one somebody decided about is left alone.
 - `tests/unit/test_solid_mend.py` (**new**), `test_solid_abo.py`, `README.md`.
 
 ## 2026-12-30 (More Amazon models: kinds of thing SimReady lacks)
