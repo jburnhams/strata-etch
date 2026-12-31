@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { http, HttpResponse } from 'msw'
+import { picturesLong } from '../../src/mocks/handlers'
 import { openApp, screen, waitFor, within } from '../utils/render'
 import { server } from '../utils/server'
 
@@ -16,6 +17,15 @@ describe('Browse', () => {
     await user.type(screen.getByRole('searchbox', { name: 'Search here' }), 'cat{Enter}')
     await waitFor(() => expect(asked.at(-1)).toContain('fold=0'))
     server.events.removeAllListeners()
+  })
+
+  it('reads a long category a page at a time', async () => {
+    server.use(...picturesLong)
+    const { user } = openApp('/browse?node=living')
+    const grid = await screen.findByRole('list', { name: 'Pictures' })
+    const first = within(grid).getAllByRole('link').length
+    await user.click(screen.getByRole('button', { name: 'Show more pictures' }))
+    await waitFor(() => expect(within(grid).getAllByRole('link').length).toBeGreaterThan(first))
   })
 
   it('says when the categories cannot be read', async () => {
