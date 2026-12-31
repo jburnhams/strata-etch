@@ -2,6 +2,10 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-31 (old machinery for Freight Shift's warehouse)
+
+**Five models in the `freight` pack:** `freight shift` variants `works-boiler`, `works-crane`, `works-lathe`, `works-drill` and `works-gears`, made in `makers/freight_depot.py`, each standing on the floor with its back to a wall. They wait for review like the rest of the pack.
+
 ## 2026-12-31 (Amazon models that failed the automatic checks)
 
 **A shop's model is mended as it comes in, and `import-abo --mend` does it for those already waiting.** The owner asked for
