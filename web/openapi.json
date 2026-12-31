@@ -5646,6 +5646,17 @@
       "title": "Patterns",
       "type": "array"
      },
+     "pieces": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pieces"
+     },
      "points": {
       "items": {
        "type": "string"
@@ -5709,6 +5720,7 @@
      "height_m",
      "length_m",
      "mass_kg",
+     "pieces",
      "listings",
      "model_facts"
     ],

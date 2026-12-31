@@ -98,16 +98,20 @@ class Choice(NamedTuple):
     thing: str = ""
     variant: str = ""
     category: str = ""
+    pieces: int | None = None  # how many the shop's weight is for: a chair sold six at a time is modelled once
 
 
 def choices(path: Path) -> dict[str, Choice]:
-    """A list of products by id, one a line: `id[,thing[,variant[,category]]]`. `#` starts a comment."""
+    """A list of products by id, one a line: `id[,thing[,variant[,category[,pieces]]]]`. `#` starts a comment."""
     out: dict[str, Choice] = {}
     for number, line in enumerate(path.read_text("utf-8").splitlines(), 1):
         fields = [f.strip() for f in line.split("#")[0].split(",")]
         if fields[0]:
-            choice = Choice(*fields[1:4])
             try:
+                thing, variant, category, pieces = (*fields[1:5], "", "", "", "")[:4]
+                choice = Choice(thing, variant, category, int(pieces) if pieces else None)
+                if choice.pieces is not None and choice.pieces < 1:
+                    raise ValueError(f"{choice.pieces} pieces is no set")
                 parse_tags([choice.variant])
             except ValueError as e:
                 raise ValueError(f"{path.name}, line {number}: {e}") from e
@@ -166,8 +170,8 @@ def _texts(listings: Sequence[dict[str, Any]], field: str, *, english_only: bool
     return list(dict.fromkeys(str(v["value"]).strip() for v in said if v.get("value")))
 
 
-def _measure(listings: Sequence[dict[str, Any]], *keys: str) -> float | None:
-    """The first listing's figure in metres or kilograms: `item_dimensions` holds one per key, `item_weight` a list."""
+def _measure(listings: Sequence[dict[str, Any]], *keys: str, pieces: int = 1) -> float | None:
+    """The first listing's figure in metres or kilograms, shared by so many pieces: `item_dimensions` holds one per key, `item_weight` a list."""
     factors = {"inches": 0.0254, "pounds": 0.45359237}
     for d in listings:
         value: Any = d
@@ -177,7 +181,7 @@ def _measure(listings: Sequence[dict[str, Any]], *keys: str) -> float | None:
             value = next(iter(cast("list[Any]", value)), None)
         said: dict[str, Any] = cast("dict[str, Any]", value).get("normalized_value") or {} if value else {}
         if said.get("unit") in factors and (metric := float(said["value"]) * factors[str(said["unit"])]) > 0:
-            return round(metric, 4)
+            return round(metric / pieces, 4)
     return None
 
 
@@ -253,7 +257,8 @@ def products(models_csv: Path, listings_tar: Path, named: Mapping[str, Choice] |
             width_m=across,
             height_m=up,
             length_m=deep,
-            mass_kg=_measure(english, "item_weight"),
+            mass_kg=_measure(english, "item_weight", pieces=choice.pieces or 1),
+            pieces=choice.pieces,
             listings=listings,
             model_facts={k: v for k, v in row.items() if k not in ("3dmodel_id", "path")},
         )
@@ -313,6 +318,8 @@ def _describe(db: Session, ids: Mapping[str, list[int]], found: Mapping[str, Pro
                 data = p.model_dump(mode="json")
                 if row := db.get(ModelProduct, model_id):  # what it was filed as stays, whatever this run would call it
                     data |= {key: row.data[key] for key in ("thing", "category", "variant")}
+                    if p.pieces is None and row.data.get("pieces"):  # a run with no list does not know it was a set
+                        data |= {key: row.data[key] for key in ("pieces", "mass_kg")}
                 db.merge(ModelProduct(asset_id=model_id, source="abo", data=data))
 
 

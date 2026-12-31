@@ -102,7 +102,41 @@ def test_a_list_names_what_it_chooses(tmp_path: Path):
     named = abo.choices(listed)
     [gift] = [p for p in abo.products(*dataset(tmp_path), named) if p.item_id in named]
     assert (gift.thing, gift.variant, gift.category) == ("sculpture", "small", "household")
-    assert len(abo.choices(abo.LOOKED_AT)) == 104
+    assert len(abo.choices(abo.LOOKED_AT)) == 153
+
+
+def test_a_weight_for_a_set_is_shared_out(tmp_path: Path):
+    listed = tmp_path / "ids.txt"
+    listed.write_text("B001,chair,classroom,furniture,4\n", encoding="utf-8")
+    [chair] = [p for p in abo.products(*dataset(tmp_path), abo.choices(listed)) if p.item_id == "B001"]
+    assert chair.mass_kg == 0.2268  # 2 lb for four
+    for pieces in ("0", "six"):
+        listed.write_text(f"B001,chair,,furniture,{pieces}\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="line 1"):
+            abo.choices(listed)
+
+
+def test_a_shared_weight_is_rounded_once():
+    pounds = [{"item_weight": [{"normalized_value": {"unit": "pounds", "value": 8}}]}]
+    assert abo._measure(pounds, "item_weight", pieces=2) == 1.8144  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_shared_weight_outlives_a_run_without_the_list(client: TestClient, tmp_path: Path):
+    files = dataset(tmp_path)
+
+    def bring(line: str) -> tuple[float, int]:
+        (tmp_path / "ids.txt").write_text(line, encoding="utf-8")
+        found = abo.chosen(abo.products(*files, abo.choices(tmp_path / "ids.txt")), things=["chair"])
+        with db.session() as s:
+            abo.load(s, found, lambda _path: cube())
+        [chair] = client.get("/api/models", params={"status": "candidate"}).json()["items"]
+        product = client.get(f"/api/models/{chair['id']}").json()["product"]
+        return product["mass_kg"], product["pieces"]
+
+    assert bring("B001,chair,,furniture,4\n") == (0.2268, 4)
+    assert bring("") == (0.2268, 4)
+    assert bring("B001,chair,,furniture,3\n") == (0.3024, 3)
+    assert bring("B001,chair,,furniture,1\n") == (0.9072, 1)  # how a wrong count is undone
 
 
 def test_no_email_address_is_kept():
