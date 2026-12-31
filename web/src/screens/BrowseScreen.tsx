@@ -1,10 +1,27 @@
 // The library as a tree: the categories under where you are as tiles, and below them what is in none of them, for the
-// 2D pictures or the 3D models. A category with fewer than the chosen size gets no tile, and its assets show here
+// 2D pictures, the 3D models, the materials or the sounds. A category with fewer than the chosen size gets no tile, and its assets show here
 // instead. Where you are is in the URL (?show=models&node=mammals&fold=24), so a link opens the same place.
-import { AssetLibrary, EmptyState, format, PageHeader, useLoad } from 'strata-react'
+import {
+  apiPage,
+  AssetLibrary,
+  EmptyState,
+  Field,
+  format,
+  InfiniteList,
+  Input,
+  NativeSelect,
+  PageHeader,
+  Skeleton,
+  useInfiniteLoad,
+  useLoad,
+  useSearchParam,
+} from 'strata-react'
 import { Link, useSearchParams } from 'react-router'
 import { api, keys, pictureUrl, type PictureSummary, statusWord } from '../api'
+import { type MaterialOffer, materialKeys, materialSwatchUrl } from '../materials'
 import { type ModelSummary, stillUrl } from '../models'
+import { soundKeys, type SoundSummary } from '../sounds'
+import { SoundRow } from './SoundsScreen'
 import { PAGE_SIZE } from './LibraryScreen'
 
 export const FOLDS = [12, 24, 48, 96]
@@ -13,6 +30,8 @@ const FOLD = 24
 const kinds = {
   pictures: { tab: '2D pictures', one: 'picture', label: 'Pictures', image: (id: number) => pictureUrl(id, 64) },
   models: { tab: '3D models', one: 'model', label: 'Models', image: stillUrl },
+  materials: { tab: 'Materials', one: 'material', label: 'Materials', image: materialSwatchUrl },
+  sounds: { tab: 'Sounds', one: 'sound', label: 'Sounds', image: stillUrl }, // never drawn: a sound has no preview
 }
 type Kind = keyof typeof kinds
 
@@ -21,14 +40,18 @@ export function BrowseScreen() {
   const node = params.get('node') ?? ''
   const asked = Number(params.get('fold'))
   const fold = FOLDS.includes(asked) ? asked : FOLD
-  const kind: Kind = params.get('show') === 'models' ? 'models' : 'pictures'
+  const show = params.get('show') ?? ''
+  const kind: Kind = Object.hasOwn(kinds, show) ? (show as Kind) : 'pictures'
   const { one, label, image } = kinds[kind]
   const view = useLoad({
-    queryKey: ['browse', kind, node, fold],
+    // Under the kind's own key, so approving one reads these counts again with its lists.
+    queryKey: [kinds[kind].label.toLowerCase(), 'browse-tree', node, fold],
     queryFn: () => api.get('/api/browse', { query: { kind, node, fold } }),
   })
   const to = (key: string, show: Kind = kind) =>
-    `/browse?${new URLSearchParams({ ...(show === 'models' && { show }), node: key, fold: String(fold) }).toString()}`
+    `/browse?${new URLSearchParams({ ...(show !== 'pictures' && { show }), node: key, fold: String(fold) }).toString()}`
+  // Materials have a tree of their own (families), so a place in one tree means nothing in the other.
+  const across = (show: Kind) => to((show === 'materials') === (kind === 'materials') ? node : '', show)
   const data = view.status === 'ready' ? view.data : undefined
   const here = data?.trail.at(-1)?.label ?? 'Everything'
 
@@ -62,7 +85,7 @@ export function BrowseScreen() {
         {(Object.keys(kinds) as Kind[]).map(k => (
           <Link
             key={k}
-            to={to(node, k)}
+            to={across(k)}
             aria-current={k === kind ? 'page' : undefined}
             className={k === kind ? 'font-semibold underline' : ''}
           >
@@ -125,7 +148,7 @@ export function BrowseScreen() {
           })}
           empty={empty}
         />
-      ) : (
+      ) : kind === 'models' ? (
         <AssetLibrary<ModelSummary>
           label={label}
           moreLabel="Show more models"
@@ -139,7 +162,80 @@ export function BrowseScreen() {
           tileSize="lg"
           empty={empty}
         />
+      ) : kind === 'materials' ? (
+        <AssetLibrary<MaterialOffer>
+          label={label}
+          moreLabel="Show more materials"
+          end="That is every material here."
+          fields={fields}
+          search={search}
+          queryKey={[...materialKeys.materials, 'browse', node, fold]}
+          load={({ chosen, cursor, signal }) => api.get('/api/materials', { query: query(chosen, cursor), signal })}
+          itemKey={m => String(m.id)}
+          tile={m => ({ to: `/materials/${m.id}`, image: materialSwatchUrl(m.id), name: m.variant || m.name, detail: m.family })}
+          tileSize="lg"
+          empty={empty}
+        />
+      ) : (
+        <SoundsHere node={node} fold={fold} query={(chosen, cursor) => ({ ...query(chosen, cursor), status: 'approved' })} empty={empty} />
       )}
+    </>
+  )
+}
+
+/** The sounds shown here. A sound has no picture for a tile, so this is the Sounds screen's list of rows, with the same
+ *  search and size choice as the other kinds. */
+function SoundsHere({
+  node,
+  fold,
+  query,
+  empty,
+}: {
+  node: string
+  fold: number
+  query: (
+    chosen: Record<string, string>,
+    cursor: string | undefined,
+  ) => { node: string; fold: number; q: string; after: number | null; limit: number; status: string }
+  empty: React.ReactElement
+}) {
+  const [q, setQ] = useSearchParam<string>('q', { default: '' })
+  const [, setFold] = useSearchParam<string>('fold', { default: String(FOLD) })
+  const list = useInfiniteLoad({
+    queryKey: [...soundKeys.sounds, 'browse', node, fold, q],
+    queryFn: ({ cursor, signal }) => api.get('/api/sounds', { query: query({ q }, cursor), signal }),
+    itemKey: (s: SoundSummary) => String(s.id),
+    ...apiPage<SoundSummary>(),
+  })
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Search here">
+          <Input type="search" value={q} placeholder="cat, meow" onChange={e => setQ(e.target.value)} autoComplete="off" />
+        </Field>
+        <Field label="Smallest category shown">
+          <NativeSelect value={String(fold)} onChange={e => setFold(e.target.value)}>
+            {FOLDS.map(f => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+      </div>
+      <InfiniteList
+        state={list}
+        label="Sounds"
+        moreLabel="Show more sounds"
+        scroll="page"
+        listClassName="grid gap-0 divide-y divide-border"
+        skeleton={<Skeleton className="h-8" />}
+        moreSkeleton={<Skeleton className="h-8" />}
+        empty={empty}
+        end="That is every sound here."
+      >
+        {s => <SoundRow s={s} />}
+      </InfiniteList>
     </>
   )
 }

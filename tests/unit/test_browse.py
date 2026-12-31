@@ -5,13 +5,13 @@ from fastapi.testclient import TestClient
 from sample import Sample
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from strata_python.clients.taxonomy import CategoryNode
+from strata_python.clients.taxonomy import CategoryNode, Material
 from strata_python.clients.taxonomy_memory import MemoryTaxonomy
 
 from etch import browse, db
 from etch import library as lib
 from etch.importer import import_flashtap
-from etch.models import Concept
+from etch.models import Concept, MaterialLook, Sound
 from etch.solid.library import page as model_page
 
 NODES = (
@@ -125,3 +125,40 @@ def test_the_models_routes_answer_and_leave_a_branch_out_of_its_parents_list(
     assert listed("node=&fold=1") == [3, 4]
     assert listed("node=animals&fold=0") == [1, 2]
     assert listed("node=animals&fold=1") == []
+
+
+def test_materials_are_filed_by_family(client: TestClient, taxonomy: MemoryTaxonomy):
+    taxonomy.made_of = (  # pyright: ignore[reportAttributeAccessIssue]  # conftest's double
+        Material(3, "oak", "wood", 700.0, 0.5, 0.1, "estimate", "handbook"),
+        Material(4, "slate", "stone", 2700.0, 0.6, 0.1, "estimate", "handbook"),
+    )
+    with db.session() as s:
+        for concept_id in (3, 3, 4, 99):  # 99 is a material no longer
+            s.add(MaterialLook(concept_id=concept_id, colour="#000000", metallic=0, roughness=1, status="approved"))
+        s.commit()
+    top = client.get("/api/browse?kind=materials&fold=2").json()
+    assert [(b["key"], b["count"]) for b in top["branches"]] == [("wood", 2)]
+    assert (top["total"], top["loose"]) == (3, 1)
+    assert [m["name"] for m in client.get("/api/materials?node=&fold=2").json()["items"]] == ["slate"]
+    assert len(client.get("/api/materials?node=wood&fold=0").json()["items"]) == 2
+
+
+def test_sounds_are_filed_in_the_same_tree_as_pictures(client: TestClient, sample: Sample, taxonomy: MemoryTaxonomy):
+    with db.session() as s:
+        import_flashtap(s, sample.catalogue, {"noto": sample.noto, "lucide": sample.lucide})
+        _file(s, taxonomy)
+        cat = next(c for c in s.scalars(select(Concept)) if c.name == "cat")
+        s.add(Sound(concept_id=cat.id, action="moo", sha256="0" * 64, source="test", licence="CC0", status="approved"))
+        dog = next(c for c in s.scalars(select(Concept)) if c.name == "dog")  # no approved take
+        s.add(
+            Sound(concept_id=dog.id, action="bark", sha256="1" * 64, source="test", licence="CC0", status="candidate")
+        )
+        s.commit()
+    top = client.get("/api/browse?kind=sounds&fold=1").json()
+    assert [(b["key"], b["count"], b["previews"]) for b in top["branches"]] == [("animals", 1, [])]
+    assert len(client.get("/api/sounds?node=animals&fold=0").json()["items"]) == 1
+    assert client.get("/api/sounds?node=&fold=1").json()["items"] == []
+    listed = client.get("/api/sounds?node=animals").json()["items"]
+    assert [x["action"] for x in listed] == ["moo"]
+    every = client.get("/api/sounds?status=&node=animals").json()["items"]
+    assert sorted(x["action"] for x in every) == ["bark", "moo"]

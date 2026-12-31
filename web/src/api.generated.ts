@@ -6226,7 +6226,7 @@ export interface operations {
                 fold?: number;
                 status?: string | null;
                 look?: string | null;
-                kind?: "pictures" | "models";
+                kind?: "pictures" | "models" | "materials" | "sounds";
             };
             header?: never;
             path?: never;
@@ -6551,6 +6551,8 @@ export interface operations {
                 status?: "candidate" | "approved" | "rejected";
                 after?: number | null;
                 limit?: number;
+                node?: string | null;
+                fold?: number;
             };
             header?: never;
             path?: never;
@@ -8294,6 +8296,8 @@ export interface operations {
                 asset_id?: number | null;
                 after?: number | null;
                 limit?: number;
+                node?: string | null;
+                fold?: number;
             };
             header?: never;
             path?: never;

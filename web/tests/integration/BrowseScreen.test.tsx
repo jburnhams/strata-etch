@@ -40,6 +40,43 @@ describe('Browse', () => {
     expect(screen.getByText(`${approved} models here.`)).toBeInTheDocument()
   })
 
+  it('browses materials by their own families, leaving the other tree behind', async () => {
+    const asked: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (url.pathname.endsWith('/api/materials') || url.pathname.endsWith('/api/browse')) asked.push(url.search)
+    })
+    const { user, router } = openApp('/browse?node=living')
+    const tabs = screen.getByRole('navigation', { name: 'What to browse' })
+    await user.click(within(tabs).getByRole('link', { name: 'Materials' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?show=materials&node=&fold=24'))
+    await user.click(await screen.findByRole('link', { name: /Wood/ }))
+    const grid = await screen.findByRole('list', { name: 'Materials' })
+    expect(within(grid).getAllByRole('link')[0]).toHaveAttribute('href', expect.stringMatching(/^\/materials\//))
+    await waitFor(() => expect(asked.at(-1)).toContain('node=wood&fold=24'))
+    await user.click(within(tabs).getByRole('link', { name: '2D pictures' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?node=&fold=24'))
+    server.events.removeAllListeners()
+  })
+
+  it('lists the approved sounds of a category, folded or searched', async () => {
+    const asked: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (url.pathname.endsWith('/api/sounds')) asked.push(url.search)
+    })
+    const { user } = openApp('/browse?show=sounds&node=living')
+    expect((await screen.findAllByRole('button', { name: /^Play / })).length).toBeGreaterThan(0)
+    expect(asked.at(-1)).toContain('node=living&fold=24')
+    expect(asked.at(-1)).toContain('status=approved')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Smallest category shown' }), '48')
+    await waitFor(() => expect(asked.at(-1)).toContain('fold=48'))
+    await user.type(screen.getByRole('searchbox', { name: 'Search here' }), 'zzzz')
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Play / })).not.toBeInTheDocument())
+    expect(asked.at(-1)).toContain('fold=0')
+    server.events.removeAllListeners()
+  })
+
   it('says when the categories cannot be read', async () => {
     server.use(http.get('*/api/browse', () => HttpResponse.json({ detail: 'taxonomy is down' }, { status: 503 })))
     openApp('/browse')

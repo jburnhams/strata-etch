@@ -139,7 +139,7 @@ export function SoundsScreen() {
   )
 }
 
-function SoundRow({ s }: { s: SoundSummary }) {
+export function SoundRow({ s }: { s: SoundSummary }) {
   const asset = assetLink(s)
   const meta = [
     familyWord(s.family),

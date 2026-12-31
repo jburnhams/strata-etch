@@ -9040,7 +9040,9 @@
        "default": "pictures",
        "enum": [
         "pictures",
-        "models"
+        "models",
+        "materials",
+        "sounds"
        ],
        "title": "Kind",
        "type": "string"
@@ -9631,6 +9633,33 @@
        "maximum": 200,
        "minimum": 1,
        "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "node",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Node"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fold",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Fold",
        "type": "integer"
       }
      }
@@ -13057,6 +13086,33 @@
        "maximum": 200,
        "minimum": 1,
        "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "node",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Node"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fold",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Fold",
        "type": "integer"
       }
      }

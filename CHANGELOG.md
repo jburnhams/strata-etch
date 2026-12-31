@@ -2,6 +2,17 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-31 (Browse materials and sounds too)
+
+**Browse covers materials and sounds as well.** The owner asked for anything that fits the taxonomy.
+
+- `src/etch/browse.py`: `kind=sounds` files the sounds in the pictures' tree; `kind=materials` files material looks by
+  strata-taxonomy's family, since they are nearly all one node of that tree.
+- `src/etch/sounds.py`, `sounds_api.py`, `materials.py`, `solid/api.py`: `GET /api/sounds` and `GET /api/materials`
+  take `node` and `fold`.
+- `web/src/screens/BrowseScreen.tsx`, `SoundsScreen.tsx`: two more choices; tests, mocks, `openapi.json`,
+  `api.generated.ts` and screenshots follow.
+
 ## 2026-12-31 (Shared model health checks, scale/render/VLM gates, and side table relabel)
 
 **3D model health checks move onto `strata-python>=1.18.0`, adding real-world scale, multi-angle render, and cached semantic VLM checks.**

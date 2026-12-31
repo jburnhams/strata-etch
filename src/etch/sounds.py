@@ -436,6 +436,7 @@ def page(
     asset_id: int | None = None,
     after: int | None = None,
     limit: int = 60,
+    concepts: set[int] | None = None,
 ) -> Page[SoundSummary]:
     """Paged search across sounds, ordered by id ascending."""
     query = select(Sound, Concept).join(Concept, Concept.id == Sound.concept_id)
@@ -450,6 +451,8 @@ def page(
         query = query.where(Sound.action.in_(allowed))
     if asset_id is not None:
         query = query.where(Sound.asset_id == asset_id)
+    if concepts is not None:
+        query = query.where(Sound.concept_id.in_(sorted(concepts)))
     if category:
         refs = [c.id for c in VOCABULARY.all() if c.category == category]
         if not refs:
