@@ -315,7 +315,9 @@ def add_commands(commands: Any) -> None:
     b.add_argument("--per-thing", type=_count, default=0, help="at most this many of each thing")
     b.add_argument("--limit", type=_count, default=0, help="at most this many in all (a model is about 20 MB)")
     only = b.add_mutually_exclusive_group()
-    only.add_argument("--ids", help="only these: a file of `id[,thing[,variant[,category[,pieces]]]]` lines (1 undoes a count)")
+    only.add_argument(
+        "--ids", help="only these: a file of `id[,thing[,variant[,category[,pieces]]]]` lines (1 undoes a count)"
+    )
     only.add_argument("--looked-at", action="store_true", help="only the models looked at one at a time")
     b.add_argument("--approve", action="store_true", help="serve them at once instead of waiting for a person")
     b.add_argument("--data", help="folder for the dataset's metadata (default: in Etch's home)")
