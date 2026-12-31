@@ -47,7 +47,7 @@ models = [
     { name = "counter", file = "fixture-counter-a01", category = "kitchen", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/fixture_counter_a01" },
     { name = "cabinet", file = "fixture-cupboard-metalaged-a01", category = "furniture", variant = "detailed", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/fixture_cupboard_metalAged_a01" },
     { name = "ceiling fan", file = "fixture-fan-ceilingtaiwanese-a01", category = "home", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/fixture_fan_ceilingTaiwanese_a01" },
-    { name = "table lamp", file = "lighting-lamp-table-a01", category = "home", variant = "detailed", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/lighting_lamp_table_a01" },
+    { name = "side table", file = "lighting-lamp-table-a01", category = "furniture", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/lighting_lamp_table_a01" },
     { name = "kitchen cabinet", file = "fixture-cabinet-a01", category = "kitchen", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/fixture_cabinet_a01" },
     { name = "kitchen island", file = "fixture-island-a01", category = "kitchen", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/fixture_island_a01" },
     { name = "locker", file = "facilityfurniture-lockerunit-multidoor-a01", category = "furniture", source = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/facilityFurniture_lockerUnit_multiDoor_a01" },

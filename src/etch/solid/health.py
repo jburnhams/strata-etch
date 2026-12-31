@@ -1,304 +1,363 @@
 """Faults in a model that a person would only find by looking: what the review page, `etch models check`, and
 `etch auto-approve` report.
 
-Wasted and too-coarse triangles are strata-python's to judge (`model3d.waste`); this adds what makes a model look
-broken or sluggish: faces wound the wrong way, movement that only swings the whole thing about, extreme triangle bloat,
-pinched zero-thickness sheets, broken derived LODs, and oversized WebGPU light previews."""
+Shared GLB geometry, winding, bloat, pinched-sheet, stray-debris, placement, draw-call, texture, physics, derived-LOD,
+multi-angle render, WebGPU `looks/light`, and waste checks live in `strata_python.model3d.health` and are re-exported
+here. This module adds Etch-specific checks that depend on `strata-taxonomy` / `sizes.txt` (real-world scale) and
+`strata-models` (semantic VLM verification)."""
 
-# numpy types several functions as partly unknown; every array here is annotated instead.
-# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
-# pyright: reportPrivateUsage=false
+import contextlib
+import functools
+import hashlib
+import io
+import json
+import os
+import tempfile
+from pathlib import Path
+from typing import Any, cast
 
-from typing import Any, Literal
-
-import numpy as np
-from strata_python.contracts import ApiModel
-from strata_python.model3d import detail, gltf, waste
-
-Severity = Literal["fail", "warn"]
-
-INSIDE_OUT = 0.01  # of a model's one-sided faces: below this, stray slivers
-SPARE = 0.25  # of its triangles that could go with nothing to see
-STRAY = 0.02  # of its triangles with no area, or drawn twice
-HEAVY_WARN = 100_000
-HEAVY_FAIL = 200_000
-MICRO_TRIS = 10_000
-MICRO_AREA_SHARE = 0.01
-COPLANAR_MIN = 50
-COPLANAR_SHARE = 0.05
-MEDIUM_AREA_KEPT = 0.85
-MEDIUM_SIDE_MIN_SHARE = 0.05
-MEDIUM_SIDE_KEPT = 0.75
-
-_DIRECTIONS = (
-    (0, "+X", "-X"),
-    (1, "+Y", "-Y"),
-    (2, "+Z", "-Z"),
+from PIL import Image
+from strata_python.clients import models as sm
+from strata_python.clients.taxonomy import Concept as TaxonomyConcept
+from strata_python.files import write_bytes_atomic
+from strata_python.model3d import gltf, still
+from strata_python.model3d.health import (
+    COPLANAR_MIN as COPLANAR_MIN,
+)
+from strata_python.model3d.health import (
+    COPLANAR_SHARE as COPLANAR_SHARE,
+)
+from strata_python.model3d.health import (
+    DEGENERATE_FAIL_SHARE as DEGENERATE_FAIL_SHARE,
+)
+from strata_python.model3d.health import (
+    DENSITY_MAX_KG_M3 as DENSITY_MAX_KG_M3,
+)
+from strata_python.model3d.health import (
+    DENSITY_MIN_KG_M3 as DENSITY_MIN_KG_M3,
+)
+from strata_python.model3d.health import (
+    GROUND_TOL_ABS_GENERIC as GROUND_TOL_ABS_GENERIC,
+)
+from strata_python.model3d.health import (
+    GROUND_TOL_ABS_REAL as GROUND_TOL_ABS_REAL,
+)
+from strata_python.model3d.health import (
+    GROUND_TOL_GENERIC as GROUND_TOL_GENERIC,
+)
+from strata_python.model3d.health import (
+    GROUND_TOL_REAL as GROUND_TOL_REAL,
+)
+from strata_python.model3d.health import (
+    HEAVY_FAIL as HEAVY_FAIL,
+)
+from strata_python.model3d.health import (
+    HEAVY_WARN as HEAVY_WARN,
+)
+from strata_python.model3d.health import (
+    INSIDE_OUT as INSIDE_OUT,
+)
+from strata_python.model3d.health import (
+    JOINT_OUTSIDE_FACTOR as JOINT_OUTSIDE_FACTOR,
+)
+from strata_python.model3d.health import (
+    JOINT_OUTSIDE_MIN_M as JOINT_OUTSIDE_MIN_M,
+)
+from strata_python.model3d.health import (
+    LOW_RES_MAX_SIDE as LOW_RES_MAX_SIDE,
+)
+from strata_python.model3d.health import (
+    LOW_RES_SPAN_M as LOW_RES_SPAN_M,
+)
+from strata_python.model3d.health import (
+    MEDIUM_AREA_KEPT as MEDIUM_AREA_KEPT,
+)
+from strata_python.model3d.health import (
+    MEDIUM_SIDE_KEPT as MEDIUM_SIDE_KEPT,
+)
+from strata_python.model3d.health import (
+    MEDIUM_SIDE_MIN_SHARE as MEDIUM_SIDE_MIN_SHARE,
+)
+from strata_python.model3d.health import (
+    MICRO_AREA_SHARE as MICRO_AREA_SHARE,
+)
+from strata_python.model3d.health import (
+    MICRO_TRIS as MICRO_TRIS,
+)
+from strata_python.model3d.health import (
+    MIN_EXTENT as MIN_EXTENT,
+)
+from strata_python.model3d.health import (
+    PIVOT_TOL as PIVOT_TOL,
+)
+from strata_python.model3d.health import (
+    PRIMS_FAIL as PRIMS_FAIL,
+)
+from strata_python.model3d.health import (
+    PRIMS_WARN as PRIMS_WARN,
+)
+from strata_python.model3d.health import (
+    RENDER_BLANK_MAX_COV as RENDER_BLANK_MAX_COV,
+)
+from strata_python.model3d.health import (
+    RENDER_BLANK_MIN_COV as RENDER_BLANK_MIN_COV,
+)
+from strata_python.model3d.health import (
+    RENDER_DARK_MEAN as RENDER_DARK_MEAN,
+)
+from strata_python.model3d.health import (
+    RENDER_DARK_STD as RENDER_DARK_STD,
+)
+from strata_python.model3d.health import (
+    RENDER_FLAT_STD as RENDER_FLAT_STD,
+)
+from strata_python.model3d.health import (
+    RENDER_LOD_ALPHA_DIFF as RENDER_LOD_ALPHA_DIFF,
+)
+from strata_python.model3d.health import (
+    RENDER_LOD_RGBA_DIFF as RENDER_LOD_RGBA_DIFF,
+)
+from strata_python.model3d.health import (
+    RENDER_SIZE as RENDER_SIZE,
+)
+from strata_python.model3d.health import (
+    RENDER_VIEWS as RENDER_VIEWS,
+)
+from strata_python.model3d.health import (
+    SPARE as SPARE,
+)
+from strata_python.model3d.health import (
+    STRAY as STRAY,
+)
+from strata_python.model3d.health import (
+    STRAY_AREA_SHARE as STRAY_AREA_SHARE,
+)
+from strata_python.model3d.health import (
+    STRAY_DIAG_RATIO as STRAY_DIAG_RATIO,
+)
+from strata_python.model3d.health import (
+    TEX_BYTES_FAIL as TEX_BYTES_FAIL,
+)
+from strata_python.model3d.health import (
+    TEX_BYTES_WARN as TEX_BYTES_WARN,
+)
+from strata_python.model3d.health import (
+    TEX_MAX_SIDE as TEX_MAX_SIDE,
+)
+from strata_python.model3d.health import (
+    Finding as Finding,
+)
+from strata_python.model3d.health import (
+    Severity as Severity,
+)
+from strata_python.model3d.health import (
+    _surface_stats as _surface_stats,  # pyright: ignore[reportPrivateUsage]
+)
+from strata_python.model3d.health import (
+    bloat as bloat,
+)
+from strata_python.model3d.health import (
+    check as check,
+)
+from strata_python.model3d.health import (
+    check_level as check_level,
+)
+from strata_python.model3d.health import (
+    check_looks as check_looks,
+)
+from strata_python.model3d.health import (
+    check_render as check_render,
+)
+from strata_python.model3d.health import (
+    coplanar_sheets as coplanar_sheets,
+)
+from strata_python.model3d.health import (
+    draw_calls as draw_calls,
+)
+from strata_python.model3d.health import (
+    geometry as geometry,
+)
+from strata_python.model3d.health import (
+    inside_out as inside_out,
+)
+from strata_python.model3d.health import (
+    physics as physics,
+)
+from strata_python.model3d.health import (
+    placement as placement,
+)
+from strata_python.model3d.health import (
+    stray_debris as stray_debris,
+)
+from strata_python.model3d.health import (
+    textures as textures,
+)
+from strata_python.model3d.health import (
+    wasted as wasted,
+)
+from strata_python.model3d.health import (
+    whole_only as whole_only,
 )
 
+from etch import settings
+from etch.solid import real
 
-class Finding(ApiModel):
-    check: str
-    severity: Severity
-    message: str
+SCALE_MAX_RATIO = 4.0
+SCALE_MIN_RATIO = 0.25
 
-
-def _surface_stats(doc: dict[str, Any], binary: bytes) -> tuple[int, float, dict[str, float], list[tuple[int, float]]]:
-    """Return `(total_tris, total_area, cardinal_area_by_dir, per_surface_tris_area)` in world space."""
-    try:
-        model = gltf.Glb.from_parts(doc, binary)
-    except gltf.ModelError:
-        return 0, 0.0, {}, []
-    total_tris = 0
-    total_area = 0.0
-    dirs: dict[str, float] = {name: 0.0 for _, pos_name, neg_name in _DIRECTIONS for name in (pos_name, neg_name)}
-    per_surface: list[tuple[int, float]] = []
-    for s in model.surfaces:
-        if len(s.faces) == 0:
-            continue
-        corners = s.points[s.faces].astype(np.float64)
-        cross = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
-        norms = np.linalg.norm(cross, axis=1)
-        areas = norms * 0.5
-        s_tris = len(s.faces)
-        s_area = float(areas.sum())
-        total_tris += s_tris
-        total_area += s_area
-        per_surface.append((s_tris, s_area))
-        nz = norms > 0.0
-        if nz.any():
-            unit = cross[nz] / norms[nz, None]
-            nz_areas = areas[nz]
-            for axis, pos_name, neg_name in _DIRECTIONS:
-                dirs[pos_name] += float(nz_areas[unit[:, axis] > 0.7].sum())
-                dirs[neg_name] += float(nz_areas[unit[:, axis] < -0.7].sum())
-    return total_tris, total_area, dirs, per_surface
+SEMANTIC_VERSION = 1
+SEMANTIC_ROLE = "judge-vision"
+SEMANTIC_RENDER_PX = 256
+SEMANTIC_PITCH = still.PITCH
+SEMANTIC_FLAT_PITCH = -45.0
+SEMANTIC_FLAT_RATIO = 0.25
+SEMANTIC_YAWS: tuple[float, float] = (still.YAW, (still.YAW + 180.0) % 360.0)
+_SEMANTIC_KEYS = ("matches_name", "intact", "resting_naturally")
+_SEMANTIC_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "matches_name": {"type": "boolean"},
+        "intact": {"type": "boolean"},
+        "resting_naturally": {"type": "boolean"},
+        "reason": {"type": "string"},
+    },
+    "required": [*_SEMANTIC_KEYS, "reason"],
+    "additionalProperties": False,
+}
 
 
-def inside_out(doc: dict[str, Any], binary: bytes) -> list[Finding]:
-    """A face is drawn from the side its corners run anticlockwise, and lit by its normals: where the two disagree, a
-    viewer drops the near side and shows the inside of the far one. Two-sided materials are drawn either way."""
-    wrong = total = 0
-    for mesh in doc.get("meshes", []):
-        for p in mesh["primitives"]:
-            material = doc.get("materials", [{}])[p["material"]] if "material" in p else {}
-            # Only a list of triangles (mode 4, the default) reads three corners at a time.
-            if (
-                p.get("mode", 4) != 4
-                or material.get("doubleSided")
-                or "indices" not in p
-                or "NORMAL" not in p["attributes"]
-            ):
-                continue
-            points = detail._read(doc, binary, p["attributes"]["POSITION"]).astype(np.float64)
-            normals = detail._read(doc, binary, p["attributes"]["NORMAL"]).astype(np.float64)
-            faces = detail._read(doc, binary, p["indices"]).reshape(-1, 3).astype(np.int64)
-            a, b, c = (points[faces[:, i]] for i in range(3))
-            facing = np.einsum("ij,ij->i", np.cross(b - a, c - a), normals[faces].sum(axis=1))
-            wrong += int((facing < 0).sum())
-            total += len(faces)
-    if not total or wrong / total <= INSIDE_OUT:
+@functools.cache
+def _base_sizes() -> dict[tuple[str, str], real.Size]:
+    return real.sizes()
+
+
+def expected_size(concept: TaxonomyConcept, variant: str = "") -> real.Size | None:
+    """Expected real-world size for `concept` (preferring Taxonomy world facts over bundled `sizes.txt`)."""
+    from_tax = real.sizes_from_concepts([concept])
+    if (hit := from_tax.get((concept.name, variant))) is not None:
+        return hit
+    if variant and (hit := from_tax.get((concept.name, ""))) is not None:
+        return hit
+    base = _base_sizes()
+    if (hit := real.size_of(base, concept.name, variant)) is not None:
+        return hit
+    if variant:
+        return real.size_of(base, concept.name, "")
+    return None
+
+
+def check_scale(
+    size_m: tuple[float, float, float], expected: real.Size | None, *, real_size: bool = True
+) -> list[Finding]:
+    """Warn when a `real_size` model deviates strongly (>4x or <0.25x) from its expected Taxonomy/`sizes.txt` size."""
+    if not real_size or expected is None or expected.metres <= 0:
         return []
-    return [
-        Finding(
-            check="inside out",
-            severity="fail",
-            message=f"{wrong:,} of {total:,} one-sided faces point inwards, so parts show their insides.",
-        )
-    ]
-
-
-def bloat(doc: dict[str, Any], binary: bytes) -> list[Finding]:
-    """Extreme triangle counts, or a single part spending >= 10k triangles on under 1% of the model's surface."""
-    total_tris, total_area, _, per_surface = _surface_stats(doc, binary)
-    if total_tris == 0:
-        return []
-    out: list[Finding] = []
-    if total_tris > HEAVY_FAIL:
-        out.append(
-            Finding(
-                check="too many triangles",
-                severity="fail",
-                message=f"Model has {total_tris:,} triangles (limit {HEAVY_FAIL:,}).",
-            )
-        )
-    elif total_tris > HEAVY_WARN:
-        out.append(
-            Finding(
-                check="many triangles",
-                severity="warn",
-                message=f"Model has {total_tris:,} triangles (heavy above {HEAVY_WARN:,}).",
-            )
-        )
-    if total_area > 0.0:
-        worst: tuple[int, float] | None = None
-        for tris, area in per_surface:
-            share = area / total_area
-            if tris >= MICRO_TRIS and share < MICRO_AREA_SHARE and (worst is None or tris > worst[0]):
-                worst = (tris, share)
-        if worst is not None:
-            out.append(
-                Finding(
-                    check="micro-detail bloat",
-                    severity="fail",
-                    message=f"One part spends {worst[0]:,} triangles on {worst[1] * 100:.2f}% of the model's surface.",
-                )
-            )
-    return out
-
-
-def coplanar_sheets(doc: dict[str, Any], binary: bytes) -> list[Finding]:
-    """Opposite-wound faces sharing the same three rounded positions, which can pinch or tear when simplified."""
-    try:
-        model = gltf.Glb.from_parts(doc, binary)
-    except gltf.ModelError:
-        return []
-    opposing = total = 0
-    for s in model.surfaces:
-        if len(s.faces) == 0:
-            continue
-        pos = s.points.astype(np.float32)
-        faces = s.faces.astype(np.uint32)
-        _, inv = np.unique(np.round(pos, 5), axis=0, return_inverse=True)
-        wf = inv.reshape(-1)[faces].astype(np.uint32)
-        keep = (wf[:, 0] != wf[:, 1]) & (wf[:, 1] != wf[:, 2]) & (wf[:, 2] != wf[:, 0])
-        wf = wf[keep]
-        total += len(wf)
-        if len(wf) == 0:
-            continue
-        # Cyclic-rotation parity distinguishes CCW vs CW winding on the same three vertices.
-        a, b, c = wf[:, 0], wf[:, 1], wf[:, 2]
-        is_fwd = ((a < b) & (b < c)) | ((b < c) & (c < a)) | ((c < a) & (a < b))
-        sf = np.ascontiguousarray(np.sort(wf, axis=1), dtype=np.uint32)
-        _, group = np.unique(sf.view(np.dtype((np.void, 12))), return_inverse=True)
-        group = group.reshape(-1)
-        n_groups = int(group.max()) + 1
-        fwd_cnt = np.bincount(group, weights=is_fwd.astype(np.int64), minlength=n_groups).astype(np.int64)
-        rev_cnt = np.bincount(group, weights=(~is_fwd).astype(np.int64), minlength=n_groups).astype(np.int64)
-        opposing += int((2 * np.minimum(fwd_cnt, rev_cnt)).sum())
-    if total == 0 or opposing < COPLANAR_MIN or opposing / total < COPLANAR_SHARE:
-        return []
-    return [
-        Finding(
-            check="pinched sheets",
-            severity="warn",
-            message=f"{opposing:,} of {total:,} triangles share vertices back-to-back and may tear when simplified.",
-        )
-    ]
-
-
-def whole_only(doc: dict[str, Any]) -> list[Finding]:
-    """Clips that move everything as one block: each animated node has all of the model under it."""
-    nodes: list[dict[str, Any]] = doc.get("nodes", [])
-
-    def meshes(i: int) -> set[int]:
-        found = {i} if "mesh" in nodes[i] else set[int]()
-        return found.union(*(meshes(c) for c in nodes[i].get("children", [])))
-
-    everything = {i for i, n in enumerate(nodes) if "mesh" in n}
-    rigid: list[str] = []
-    for clip in doc.get("animations", []):
-        moved = [c["target"]["node"] for c in clip["channels"] if "node" in c["target"]]
-        if moved and all(meshes(i) == everything for i in moved):
-            rigid.append(str(clip.get("name", "clip")))
-    if not rigid:
-        return []
-    return [
-        Finding(
-            check="moves as one block",
-            severity="warn",
-            message=f"Only the whole model moves in: {', '.join(rigid)}. No part of it moves against another.",
-        )
-    ]
-
-
-def check(data: bytes) -> list[Finding]:
-    """The quick checks, for any GLB."""
-    doc, binary = gltf.split_glb(data)
-    return inside_out(doc, binary) + whole_only(doc) + bloat(doc, binary) + coplanar_sheets(doc, binary)
-
-
-def check_level(full_data: bytes, lighter_data: bytes, level: str = "medium") -> list[Finding]:
-    """Verify a derived LOD stays wound outward and retains surface area globally and on every major side."""
-    fdoc, fbin = gltf.split_glb(full_data)
-    ldoc, lbin = gltf.split_glb(lighter_data)
-    out: list[Finding] = []
-    for f in inside_out(ldoc, lbin):
-        out.append(Finding(check=f"{level} inside out", severity="fail", message=f.message))
-    _, full_area, full_dirs, _ = _surface_stats(fdoc, fbin)
-    _, light_area, light_dirs, _ = _surface_stats(ldoc, lbin)
-    if full_area > 0.0:
-        kept = light_area / full_area
-        if kept < MEDIUM_AREA_KEPT:
-            out.append(
-                Finding(
-                    check=f"broken {level} level",
-                    severity="fail",
-                    message=f"The {level} copy keeps only {kept * 100:.0f}% of the model's surface area.",
-                )
-            )
-        else:
-            worst_dir = ""
-            worst_ratio = 1.0
-            for _, pos_name, neg_name in _DIRECTIONS:
-                for side in (pos_name, neg_name):
-                    side_full = full_dirs.get(side, 0.0)
-                    if side_full < full_area * MEDIUM_SIDE_MIN_SHARE:
-                        continue
-                    ratio = light_dirs.get(side, 0.0) / side_full
-                    if ratio < MEDIUM_SIDE_KEPT and ratio < worst_ratio:
-                        worst_dir, worst_ratio = side, ratio
-            if worst_dir:
-                out.append(
-                    Finding(
-                        check=f"broken {level} level",
-                        severity="fail",
-                        message=f"The {level} copy lost {(1.0 - worst_ratio) * 100:.0f}% of its {worst_dir} side.",
-                    )
-                )
-    return out
-
-
-def check_looks(data: bytes) -> list[Finding]:
-    """Verify the derived WebGPU light preview stays smaller than the browser's medium scene."""
-    from strata_python.model3d.looks import light as looks_light
-    from strata_python.model3d.looks import scene as scenes_3d
-
-    light_scene = scenes_3d.prepare([scenes_3d.Thing(data)])
-    try:
-        med_scene = scenes_3d.prepare([scenes_3d.Thing(data)], moves=True)
-    except ValueError:
-        med_scene = light_scene
-    med = looks_light.detailed(med_scene, "medium")
-    lit = looks_light.detailed(light_scene, "light")
-    if lit.facts["corners"] > med.facts["corners"] or len(lit.data) > len(med.data):
+    actual = size_m[1] if expected.measure == "h" else max(size_m)
+    ratio = actual / expected.metres
+    if ratio > SCALE_MAX_RATIO or ratio < SCALE_MIN_RATIO:
         return [
             Finding(
-                check="bloated light preview",
+                check="unexpected size",
                 severity="warn",
-                message=(
-                    f"The light WebGPU preview ({lit.facts['corners'] // 3:,} triangles, {len(lit.data):,} bytes) "
-                    f"is heavier than medium ({med.facts['corners'] // 3:,} triangles, {len(med.data):,} bytes)."
-                ),
+                message=f"Measured {actual:.3g} m ({expected.measure}), expected about {expected.metres:g} m ({ratio:.2g}x).",
             )
         ]
     return []
 
 
-def wasted(data: bytes) -> list[Finding]:
-    """The slow ones (seconds a model): triangles paid for and not seen."""
-    found = waste.total(waste.audit(data))
-    n = found.triangles or 1
+def _label(name: str, variant: str) -> str:
+    return f"{name} ({variant})" if variant else name
+
+
+def _semantic_cache_path(sha256: str, label: str) -> str:
+    digest = hashlib.sha256(label.encode("utf-8")).hexdigest()[:16]
+    return os.path.join(settings.cache_dir(), f"{sha256}-semantic-v{SEMANTIC_VERSION}-{digest}.json")
+
+
+def _verdict_findings(verdict: dict[str, Any], label: str) -> list[Finding]:
+    reason = str(verdict.get("reason") or "").strip()
+    suffix = f" ({reason})" if reason else ""
     out: list[Finding] = []
-    for check_name, count, limit, words in (
-        ("spare triangles", found.spare, SPARE, "could go without any surface visibly moving"),
-        ("flat or doubled", found.empty + found.doubled, STRAY, "have no area or are drawn twice"),
-        ("hidden", found.hidden, SPARE, "are never seen from any side"),
-    ):
-        if count / n > limit:
-            out.append(
-                Finding(
-                    check=check_name, severity="warn", message=f"{count:,} of {found.triangles:,} triangles {words}."
-                )
-            )
+    if not verdict.get("matches_name", True):
+        out.append(Finding(check="wrong object", severity="fail", message=f"Does not look like {label!r}{suffix}."))
+    if not verdict.get("intact", True):
+        out.append(Finding(check="damaged mesh", severity="fail", message=f"Looks incomplete or damaged{suffix}."))
+    if not verdict.get("resting_naturally", True):
+        out.append(Finding(check="wrong orientation", severity="warn", message=f"Looks awkwardly oriented{suffix}."))
     return out
+
+
+def cached_semantic(sha256: str, name: str, variant: str = "") -> list[Finding] | None:
+    """Return cached semantic VLM findings if present, or `None` when not yet checked."""
+    label = _label(name, variant)
+    path = _semantic_cache_path(sha256, label)
+    if not os.path.isfile(path):
+        return None
+    with contextlib.suppress(OSError, ValueError, TypeError):
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            data_dict = cast("dict[str, Any]", raw)
+            if all(isinstance(data_dict.get(k), bool) for k in _SEMANTIC_KEYS):
+                return _verdict_findings(data_dict, label)
+    return None
+
+
+def check_semantic(
+    data: bytes,
+    name: str,
+    *,
+    variant: str = "",
+    sha256: str = "",
+    use_cache: bool = True,
+    write_cache: bool = True,
+) -> list[Finding]:
+    """Render front/back views and ask `strata-models` `judge-vision` whether the object matches, is intact, and rests
+    naturally."""
+    label = _label(name, variant)
+    sha = sha256 or hashlib.sha256(data).hexdigest()
+    if use_cache and (hit := cached_semantic(sha, name, variant)) is not None:
+        return hit
+    model = gltf.Glb(data)
+    w, h, d = model.size
+    pitch = SEMANTIC_FLAT_PITCH if h < SEMANTIC_FLAT_RATIO * max(w, d) else SEMANTIC_PITCH
+    front_bytes = still.draw(model, SEMANTIC_RENDER_PX, view=still.camera(SEMANTIC_YAWS[0], pitch))
+    back_bytes = still.draw(model, SEMANTIC_RENDER_PX, view=still.camera(SEMANTIC_YAWS[1], pitch))
+    with Image.open(io.BytesIO(front_bytes)) as f_im, Image.open(io.BytesIO(back_bytes)) as b_im:
+        sheet = Image.new("RGBA", (SEMANTIC_RENDER_PX * 2, SEMANTIC_RENDER_PX), (235, 235, 235, 255))
+        sheet.alpha_composite(f_im.convert("RGBA"), (0, 0))
+        sheet.alpha_composite(b_im.convert("RGBA"), (SEMANTIC_RENDER_PX, 0))
+        with tempfile.TemporaryDirectory(prefix="etch-semantic-") as tmp:
+            png_path = Path(tmp) / "views.png"
+            sheet.convert("RGB").save(png_path, "PNG")
+            raw = sm.ask(
+                f"These are front (left) and back (right) studio renders of a single 3D asset labeled '{label}', "
+                "isolated on a plain grey background with no floor, wall, or table shown. "
+                "Ignore the absence of any supporting surface or wall mounting. Judge: "
+                "(1) matches_name: does it plausibly depict that object? "
+                "(2) intact: is the mesh complete without major missing faces, giant holes, or severe corruption? "
+                "(3) resting_naturally: is the object's up-axis right-side-up (false ONLY if clearly upside-down or "
+                "tipped onto the wrong side; true if right-side-up, even when isolated on a plain background)? "
+                "Reply concisely in JSON.",
+                app="etch",
+                role=SEMANTIC_ROLE,
+                priority="low",
+                image=str(png_path),
+                schema=_SEMANTIC_SCHEMA,
+                max_tokens=200,
+                temperature=0.0,
+            )
+    ans = sm.Answer.from_json(raw)
+    ans_json: Any = ans.json
+    parsed = cast("dict[str, Any]", ans_json) if isinstance(ans_json, dict) else None
+    if parsed is None or not all(isinstance(parsed.get(k), bool) for k in _SEMANTIC_KEYS):
+        raise ValueError(f"Semantic VLM check returned malformed verdict for {label!r}.")
+    verdict: dict[str, Any] = {
+        "matches_name": bool(parsed["matches_name"]),
+        "intact": bool(parsed["intact"]),
+        "resting_naturally": bool(parsed["resting_naturally"]),
+        "reason": str(parsed.get("reason") or ""),
+    }
+    if write_cache:
+        os.makedirs(settings.cache_dir(), exist_ok=True)
+        write_bytes_atomic(_semantic_cache_path(sha, label), json.dumps(verdict).encode("utf-8"))
+    return _verdict_findings(verdict, label)

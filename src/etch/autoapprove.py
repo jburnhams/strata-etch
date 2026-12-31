@@ -27,13 +27,14 @@ import resvg_py
 from PIL import Image
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from strata_python.clients import models as models_client
 from strata_python.contracts import ApiModel
 from strata_python.model3d import detail as levels
 from strata_python.model3d import gltf
 
 from etch import materials, motion, picmatch
 from etch.assets import PICTURES
-from etch.models import MaterialLook, Model, ModelProduct, PartTags, Picture, PictureDecision
+from etch.models import Concept, MaterialLook, Model, ModelProduct, PartTags, Picture, PictureDecision
 from etch.solid import health
 from etch.solid import library as solid
 from etch.tags import Tags
@@ -102,18 +103,54 @@ def _picture_passes(db: Session, picture: Picture, apply: bool) -> str:
     return f"first for its concept; draws, and the library check says {check.verdict}"
 
 
-def _model_passes(db: Session, model: Model, apply: bool) -> str:
+def _model_passes(db: Session, model: Model, apply: bool, *, semantic: bool = False) -> str:
     data = Path(solid.glb_path(model.sha256)).read_bytes()
-    findings = health.check(data)
-    if any(getattr(f, "severity", "fail") == "fail" or getattr(f, "check", "") == "many triangles" for f in findings):
+    real_size = bool(getattr(model, "real_size", False))
+    findings = health.check(data, real_size=real_size)
+    if any(
+        getattr(f, "severity", "fail") == "fail" or getattr(f, "check", "") in {"many triangles", "many parts"}
+        for f in findings
+    ):
         return ""
+    concept_id = getattr(model, "concept_id", None)
+    said = None
+    variant = ""
+    if concept_id is not None:
+        said = solid.MODELS.of(db.get_one(Concept, concept_id))
+        variant = solid.variant_words(getattr(model, "tags", ""))
+        if real_size and health.check_scale(
+            (model.width, model.height, model.depth), health.expected_size(said, variant), real_size=True
+        ):
+            return ""
     doc, _ = gltf.split_glb(data)
+    med_data: bytes | None = None
     if levels.supported(doc):
         med_path = solid._level_path(model.sha256, "medium")  # pyright: ignore[reportPrivateUsage]
         med_data = Path(med_path).read_bytes() if os.path.isfile(med_path) else levels.lighten(data, "medium")
         if any(f.severity == "fail" for f in health.check_level(data, med_data)):
             return ""
-    return "first for its concept; passed geometry and medium-level checks"
+    if any(f.severity == "fail" for f in health.check_render(data, med_data)):
+        return ""
+    if said is not None:
+        if semantic:
+            try:
+                sem_findings = health.check_semantic(
+                    data, said.name, variant=variant, sha256=model.sha256, use_cache=True, write_cache=apply
+                )
+            except (models_client.Unavailable, models_client.JobFailed, ValueError):
+                log.warning(
+                    "semantic check unavailable for model %s", getattr(model, "id", model.sha256), exc_info=True
+                )
+                return ""
+            if sem_findings:
+                return ""
+        elif (cached := health.cached_semantic(model.sha256, said.name, variant)) is not None and any(
+            f.severity == "fail" for f in cached
+        ):
+            return ""
+    if semantic and said is not None:
+        return "first for its concept; passed geometry, render, medium-level, and semantic checks"
+    return "first for its concept; passed geometry, render and medium-level checks"
 
 
 def _new_assets[A: (Picture, Model)](
@@ -174,12 +211,18 @@ def material_looks(db: Session, *, apply: bool = True) -> list[Passed]:
     return passed
 
 
-def sweep(db: Session, *, apply: bool = True) -> list[Passed]:
+def sweep(db: Session, *, apply: bool = True, semantic: bool = False) -> list[Passed]:
     """Approve everything waiting that passes. With `apply` false, only say what would be, writing nothing: a picture
     with no library check yet is left out, and a material's sample is not drawn."""
     return [
         *_new_assets(db, Picture, _picture_passes, lambda s, i: PICTURES.approve(s, i, "passed checks", ACTOR), apply),
-        *_new_assets(db, Model, _model_passes, lambda s, i: solid.MODELS.approve(s, i, "passed checks", ACTOR), apply),
+        *_new_assets(
+            db,
+            Model,
+            lambda s, m, a: _model_passes(s, m, a, semantic=semantic),
+            lambda s, i: solid.MODELS.approve(s, i, "passed checks", ACTOR),
+            apply,
+        ),
         *material_looks(db, apply=apply),
         *moving_parts(db, apply=apply),
     ]

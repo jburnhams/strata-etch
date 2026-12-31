@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from strata_python.assets.names import parse_tags
 from strata_python.assets.referenced import ReferencedLibrary
 from strata_python.assets.store import NOT_NAMES, DecisionOut, Status, as_utc
+from strata_python.clients.taxonomy import Concept as TaxonomyConcept
 from strata_python.colours import Part
 from strata_python.contracts import ApiModel, Page
 from strata_python.files import write_bytes_atomic
@@ -232,6 +233,11 @@ def files(db: Session, packs: list[str]) -> list[tuple[int, str, str]]:
     return [(m.id, c.name, glb_path(m.sha256)) for m, c, p in _open_rows(db) if not packs or p.slug in packs]
 
 
+def check_targets(db: Session, packs: list[str]) -> list[tuple[Model, TaxonomyConcept, str]]:
+    """Model row, Taxonomy concept, and GLB path for every open model (or those in `packs`)."""
+    return [(m, MODELS.of(c), glb_path(m.sha256)) for m, c, p in _open_rows(db) if not packs or p.slug in packs]
+
+
 def _summary(m: Model, c: Concept, p: Pack) -> ModelSummary:
     said = MODELS.of(c)
     return ModelSummary(
@@ -325,7 +331,7 @@ def detail(db: Session, model_id: int) -> ModelDetail:
         decisions=[ModelDecisionOut(**d.model_dump()) for d in MODELS.decisions(db, m.id)],
         sounds=sounds.of_model(db, m.id, sounds.clip_names(settings.model_files().path(m.sha256, ".glb"))),
         levels=_levels(m),
-        health=_health(m),
+        health=_health(m, concept=said),
         parts=[Part.model_validate(p) for p in m.parts or []],
     )
 
@@ -346,18 +352,31 @@ def _levels(m: Model) -> list[LevelOut]:
     return out
 
 
-def _health(m: Model) -> list[health.Finding]:
-    """The quick checks, run as the page is asked for: milliseconds, so nothing is kept. Includes derived `medium` LOD
-    checks when its cached file is available. Empty for a missing or unreadable full file."""
+def _health(m: Model, *, concept: TaxonomyConcept | None = None) -> list[health.Finding]:
+    """The quick checks, run as the page is asked for: milliseconds, so nothing is kept. Includes real-world scale,
+    derived `medium` LOD checks when cached, and any cached semantic VLM verdict. Empty for a missing or unreadable full
+    file."""
     try:
         full_data = _bytes(glb_path(m.sha256))
-        findings = health.check(full_data)
+        findings = health.check(full_data, real_size=bool(m.real_size))
     except (KeyError, gltf.ModelError):
         return []
+    if concept is not None:
+        variant = variant_words(m.tags)
+        findings.extend(
+            health.check_scale(
+                (m.width, m.height, m.depth), health.expected_size(concept, variant), real_size=bool(m.real_size)
+            )
+        )
     med_path = _level_path(m.sha256, "medium")
     if os.path.isfile(med_path):
         with contextlib.suppress(OSError, gltf.ModelError):
             findings.extend(health.check_level(full_data, _bytes(med_path)))
+    if (
+        concept is not None
+        and (cached := health.cached_semantic(m.sha256, concept.name, variant_words(m.tags))) is not None
+    ):
+        findings.extend(cached)
     return findings
 
 

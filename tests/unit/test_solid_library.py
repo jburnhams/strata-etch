@@ -226,17 +226,40 @@ def test_detail_includes_medium_level_health_findings(library_db: Session, monke
     monkeypatch.setattr(
         library.health,
         "check",
-        lambda data: [library.health.Finding(check="inside out", severity="fail", message="flipped")],
+        lambda data, **kw: [library.health.Finding(check="inside out", severity="fail", message="flipped")],
     )
     corrupt_info = library.detail(library_db, 1)
     assert any(f.check == "inside out" and f.severity == "fail" for f in corrupt_info.health)
 
+    # Scale warnings and cached semantic findings also surface on model detail.
+    monkeypatch.setattr(
+        library.health,
+        "check_scale",
+        lambda *a, **kw: [library.health.Finding(check="unexpected size", severity="warn", message="too big")],
+    )
+    monkeypatch.setattr(
+        library.health,
+        "cached_semantic",
+        lambda *a, **kw: [library.health.Finding(check="wrong object", severity="fail", message="not a carrot")],
+    )
+    extra_info = library.detail(library_db, 1)
+    assert any(f.check == "unexpected size" for f in extra_info.health)
+    assert any(f.check == "wrong object" for f in extra_info.health)
+
 
 def test_glb_path_and_ensure_all_levels_share_one_lock(library_db: Session) -> None:
     sha = library.sha_of(library_db, 1)
-    # Remove any cached levels; verify shared lock name matches between batch and single-level paths.
     expected_lock = library._levels_lock_path(sha)
     assert expected_lock.endswith(".all.lock")
     paths = library._ensure_all_levels(sha)
     assert os.path.isfile(paths["medium"])
+    assert os.path.isfile(expected_lock)
+
+    # Remove cached level files and lock, then verify glb_path(..., "medium") recreates via the shared lock.
+    for p in paths.values():
+        os.remove(p)
+    os.remove(expected_lock)
+    med = library.glb_path(sha, "medium")
+    assert med == paths["medium"]
+    assert os.path.isfile(med)
     assert os.path.isfile(expected_lock)

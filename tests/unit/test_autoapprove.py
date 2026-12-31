@@ -123,6 +123,8 @@ def test_strata_agent_is_not_told_of_an_automatic_approval() -> None:
 
 
 def test_a_model_with_a_surface_inside_out_waits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from strata_python.model3d import health as shared_health
+
     builder = SceneBuilder()
     builder.define_material(MaterialSpec("m", "#888888"))
     builder.mesh(builder.add_node("box"), "m").add_beveled_box((0.0, 0.5, 0.0), (1.0, 1.0, 1.0), 0.05)
@@ -132,11 +134,17 @@ def test_a_model_with_a_surface_inside_out_waits(monkeypatch: pytest.MonkeyPatch
     model = SimpleNamespace(sha256="x")
     with db.session() as s:
         assert autoapprove._model_passes(s, model, True)
-        monkeypatch.setattr(health, "inside_out", lambda doc, binary: [object()])
+        monkeypatch.setattr(
+            shared_health,
+            "inside_out",
+            lambda doc, binary: [health.Finding(check="inside out", severity="fail", message="inwards")],
+        )
         assert autoapprove._model_passes(s, model, True) == ""
 
 
 def test_a_model_with_bloat_or_broken_medium_waits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from strata_python.model3d import health as shared_health
+
     builder = SceneBuilder()
     builder.define_material(MaterialSpec("m", "#888888"))
     builder.mesh(builder.add_node("box"), "m").add_beveled_box((0.0, 0.5, 0.0), (1.0, 1.0, 1.0), 0.05)
@@ -160,11 +168,67 @@ def test_a_model_with_bloat_or_broken_medium_waits(monkeypatch: pytest.MonkeyPat
         assert autoapprove._model_passes(s, model, True) == ""
         monkeypatch.setattr(health, "check_level", lambda full, med: [])
         monkeypatch.setattr(
-            health,
+            shared_health,
             "bloat",
-            lambda doc, binary: [health.Finding(check="many triangles", severity="warn", message="120,000 tris")],
+            lambda doc, binary, model=None: [
+                health.Finding(check="many triangles", severity="warn", message="120,000 tris")
+            ],
         )
         assert autoapprove._model_passes(s, model, True) == ""
+        monkeypatch.setattr(shared_health, "bloat", lambda doc, binary, model=None: [])
+        monkeypatch.setattr(
+            health,
+            "check_render",
+            lambda full, med: [health.Finding(check="blank render", severity="fail", message="blank")],
+        )
+        assert autoapprove._model_passes(s, model, True) == ""
+
+
+def test_scale_and_semantic_checks_gate_auto_approve(monkeypatch: pytest.MonkeyPatch) -> None:
+    from strata_python.clients import models as sm
+
+    from etch.models import Model
+
+    builder = SceneBuilder()
+    builder.define_material(MaterialSpec("m", "#888888"))
+    builder.mesh(builder.add_node("box"), "m").add_beveled_box((0.0, 0.5, 0.0), (1.0, 1.0, 1.0), 0.05)
+    glb = builder.to_glb(physics_static=False)
+    with db.session() as s:
+        mid = models.submit(s, name="lamp", variant="", category="object", source="test", key="lamp1", glb=glb)
+        model = s.get_one(Model, mid)
+
+        # Scale warning holds back real_size models.
+        monkeypatch.setattr(
+            health,
+            "check_scale",
+            lambda *a, **kw: [health.Finding(check="unexpected size", severity="warn", message="way too big")],
+        )
+        assert autoapprove._model_passes(s, model, True) == ""
+        monkeypatch.setattr(health, "check_scale", lambda *a, **kw: [])
+
+        # Cached semantic failure blocks even when semantic=False.
+        monkeypatch.setattr(
+            health,
+            "cached_semantic",
+            lambda *a, **kw: [health.Finding(check="wrong object", severity="fail", message="not a lamp")],
+        )
+        assert autoapprove._model_passes(s, model, True, semantic=False) == ""
+        monkeypatch.setattr(health, "cached_semantic", lambda *a, **kw: None)
+
+        # semantic=True rejects on VLM Unavailable, VLM finding, and approves when VLM is clean.
+        def fail_down(*a: object, **kw: object) -> list[health.Finding]:
+            raise sm.Unavailable("down")
+
+        monkeypatch.setattr(health, "check_semantic", fail_down)
+        assert autoapprove._model_passes(s, model, True, semantic=True) == ""
+        monkeypatch.setattr(
+            health,
+            "check_semantic",
+            lambda *a, **kw: [health.Finding(check="wrong orientation", severity="warn", message="sideways")],
+        )
+        assert autoapprove._model_passes(s, model, True, semantic=True) == ""
+        monkeypatch.setattr(health, "check_semantic", lambda *a, **kw: [])
+        assert "semantic" in autoapprove._model_passes(s, model, True, semantic=True)
 
 
 def test_a_real_products_model_waits_for_a_person() -> None:
