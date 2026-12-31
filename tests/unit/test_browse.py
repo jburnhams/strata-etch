@@ -149,9 +149,16 @@ def test_sounds_are_filed_in_the_same_tree_as_pictures(client: TestClient, sampl
         _file(s, taxonomy)
         cat = next(c for c in s.scalars(select(Concept)) if c.name == "cat")
         s.add(Sound(concept_id=cat.id, action="moo", sha256="0" * 64, source="test", licence="CC0", status="approved"))
+        dog = next(c for c in s.scalars(select(Concept)) if c.name == "dog")  # no approved take
+        s.add(
+            Sound(concept_id=dog.id, action="bark", sha256="1" * 64, source="test", licence="CC0", status="candidate")
+        )
         s.commit()
     top = client.get("/api/browse?kind=sounds&fold=1").json()
     assert [(b["key"], b["count"], b["previews"]) for b in top["branches"]] == [("animals", 1, [])]
     assert len(client.get("/api/sounds?node=animals&fold=0").json()["items"]) == 1
     assert client.get("/api/sounds?node=&fold=1").json()["items"] == []
-    assert len(client.get("/api/sounds?status=&node=animals").json()["items"]) == 1
+    listed = client.get("/api/sounds?node=animals").json()["items"]
+    assert [x["action"] for x in listed] == ["moo"]
+    every = client.get("/api/sounds?status=&node=animals").json()["items"]
+    assert sorted(x["action"] for x in every) == ["bark", "moo"]
