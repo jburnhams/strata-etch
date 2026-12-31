@@ -141,6 +141,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/browse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Browse */
+        get: operations["get_browse_api_browse_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/compare": {
         parameters: {
             query?: never;
@@ -2508,6 +2525,30 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** Branch */
+        Branch: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Pictures */
+            pictures: number;
+            /** Previews */
+            previews: number[];
+        };
+        /** BrowseView */
+        BrowseView: {
+            /** Branches */
+            branches: components["schemas"]["Branch"][];
+            /** Loose */
+            loose: number;
+            /** Node */
+            node: string;
+            /** Total */
+            total: number;
+            /** Trail */
+            trail: components["schemas"]["Crumb"][];
+        };
         /**
          * BundleRequest
          * @description Request body for bulk asset bundle endpoints.
@@ -2742,6 +2783,13 @@ export interface components {
             licence: string;
             /** Source */
             source: string;
+        };
+        /** Crumb */
+        Crumb: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
         };
         /**
          * DecisionOut
@@ -6171,6 +6219,40 @@ export interface operations {
             };
         };
     };
+    get_browse_api_browse_get: {
+        parameters: {
+            query?: {
+                node?: string;
+                fold?: number;
+                status?: string | null;
+                look?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowseView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_compare_api_compare_get: {
         parameters: {
             query?: never;
@@ -7254,6 +7336,8 @@ export interface operations {
                 animated?: ("yes" | "no") | null;
                 sound?: ("yes" | "no") | null;
                 physics?: ("yes" | "no") | null;
+                node?: string | null;
+                fold?: number;
             };
             header?: never;
             path?: never;

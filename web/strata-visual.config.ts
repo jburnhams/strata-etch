@@ -39,6 +39,7 @@ export default defineVisualConfig({
           waiting: { path: '/?status=candidate' },
         },
       },
+      { name: 'browse', path: '/browse', states: { top: [], inside: { path: '/browse?node=living' } } },
       { name: 'picture', path: '/pictures/1' },
       { name: 'picture-waiting', path: '/pictures/5' },
       { name: 'picture-parts', path: '/pictures/1/parts' },

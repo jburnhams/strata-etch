@@ -1,0 +1,94 @@
+"""The library as a tree: small categories fold into the one above."""
+
+import pytest
+from fastapi.testclient import TestClient
+from sample import Sample
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from strata_python.clients.taxonomy import CategoryNode
+from strata_python.clients.taxonomy_memory import MemoryTaxonomy
+
+from etch import browse, db
+from etch import library as lib
+from etch.importer import import_flashtap
+from etch.models import Concept
+
+NODES = (
+    CategoryNode("animals", "Animals"),
+    CategoryNode("mammals", "Mammals", parent="animals"),
+    CategoryNode("birds", "Birds", parent="animals"),
+)
+
+
+@pytest.fixture
+def filed(library: Session, taxonomy: MemoryTaxonomy) -> Session:
+    """The sample's cat and dog are mammals and its elephant an animal; the rest are not placed."""
+    _file(library, taxonomy)
+    return library
+
+
+def _file(library: Session, taxonomy: MemoryTaxonomy) -> None:
+    taxonomy.category_nodes = NODES
+    nodes = {"cat": "mammals", "dog": "mammals", "elephant": "animals"}
+    taxonomy.category_of = {c.said.id: nodes[c.name] for c in library.scalars(select(Concept)) if c.name in nodes}
+    browse.forget()
+
+
+def _at(db: Session, node: str, fold: int) -> list[str]:
+    return [p.name for p in lib.search(db, concepts=browse.concepts_at(db, node, fold, None, None)).items]
+
+
+def test_a_category_big_enough_is_a_branch_and_the_rest_shows_here(filed: Session):
+    top = browse.view(filed, fold=3)
+    assert [(b.key, b.pictures) for b in top.branches] == [("animals", 3)]
+    assert (top.total, top.loose) == (5, 2)
+    assert _at(filed, "", 3) == ["apple", "pine tree"]
+    animals = browse.view(filed, "animals", fold=2)
+    assert [(b.key, b.pictures) for b in animals.branches] == [("mammals", 2)]
+    assert [c.label for c in animals.trail] == ["Animals"]
+    assert _at(filed, "animals", 2) == ["elephant"]
+
+
+def test_a_small_category_folds_into_the_one_above(filed: Session):
+    assert browse.view(filed, "animals", fold=3).branches == []
+    assert _at(filed, "animals", 3) == ["cat", "dog", "elephant"]
+    assert _at(filed, "animals", 0) == ["cat", "dog", "elephant"]  # no folding asked: everything under it
+
+
+def test_a_category_nobody_has_heard_of_is_refused(filed: Session):
+    with pytest.raises(KeyError, match="no category"):
+        browse.view(filed, "dragons")
+
+
+def test_status_and_look_narrow_the_counts_and_several_branches_come_largest_first(filed: Session):
+    deep = browse.view(filed, "animals", fold=1)
+    assert [b.key for b in deep.branches] == ["mammals"]
+    assert len(deep.branches[0].previews) == 2
+    assert browse.view(filed, fold=1, status="candidate").total == 0
+    assert browse.view(filed, fold=1, look="lucide").total < browse.view(filed, fold=1, look="noto").total
+    with pytest.raises(ValueError, match="status"):
+        browse.view(filed, status="bogus")
+
+
+def test_a_node_the_tree_lost_shows_at_the_top(filed: Session, taxonomy: MemoryTaxonomy):
+    taxonomy.category_of = dict.fromkeys(taxonomy.category_of, "gone")
+    browse.forget()
+    assert (browse.view(filed).total, browse.view(filed).loose) == (5, 5)
+
+
+def test_the_routes_answer_over_a_library(client: TestClient, sample: Sample, taxonomy: MemoryTaxonomy):
+    with db.session() as s:  # the server's database, which `db_session` is not
+        import_flashtap(s, sample.catalogue, {"noto": sample.noto, "lucide": sample.lucide})
+        _file(s, taxonomy)
+    listed = client.get("/api/pictures?node=animals&fold=2").json()["items"]
+    assert [p["name"] for p in listed] == ["elephant"]
+    assert len(client.get("/api/pictures?node=animals&fold=0").json()["items"]) == 3
+    assert client.get("/api/browse?node=animals&fold=2").json()["branches"][0]["key"] == "mammals"
+    assert client.get("/api/browse?fold=0").status_code == 422
+    assert client.get("/api/browse?status=bogus").status_code == 400
+
+
+def test_the_routes_answer(client: TestClient):
+    assert client.get("/api/browse").json()["total"] == 0
+    assert client.get("/api/pictures?node=&fold=24").json()["items"] == []
+    assert client.get("/api/browse?node=dragons").status_code == 404

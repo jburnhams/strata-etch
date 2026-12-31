@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vite-plus/test'
+import { http, HttpResponse } from 'msw'
+import { picturesLong } from '../../src/mocks/handlers'
+import { openApp, screen, waitFor, within } from '../utils/render'
+import { server } from '../utils/server'
+
+describe('Browse', () => {
+  it('asks for the folded pictures, and searches everything under where you are', async () => {
+    const asked: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (url.pathname.endsWith('/api/pictures')) asked.push(url.search)
+    })
+    const { user } = openApp('/browse?node=living&fold=48')
+    await screen.findByRole('list', { name: 'Pictures' })
+    expect(asked.at(-1)).toContain('node=living&fold=48')
+    await user.type(screen.getByRole('searchbox', { name: 'Search here' }), 'cat{Enter}')
+    await waitFor(() => expect(asked.at(-1)).toContain('fold=0'))
+    server.events.removeAllListeners()
+  })
+
+  it('reads a long category a page at a time', async () => {
+    server.use(...picturesLong)
+    const { user } = openApp('/browse?node=living')
+    const grid = await screen.findByRole('list', { name: 'Pictures' })
+    const first = within(grid).getAllByRole('link').length
+    await user.click(screen.getByRole('button', { name: 'Show more pictures' }))
+    await waitFor(() => expect(within(grid).getAllByRole('link').length).toBeGreaterThan(first))
+  })
+
+  it('says when the categories cannot be read', async () => {
+    server.use(http.get('*/api/browse', () => HttpResponse.json({ detail: 'taxonomy is down' }, { status: 503 })))
+    openApp('/browse')
+    expect(await screen.findByText('The categories could not be read')).toBeInTheDocument()
+  })
+
+  it('walks from the whole library into a category, keeping where you are in the URL', async () => {
+    const { user, router } = openApp('/browse')
+    const categories = await screen.findByRole('list', { name: 'Categories' })
+    await user.click(within(categories).getByRole('link', { name: /Living things/ }))
+    await waitFor(() => expect(router.state.location.search).toBe('?node=living&fold=24'))
+    const grid = await screen.findByRole('list', { name: 'Pictures' })
+    expect(within(grid).getAllByRole('link').length).toBeGreaterThan(0)
+    expect(
+      within(screen.getByRole('navigation', { name: 'Where you are' })).getByRole('link', { name: 'Living things' }),
+    ).toBeInTheDocument()
+  })
+})

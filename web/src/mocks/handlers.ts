@@ -23,6 +23,7 @@ import type { Schema } from '../api.generated'
 import {
   defaultSettings,
   detailOf,
+  browseOf,
   facetsOf,
   initialPictures,
   initialRequests,
@@ -88,6 +89,7 @@ export const paths = {
   settings: '/api/settings',
   pictures: '/api/pictures',
   facets: '/api/pictures/facets',
+  browse: '/api/browse',
   reviewKinds: '/api/review',
   reviewQueue: '/api/review/:kind',
   reviewDecide: '/api/review/:kind/:id',
@@ -313,6 +315,7 @@ export const handlers = [
     return HttpResponse.json(mock.settings)
   }),
   http.get(at(paths.facets), () => HttpResponse.json(facetsOf(mock.pictures))),
+  http.get(at(paths.browse), ({ request }) => HttpResponse.json(browseOf(new URL(request.url).searchParams, mock.pictures))),
   http.get(at(paths.reviewKinds), () =>
     HttpResponse.json([
       { kind: 'pictures', label: 'Pictures', waiting: mock.pictures.filter(p => p.status === 'candidate').length },

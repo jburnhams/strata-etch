@@ -90,6 +90,19 @@ export function detailOf(p: PictureSummary): PictureDetail {
   }
 }
 
+/** A two-step tree over the mock library: at the top one category holding everything, inside it nothing narrower. */
+export function browseOf(query: URLSearchParams, list: PictureSummary[]): Schema<'BrowseView'> {
+  const node = query.get('node') ?? ''
+  const branch = { key: 'living', label: 'Living things', pictures: list.length, previews: list.slice(0, 2).map(p => p.id) }
+  return {
+    node,
+    trail: node ? [{ key: branch.key, label: branch.label }] : [],
+    branches: node ? [] : [branch],
+    total: list.length,
+    loose: node ? list.length : 0,
+  }
+}
+
 export function facetsOf(list: PictureSummary[]): Facets {
   const count = (pick: (p: PictureSummary) => string) => {
     const tally = new Map<string, number>()
