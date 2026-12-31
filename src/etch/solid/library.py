@@ -263,6 +263,7 @@ def page(
     status: Status = "approved",
     after: int | None = None,
     limit: int = 60,
+    concepts: set[int] | None = None,
 ) -> Page[ModelSummary]:
     """One page of the library, in the order models came in, after the one with id `after`."""
     s = select(Model, Concept, Pack).join(Concept, Concept.id == Model.concept_id).join(Pack, Pack.id == Model.pack_id)
@@ -271,6 +272,8 @@ def page(
         s = s.where(Concept.id.in_(_rows_in(db, category)))
     if pack:
         s = s.where(Pack.slug == pack)
+    if concepts is not None:
+        s = s.where(Concept.id.in_(sorted(concepts)))
     return MODELS.page(db, MODELS.matching(s, q), make=lambda row: _summary(*row), after=after, limit=limit)
 
 

@@ -71,8 +71,8 @@ from strata_python.model3d.export import Options
 from strata_python.model3d.normalize import compress_textures, normalize_glb
 from strata_python.model3d.quake2 import Kind
 
+from etch import browse, colours, materials
 from etch import cache as cached
-from etch import colours, materials
 from etch.generators import canopy
 from etch.models import Model
 from etch.solid import ahead, export, importer, kits, library, looks, measured, shrink
@@ -522,8 +522,11 @@ def add_models(app: FastAPI) -> None:
         status: library.Status = "approved",
         after: int | None = None,
         limit: Annotated[int, Query(ge=1, le=200)] = 60,
+        node: str | None = None,
+        fold: Annotated[int, Query(ge=0)] = 0,
     ) -> Page[library.ModelSummary]:
-        return library.page(s, q, category, pack, status, after, limit)
+        at = None if node is None else browse.concepts_at(s, node, fold, status, None, "models")
+        return library.page(s, q, category, pack, status, after, limit, at)
 
     @app.get("/api/v1/materials")
     def get_materials(s: DbSession) -> list[materials.Offer]:

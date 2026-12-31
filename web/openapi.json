@@ -82,6 +82,10 @@
    },
    "Branch": {
     "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
      "key": {
       "title": "Key",
       "type": "string"
@@ -89,10 +93,6 @@
      "label": {
       "title": "Label",
       "type": "string"
-     },
-     "pictures": {
-      "title": "Pictures",
-      "type": "integer"
      },
      "previews": {
       "items": {
@@ -105,7 +105,7 @@
     "required": [
      "key",
      "label",
-     "pictures",
+     "count",
      "previews"
     ],
     "title": "Branch",
@@ -9031,6 +9031,20 @@
        ],
        "title": "Look"
       }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "default": "pictures",
+       "enum": [
+        "pictures",
+        "models"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -9917,6 +9931,33 @@
        "maximum": 200,
        "minimum": 1,
        "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "node",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Node"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fold",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Fold",
        "type": "integer"
       }
      }

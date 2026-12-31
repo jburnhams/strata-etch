@@ -12,6 +12,17 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - `src/etch/solid/packs/simready.toml`: relabeled `lighting-lamp-table-a01` from `"table lamp"` to `"side table"` after the semantic check flagged it.
 - `tests/unit/test_solid_health.py`, `tests/unit/test_solid_cli.py`, `tests/unit/test_solid_library.py`, `tests/unit/test_autoapprove.py`.
 
+## 2026-12-31 (Browse 3D models too)
+
+**Browse covers the 3D models as well as the 2D pictures.** The owner asked for both.
+
+- `src/etch/browse.py`: `kind=models` files the models in the same tree, the approved ones unless a status is asked
+  for. A branch's size is `count` (was `pictures`).
+- `src/etch/server/app.py`, `src/etch/solid/api.py`, `src/etch/solid/library.py`: `GET /api/browse?kind=` and
+  `GET /api/models?node=&fold=`.
+- `web/src/screens/BrowseScreen.tsx`: a "2D pictures" and "3D models" choice (`?show=models`); tests, mocks,
+  `openapi.json`, `api.generated.ts` and the screenshots follow.
+
 ## 2026-12-31 (old machinery for Freight Shift's warehouse)
 
 **Five models in the `freight` pack:** `freight shift` variants `works-boiler`, `works-crane`, `works-lathe`, `works-drill` and `works-gears`, made in `makers/freight_depot.py`, each standing on the floor with its back to a wall. They wait for review like the rest of the pack.

@@ -7,7 +7,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
 
     GET    /api/pictures?q=&status=&look=&category=&after=&limit=   one page of the library (a Page of PictureSummary)
     GET    /api/pictures/facets                                      what the library holds, for its filters
-    GET    /api/browse?node=&fold=&status=&look=                      the library as a tree (`browse.py`)
+    GET    /api/browse?kind=&node=&fold=&status=&look=                     the library as a tree (`browse.py`)
     GET    /api/pictures?node=&fold=                                  the pictures under a node, or (fold) only those in no branch
     GET    /api/pictures?moving|recolour|animated|sound|physics=yes|no  the library narrowed by what a picture has
     GET    /api/review[/{kind}]                                      what waits for approval, by kind (`review.py`)
@@ -241,8 +241,9 @@ def create_app() -> FastAPI:
         fold: Annotated[int, Query(ge=1)] = browse.FOLD,
         status: str | None = None,
         look: str | None = None,
+        kind: browse.Kind = "pictures",
     ) -> browse.BrowseView:
-        return browse.view(s, node, fold, status, look)
+        return browse.view(s, node, fold, status, look, kind)
 
     @app.get("/api/pictures/facets")
     def get_facets(s: DbSession) -> library.Facets:
