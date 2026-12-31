@@ -12,7 +12,8 @@ const FOLD = 24
 export function BrowseScreen() {
   const [params] = useSearchParams()
   const node = params.get('node') ?? ''
-  const fold = Number(params.get('fold')) || FOLD
+  const asked = Number(params.get('fold'))
+  const fold = FOLDS.includes(asked) ? asked : FOLD
   const view = useLoad({
     queryKey: [...keys.pictures, 'browse', node, fold],
     queryFn: () => api.get('/api/browse', { query: { node, fold } }),
@@ -57,45 +58,50 @@ export function BrowseScreen() {
               ))}
             </ul>
           )}
-          <AssetLibrary<PictureSummary>
-            label="Pictures"
-            moreLabel="Show more pictures"
-            end="That is every picture here."
-            fields={[
-              {
-                param: 'fold',
-                label: 'Smallest category shown',
-                any: `${FOLD} pictures`,
-                options: FOLDS.filter(f => f !== FOLD).map(f => ({ value: String(f), label: `${f} pictures` })),
-              },
-            ]}
-            search={{ param: 'q', label: 'Search here', placeholder: 'a name, a word it goes with' }}
-            queryKey={[...keys.pictures, 'browse', node, fold]}
-            load={({ chosen, cursor, signal }) =>
-              api.get('/api/pictures', {
-                // A search looks through everything under here, folded or not.
-                query: {
-                  node,
-                  fold: chosen.q ? 0 : fold,
-                  q: chosen.q ?? '',
-                  after: cursor === undefined ? null : Number(cursor),
-                  limit: PAGE_SIZE,
-                },
-                signal,
-              })
-            }
-            itemKey={p => String(p.id)}
-            tile={p => ({
-              to: `/pictures/${p.id}`,
-              image: pictureUrl(p.id, 128),
-              name: p.name,
-              detail: statusWord(p.status),
-              attention: p.status !== 'approved',
-            })}
-            empty={<EmptyState title="Nothing outside these categories">Open one to see its pictures.</EmptyState>}
-          />
         </>
       )}
+      {/* Outside the check above: the grid and the box being typed in stay while the categories are read again. */}
+      <AssetLibrary<PictureSummary>
+        label="Pictures"
+        moreLabel="Show more pictures"
+        end="That is every picture here."
+        fields={[
+          {
+            param: 'fold',
+            label: 'Smallest category shown',
+            any: `${FOLD} pictures`,
+            options: FOLDS.filter(f => f !== FOLD).map(f => ({ value: String(f), label: `${f} pictures` })),
+          },
+        ]}
+        search={{ param: 'q', label: 'Search here', placeholder: 'a name, a word it goes with' }}
+        queryKey={[...keys.pictures, 'browse', node, fold]}
+        load={({ chosen, cursor, signal }) =>
+          api.get('/api/pictures', {
+            // A search looks through everything under here, folded or not.
+            query: {
+              node,
+              fold: chosen.q ? 0 : fold,
+              q: chosen.q ?? '',
+              after: cursor === undefined ? null : Number(cursor),
+              limit: PAGE_SIZE,
+            },
+            signal,
+          })
+        }
+        itemKey={p => String(p.id)}
+        tile={p => ({
+          to: `/pictures/${p.id}`,
+          image: pictureUrl(p.id, 128),
+          name: p.name,
+          detail: statusWord(p.status),
+          attention: p.status !== 'approved',
+        })}
+        empty={
+          <EmptyState title="No pictures to show">
+            A search looks through everything here. Without one, pictures in the categories above are inside them.
+          </EmptyState>
+        }
+      />
     </>
   )
 }

@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from strata_python.assets.store import STATUSES
 from strata_python.clients.taxonomy import CategoryBook, TaxonomyClient
 from strata_python.contracts import ApiModel
 
@@ -43,9 +44,10 @@ class BrowseView(ApiModel):
 def _categories() -> CategoryBook:
     global _read
     client = VOCABULARY.client
-    if _read is None or _read[0] is not client or time.monotonic() - _read[1] > KEEP_S:
-        _read = client, time.monotonic(), client.categories()
-    return _read[2]
+    held = _read  # once: another thread may forget it meanwhile
+    if held is None or held[0] is not client or time.monotonic() - held[1] > KEEP_S:
+        held = _read = client, time.monotonic(), client.categories()
+    return held[2]
 
 
 def forget() -> None:
@@ -56,8 +58,10 @@ def forget() -> None:
 
 def _held(db: Session, status: str | None, look: str | None) -> dict[int, list[int]]:
     """Each Etch concept's picture ids, of those asked for."""
+    if status is not None and status not in STATUSES:
+        raise ValueError(f"The status must be one of {', '.join(STATUSES)}; not {status!r}.")
     stmt = select(Picture.concept_id, Picture.id).join(Look, Look.id == Picture.look_id).order_by(Picture.id)
-    if status:
+    if status is not None:
         stmt = stmt.where(Picture.status == status)
     if look:
         stmt = stmt.where(Look.name == look)
@@ -77,7 +81,9 @@ class _Tree:
         self.under: defaultdict[str, set[int]] = defaultdict(set)
         self.count: Counter[str] = Counter()
         for c in db.scalars(select(Concept).where(Concept.id.in_(list(self.held)))):
-            key = book.concepts.get(c.said.id, "")  # "" when not placed yet: shown at the top
+            key = book.concepts.get(c.said.id, "")
+            if key not in self.nodes:
+                key = ""  # not placed yet, or in a node the tree no longer has: shown at the top
             while True:
                 self.under[key].add(c.id)
                 self.count[key] += len(self.held[c.id])
