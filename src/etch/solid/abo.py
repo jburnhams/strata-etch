@@ -155,7 +155,7 @@ def standing(sides: Sequence[float | None], model: Sequence[float]) -> list[floa
 
 class Imported(ApiModel):
     added: int
-    replaced: int = 0  # waiting models brought in again, as they had faults
+    replaced: int = 0  # waiting models given a new file, for a fault or a lost one
     still_faulty: list[str]  # fetched and mended as far as `mend` can, and a fault is left
     already_there: int
     skipped: list[str]
@@ -352,8 +352,8 @@ def load(
     again: bool = False,
 ) -> Imported:
     """File each product not already held, with its listings; a held one has its listings written again. One that cannot
-    be fetched or kept is skipped. With `again`, a waiting model that has a fault is fetched and mended, and takes the
-    old one's place, still waiting. One import runs at a time."""
+    be fetched or kept is skipped. With `again`, a waiting model that has a fault, or whose file is lost, is fetched
+    and mended, and takes the old one's place, still waiting. One import runs at a time."""
     home = Path(settings.SETTINGS.home())
     home.mkdir(parents=True, exist_ok=True)
     with open(Path(settings.SETTINGS.home()) / "abo-import.lock", "ab") as lock, file_lock(lock):
