@@ -2527,12 +2527,12 @@ export interface components {
         };
         /** Branch */
         Branch: {
+            /** Count */
+            count: number;
             /** Key */
             key: string;
             /** Label */
             label: string;
-            /** Pictures */
-            pictures: number;
             /** Previews */
             previews: number[];
         };
@@ -6226,6 +6226,7 @@ export interface operations {
                 fold?: number;
                 status?: string | null;
                 look?: string | null;
+                kind?: "pictures" | "models";
             };
             header?: never;
             path?: never;
@@ -6736,6 +6737,8 @@ export interface operations {
                 status?: "candidate" | "approved" | "rejected" | "superseded";
                 after?: number | null;
                 limit?: number;
+                node?: string | null;
+                fold?: number;
             };
             header?: never;
             path?: never;

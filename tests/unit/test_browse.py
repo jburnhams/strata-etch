@@ -12,6 +12,7 @@ from etch import browse, db
 from etch import library as lib
 from etch.importer import import_flashtap
 from etch.models import Concept
+from etch.solid.library import page as model_page
 
 NODES = (
     CategoryNode("animals", "Animals"),
@@ -40,11 +41,11 @@ def _at(db: Session, node: str, fold: int) -> list[str]:
 
 def test_a_category_big_enough_is_a_branch_and_the_rest_shows_here(filed: Session):
     top = browse.view(filed, fold=3)
-    assert [(b.key, b.pictures) for b in top.branches] == [("animals", 3)]
+    assert [(b.key, b.count) for b in top.branches] == [("animals", 3)]
     assert (top.total, top.loose) == (5, 2)
     assert _at(filed, "", 3) == ["apple", "pine tree"]
     animals = browse.view(filed, "animals", fold=2)
-    assert [(b.key, b.pictures) for b in animals.branches] == [("mammals", 2)]
+    assert [(b.key, b.count) for b in animals.branches] == [("mammals", 2)]
     assert [c.label for c in animals.trail] == ["Animals"]
     assert _at(filed, "animals", 2) == ["elephant"]
 
@@ -92,3 +93,16 @@ def test_the_routes_answer(client: TestClient):
     assert client.get("/api/browse").json()["total"] == 0
     assert client.get("/api/pictures?node=&fold=24").json()["items"] == []
     assert client.get("/api/browse?node=dragons").status_code == 404
+
+
+def test_models_are_filed_in_the_same_tree(library_db: Session, taxonomy: MemoryTaxonomy):
+    taxonomy.category_nodes = NODES
+    held = list(library_db.scalars(select(Concept)))
+    taxonomy.category_of = {c.said.id: "mammals" for c in held}
+    browse.forget()
+    seen = browse.view(library_db, fold=1, kind="models")  # the approved ones unless asked
+    assert [(b.key, b.count) for b in seen.branches] == [("animals", seen.total)]
+    at = browse.concepts_at(library_db, "mammals", 0, None, None, "models")
+    assert len(model_page(library_db, concepts=at).items) == seen.total > 0
+    assert model_page(library_db, concepts=set()).items == []
+    assert browse.view(library_db, kind="models", status="rejected").total == 0

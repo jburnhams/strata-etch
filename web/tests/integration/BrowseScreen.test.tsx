@@ -28,6 +28,14 @@ describe('Browse', () => {
     await waitFor(() => expect(within(grid).getAllByRole('link').length).toBeGreaterThan(first))
   })
 
+  it('browses the 3D models in the same tree', async () => {
+    const { user, router } = openApp('/browse?node=living')
+    await user.click(within(screen.getByRole('navigation', { name: 'What to browse' })).getByRole('link', { name: '3D models' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?show=models&node=living&fold=24'))
+    const grid = await screen.findByRole('list', { name: 'Models' })
+    expect(within(grid).getAllByRole('link')[0]).toHaveAttribute('href', expect.stringMatching(/^\/models\//))
+  })
+
   it('says when the categories cannot be read', async () => {
     server.use(http.get('*/api/browse', () => HttpResponse.json({ detail: 'taxonomy is down' }, { status: 503 })))
     openApp('/browse')
