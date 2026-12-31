@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-31 (Shared model health checks, scale/render/VLM gates, and side table relabel)
+
+**3D model health checks move onto `strata-python>=1.18.0`, adding real-world scale, multi-angle render, and cached semantic VLM checks.**
+
+- `pyproject.toml`, `uv.lock`: bumped `strata-python[db,svg,model3d,looks]>=1.18.0,<2`.
+- `src/etch/solid/health.py`: re-exports shared `strata_python.model3d.health` checks and adds Etch-specific `expected_size` / `check_scale` (Taxonomy world facts with `sizes.txt` fallback) and disk-cached `check_semantic` (top-down front/back renders with steeper `-45°` pitch for flat assets, studio-backdrop prompt via `strata-models` `judge-vision`).
+- `src/etch/solid/library.py`, `src/etch/solid/cli.py`, `src/etch/autoapprove.py`, `src/etch/cli.py`: added `check_targets`, `--render` / `--semantic` flags on `etch models check`, `--semantic` gating on `etch auto-approve`, and per-model error handling for `JobFailed` / malformed verdicts.
+- `src/etch/solid/packs/simready.toml`: relabeled `lighting-lamp-table-a01` from `"table lamp"` to `"side table"` after the semantic check flagged it.
+- `tests/unit/test_solid_health.py`, `tests/unit/test_solid_cli.py`, `tests/unit/test_solid_library.py`, `tests/unit/test_autoapprove.py`.
+
 ## 2026-12-31 (old machinery for Freight Shift's warehouse)
 
 **Five models in the `freight` pack:** `freight shift` variants `works-boiler`, `works-crane`, `works-lathe`, `works-drill` and `works-gears`, made in `makers/freight_depot.py`, each standing on the floor with its back to a wall. They wait for review like the rest of the pack.

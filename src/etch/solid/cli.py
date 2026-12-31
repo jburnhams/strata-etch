@@ -9,6 +9,7 @@ etch models missing [--group G]                             key things no approv
 etch models adopt [--from URL] [--files DIR] [--dry-run]     bring strata-threedee's library across"""
 
 import argparse
+import contextlib
 import json
 import os
 import shutil
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import Any, get_args
 
 from strata_python.client import Rejected, Unavailable
+from strata_python.clients import models as models_client
 from strata_python.clients.taxonomy import TaxonomyClient
 from strata_python.db.config import local_url, resolve_url
 from strata_python.model3d import detail as levels
@@ -151,23 +153,44 @@ def cmd_taxonomy_missing(args: argparse.Namespace) -> int:
 def cmd_check(args: argparse.Namespace) -> int:
     failed = 0
     with db.session() as s:
-        found = library.files(s, args.pack)
-    for number, name, path in found:
+        found = library.check_targets(s, args.pack)
+    for m, said, path in found:
         data = _read(path)
-        findings = health.check(data)
-        doc, _ = gltf.split_glb(data)
-        if levels.supported(doc):
-            sha = Path(path).stem
-            med_path = library._level_path(sha, "medium")  # pyright: ignore[reportPrivateUsage]
-            med_data = _read(med_path) if os.path.isfile(med_path) else levels.lighten(data, "medium")
-            findings.extend(health.check_level(data, med_data))
+        variant = library.variant_words(m.tags)
+        findings = health.check(data, real_size=bool(m.real_size))
+        findings.extend(
+            health.check_scale(
+                (m.width, m.height, m.depth), health.expected_size(said, variant), real_size=bool(m.real_size)
+            )
+        )
+        med_data: bytes | None = None
+        with contextlib.suppress(gltf.ModelError):
+            doc, _ = gltf.split_glb(data)
+            if levels.supported(doc):
+                med_path = library._level_path(m.sha256, "medium")  # pyright: ignore[reportPrivateUsage]
+                med_data = _read(med_path) if os.path.isfile(med_path) else levels.lighten(data, "medium")
+                findings.extend(health.check_level(data, med_data))
+        if args.render:
+            findings.extend(health.check_render(data, med_data))
         if args.waste:
             findings.extend(health.wasted(data))
         if args.looks:
             findings.extend(health.check_looks(data))
-        failed += any(f.severity == "fail" for f in findings)
+        model_failed = any(f.severity == "fail" for f in findings)
+        if args.semantic:
+            try:
+                sem = health.check_semantic(data, said.name, variant=variant, sha256=m.sha256)
+            except models_client.Unavailable as e:
+                sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
+            except (models_client.JobFailed, ValueError) as e:
+                print(f"  #{m.id:<5} {said.name:24} err  semantic check failed: {e}", file=sys.stderr)
+                model_failed = True
+            else:
+                findings.extend(sem)
+                model_failed = model_failed or any(f.severity == "fail" for f in sem)
+        failed += int(model_failed)
         for f in findings:
-            print(f"  #{number:<5} {name:24} {f.severity:4} {f.check}: {f.message}")
+            print(f"  #{m.id:<5} {said.name:24} {f.severity:4} {f.check}: {f.message}")
     print(f"{len(found)} models checked, {failed} failed")
     return 1 if failed else 0
 
@@ -341,10 +364,20 @@ def add_commands(commands: Any) -> None:
     st.add_argument("--create-missing", action="store_true", help="create missing concepts in strata-taxonomy")
     st.add_argument("--source", default="sizes.txt", help="source label stored on seeded records")
     st.set_defaults(fn=cmd_seed_taxonomy)
-    c = sub.add_parser("check", help="look for faults: inside-out faces, bloat, pinched sheets, broken medium LOD")
+    c = sub.add_parser("check", help="look for faults: geometry, winding, bloat, textures, physics, scale, medium LOD")
     c.add_argument("pack", nargs="*", help="only these packs (default: every model)")
     c.add_argument("--waste", action="store_true", help="also count wasted triangles: seconds a model")
     c.add_argument("--looks", action="store_true", help="also verify WebGPU light preview stays smaller than medium")
+    c.add_argument(
+        "--render",
+        action="store_true",
+        help="also render front, back and side views to check appearance and medium-level visual diff",
+    )
+    c.add_argument(
+        "--semantic",
+        action="store_true",
+        help="also verify object identity, integrity and orientation via strata-models VLM",
+    )
     c.set_defaults(fn=cmd_check)
     f = sub.add_parser("search", help="find approved models by words")
     f.add_argument("words", nargs="*")

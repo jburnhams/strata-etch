@@ -58,22 +58,74 @@ def test_check_reports_faults_and_fails_only_for_the_serious(
     assert cli.main(["models", "check", "--waste"]) == 0
     assert "4 models checked, 0 failed" in capsys.readouterr().out
     bad = health.Finding(check="inside out", severity="fail", message="Faces point inwards.")
-    monkeypatch.setattr(health, "check", lambda _: [bad])
+    monkeypatch.setattr(health, "check", lambda data, **kw: [bad])
     assert cli.main(["models", "check", "shapes"]) == 1
     out = capsys.readouterr().out
     assert "fail inside out: Faces point inwards." in out
     assert "4 models checked, 4 failed" in out
 
-    # Medium-only failure fails exit status, and --looks emits WebGPU preview warnings.
-    monkeypatch.setattr(health, "check", lambda _: [])
+    # Medium-only failure fails exit status, and --looks / --render / --semantic wire through.
+    monkeypatch.setattr(health, "check", lambda data, **kw: [])
     med_bad = health.Finding(check="broken medium level", severity="fail", message="lost -X")
     monkeypatch.setattr(health, "check_level", lambda _full, _med: [med_bad])
     looks_warn = health.Finding(check="bloated light preview", severity="warn", message="light > medium")
     monkeypatch.setattr(health, "check_looks", lambda _: [looks_warn])
-    assert cli.main(["models", "check", "--looks", "shapes"]) == 1
+    render_bad = health.Finding(check="visual LOD mismatch", severity="fail", message="hole on back")
+    monkeypatch.setattr(health, "check_render", lambda _full, _med: [render_bad])
+    sem_warn = health.Finding(check="wrong orientation", severity="warn", message="sideways")
+    monkeypatch.setattr(health, "check_semantic", lambda *a, **kw: [sem_warn])
+    assert cli.main(["models", "check", "--looks", "--render", "--semantic", "shapes"]) == 1
     out2 = capsys.readouterr().out
     assert "fail broken medium level: lost -X" in out2
     assert "warn bloated light preview: light > medium" in out2
+    assert "fail visual LOD mismatch: hole on back" in out2
+    assert "warn wrong orientation: sideways" in out2
+
+    from strata_python.clients import models as sm
+
+    def fail_down(*a: object, **kw: object) -> list[health.Finding]:
+        raise sm.Unavailable("down")
+
+    monkeypatch.setattr(health, "check_semantic", fail_down)
+    with pytest.raises(SystemExit, match="strata-models is not reachable"):
+        cli.main(["models", "check", "--semantic", "shapes"])
+
+    # JobFailed / ValueError records a failure for that model without stopping remaining checks.
+    calls = 0
+
+    def fail_once(*a: object, **kw: object) -> list[health.Finding]:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise sm.JobFailed("bad vlm job")
+        if calls == 2:
+            raise ValueError("malformed verdict")
+        return []
+
+    monkeypatch.setattr(health, "check_level", lambda _full, _med: [])
+    monkeypatch.setattr(health, "check_render", lambda _full, _med: [])
+    monkeypatch.setattr(health, "check_semantic", fail_once)
+    assert cli.main(["models", "check", "--semantic", "shapes"]) == 1
+    captured = capsys.readouterr()
+    assert calls == 4
+    assert "bad vlm job" in captured.err
+    assert "malformed verdict" in captured.err
+    assert "4 models checked, 2 failed" in captured.out
+
+
+def test_auto_approve_semantic_flag(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    from etch import autoapprove
+
+    seen: list[tuple[bool, bool]] = []
+
+    def fake_sweep(_db: object, *, apply: bool = True, semantic: bool = False) -> list[autoapprove.Passed]:
+        seen.append((apply, semantic))
+        return []
+
+    monkeypatch.setattr(autoapprove, "sweep", fake_sweep)
+    assert cli.main(["auto-approve", "--dry-run", "--semantic"]) == 0
+    assert seen == [(False, True)]
+    assert "0 would be approved" in capsys.readouterr().out
 
 
 def test_a_folder_is_one_packs(monkeypatch: pytest.MonkeyPatch):

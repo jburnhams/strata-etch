@@ -1,16 +1,22 @@
-"""The model checks, on the smallest files that show each fault."""
+"""The model checks: re-exported `strata_python.model3d.health` checks plus Etch's scale and semantic VLM checks."""
 
 import struct
+from pathlib import Path
+from typing import Any
 
 import pytest
+from strata_python.clients import models as sm
+from strata_python.clients.taxonomy import Concept as TaxonomyConcept
+from strata_python.clients.taxonomy import WorldFacts
 from strata_python.model3d import gltf, waste
+from strata_python.model3d import health as shared_health
 
-from etch.solid import health
+from etch.solid import health, real
 
 
 def a_model(*, wound_in: bool = False, two_sided: bool = False, moved: int | None = None, mode: int = 4) -> bytes:
-    """Two triangles facing up under named nodes, and a clip that turns node `moved` (0 is the whole model)."""
-    corners = [(0.0, 0.0, 0.0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0)]
+    """One centred triangle facing up under named nodes, and a clip that turns node `moved` (0 is the whole model)."""
+    corners = [(-0.5, 0.0, 0.5), (0.5, 0.0, 0.5), (-0.5, 0.0, -0.5)]
     order = (0, 2, 1) if wound_in else (0, 1, 2)
     binary = bytearray()
     views: list[dict[str, int]] = []
@@ -23,7 +29,7 @@ def a_model(*, wound_in: bool = False, two_sided: bool = False, moved: int | Non
         return len(accessors) - 1
 
     position = add(b"".join(struct.pack("<3f", *c) for c in corners), "VEC3", 5126, 3)
-    normal = add(struct.pack("<3f", 0.0, 1.0, 0.0) * 3, "VEC3", 5126, 3)
+    normal = add(b"".join(struct.pack("<3f", 0.0, 1.0, 0.0) for _ in range(3)), "VEC3", 5126, 3)
     indices = add(struct.pack("<3H", *order), "SCALAR", 5123, 3)
     primitive = {
         "attributes": {"POSITION": position, "NORMAL": normal},
@@ -42,52 +48,22 @@ def a_model(*, wound_in: bool = False, two_sided: bool = False, moved: int | Non
         "buffers": [{"byteLength": len(binary)}],
     }
     if moved is not None:
-        # -1: a clip that targets no node at all.
         target = {"path": "rotation"} | ({"node": moved} if moved >= 0 else {})
         doc["animations"] = [{"name": "sway", "channels": [{"target": target}]}]
     return gltf.join_glb(doc, bytes(binary))
 
 
-def found(data: bytes) -> list[tuple[str, str]]:
-    return [(f.check, f.severity) for f in health.check(data)]
-
-
-def test_faces_wound_against_their_normals_fail_unless_two_sided() -> None:
-    assert found(a_model()) == []
-    assert found(a_model(wound_in=True)) == [("inside out", "fail")]
-    assert found(a_model(wound_in=True, two_sided=True)) == []
-
-
-def test_a_clip_that_only_moves_everything_is_pointed_out() -> None:
-    assert found(a_model(moved=0)) == [("moves as one block", "warn")]
-    assert found(a_model(moved=1)) == []
-
-
-def test_what_is_not_a_triangle_list_or_moves_no_node_is_left_alone() -> None:
-    assert found(a_model(wound_in=True, mode=1)) == []
-    assert found(a_model(moved=-1)) == []
-
-
-def test_wasted_triangles_are_warned_of_past_their_share(monkeypatch: pytest.MonkeyPatch) -> None:
-    class Total:
-        triangles, spare, empty, doubled, hidden = 100, 60, 3, 0, 10
-
-    monkeypatch.setattr(waste, "audit", lambda _: None)
-    monkeypatch.setattr(waste, "total", lambda _: Total())
-    assert [f.check for f in health.wasted(b"")] == ["spare triangles", "flat or doubled"]
-
-
-def _box_glb(*, omit_minus_x: bool = False, flip_normals: bool = False) -> bytes:
-    """Unit cube made of 6 quads (12 triangles), optionally dropping the -X face or flipping normals inward."""
+def _box_glb(*, omit_minus_x: bool = False, flip_normals: bool = False, height: float = 1.0) -> bytes:
+    """Unit-footprint box resting on y=0 with optional height, omitted -X, or inward normals."""
     pts = [
-        (-0.5, -0.5, -0.5),
-        (0.5, -0.5, -0.5),
-        (0.5, 0.5, -0.5),
-        (-0.5, 0.5, -0.5),
-        (-0.5, -0.5, 0.5),
-        (0.5, -0.5, 0.5),
-        (0.5, 0.5, 0.5),
-        (-0.5, 0.5, 0.5),
+        (-0.5, 0.0, -0.5),
+        (0.5, 0.0, -0.5),
+        (0.5, height, -0.5),
+        (-0.5, height, -0.5),
+        (-0.5, 0.0, 0.5),
+        (0.5, 0.0, 0.5),
+        (0.5, height, 0.5),
+        (-0.5, height, 0.5),
     ]
     sides = [
         ((0, 3, 2, 1), (0.0, 0.0, -1.0)),  # -Z
@@ -131,126 +107,135 @@ def _box_glb(*, omit_minus_x: bool = False, flip_normals: bool = False) -> bytes
     return gltf.join_glb(doc, binary)
 
 
-def test_bloat_flags_heavy_counts_and_micro_detail(monkeypatch: pytest.MonkeyPatch) -> None:
-    box = _box_glb()
-    assert found(box) == []
-
-    # Micro-detail bloat: mock _surface_stats to mirror a 280k-tri screw part on 0.04% area.
-    monkeypatch.setattr(
-        health,
-        "_surface_stats",
-        lambda doc, binary: (12_000, 10.0, {"+X": 10.0}, [(1000, 9.996), (11_000, 0.004)]),
-    )
-    assert [(f.check, f.severity) for f in health.check(box)] == [("micro-detail bloat", "fail")]
-
-    monkeypatch.setattr(
-        health,
-        "_surface_stats",
-        lambda doc, binary: (120_000, 10.0, {"+X": 10.0}, [(120_000, 10.0)]),
-    )
-    assert [(f.check, f.severity) for f in health.check(box)] == [("many triangles", "warn")]
-
-    monkeypatch.setattr(
-        health,
-        "_surface_stats",
-        lambda doc, binary: (250_000, 10.0, {"+X": 10.0}, [(250_000, 10.0)]),
-    )
-    assert [(f.check, f.severity) for f in health.check(box)] == [("too many triangles", "fail")]
+def found(data: bytes) -> list[tuple[str, str]]:
+    return [(f.check, f.severity) for f in health.check(data)]
 
 
-def test_coplanar_sheets_warns_on_back_to_back_triangles() -> None:
-    # 30 opposing pairs = 60 opposing triangles (>= COPLANAR_MIN=50) warns; same-winding duplicates do not.
-    def build_pairs(*, opposing: bool, pairs: int) -> bytes:
-        pos_b = bytearray()
-        idx_b = bytearray()
-        for i in range(pairs):
-            x = float(i)
-            pos_b.extend(struct.pack("<3f3f3f", x, 0.0, 0.0, x + 0.5, 0.0, 0.0, x, 1.0, 0.0))
-            b = i * 3
-            second = (b, b + 2, b + 1) if opposing else (b, b + 1, b + 2)
-            idx_b.extend(struct.pack("<6H", b, b + 1, b + 2, *second))
-        binary = bytes(pos_b + idx_b)
-        doc: dict[str, object] = {
-            "asset": {"version": "2.0"},
-            "scenes": [{"nodes": [0]}],
-            "nodes": [{"name": "sheet", "mesh": 0}],
-            "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": 1}]}],
-            "accessors": [
-                {"bufferView": 0, "componentType": 5126, "count": pairs * 3, "type": "VEC3"},
-                {"bufferView": 1, "componentType": 5123, "count": pairs * 6, "type": "SCALAR"},
-            ],
-            "bufferViews": [
-                {"buffer": 0, "byteOffset": 0, "byteLength": len(pos_b)},
-                {"buffer": 0, "byteOffset": len(pos_b), "byteLength": len(idx_b)},
-            ],
-            "buffers": [{"byteLength": len(binary)}],
-        }
-        return gltf.join_glb(doc, binary)
+def test_reexported_shared_checks(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert found(a_model()) == []
+    assert found(a_model(wound_in=True)) == [("inside out", "fail")]
+    assert found(a_model(wound_in=True, two_sided=True)) == []
+    assert found(a_model(moved=0)) == [("moves as one block", "warn")]
+    assert found(a_model(moved=1)) == []
+    assert health.inside_out(*gltf.split_glb(a_model(wound_in=True, mode=1))) == []
+    assert found(a_model(moved=-1)) == []
 
-    assert found(build_pairs(opposing=True, pairs=30)) == [("pinched sheets", "warn")]
-    assert found(build_pairs(opposing=False, pairs=55)) == []
-    assert found(_box_glb()) == []
+    class Total:
+        triangles, spare, empty, doubled, hidden = 100, 60, 3, 0, 10
 
-    # Inactive scene with a sparse accessor omitting bufferView must not crash health.check.
-    doc, binary = gltf.split_glb(_box_glb())
-    assert isinstance(doc["meshes"], list)
-    assert isinstance(doc["nodes"], list)
-    assert isinstance(doc["accessors"], list)
-    doc["accessors"].append({"componentType": 5126, "count": 3, "type": "VEC3", "sparse": {"count": 0}})
-    doc["meshes"].append({"primitives": [{"attributes": {"POSITION": len(doc["accessors"]) - 1}}]})
-    doc["nodes"].append({"mesh": len(doc["meshes"]) - 1})
-    doc["scenes"].append({"nodes": [len(doc["nodes"]) - 1]})  # type: ignore[union-attr]
-    assert found(gltf.join_glb(doc, binary)) == []
-
-
-def test_check_level_catches_missing_side_and_flipped_normals(monkeypatch: pytest.MonkeyPatch) -> None:
-    full = _box_glb()
-    assert health.check_level(full, full) == []
-    # Global area loss (<85%) when -X vanishes from a unit cube (83.3% kept).
-    missing_back = _box_glb(omit_minus_x=True)
-    res_back = health.check_level(full, missing_back)
-    assert [(f.check, f.severity) for f in res_back] == [("broken medium level", "fail")]
-    # Flipped normals in medium fail.
-    flipped = _box_glb(flip_normals=True)
-    assert [(f.check, f.severity) for f in health.check_level(full, flipped)] == [("medium inside out", "fail")]
-    # Per-side loss when global area stays >= 85% (90% total, -X lost 80%).
-    calls = iter(
-        [
-            (100, 10.0, {"+X": 1.0, "-X": 1.0, "+Y": 2.0, "-Y": 2.0, "+Z": 2.0, "-Z": 2.0}, []),
-            (80, 9.2, {"+X": 1.0, "-X": 0.2, "+Y": 2.0, "-Y": 2.0, "+Z": 2.0, "-Z": 2.0}, []),
-        ]
-    )
-    monkeypatch.setattr(health, "_surface_stats", lambda doc, binary: next(calls))
-    res_side = health.check_level(full, full)
-    assert [(f.check, f.severity) for f in res_side] == [("broken medium level", "fail")]
-    assert "-X side" in res_side[0].message
-
-    # Tiny scale (1e-7) must still normalize nonzero cross products into cardinal buckets.
-    monkeypatch.undo()
-    tiny_full_doc, tiny_full_bin = gltf.split_glb(full)
-    tiny_miss_doc, tiny_miss_bin = gltf.split_glb(missing_back)
-    for d in (tiny_full_doc, tiny_miss_doc):
-        assert isinstance(d["nodes"], list)
-        d["nodes"][0]["scale"] = [4e-7, 1e-7, 1e-7]
-    tiny_res = health.check_level(
-        gltf.join_glb(tiny_full_doc, tiny_full_bin), gltf.join_glb(tiny_miss_doc, tiny_miss_bin)
-    )
-    assert [(f.check, f.severity) for f in tiny_res] == [("broken medium level", "fail")]
-    assert "-X side" in tiny_res[0].message
-
-
-def test_check_looks_warns_when_light_preview_is_heavier_than_medium(monkeypatch: pytest.MonkeyPatch) -> None:
-    from types import SimpleNamespace
-
-    from strata_python.model3d.looks import light as looks_light
+    monkeypatch.setattr(waste, "audit", lambda _: None)
+    monkeypatch.setattr(waste, "total", lambda _: Total())
+    assert [f.check for f in health.wasted(b"")] == ["spare triangles", "flat or doubled"]
 
     box = _box_glb()
-    assert health.check_looks(box) == []
+    monkeypatch.setattr(
+        shared_health,
+        "_surface_stats",
+        lambda doc, binary, model=None: (12_000, 10.0, {"+X": 10.0}, [(1000, 9.996), (11_000, 0.004)]),
+    )
+    assert found(box) == [("micro-detail bloat", "fail")]
 
-    def fake_detailed(_scene: object, detail: str) -> object:
-        if detail == "light":
-            return SimpleNamespace(facts={"corners": 300}, data=b"x" * 200)
-        return SimpleNamespace(facts={"corners": 90}, data=b"x" * 80)
 
-    monkeypatch.setattr(looks_light, "detailed", fake_detailed)
-    assert [(f.check, f.severity) for f in health.check_looks(box)] == [("bloated light preview", "warn")]
+def test_check_scale_and_expected_size() -> None:
+    chair = TaxonomyConcept(
+        id=1,
+        name="chair",
+        names=(),
+        category="furniture",
+        meaning="",
+        heading="chair",
+        world=WorldFacts(measure="h", size_m=0.9, mass_kg=5.0, basis="measured"),
+    )
+    exp = health.expected_size(chair)
+    assert exp is not None
+    assert exp.metres == pytest.approx(0.9)
+    assert health.check_scale((0.5, 1.0, 0.5), exp) == []
+    assert health.check_scale((0.5, 5.0, 0.5), exp, real_size=False) == []
+
+    big = health.check_scale((0.5, 4.0, 0.5), exp)
+    assert [(f.check, f.severity) for f in big] == [("unexpected size", "warn")]
+    small = health.check_scale((0.5, 0.1, 0.5), exp)
+    assert [(f.check, f.severity) for f in small] == [("unexpected size", "warn")]
+
+    # Falls back to bundled sizes.txt when Taxonomy concept has no world facts.
+    plain = TaxonomyConcept(id=2, name="toaster", names=(), category="kitchen", meaning="", heading="toaster")
+    fallback = health.expected_size(plain)
+    assert fallback is None or isinstance(fallback, real.Size)
+
+
+def test_check_semantic_verdicts_and_disk_cache(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    monkeypatch.setattr(health.settings, "cache_dir", lambda: str(cache_dir))
+
+    box = _box_glb()
+    calls: list[dict[str, Any]] = []
+    reply: dict[str, Any] = {
+        "matches_name": True,
+        "intact": True,
+        "resting_naturally": True,
+        "reason": "clean box",
+    }
+
+    def fake_ask(prompt: str, **kwargs: Any) -> dict[str, Any]:
+        calls.append({"prompt": prompt, **kwargs})
+        assert Path(kwargs["image"]).is_file()
+        return {"json": reply, "text": ""}
+
+    monkeypatch.setattr(sm, "ask", fake_ask)
+
+    # Verify check_semantic uses top-down pitch on upright assets and steeper pitch on flat assets.
+    seen_cams: list[tuple[float, float]] = []
+    real_camera = health.still.camera
+
+    def spy_camera(yaw: float = health.still.YAW, pitch: float = health.still.PITCH) -> Any:
+        seen_cams.append((yaw, pitch))
+        return real_camera(yaw, pitch)
+
+    monkeypatch.setattr(health.still, "camera", spy_camera)
+
+    # Dry run (write_cache=False) does not touch disk.
+    assert health.check_semantic(box, "crate", sha256="abc", write_cache=False) == []
+    assert list(cache_dir.iterdir()) == []
+    assert health.cached_semantic("abc", "crate") is None
+    assert len(calls) == 1
+    assert [p for _, p in seen_cams] == [health.SEMANTIC_PITCH, health.SEMANTIC_PITCH]
+    assert all(p < 0 for _, p in seen_cams)
+
+    # Flat asset (h=0.02 vs max(w, d)=1.0) uses steeper top-down pitch.
+    seen_cams.clear()
+    flat_box = _box_glb(height=0.02)
+    assert health.check_semantic(flat_box, "keyboard", sha256="flat", write_cache=False) == []
+    assert [p for _, p in seen_cams] == [health.SEMANTIC_FLAT_PITCH, health.SEMANTIC_FLAT_PITCH]
+    assert all(p < health.SEMANTIC_PITCH for _, p in seen_cams)
+
+    # Write cache, then second call reads cache without calling VLM again.
+    assert health.check_semantic(box, "crate", sha256="abc", write_cache=True) == []
+    assert len(calls) == 3
+    assert health.check_semantic(box, "crate", sha256="abc", use_cache=True) == []
+    assert len(calls) == 3
+    assert health.cached_semantic("abc", "crate") == []
+
+    # Verdicts map to fail/fail/warn findings.
+    reply = {
+        "matches_name": False,
+        "intact": False,
+        "resting_naturally": False,
+        "reason": "upside-down broken banana",
+    }
+    res = health.check_semantic(box, "locker", sha256="def", use_cache=False, write_cache=True)
+    assert [(f.check, f.severity) for f in res] == [
+        ("wrong object", "fail"),
+        ("damaged mesh", "fail"),
+        ("wrong orientation", "warn"),
+    ]
+    assert [(f.check, f.severity) for f in health.cached_semantic("def", "locker") or []] == [
+        ("wrong object", "fail"),
+        ("damaged mesh", "fail"),
+        ("wrong orientation", "warn"),
+    ]
+
+    # Malformed verdict raises ValueError instead of caching garbage.
+    monkeypatch.setattr(sm, "ask", lambda *a, **kw: {"json": {"matches_name": "yes"}, "text": ""})
+    with pytest.raises(ValueError, match="malformed verdict"):
+        health.check_semantic(box, "desk", sha256="ghi", use_cache=False)

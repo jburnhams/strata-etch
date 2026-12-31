@@ -16,7 +16,7 @@
     etch request NAME [--look NAME] [--note TEXT] [--spec FILE]                ask for a picture
     etch parts ID [FILE]                                                       show or set what can be recoloured
     etch regions ID [FILE | --clear]                                           show or set named 0..1 regions/anchors
-    etch auto-approve [--dry-run]                                             approve what passes the checks
+    etch auto-approve [--dry-run] [--semantic]                                approve what passes the checks
     etch propose-parts [--sheet F] [--apply] [--only F] [--leave ID]                      propose parts by rule, for a person to check
     etch decisions ID [--json]                                               show the picture's review audit history
     etch requests                                                              list requests and their answers
@@ -527,7 +527,7 @@ def cmd_elements(args: argparse.Namespace) -> int:
 def cmd_auto_approve(args: argparse.Namespace) -> int:
     """Approve what waits for review and passes the automatic checks; the rest stays for a person."""
     with db.session() as s:
-        passed = autoapprove.sweep(s, apply=not args.dry_run)
+        passed = autoapprove.sweep(s, apply=not args.dry_run, semantic=bool(args.semantic))
     for p in passed:
         print(f"{p.kind} {p.id}: {p.why}")
     print(f"{len(passed)} {'would be approved' if args.dry_run else 'approved'}")
@@ -1045,6 +1045,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     el.set_defaults(fn=cmd_elements)
     aa = sub.add_parser("auto-approve", help="approve what passes the automatic checks")
     aa.add_argument("--dry-run", action="store_true", help="only say what would be approved")
+    aa.add_argument("--semantic", action="store_true", help="also verify waiting 3D models via strata-models VLM")
     aa.set_defaults(fn=cmd_auto_approve)
     tg = sub.add_parser("tags", help="which elements of a drawing move, and how")
     tg.add_argument("action", choices=("list", "add", "approve", "reject", "svg"))
