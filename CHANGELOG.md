@@ -2,6 +2,19 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2027-01-01 (Only pictures of actions, states and parts)
+
+**`etch seen` looks only at pictures likely to show more than their word.** The owner: "I think we can be smarter and
+only look at pics that aren't for a noun. Strata taxonomy should have enough metadata to make clear." Sampled first: 19
+of 20 pictures of actions and describing words show something else a child could name, 2 to 6 of 20 nouns do.
+
+- `src/etch/seen.py`: `for_more` picks by strata-taxonomy's category (actions, describing, body), not by WordNet meaning,
+  which is blank there for nearly all of them, and by name for eight animal parts filed with the animals.
+  `MODEL` is now the small group with Haiku first, so a run goes on with another model when Haiku's account is out of
+  credit, as it was today (the owner: "free or small group" for model calls). A group call has no batch price, so
+  Haiku costs twice what the entry below says: about $0.03 for these 161 pictures.
+  `src/etch/cli.py`: `etch seen --every` looks at all pictures. `tests/unit/test_seen.py`, `README.md`, `AGENTS.md`.
+
 ## 2027-01-01 (Haiku says what is in each picture)
 
 **`etch seen` asks Haiku, a hundred pictures at a time.** Tried on 30 drawings before the first full run: Haiku named

@@ -3,8 +3,11 @@
 The picture for "dig" is a puppy digging, so beside a dog it is a second right answer to "which is the dog?" (the owner,
 2027-01-01). Nothing said so: a concept says what a picture is for, and its description is written from the name alone.
 So the model is shown the drawing and not told the name, and what it names is kept with the picture (`Shows.things`).
-The model is named, unlike elsewhere: on 30 of these drawings (2027-01-01) Haiku named the main thing in 29, the role's
-own local default in 6 and a larger local one in about two thirds. The words are machine-made and may be wrong either way; a person's answer (`etch shows ID --thing dog`) is never asked about again."""
+The model is named first and the small group follows when it cannot answer (its account out of credit, say): on 30 of these drawings (2027-01-01) Haiku named the main thing in 29, the role's
+own local default in 6 and a larger local one in about two thirds.
+Only the pictures likely to show more than their word are looked at (`for_more`; the owner, 2027-01-01): a dog's picture is
+of a dog, while an action, a state or a part has to be drawn on somebody. Of 20 pictures of actions and describing words
+19 showed something else a child could name, of 20 nouns 2 to 6. The words are machine-made and may be wrong either way; a person's answer (`etch shows ID --thing dog`) is never asked about again."""
 
 import tempfile
 from itertools import batched
@@ -21,10 +24,12 @@ from etch.assets import PICTURES
 from etch.models import Concept, Picture
 
 ROLE = "vision-language"
-MODEL = "claude-haiku-5-5-api"  # about a hundredth of a cent a picture
-AT_ONCE = 100  # a low-priority call waits a minute or two in the batch queue, so many are asked together
+MODEL = "small:claude-haiku-5-5-api"  # about a fiftieth of a cent a picture (a group has no batch price)
+AT_ONCE = 100  # a low-priority call may wait a while in the queue, so many are asked together
 SIZE = 384  # pixels: enough to tell a fox from a dog, and quick
 MOST = 6  # a scene of more is a list of its background
+CATEGORIES = frozenset({"actions", "describing", "body"})
+PARTS = frozenset({"beak", "fang", "hoof", "horn", "mane", "paw", "pig nose", "tail"})  # filed with the animals
 _LONGEST = 30  # characters: a name, not a description
 _SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -47,6 +52,12 @@ class SeenResult(ApiModel):
     looked: int
     skipped: int
     remaining: int
+
+
+def for_more(c: Concept) -> bool:
+    """Whether the concept's picture is likely to show more than the concept. By strata-taxonomy's category, since a
+    WordNet meaning, which would say verb or adjective, is blank there for nearly all of these."""
+    return c.category in CATEGORIES or c.name in PARTS
 
 
 def tidy(said: object) -> list[str] | None:
@@ -79,15 +90,16 @@ def _look(svgs: list[str], model: str, folder: str) -> list[list[str] | None]:
     return out
 
 
-def build(db: Session, *, limit: int | None = None, model: str = MODEL) -> SeenResult:
-    """Look at each approved picture nobody has looked at, `limit` at most, newest first: a picture just approved is
+def _said(p: Picture) -> bool:
+    return "things" in (p.shows or {})
+
+
+def build(db: Session, *, limit: int | None = None, model: str = MODEL, every: bool = False) -> SeenResult:
+    """Look at each approved picture likely to show more than its word (`for_more`; `every`: each one) and nobody has looked at, `limit` at most, newest first: a picture just approved is
     the one an app is about to show. Kept `AT_ONCE` at a time, so a run that stops goes on from there. One the model
     gives no answer for is tried again next time. strata_python.clients.models.Unavailable when the service is down."""
-    todo = [
-        p.id
-        for p in db.scalars(select(Picture).where(Picture.status == "approved").order_by(Picture.id.desc()))
-        if "things" not in (p.shows or {})
-    ]
+    q = select(Picture, Concept).join(Concept, Picture.concept_id == Concept.id).where(Picture.status == "approved")
+    todo = [p.id for p, c in db.execute(q.order_by(Picture.id.desc())) if not _said(p) and (every or for_more(c))]
     looked = skipped = 0
     for some in batched(todo[: None if limit is None else max(limit, 0)], AT_ONCE, strict=False):
         svgs = [db.get_one(Picture, picture_id).svg for picture_id in some]

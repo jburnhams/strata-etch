@@ -24,7 +24,7 @@
     etch draw NAME [--look NAME] [--spec-version N]                            ask strata-agent to draw a concept's spec
     etch jobs [--refresh] / etch cancel JOB                                    list drawings, collect finished ones, stop one
     etch check [PICTURE ...]                                                   match pictures against the library (strata-models)
-    etch seen [--limit N | --list] [--model M]                                 have a vision model name what is in each picture (strata-models)
+    etch seen [--limit N | --list] [--every] [--model M]                       have a vision model name what is in each picture (strata-models)
     etch describe [--all] [--limit N]                                          write a one-line description of each concept (strata-models free group)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
@@ -769,7 +769,7 @@ def cmd_seen(args: argparse.Namespace) -> int:
             _say(args, rows, "\n".join(f"{i}\t{name}\t{', '.join(things)}" for i, name, things in rows))
             return 0
         try:
-            r = seen.build(s, limit=args.limit, model=args.model)
+            r = seen.build(s, limit=args.limit, model=args.model, every=args.every)
         except models.Unavailable as e:
             sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
     _say(
@@ -1168,9 +1168,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     ds.add_argument("--limit", type=int, help="at most this many concepts now")
     ds.add_argument("--json", action="store_true")
     ds.set_defaults(fn=cmd_describe)
-    se = sub.add_parser("seen", help="have a vision model name what is in each picture nobody has looked at")
+    se = sub.add_parser("seen", help="have a vision model name what is in each picture of an action, a state or a part")
     se.add_argument("--limit", type=int, help="at most this many pictures now")
     se.add_argument("--list", action="store_true", help="print what is recorded instead: id, name, what is seen")
+    se.add_argument(
+        "--every", action="store_true", help="look at every picture, not only those of actions, states and parts"
+    )
     se.add_argument("--json", action="store_true")
     se.add_argument("--model", default=seen.MODEL, help=f"another strata-models vision model (default {seen.MODEL})")
     se.set_defaults(fn=cmd_seen)
