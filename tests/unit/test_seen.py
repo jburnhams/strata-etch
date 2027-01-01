@@ -40,22 +40,18 @@ def test_each_picture_is_looked_at_once_and_keeps_its_other_facts(library: Sessi
     assert all(name not in asked["prompt"] for _, name, _ in seen.named(library) if name not in ("dog", "leg"))
 
 
-def test_only_a_picture_that_is_not_for_a_noun_is_looked_at(
+def test_only_a_picture_likely_to_show_more_than_its_word_is_looked_at(
     library: Session, looker: FakeModels, taxonomy: Any
 ) -> None:
     pictures = _approved(library)
-    ids = {p.id: library.get_one(Concept, p.concept_id) for p in pictures}
-    verb, noun = list(dict.fromkeys(c.ref for c in ids.values()))[:2]
-    taxonomy.change_concept(verb, meaning="oewn-01313411-v")
-    taxonomy.change_concept(noun, meaning="oewn-02086723-n")
+    of = {p.id: library.get_one(Concept, p.concept_id) for p in pictures}
+    action = of[pictures[0].id]
+    taxonomy.change_concept(action.ref, category="actions")
     VOCABULARY.stale()
-    verbs = {i for i, c in ids.items() if c.ref == verb}
-    neither = {i for i, c in ids.items() if c.ref not in (verb, noun)}
+    chosen = {i for i, c in of.items() if c.ref == action.ref}
     r = seen.build(library)
-    assert {p.id for p in pictures if "things" in (p.shows or {})} == verbs
-    assert (r.looked, r.remaining, r.unknown) == (len(verbs), 0, len(neither))
-    assert {i for i, _ in seen.unknown(library)} == neither
-    assert len(looker.jobs) == len(verbs)
+    assert {p.id for p in pictures if "things" in (p.shows or {})} == chosen
+    assert (r.looked, r.remaining, len(looker.jobs)) == (len(chosen), 0, len(chosen))
 
 
 def test_a_persons_answer_given_while_the_model_looks_is_kept(
@@ -95,8 +91,6 @@ def test_the_seen_command(sample: Any, looker: FakeModels, capsys: pytest.Captur
     capsys.readouterr()
     assert cli.main(["seen", "--every", "--limit", "1", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["looked"] == 1
-    assert cli.main(["seen", "--unknown"]) == 0
-    assert "\tdog" in capsys.readouterr().out
     assert cli.main(["seen", "--list"]) == 0
     assert "dog, puppy" in capsys.readouterr().out
     with db.session() as s:

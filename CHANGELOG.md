@@ -2,15 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
-## 2027-01-01 (Only pictures that are not for a noun)
+## 2027-01-01 (Only pictures of actions, states and parts)
 
-**`etch seen` looks only at pictures that are not for a noun.** The owner: "I think we can be smarter and only look at
-pics that aren't for a noun. Strata taxonomy should have enough metadata to make clear." A concept's WordNet meaning
-there says noun, verb, adjective or adverb.
+**`etch seen` looks only at pictures likely to show more than their word.** The owner: "I think we can be smarter and
+only look at pics that aren't for a noun. Strata taxonomy should have enough metadata to make clear." Sampled first: 19
+of 20 pictures of actions and describing words show something else a child could name, 2 to 6 of 20 nouns do.
 
-- `src/etch/seen.py`: `build` passes over nouns and counts the pictures whose concept has no meaning (`unknown`), which
-  are not looked at until strata-taxonomy has one. `src/etch/cli.py`: `etch seen --unknown` lists those, and `--every`
-  looks at nouns' pictures too. `tests/unit/test_seen.py`, `README.md`, `AGENTS.md`.
+- `src/etch/seen.py`: `for_more` picks by strata-taxonomy's category (actions, describing, body), not by WordNet meaning,
+  which is blank there for nearly all of them, and by name for eight animal parts filed with the animals.
+  `src/etch/cli.py`: `etch seen --every` looks at all pictures. `tests/unit/test_seen.py`, `README.md`, `AGENTS.md`.
 
 ## 2027-01-01 (Haiku says what is in each picture)
 
