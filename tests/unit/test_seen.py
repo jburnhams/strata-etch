@@ -35,7 +35,7 @@ def test_each_picture_is_looked_at_once_and_keeps_its_other_facts(library: Sessi
     assert pictures[0].shows == {"things": ["dog", "puppy"], "colour": "brown"}
     assert pictures[-1].shows == {"things": ["cat"]}
     assert seen.build(library, every=True).looked == 0
-    assert {j["model"] for j in looker.jobs} == {seen.MODEL}
+    assert {j["model"] for j in looker.jobs} == {"small:claude-haiku-5-5-api"}  # a group, so another can answer
     asked = looker.jobs[0]["params"]
     assert all(name not in asked["prompt"] for _, name, _ in seen.named(library) if name not in ("dog", "leg"))
 

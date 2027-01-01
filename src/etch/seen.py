@@ -24,8 +24,8 @@ from etch.assets import PICTURES
 from etch.models import Concept, Picture
 
 ROLE = "vision-language"
-MODEL = "small:claude-haiku-5-5-api"  # about a hundredth of a cent a picture; then whoever else in the group sees
-AT_ONCE = 100  # a low-priority call waits a minute or two in the batch queue, so many are asked together
+MODEL = "small:claude-haiku-5-5-api"  # about a fiftieth of a cent a picture (a group has no batch price)
+AT_ONCE = 100  # a low-priority call may wait a while in the queue, so many are asked together
 SIZE = 384  # pixels: enough to tell a fox from a dog, and quick
 MOST = 6  # a scene of more is a list of its background
 CATEGORIES = frozenset({"actions", "describing", "body"})
