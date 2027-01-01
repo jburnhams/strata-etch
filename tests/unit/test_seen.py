@@ -54,6 +54,17 @@ def test_only_a_picture_likely_to_show_more_than_its_word_is_looked_at(
     assert (r.looked, r.remaining, len(looker.jobs)) == (len(chosen), 0, len(chosen))
 
 
+def test_an_animals_part_is_picked_by_name_and_the_animal_is_not(taxonomy: Any) -> None:
+    def picked(name: str, category: str) -> bool:
+        said = taxonomy.ensure_concept(name, category=category).concept
+        VOCABULARY.stale()
+        return seen.for_more(Concept(ref=said.id))
+
+    assert picked("paw", "animals")
+    assert picked("knee", "body")
+    assert not picked("dog", "animals")
+
+
 def test_a_persons_answer_given_while_the_model_looks_is_kept(
     library: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
