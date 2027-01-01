@@ -37,6 +37,7 @@ def variant(req: MapRequest) -> list[str]:
     tags += ["click-seas"] if req.click_seas else []
     tags += ["click-cities"] if req.click_capitals or req.click_cities else []
     tags += ["markers"] if req.markers else []
+    tags += ["dot"] if req.dot else []
     return tags
 
 

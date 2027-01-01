@@ -147,7 +147,7 @@ def test_globe_highlight_names_and_markers():
         centre=(20, 0),
         highlight=["Egypt"],
         names=["Cairo"],
-        markers=[geo.Marker(place="London", label="Start"), geo.Marker(lat=0, lon=180, label="behind")],
+        markers=[geo.Marker(place="London", label="Start"), geo.Marker(lat=0, lon=180, label="flat_map")],
     )
     out = mapdraw.draw(req, "noto")
     assert {x.name for x in out.labels} == {"Cairo", "Start"}
@@ -244,3 +244,10 @@ def test_a_sea_can_be_coloured_in_and_named_as_one_word() -> None:
     assert "sea_irish_sea" not in {r.id for r in plain.regions}  # coloured, not something to tap
     ocean = named.draw("map:world by=continents tap_seas=indian ocean highlight=indian ocean", "educational")
     assert [r.id for r in ocean.regions] == ["sea_indian_ocean"]
+
+
+def test_a_dot_is_drawn_where_the_globe_looks():
+    svg = mapdraw.draw(geo.MapRequest(view="globe", centre=(10, 20), dot=True, width=400), "educational").svg
+    assert '<circle id="dot" cx="200.0" cy="200.0"' in svg
+    flat_map = mapdraw.draw(geo.MapRequest(area="europe", dot=True, width=400), "educational").svg
+    assert 'id="dot"' in flat_map  # a flat map takes one too

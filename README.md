@@ -193,7 +193,7 @@ The bundled `map:uk`, `map:world`, `map:oceans` and `map:uk-seas` seeds are draw
 
 Ask for one by name, like any picture: `GET /api/v1/pictures/{name}` (SVG or `format=png`) and `/meta`. Nothing has to be filed or approved first; code draws it from the name, and an approved picture stored under that name wins.
 
-- `map:europe`, `map:uk tap_seas=irish sea,north sea`, `map:world by=continents view=globe` (`look=educational` or `child-vivid`).
+- `map:europe`, `map:uk tap_seas=irish sea,north sea`, `map:world by=continents view=globe` (`look=educational` or `child-vivid`). `centre=lat,lon` turns a globe to a spot and `dot=true` marks it: `map:world by=continents view=globe centre=-25,134 dot=true`.
 - `diagram:clock hours=3 minutes=15`, `diagram:ruler length=10`: the kinds and their parameters are listed by `GET /api/v1/drawings`.
 
 `/meta` gives all an app needs to use it: `width`, `height`, `alt`, `attribution`, `svg_sha256` and, for a map, `regions` (tap areas in 0..1 of the picture, with `more` for further parts). A drawn one has `picture_id` 0.

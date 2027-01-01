@@ -517,6 +517,15 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
             f'stroke-width="{stroke:.2f}"/>'
         )
 
+    if req.dot:  # a spot to ask about ("which continent is the dot on?"), with no words of its own
+        lat, lon = req.centre or geo.middle(a)
+        (x, y), front = proj(lon, lat)
+        if front:
+            parts.append(
+                f'<circle id="dot" cx="{x:.1f}" cy="{y:.1f}" r="{max(4.0, width * 0.022):.1f}" fill="#e53935" '
+                f'stroke="#ffffff" stroke-width="{max(1.5, width * 0.006):.1f}"/>'
+            )
+
     markers: list[_Wanted] = []
     for i, m in enumerate(req.markers):
         at = (m.lon, m.lat) if m.lat is not None and m.lon is not None else geo.find(m.place).at

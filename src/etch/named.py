@@ -5,6 +5,7 @@ so the same name always gives the same drawing. An approved picture stored under
     map:europe
     map:uk tap_seas=irish sea,north sea
     map:world by=continents view=globe
+    map:world by=continents view=globe centre=-25,134 dot=true
     diagram:clock hours=3 minutes=15
     diagram:ruler length=10 unit=cm
     map:uk+highlight=irish+sea
@@ -22,7 +23,7 @@ from etch.geo import MapRequest
 from etch.specs import PictureRegion
 
 # What a map's name may say after its area. Markers are not here: they use other pictures, which change.
-MAP_FLAGS = ("countries", "seas", "capitals", "click_seas", "click_capitals")
+MAP_FLAGS = ("countries", "seas", "capitals", "click_seas", "click_capitals", "dot")
 MAP_VALUES = ("view", "by", "cities", "click_cities", "width", "label_order", "label_spacing")
 MAP_LISTS = ("tap_seas", "names", "highlight")
 _KEY = re.compile(r"(?:^|\s)([a-z_]+)=")
@@ -60,11 +61,13 @@ def map_request(said: str, look: str) -> MapRequest:
             asked[key] = value.lower() == "true"
         elif key in MAP_VALUES:
             asked[key] = value
+        elif key == "centre":  # "lat,lon": which way a globe looks, and where its dot goes
+            asked[key] = [v.strip() for v in value.split(",")]
         elif key in MAP_LISTS:
             asked[key] = [v.strip() for v in value.split(",") if v.strip()]
         else:
             raise ValueError(
-                f"A map's name cannot say {key!r}; it can say {', '.join(MAP_FLAGS + MAP_VALUES + MAP_LISTS)}."
+                f"A map's name cannot say {key!r}; it can say {', '.join(MAP_FLAGS + MAP_VALUES + MAP_LISTS + ('centre',))}."
             )
     return MapRequest(**asked)
 

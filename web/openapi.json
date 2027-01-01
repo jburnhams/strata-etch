@@ -2450,6 +2450,11 @@
       "title": "Countries",
       "type": "boolean"
      },
+     "dot": {
+      "default": false,
+      "title": "Dot",
+      "type": "boolean"
+     },
      "highlight": {
       "items": {
        "type": "string"
@@ -2669,6 +2674,11 @@
       "title": "Countries",
       "type": "boolean"
      },
+     "dot": {
+      "default": false,
+      "title": "Dot",
+      "type": "boolean"
+     },
      "highlight": {
       "items": {
        "type": "string"
@@ -2855,6 +2865,11 @@
       "title": "Countries",
       "type": "boolean"
      },
+     "dot": {
+      "default": false,
+      "title": "Dot",
+      "type": "boolean"
+     },
      "highlight": {
       "items": {
        "type": "string"
@@ -2970,6 +2985,7 @@
      "view",
      "by",
      "centre",
+     "dot",
      "countries",
      "seas",
      "capitals",
@@ -16001,6 +16017,26 @@
        ],
        "title": "By",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "centre",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Centre",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "dot",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Dot",
+       "type": "boolean"
       }
      },
      {
