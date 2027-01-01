@@ -10,6 +10,8 @@ of 20 pictures of actions and describing words show something else a child could
 
 - `src/etch/seen.py`: `for_more` picks by strata-taxonomy's category (actions, describing, body), not by WordNet meaning,
   which is blank there for nearly all of them, and by name for eight animal parts filed with the animals.
+  `MODEL` is now the small group with Haiku first, so a run goes on with another model when Haiku's account is out of
+  credit, as it was today (the owner: "free or small group" for model calls).
   `src/etch/cli.py`: `etch seen --every` looks at all pictures. `tests/unit/test_seen.py`, `README.md`, `AGENTS.md`.
 
 ## 2027-01-01 (Haiku says what is in each picture)

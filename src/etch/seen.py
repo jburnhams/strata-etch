@@ -3,7 +3,7 @@
 The picture for "dig" is a puppy digging, so beside a dog it is a second right answer to "which is the dog?" (the owner,
 2027-01-01). Nothing said so: a concept says what a picture is for, and its description is written from the name alone.
 So the model is shown the drawing and not told the name, and what it names is kept with the picture (`Shows.things`).
-The model is named, unlike elsewhere: on 30 of these drawings (2027-01-01) Haiku named the main thing in 29, the role's
+The model is named first and the small group follows when it cannot answer (its account out of credit, say): on 30 of these drawings (2027-01-01) Haiku named the main thing in 29, the role's
 own local default in 6 and a larger local one in about two thirds.
 Only the pictures likely to show more than their word are looked at (`for_more`; the owner, 2027-01-01): a dog's picture is
 of a dog, while an action, a state or a part has to be drawn on somebody. Of 20 pictures of actions and describing words
@@ -24,7 +24,7 @@ from etch.assets import PICTURES
 from etch.models import Concept, Picture
 
 ROLE = "vision-language"
-MODEL = "claude-haiku-5-5-api"  # about a hundredth of a cent a picture
+MODEL = "small:claude-haiku-5-5-api"  # about a hundredth of a cent a picture; then whoever else in the group sees
 AT_ONCE = 100  # a low-priority call waits a minute or two in the batch queue, so many are asked together
 SIZE = 384  # pixels: enough to tell a fox from a dog, and quick
 MOST = 6  # a scene of more is a list of its background
