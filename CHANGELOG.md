@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2027-01-01 (Only pictures that are not for a noun)
+
+**`etch seen` looks only at pictures that are not for a noun.** The owner: "I think we can be smarter and only look at
+pics that aren't for a noun. Strata taxonomy should have enough metadata to make clear." A concept's WordNet meaning
+there says noun, verb, adjective or adverb.
+
+- `src/etch/seen.py`: `build` passes over nouns and counts the pictures whose concept has no meaning (`unknown`), which
+  are not looked at until strata-taxonomy has one. `src/etch/cli.py`: `etch seen --unknown` lists those, and `--every`
+  looks at nouns' pictures too. `tests/unit/test_seen.py`, `README.md`, `AGENTS.md`.
+
 ## 2027-01-01 (Haiku says what is in each picture)
 
 **`etch seen` asks Haiku, a hundred pictures at a time.** Tried on 30 drawings before the first full run: Haiku named

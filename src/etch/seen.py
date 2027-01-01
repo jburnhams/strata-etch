@@ -4,7 +4,9 @@ The picture for "dig" is a puppy digging, so beside a dog it is a second right a
 2027-01-01). Nothing said so: a concept says what a picture is for, and its description is written from the name alone.
 So the model is shown the drawing and not told the name, and what it names is kept with the picture (`Shows.things`).
 The model is named, unlike elsewhere: on 30 of these drawings (2027-01-01) Haiku named the main thing in 29, the role's
-own local default in 6 and a larger local one in about two thirds. The words are machine-made and may be wrong either way; a person's answer (`etch shows ID --thing dog`) is never asked about again."""
+own local default in 6 and a larger local one in about two thirds.
+Only a picture that is not for a noun is looked at (the owner, 2027-01-01): a dog's picture is of a dog, while an action
+or a state has to be drawn on somebody. strata-taxonomy says which, by the concept's WordNet meaning. The words are machine-made and may be wrong either way; a person's answer (`etch shows ID --thing dog`) is never asked about again."""
 
 import tempfile
 from itertools import batched
@@ -47,6 +49,12 @@ class SeenResult(ApiModel):
     looked: int
     skipped: int
     remaining: int
+    unknown: int  # approved pictures whose concept has no meaning in strata-taxonomy, so nobody can say: not looked at
+
+
+def is_noun(meaning: str) -> bool | None:
+    """Whether a WordNet meaning (`oewn-02141851-n`) is a noun's; None with no meaning."""
+    return meaning.endswith("-n") if meaning else None
 
 
 def tidy(said: object) -> list[str] | None:
@@ -79,15 +87,18 @@ def _look(svgs: list[str], model: str, folder: str) -> list[list[str] | None]:
     return out
 
 
-def build(db: Session, *, limit: int | None = None, model: str = MODEL) -> SeenResult:
-    """Look at each approved picture nobody has looked at, `limit` at most, newest first: a picture just approved is
+def _said(p: Picture) -> bool:
+    return "things" in (p.shows or {})
+
+
+def build(db: Session, *, limit: int | None = None, model: str = MODEL, every: bool = False) -> SeenResult:
+    """Look at each approved picture that is not for a noun (`every`: of any) and nobody has looked at, `limit` at most, newest first: a picture just approved is
     the one an app is about to show. Kept `AT_ONCE` at a time, so a run that stops goes on from there. One the model
     gives no answer for is tried again next time. strata_python.clients.models.Unavailable when the service is down."""
-    todo = [
-        p.id
-        for p in db.scalars(select(Picture).where(Picture.status == "approved").order_by(Picture.id.desc()))
-        if "things" not in (p.shows or {})
-    ]
+    q = select(Picture, Concept).join(Concept, Picture.concept_id == Concept.id).where(Picture.status == "approved")
+    unseen = [(p.id, is_noun(c.meaning)) for p, c in db.execute(q.order_by(Picture.id.desc())) if not _said(p)]
+    todo = [picture_id for picture_id, noun in unseen if every or noun is False]
+    unknown = 0 if every else sum(noun is None for _, noun in unseen)
     looked = skipped = 0
     for some in batched(todo[: None if limit is None else max(limit, 0)], AT_ONCE, strict=False):
         svgs = [db.get_one(Picture, picture_id).svg for picture_id in some]
@@ -102,7 +113,13 @@ def build(db: Session, *, limit: int | None = None, model: str = MODEL) -> SeenR
             picture.shows = {"things": things} | (picture.shows or {})
             db.commit()
             looked += 1
-    return SeenResult(looked=looked, skipped=skipped, remaining=len(todo) - looked)
+    return SeenResult(looked=looked, skipped=skipped, remaining=len(todo) - looked, unknown=unknown)
+
+
+def unknown(db: Session) -> list[tuple[int, str]]:
+    """Each approved picture's id and its concept's name where strata-taxonomy has no meaning for it, to add one."""
+    q = select(Picture, Concept).join(Concept, Picture.concept_id == Concept.id).where(Picture.status == "approved")
+    return [(p.id, c.name) for p, c in db.execute(q.order_by(Picture.id)) if is_noun(c.meaning) is None]
 
 
 def named(db: Session) -> list[tuple[int, str, list[str]]]:
