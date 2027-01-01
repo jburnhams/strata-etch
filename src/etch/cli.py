@@ -24,6 +24,7 @@
     etch draw NAME [--look NAME] [--spec-version N]                            ask strata-agent to draw a concept's spec
     etch jobs [--refresh] / etch cancel JOB                                    list drawings, collect finished ones, stop one
     etch check [PICTURE ...]                                                   match pictures against the library (strata-models)
+    etch seen [--limit N | --list]                                             have a vision model name what is in each picture (strata-models vision-language)
     etch describe [--all] [--limit N]                                          write a one-line description of each concept (strata-models free group)
     etch match NAME [--limit N]                                                concepts nearest a name in meaning
     etch concepts show NAME / etch concepts merge KEEP OTHER [--tag TAG] / etch concepts rename NAME NEW [--tag TAG]       a concept with its pictures; join two that are one thing
@@ -76,6 +77,7 @@ from etch import (
     materials,
     picmatch,
     propose,
+    seen,
     settings,
     specs,
     specwriter,
@@ -760,6 +762,24 @@ def cmd_describe(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_seen(args: argparse.Namespace) -> int:
+    with db.session() as s:
+        if args.list:
+            rows = seen.named(s)
+            _say(args, rows, "\n".join(f"{i}\t{name}\t{', '.join(things)}" for i, name, things in rows))
+            return 0
+        try:
+            r = seen.build(s, limit=args.limit)
+        except models.Unavailable as e:
+            sys.exit(f"strata-models is not reachable ({e}); start it or set STRATA_MODELS_URL.")
+    _say(
+        args,
+        r.model_dump(mode="json"),
+        f"{r.looked} pictures looked at, {r.skipped} skipped (no usable answer), {r.remaining} still to look at",
+    )
+    return 0
+
+
 def cmd_spec_prompt(args: argparse.Namespace) -> int:
     print(specwriter.prompt(args.kind))
     return 0
@@ -827,7 +847,14 @@ def _say_concept(args: argparse.Namespace, c: concepts.ConceptDetail) -> int:
     lines = [f"{c.name}" + (f" (also {', '.join(c.also)})" if c.also else "")]
     for p in c.pictures:
         marks = " ".join([*(f"[{t}]" for t in p.picture_tags), *(["preferred"] if p.preferred else [])])
-        shown = ", ".join(f"{k} {v}" for k, v in p.shows.model_dump(exclude_none=True).items()) if p.shows else ""
+        shown = (
+            ", ".join(
+                f"{k} {' / '.join(v) if isinstance(v, list) else v}"
+                for k, v in p.shows.model_dump(exclude_none=True).items()
+            )
+            if p.shows
+            else ""
+        )
         lines.append(f"  #{p.id} {p.look} {p.status} {marks}".rstrip() + (f" (shows: {shown})" if shown else ""))
     _say(args, c.model_dump(mode="json"), "\n".join(lines))
     return 0
@@ -1142,6 +1169,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     ds.add_argument("--limit", type=int, help="at most this many concepts now")
     ds.add_argument("--json", action="store_true")
     ds.set_defaults(fn=cmd_describe)
+    se = sub.add_parser("seen", help="have a vision model name what is in each picture nobody has looked at")
+    se.add_argument("--limit", type=int, help="at most this many pictures now")
+    se.add_argument("--list", action="store_true", help="print what is recorded instead: id, name, what is seen")
+    se.add_argument("--json", action="store_true")
+    se.set_defaults(fn=cmd_seen)
     sp = sub.add_parser(
         "spec-prompt", help="print the spec-writing prompt for a kind, for a person or subagent to follow"
     )
@@ -1189,6 +1221,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sh.add_argument("--state", choices=get_args(State))
     sh.add_argument("--part", help="the broken part of a broken thing: leg")
     sh.add_argument("--doing", help="what a person or animal is doing: sitting")
+    sh.add_argument("--thing", dest="things", action="append", help="a name it could be given, once for each: dog")
     sh.set_defaults(change="shows")
     for changer in (cs, cm, cr, pf, tg, sh):
         changer.add_argument("--json", action="store_true")

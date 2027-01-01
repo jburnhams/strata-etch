@@ -2,6 +2,19 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2027-01-01 (What is in each picture)
+
+**Etch records what can be seen in a picture, not only what it is for.** The owner met a round that asked for the dog
+beside the picture for "dig", a puppy digging: "Need to know from metadata what is pictured somehow and spot the clash."
+
+- `src/etch/specs.py`: `Shows.things`, every name a picture could fairly be given; empty is "looked at, nothing to
+  name", absent is "nobody has looked". It reaches apps in every `/meta` answer. No migration: `shows` is a JSON column.
+- **new** `src/etch/seen.py`, `etch seen [--limit N | --list]`: strata-models' `vision-language` role is shown each
+  approved picture, without its name, and its list is kept. A picture that has one, a person's included, is not asked
+  about again, so the command can run after every batch of approvals.
+- `src/etch/cli.py`: `etch shows ID --thing dog` for a person's answer.
+- `tests/unit/test_seen.py` (**new**), `test_server.py`; `web/openapi.json`, `web/src/api.generated.ts`, `README.md`.
+
 ## 2026-12-31 (Browse materials and sounds too)
 
 **Browse covers materials and sounds as well.** The owner asked for anything that fits the taxonomy.

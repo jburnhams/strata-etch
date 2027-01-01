@@ -62,6 +62,7 @@ uv run etch search pet               # find pictures; --status candidate lists t
 uv run etch concepts merge aeroplane airplane   # one thing under two names; both keep working (concepts show NAME lists its pictures)
 uv run etch prefer 12                # the picture a concept uses by default; `etch tag 12 side-view flying` sets it apart for ?tag=
 uv run etch shows 12 --colour blue --state broken --part leg  # what can be seen in it, so an app knows what it may ask
+uv run etch seen [--limit 50]        # a vision model names what is in each picture nobody has looked at (`--list` prints them; `etch shows 12 --thing dog` is a person's answer)
 uv run etch approve 12               # or unapprove 12; `etch reject 12 [--reason unclear] [--note ...]`; `etch decisions 12` shows audit history
 uv run etch request unicorn          # ask for a picture; `etch requests` lists the asks and their answers
 uv run etch match cats                        # concepts near a name in meaning (needs strata-taxonomy and strata-models)

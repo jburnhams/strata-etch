@@ -6830,6 +6830,23 @@
        }
       ],
       "title": "State"
+     },
+     "things": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 40,
+         "minLength": 1,
+         "type": "string"
+        },
+        "maxItems": 12,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Things"
      }
     },
     "title": "Shows",
@@ -6907,13 +6924,31 @@
        }
       ],
       "title": "State"
+     },
+     "things": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 40,
+         "minLength": 1,
+         "type": "string"
+        },
+        "maxItems": 12,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Things"
      }
     },
     "required": [
      "colour",
      "state",
      "part",
-     "doing"
+     "doing",
+     "things"
     ],
     "title": "Shows",
     "type": "object"
