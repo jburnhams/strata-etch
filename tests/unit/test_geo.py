@@ -147,7 +147,7 @@ def test_globe_highlight_names_and_markers():
         centre=(20, 0),
         highlight=["Egypt"],
         names=["Cairo"],
-        markers=[geo.Marker(place="London", label="Start"), geo.Marker(lat=0, lon=180, label="flat_map")],
+        markers=[geo.Marker(place="London", label="Start"), geo.Marker(lat=0, lon=180, label="behind")],
     )
     out = mapdraw.draw(req, "noto")
     assert {x.name for x in out.labels} == {"Cairo", "Start"}
@@ -251,3 +251,13 @@ def test_a_dot_is_drawn_where_the_globe_looks():
     assert '<circle id="dot" cx="200.0" cy="200.0"' in svg
     flat_map = mapdraw.draw(geo.MapRequest(area="europe", dot=True, width=400), "educational").svg
     assert 'id="dot"' in flat_map  # a flat map takes one too
+
+
+def test_the_map_route_turns_a_globe_to_a_dot(client: TestClient):
+    asked = client.get("/api/v1/maps", params={"view": "globe", "centre": "-25,134", "dot": True})
+    assert asked.status_code == 200
+    assert 'id="dot"' in asked.text
+    assert client.get("/api/v1/maps", params={"centre": "10"}).status_code == 400
+    off = client.get("/api/v1/maps", params={"area": "uk", "centre": "0,0", "dot": True})
+    assert off.status_code == 200
+    assert 'id="dot"' not in off.text

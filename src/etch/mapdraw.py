@@ -520,7 +520,7 @@ def draw(req: MapRequest, look: str, picture_svg: Callable[[str], str] | None = 
     if req.dot:  # a spot to ask about ("which continent is the dot on?"), with no words of its own
         lat, lon = req.centre or geo.middle(a)
         (x, y), front = proj(lon, lat)
-        if front:
+        if front and 0 <= x <= width and 0 <= y <= height:
             parts.append(
                 f'<circle id="dot" cx="{x:.1f}" cy="{y:.1f}" r="{max(4.0, width * 0.022):.1f}" fill="#e53935" '
                 f'stroke="#ffffff" stroke-width="{max(1.5, width * 0.006):.1f}"/>'
