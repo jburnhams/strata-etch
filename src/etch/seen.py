@@ -3,10 +3,11 @@
 The picture for "dig" is a puppy digging, so beside a dog it is a second right answer to "which is the dog?" (the owner,
 2027-01-01). Nothing said so: a concept says what a picture is for, and its description is written from the name alone.
 So the model is shown the drawing and not told the name, and what it names is kept with the picture (`Shows.things`).
-The role is asked for, not a model id, and its default runs on the owner's own machine. The words are machine-made and
-may be wrong either way; a person's answer (`etch shows ID --thing dog`) is never asked about again."""
+The model is named, unlike elsewhere: on 30 of these drawings (2027-01-01) Haiku named the main thing in 29, the role's
+own local default in 6 and a larger local one in about two thirds. The words are machine-made and may be wrong either way; a person's answer (`etch shows ID --thing dog`) is never asked about again."""
 
 import tempfile
+from itertools import batched
 from pathlib import Path
 from typing import Any, cast
 
@@ -20,6 +21,8 @@ from etch.assets import PICTURES
 from etch.models import Concept, Picture
 
 ROLE = "vision-language"
+MODEL = "claude-haiku-5-5-api"  # about a hundredth of a cent a picture
+AT_ONCE = 100  # a low-priority call waits a minute or two in the batch queue, so many are asked together
 SIZE = 384  # pixels: enough to tell a fox from a dog, and quick
 MOST = 6  # a scene of more is a list of its background
 _LONGEST = 30  # characters: a name, not a description
@@ -30,11 +33,11 @@ _SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 PROMPT = (
-    "This is a picture from a children's book. Which animals, people, foods and objects could a four-year-old point to "
-    "in it and name? List the main one first, then any other that is drawn large enough to notice. Give each its plain "
-    "everyday name in the singular, and a second common name for it as another entry when a child may say either (dog, "
-    "puppy). Leave out parts of a thing (leg, tail, wheel), clothes being worn, colours, actions and the background. "
-    f"At most {MOST}. Reply with only JSON."
+    "This is a picture from a children's book. Which living things, foods and objects could a young child point to in "
+    "it and name? Look carefully and name only what is really drawn. List the main one first, then any other that is "
+    "drawn large enough to notice. Give each its plain everyday name in the singular, and add a second common name as "
+    "another entry when a child may say either. Leave out parts of a thing, clothes being worn, colours, actions and "
+    f"the background. At most {MOST}. Reply with only JSON."
 )
 
 
@@ -62,39 +65,36 @@ def tidy(said: object) -> list[str] | None:
     return out[:MOST] if out or not things else None
 
 
-def _look(svg: str, folder: str) -> list[str] | None:
-    path = Path(folder) / "picture.png"
-    path.write_bytes(library.render(svg, SIZE))
-    answer = models.Answer.from_json(
-        models.ask(
-            PROMPT,
-            app="etch",
-            role=ROLE,
-            priority="low",
-            image=str(path),
-            schema=_SCHEMA,
-            max_tokens=200,
-            temperature=0.0,
-        )
-    )
-    return tidy(answer.json)
+def _look(svgs: list[str], model: str, folder: str) -> list[list[str] | None]:
+    """What is named in each drawing, in order; None for one with no usable answer."""
+    items: list[dict[str, Any]] = []
+    for n, svg in enumerate(svgs):
+        path = Path(folder) / f"picture-{n}.png"
+        path.write_bytes(library.render(svg, SIZE))
+        # Room to think first: with 200 tokens the answer came back empty.
+        items.append({"prompt": PROMPT, "image": str(path), "schema": _SCHEMA, "max_tokens": 1500, "temperature": 0.0})
+    out: list[list[str] | None] = []
+    for answer in models.run_many(ROLE, items, "etch", priority="low", model=model):
+        out.append(None if isinstance(answer, models.JobFailed) else tidy(models.Answer.from_json(answer).json))
+    return out
 
 
-def build(db: Session, *, limit: int | None = None) -> SeenResult:
+def build(db: Session, *, limit: int | None = None, model: str = MODEL) -> SeenResult:
     """Look at each approved picture nobody has looked at, `limit` at most, newest first: a picture just approved is
-    the one an app is about to show. Kept one by one, so a run that stops goes on from there. One the model gives no
-    answer for is tried again next time. strata_python.clients.models.Unavailable when the service is down."""
+    the one an app is about to show. Kept `AT_ONCE` at a time, so a run that stops goes on from there. One the model
+    gives no answer for is tried again next time. strata_python.clients.models.Unavailable when the service is down."""
     todo = [
         p.id
         for p in db.scalars(select(Picture).where(Picture.status == "approved").order_by(Picture.id.desc()))
         if "things" not in (p.shows or {})
     ]
     looked = skipped = 0
-    with tempfile.TemporaryDirectory(prefix="etch-seen-") as folder:
-        for picture_id in todo[: None if limit is None else max(limit, 0)]:
-            svg = db.get_one(Picture, picture_id).svg
-            db.commit()  # the model may be queued for minutes, and Postgres ends a transaction left idle
-            things = _look(svg, folder)
+    for some in batched(todo[: None if limit is None else max(limit, 0)], AT_ONCE, strict=False):
+        svgs = [db.get_one(Picture, picture_id).svg for picture_id in some]
+        db.commit()  # the model may be queued for minutes, and Postgres ends a transaction left idle
+        with tempfile.TemporaryDirectory(prefix="etch-seen-") as folder:
+            answers = _look(svgs, model, folder)
+        for picture_id, things in zip(some, answers, strict=True):
             if things is None:
                 skipped += 1
                 continue
