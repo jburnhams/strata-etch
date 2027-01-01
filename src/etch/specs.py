@@ -6,7 +6,7 @@ prefix (`"map:uk-countries"`, `"diagram:plant-parts"`). Calling apps store those
 import hashlib
 import json
 from collections.abc import Sequence
-from typing import Any, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import ConfigDict, Field, model_validator
 from sqlalchemy import func, select
@@ -115,6 +115,9 @@ class Shows(ApiModel):
     state: State | None = None
     part: str | None = Field(default=None, min_length=1, max_length=40)  # the broken part of a broken thing
     doing: str | None = Field(default=None, min_length=1, max_length=20)  # what a person or animal is doing
+    # Every name it could fairly be given, whatever it is for: the picture of "dig" is ["dog", "puppy"]. Empty: looked
+    # at, and nothing nameable is in it.
+    things: list[Annotated[str, Field(min_length=1, max_length=40)]] | None = Field(default=None, max_length=12)
 
     @model_validator(mode="after")
     def _broken(self) -> "Shows":

@@ -5186,6 +5186,8 @@ export interface components {
             part?: string | null;
             /** State */
             state?: ("whole" | "broken" | "lit" | "burnt" | "fallen" | "upright") | null;
+            /** Things */
+            things?: string[] | null;
         };
         /**
          * Shows
@@ -5202,6 +5204,8 @@ export interface components {
             part: string | null;
             /** State */
             state: ("whole" | "broken" | "lit" | "burnt" | "fallen" | "upright") | null;
+            /** Things */
+            things: string[] | null;
         };
         /**
          * SoundAction
