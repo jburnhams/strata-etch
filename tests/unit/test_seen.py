@@ -34,6 +34,7 @@ def test_each_picture_is_looked_at_once_and_keeps_its_other_facts(library: Sessi
     assert pictures[0].shows == {"things": ["dog", "puppy"], "colour": "brown"}
     assert pictures[-1].shows == {"things": ["cat"]}
     assert seen.build(library).looked == 0
+    assert {j["model"] for j in looker.jobs} == {seen.MODEL}
     asked = looker.jobs[0]["params"]
     assert all(name not in asked["prompt"] for _, name, _ in seen.named(library) if name not in ("dog", "leg"))
 
@@ -43,9 +44,9 @@ def test_a_persons_answer_given_while_the_model_looks_is_kept(
 ) -> None:
     first = max(p.id for p in _approved(library))
 
-    def look(_svg: str, _folder: str) -> list[str]:
+    def look(_svgs: list[str], _model: str, _folder: str) -> list[list[str]]:
         concepts.set_shows(library, first, Shows(things=["cat"]))
-        return ["dog"]
+        return [["dog"]]
 
     monkeypatch.setattr(seen, "_look", look)
     seen.build(library, limit=1)

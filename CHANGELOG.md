@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2027-01-01 (Haiku says what is in each picture)
+
+**`etch seen` asks Haiku, a hundred pictures at a time.** Tried on 30 drawings before the first full run: Haiku named
+the main thing in 29, the role's small local default in 6, and a larger local model called the cat a dog. A full run of
+about 1,900 pictures costs about $0.20. Corrects the entry below, which left the model to the role.
+
+- `src/etch/seen.py`: `MODEL`, `AT_ONCE` (one low-priority call at a time would have taken days), room in the answer
+  for the model to think first (200 tokens came back empty), and a prompt with no example animal in it.
+- `src/etch/cli.py`: `etch seen --model`. `tests/unit/test_seen.py`, `AGENTS.md`.
+
 ## 2027-01-01 (What is in each picture)
 
 **Etch records what can be seen in a picture, not only what it is for.** The owner met a round that asked for the dog
