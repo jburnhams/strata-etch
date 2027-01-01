@@ -843,17 +843,16 @@ def cmd_match(args: argparse.Namespace) -> int:
     return 0
 
 
+def _fact(value: object) -> str:
+    return " / ".join(cast("list[str]", value)) if isinstance(value, list) else str(value)
+
+
 def _say_concept(args: argparse.Namespace, c: concepts.ConceptDetail) -> int:
     lines = [f"{c.name}" + (f" (also {', '.join(c.also)})" if c.also else "")]
     for p in c.pictures:
         marks = " ".join([*(f"[{t}]" for t in p.picture_tags), *(["preferred"] if p.preferred else [])])
         shown = (
-            ", ".join(
-                f"{k} {' / '.join(v) if isinstance(v, list) else v}"
-                for k, v in p.shows.model_dump(exclude_none=True).items()
-            )
-            if p.shows
-            else ""
+            ", ".join(f"{k} {_fact(v)}" for k, v in p.shows.model_dump(exclude_none=True).items()) if p.shows else ""
         )
         lines.append(f"  #{p.id} {p.look} {p.status} {marks}".rstrip() + (f" (shows: {shown})" if shown else ""))
     _say(args, c.model_dump(mode="json"), "\n".join(lines))
