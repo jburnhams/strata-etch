@@ -42,3 +42,8 @@ def test_a_drawn_object_is_served_by_name(client: TestClient):
 
 def test_an_unknown_ordinary_name_is_still_not_found(client: TestClient):
     assert client.get("/api/v1/pictures/no such thing/meta").status_code == 404
+
+
+def test_a_name_says_which_way_a_globe_looks_and_asks_for_a_dot():
+    asked = named.map_request("world by=continents view=globe centre=-25,134 dot=true", "educational")
+    assert (asked.centre, asked.dot) == ((-25.0, 134.0), True)

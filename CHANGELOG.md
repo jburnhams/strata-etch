@@ -2,6 +2,16 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2027-01-01 (A globe turned to a spot, with a dot on it)
+
+**A map's name can say which way a globe looks and ask for a dot.** For Flashtap's globe round (the owner: "use etch
+endpoint for maps, extend it to support globe as needed").
+
+- `src/etch/geo.py`, `src/etch/mapdraw.py`: `dot` draws a plain dot at `centre`, or the middle of the area.
+- `src/etch/named.py`: `centre=lat,lon` and `dot=true` in a name, as in `map:world by=continents view=globe centre=-25,134 dot=true`.
+- `src/etch/maps_api.py`, `web/openapi.json`, `web/src/api.generated.ts`: `GET /api/v1/maps` takes `centre` and `dot`.
+- `src/etch/maps_saved.py`: a saved map with a dot is tagged so. `tests/unit/test_geo.py`, `tests/unit/test_named.py`, `README.md`.
+
 ## 2027-01-01 (Only pictures of actions, states and parts)
 
 **`etch seen` looks only at pictures likely to show more than their word.** The owner: "I think we can be smarter and

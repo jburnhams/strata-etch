@@ -1,7 +1,7 @@
 """The maps routes and the `/mcp` tools, so a person, an app and an authoring agent ask for a map the same way."""
 
 import json
-from typing import Annotated, Literal
+from typing import Annotated, Literal, cast
 
 from fastapi import FastAPI, Query, Response
 from pydantic import Field
@@ -105,6 +105,8 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
         area: str = "world",
         view: Literal["flat", "globe"] = "flat",
         by: Literal["countries", "continents"] = "countries",
+        centre: str = "",  # "lat,lon": which way a globe looks, and where its dot goes
+        dot: bool = False,
         countries: bool = False,
         seas: bool = False,
         capitals: bool = False,
@@ -127,6 +129,8 @@ def add_maps(app: FastAPI, records: Database, version: str) -> None:
             area=area,
             view=view,
             by=by,
+            centre=cast("tuple[float, float]", centre.split(",")) if centre else None,
+            dot=dot,
             countries=countries,
             seas=seas,
             capitals=capitals,

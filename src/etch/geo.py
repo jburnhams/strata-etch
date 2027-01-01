@@ -59,6 +59,7 @@ class MapRequest(ApiModel):
     view: Literal["flat", "globe"] = "flat"
     by: Literal["countries", "continents"] = "countries"  # what each tappable region is
     centre: tuple[float, float] | None = None  # (lat, lon) a globe looks at; default: the middle of the area
+    dot: bool = False  # a plain dot at `centre`, or the middle of the area
     countries: bool = False
     seas: bool = False
     capitals: bool = False

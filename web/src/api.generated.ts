@@ -3436,6 +3436,11 @@ export interface components {
              * @default false
              */
             countries: boolean;
+            /**
+             * Dot
+             * @default false
+             */
+            dot: boolean;
             /** Highlight */
             highlight?: string[];
             /**
@@ -3546,6 +3551,11 @@ export interface components {
              * @default false
              */
             countries: boolean;
+            /**
+             * Dot
+             * @default false
+             */
+            dot: boolean;
             /** Highlight */
             highlight?: string[];
             /**
@@ -3640,6 +3650,11 @@ export interface components {
              * @default false
              */
             countries: boolean;
+            /**
+             * Dot
+             * @default false
+             */
+            dot: boolean;
             /** Highlight */
             highlight: string[];
             /**
@@ -9785,6 +9800,8 @@ export interface operations {
                 area?: string;
                 view?: "flat" | "globe";
                 by?: "countries" | "continents";
+                centre?: string;
+                dot?: boolean;
                 countries?: boolean;
                 seas?: boolean;
                 capitals?: boolean;
