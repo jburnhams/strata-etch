@@ -16,6 +16,7 @@ from strata_python.clients import models
 from strata_python.contracts import ApiModel
 
 from etch import library
+from etch.assets import PICTURES
 from etch.models import Concept, Picture
 
 ROLE = "vision-language"
@@ -46,7 +47,8 @@ class SeenResult(ApiModel):
 
 
 def tidy(said: object) -> list[str] | None:
-    """The names in an answer, each once, as a word list writes them; None when it is not an answer."""
+    """The names in an answer, each once, as a word list writes them; None when it is not an answer, or names things
+    and none of them can be used."""
     things = cast("dict[str, object]", said).get("things") if isinstance(said, dict) else None
     if not isinstance(things, list):
         return None
@@ -57,7 +59,7 @@ def tidy(said: object) -> list[str] | None:
             name = name.removeprefix(article)
         if name and len(name) <= _LONGEST and name not in out:
             out.append(name)
-    return out[:MOST]
+    return out[:MOST] if out or not things else None
 
 
 def _look(svg: str, folder: str) -> list[str] | None:
@@ -90,12 +92,13 @@ def build(db: Session, *, limit: int | None = None) -> SeenResult:
     looked = skipped = 0
     with tempfile.TemporaryDirectory(prefix="etch-seen-") as folder:
         for picture_id in todo[: None if limit is None else max(limit, 0)]:
-            picture = db.get_one(Picture, picture_id)
-            things = _look(picture.svg, folder)
+            svg = db.get_one(Picture, picture_id).svg
+            db.commit()  # the model may be queued for minutes, and Postgres ends a transaction left idle
+            things = _look(svg, folder)
             if things is None:
                 skipped += 1
                 continue
-            db.refresh(picture)  # somebody may have recorded a fact while the model looked
+            picture, _ = PICTURES.locked(db, picture_id)  # a person may have recorded a fact while the model looked
             picture.shows = {"things": things} | (picture.shows or {})
             db.commit()
             looked += 1

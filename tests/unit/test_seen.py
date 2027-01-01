@@ -8,8 +8,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python.testing import FakeModels
 
-from etch import cli, db, seen
+from etch import cli, concepts, db, seen
 from etch.models import Picture
+from etch.specs import Shows
 
 
 @pytest.fixture
@@ -37,6 +38,20 @@ def test_each_picture_is_looked_at_once_and_keeps_its_other_facts(library: Sessi
     assert all(name not in asked["prompt"] for _, name, _ in seen.named(library) if name not in ("dog", "leg"))
 
 
+def test_a_persons_answer_given_while_the_model_looks_is_kept(
+    library: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = max(p.id for p in _approved(library))
+
+    def look(_svg: str, _folder: str) -> list[str]:
+        concepts.set_shows(library, first, Shows(things=["cat"]))
+        return ["dog"]
+
+    monkeypatch.setattr(seen, "_look", look)
+    seen.build(library, limit=1)
+    assert library.get_one(Picture, first).shows == {"things": ["cat"]}
+
+
 def test_an_answer_with_no_list_leaves_the_picture_to_be_looked_at_again(library: Session, looker: FakeModels) -> None:
     looker.results["vision-language"] = {"text": "a dog", "json": None}
     r = seen.build(library, limit=1)
@@ -48,6 +63,7 @@ def test_names_are_tidied() -> None:
     long = "a very long description of everything in the picture"
     assert seen.tidy({"things": ["The Fox.", "fox", "an  egg", long]}) == ["fox", "egg"]
     assert seen.tidy({"things": []}) == []  # looked at, and nothing to name
+    assert seen.tidy({"things": [" ", long]}) is None  # not "nothing to name": asked again
     assert seen.tidy({"things": "dog"}) is None
     assert seen.tidy(None) is None
 
